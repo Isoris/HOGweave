@@ -1,0 +1,256 @@
+# POS- regression (known answer): W34 copy table + rule-B cluster classes through hogweave.core.tmudr; reference F:\data\_WL_GFC_SD_closure_2026-11-29\L01_W34_idmap_fix\RESULTS\final_ruleB\W34_TMUDR_per_family_ruleB_2026-11-29.tsv (variant V2, annotated copies)
+# L35_U / L35_R = legacy reading (W34 class U kept as U, needed to reproduce the table); L35_U_decision38b / L35_R_decision38b = the same clusters as 'counterpart not tested' (U = 0, counted in R)
+# summary: {'units': 126, 'rows_compared': 252, 'rows_differing': 0, 'totals_L35': {'Gar_T': 3856, 'Gar_M': 2318, 'Gar_U': 34, 'Gar_D': 1003, 'Gar_R': 501, 'Mac_T': 3662, 'Mac_M': 2119, 'Mac_U': 0, 'Mac_D': 993, 'Mac_R': 550}, 'totals_L35_decision38b': {'Gar_T': 3856, 'Gar_M': 2318, 'Gar_U': 0, 'Gar_D': 1003, 'Gar_R': 535, 'Mac_T': 3662, 'Mac_M': 2119, 'Mac_U': 0, 'Mac_D': 993, 'Mac_R': 550}, 'totals_W34': {'Gar_T': 3856, 'Gar_M': 2318, 'Gar_U': 34, 'Gar_D': 1003, 'Gar_R': 501, 'Mac_T': 3662, 'Mac_M': 2119, 'Mac_U': 0, 'Mac_D': 993, 'Mac_R': 550}}
+regression	family_unit	family_label	hap	W34_T	L35_T	W34_M	L35_M	W34_U	L35_U	W34_D	L35_D	W34_R	L35_R	L35_U_decision38b	L35_R_decision38b	verdict	differs_in	cause
+R2 T/M/U/D/R per family unit, variant V2	GFC001	trace amine-associated receptor	Gar	157	157	154	154	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC001	trace amine-associated receptor	Mac	154	154	152	152	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC002	extracellular calcium-sensing receptor-like	Gar	90	90	90	90	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC002	extracellular calcium-sensing receptor-like	Mac	93	93	93	93	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC003	c-type lectin domain	Gar	126	126	93	93	0	0	30	30	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC003	c-type lectin domain	Mac	127	127	95	95	0	0	29	29	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC004	class histocompatibility antigen	Gar	79	79	75	75	0	0	1	1	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC004	class histocompatibility antigen	Mac	75	75	68	68	0	0	7	7	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC007	ubiquitin-protein ligase trim16-like	Gar	133	133	95	95	0	0	31	31	7	7	0	7	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC007	ubiquitin-protein ligase trim16-like	Mac	116	116	84	84	0	0	32	32	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC010	cd276 antigen	Gar	49	49	47	47	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC010	cd276 antigen	Mac	40	40	36	36	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC011	c-c chemokine receptor	Gar	38	38	36	36	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC011	c-c chemokine receptor	Mac	38	38	36	36	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC012	nacht lrr pyd	Gar	133	133	42	42	0	0	33	33	58	58	0	58	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC012	nacht lrr pyd	Mac	129	129	43	43	0	0	25	25	61	61	0	61	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC013	membrane-spanning 4-domains subfamily	Gar	31	31	29	29	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC013	membrane-spanning 4-domains subfamily	Mac	27	27	24	24	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC014	receptor-like	Gar	240	240	47	47	0	0	48	48	145	145	0	145	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC014	receptor-like	Mac	231	231	41	41	0	0	53	53	137	137	0	137	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC016	zinc finger	Gar	622	622	172	172	0	0	356	356	94	94	0	94	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC016	zinc finger	Mac	594	594	170	170	0	0	348	348	76	76	0	76	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC017	cmrf35-like molecule	Gar	41	41	33	33	0	0	8	8	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC017	cmrf35-like molecule	Mac	43	43	34	34	0	0	9	9	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC018	deleted malignant brain	Gar	27	27	21	21	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC018	deleted malignant brain	Mac	23	23	17	17	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC019	olfactory receptor class	Gar	22	22	21	21	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC019	olfactory receptor class	Mac	18	18	17	17	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC020	trichohyalin-like	Gar	43	43	27	27	0	0	13	13	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC020	trichohyalin-like	Mac	41	41	24	24	0	0	17	17	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC021	odorant receptor 131-2-like	Gar	41	41	41	41	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC021	odorant receptor 131-2-like	Mac	44	44	44	44	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC022	polymeric immunoglobulin receptor-like	Gar	31	31	27	27	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC022	polymeric immunoglobulin receptor-like	Mac	28	28	24	24	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC023	scavenger receptor cysteine-rich	Gar	27	27	22	22	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC023	scavenger receptor cysteine-rich	Mac	28	28	24	24	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC025	h-2 class histocompatibility	Gar	29	29	20	20	0	0	6	6	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC025	h-2 class histocompatibility	Mac	23	23	17	17	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC026	interferon-induced 44-like	Gar	41	41	32	32	0	0	9	9	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC026	interferon-induced 44-like	Mac	35	35	28	28	0	0	7	7	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC027	butyrophilin subfamily a1-like	Gar	41	41	29	29	0	0	3	3	9	9	0	9	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC027	butyrophilin subfamily a1-like	Mac	35	35	29	29	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC028	c-c motif chemokine	Gar	39	39	35	35	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC028	c-c motif chemokine	Mac	34	34	30	30	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC029	macrophage mannose receptor	Gar	44	44	27	27	0	0	14	14	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC029	macrophage mannose receptor	Mac	38	38	19	19	0	0	16	16	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC030	chemerin-like receptor	Gar	14	14	14	14	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC030	chemerin-like receptor	Mac	14	14	14	14	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC031	chymotrypsin-like protease ctrl-1	Gar	23	23	22	22	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC031	chymotrypsin-like protease ctrl-1	Mac	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC032	cytosolic phospholipase zeta-like	Gar	14	14	14	14	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC032	cytosolic phospholipase zeta-like	Mac	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC033	microfibril-associated glycoprotein 4-like	Gar	16	16	14	14	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC033	microfibril-associated glycoprotein 4-like	Mac	14	14	9	9	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC034	olfactory receptor 52b2-like	Gar	21	21	21	21	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC034	olfactory receptor 52b2-like	Mac	22	22	22	22	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC036	ubiquitin-protein ligase trim39-like	Gar	50	50	38	38	0	0	12	12	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC036	ubiquitin-protein ligase trim39-like	Mac	40	40	27	27	0	0	13	13	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC037	b-cell receptor cd22-like	Gar	30	30	25	25	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC037	b-cell receptor cd22-like	Mac	29	29	26	26	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC038	leukotriene receptor 1-like	Gar	16	16	13	13	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC038	leukotriene receptor 1-like	Mac	17	17	13	13	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC039	olfactory receptor 52k1-like	Gar	13	13	13	13	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC039	olfactory receptor 52k1-like	Mac	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC040	c-x-c motif chemokine	Gar	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC040	c-x-c motif chemokine	Mac	11	11	10	10	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC041	fucolectin-like	Gar	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC041	fucolectin-like	Mac	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC042	gamma-crystallin m2-like	Gar	24	24	12	12	0	0	12	12	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC042	gamma-crystallin m2-like	Mac	22	22	10	10	0	0	12	12	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC043	hemoglobin beta-like	Gar	13	13	12	12	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC043	hemoglobin beta-like	Mac	12	12	11	11	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC044	apolipoprotein a-i-like	Gar	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC044	apolipoprotein a-i-like	Mac	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC045	cytochrome p450 2f2-like	Gar	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC045	cytochrome p450 2f2-like	Mac	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC046	free fatty acid	Gar	13	13	11	11	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC046	free fatty acid	Mac	13	13	11	11	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC047	hemoglobin alpha-like	Gar	12	12	11	11	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC047	hemoglobin alpha-like	Mac	12	12	11	11	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC048	lactose-binding lectin l-2-like	Gar	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC048	lactose-binding lectin l-2-like	Mac	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC049	morc cw-type zinc	Gar	14	14	11	11	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC049	morc cw-type zinc	Mac	11	11	8	8	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC050	serine threonine-protein kinase	Gar	75	75	19	19	0	0	53	53	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC050	serine threonine-protein kinase	Mac	71	71	13	13	0	0	55	55	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC051	urokinase plasminogen activator	Gar	16	16	11	11	0	0	0	0	5	5	0	5	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC051	urokinase plasminogen activator	Mac	12	12	10	10	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC052	histone	Gar	238	238	78	78	0	0	56	56	104	104	0	104	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC052	histone	Mac	251	251	36	36	0	0	57	57	158	158	0	158	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC053	myoglobin-like	Gar	22	22	20	20	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC053	myoglobin-like	Mac	21	21	21	21	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC054	olfactory receptor 2at4-like	Gar	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC054	olfactory receptor 2at4-like	Mac	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC055	olfactory receptor 6n2-like	Gar	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC055	olfactory receptor 6n2-like	Mac	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC056	ubiquitin-protein ligase trim35-like	Gar	36	36	29	29	0	0	7	7	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC056	ubiquitin-protein ligase trim35-like	Mac	32	32	26	26	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC057	zinc-binding a33-like	Gar	32	32	21	21	0	0	11	11	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC057	zinc-binding a33-like	Mac	29	29	21	21	0	0	8	8	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC058	zona pellucida sperm-binding	Gar	23	23	17	17	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC058	zona pellucida sperm-binding	Mac	17	17	11	11	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC059	junctional adhesion molecule-like	Gar	10	10	9	9	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC059	junctional adhesion molecule-like	Mac	9	9	7	7	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC061	leukocyte elastase inhibitor-like	Gar	9	9	9	9	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC061	leukocyte elastase inhibitor-like	Mac	9	9	9	9	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC063	perforin-1-like	Gar	12	12	9	9	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC063	perforin-1-like	Mac	12	12	9	9	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC064	stimulated retinoic acid	Gar	10	10	9	9	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC064	stimulated retinoic acid	Mac	9	9	8	8	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC065	succinate receptor 1-like	Gar	15	15	14	14	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC065	succinate receptor 1-like	Mac	14	14	12	12	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC066	butyrophilin-like	Gar	21	21	8	8	0	0	3	3	10	10	0	10	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC066	butyrophilin-like	Mac	16	16	7	7	0	0	6	6	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC067	cadherin-like	Gar	9	9	8	8	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC067	cadherin-like	Mac	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC068	collagenase 3-like	Gar	9	9	8	8	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC068	collagenase 3-like	Mac	9	9	8	8	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC069	complement c3-like	Gar	11	11	11	11	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC069	complement c3-like	Mac	10	10	10	10	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC070	erythroblast nad --arginine	Gar	8	8	8	8	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC070	erythroblast nad --arginine	Mac	4	4	4	4	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC071	heat shock kda	Gar	11	11	8	8	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC071	heat shock kda	Mac	10	10	7	7	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC072	histone h2b-like	Gar	42	42	0	0	25	25	8	8	9	9	0	34	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC072	histone h2b-like	Mac	48	48	0	0	0	0	6	6	42	42	0	42	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC073	lysozyme g-like	Gar	8	8	8	8	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC073	lysozyme g-like	Mac	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC074	myelin-associated glycoprotein-like	Gar	15	15	13	13	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC074	myelin-associated glycoprotein-like	Mac	16	16	11	11	0	0	0	0	5	5	0	5	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC075	myosin heavy chain	Gar	24	24	15	15	0	0	9	9	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC075	myosin heavy chain	Mac	26	26	17	17	0	0	9	9	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC076	receptor-type tyrosine-protein phosphatase	Gar	19	19	8	8	0	0	11	11	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC076	receptor-type tyrosine-protein phosphatase	Mac	19	19	8	8	0	0	11	11	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC077	toll-like receptor	Gar	26	26	15	15	0	0	11	11	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC077	toll-like receptor	Mac	25	25	13	13	0	0	12	12	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC078	tumor necrosis factor	Gar	48	48	14	14	0	0	34	34	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC078	tumor necrosis factor	Mac	48	48	15	15	0	0	33	33	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC079	-type amino acid	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC079	-type amino acid	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC080	adhesion protein-coupled receptor	Gar	50	50	11	11	0	0	25	25	14	14	0	14	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC080	adhesion protein-coupled receptor	Mac	47	47	9	9	0	0	25	25	13	13	0	13	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC081	alpha-2 2c8-sialyltransferase 8f-like	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC081	alpha-2 2c8-sialyltransferase 8f-like	Mac	6	6	5	5	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC082	alpha-2-macroglobulin-like	Gar	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC082	alpha-2-macroglobulin-like	Mac	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC083	arylamine n-acetyltransferase pineal	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC083	arylamine n-acetyltransferase pineal	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC084	carcinoembryonic antigen-related cell	Gar	30	30	22	22	0	0	8	8	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC084	carcinoembryonic antigen-related cell	Mac	26	26	18	18	0	0	5	5	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC085	cd48 antigen-like	Gar	9	9	7	7	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC085	cd48 antigen-like	Mac	9	9	7	7	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC086	cystatin-like	Gar	12	12	12	12	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC086	cystatin-like	Mac	13	13	13	13	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC087	epidermal differentiation-specific protein-like	Gar	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC087	epidermal differentiation-specific protein-like	Mac	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC088	gap junction cx32	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC088	gap junction cx32	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC089	hatching enzyme 2-like	Gar	11	11	10	10	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC089	hatching enzyme 2-like	Mac	14	14	13	13	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC090	hydroxycarboxylic acid receptor	Gar	14	14	7	7	0	0	4	4	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC090	hydroxycarboxylic acid receptor	Mac	13	13	7	7	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC091	iggfc-binding protein-like	Gar	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC091	iggfc-binding protein-like	Mac	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC092	keratin cytoskeletal 13-like	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC092	keratin cytoskeletal 13-like	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC093	ssuh2	Gar	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC093	ssuh2	Mac	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC094	tripartite motif-containing 75-like	Gar	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC094	tripartite motif-containing 75-like	Mac	8	8	8	8	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC095	von willebrand factor	Gar	30	30	12	12	0	0	18	18	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC095	von willebrand factor	Mac	28	28	11	11	0	0	17	17	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC096	acidic mammalian chitinase-like	Gar	10	10	6	6	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC096	acidic mammalian chitinase-like	Mac	8	8	4	4	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC097	atp-sensitive inward rectifier	Gar	11	11	6	6	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC097	atp-sensitive inward rectifier	Mac	11	11	6	6	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC098	b-type lectin plumieribetin-like	Gar	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC098	b-type lectin plumieribetin-like	Mac	4	4	3	3	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC100	calcium-activated chloride channel	Gar	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC100	calcium-activated chloride channel	Mac	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC101	cis-aconitate decarboxylase-like	Gar	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC101	cis-aconitate decarboxylase-like	Mac	3	3	3	3	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC102	cystatin-b-like	Gar	8	8	6	6	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC102	cystatin-b-like	Mac	10	10	7	7	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC103	endonuclease domain-containing protein-like	Gar	13	13	6	6	0	0	4	4	3	3	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC103	endonuclease domain-containing protein-like	Mac	11	11	6	6	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC104	guanylate-binding 1-like	Gar	8	8	6	6	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC104	guanylate-binding 1-like	Mac	6	6	4	4	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC105	gustatory receptor clone	Gar	15	15	14	14	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC105	gustatory receptor clone	Mac	20	20	18	18	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC106	histamine n-methyltransferase-like	Gar	9	9	9	9	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC106	histamine n-methyltransferase-like	Mac	8	8	8	8	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC107	histone h1-like	Gar	39	39	17	17	3	3	8	8	11	11	0	14	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC107	histone h1-like	Mac	37	37	15	15	0	0	2	2	20	20	0	20	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC108	histone-lysine n-methyltransferase prdm9-like	Gar	31	31	15	15	0	0	16	16	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC108	histone-lysine n-methyltransferase prdm9-like	Mac	30	30	16	16	0	0	14	14	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC109	interferon a3-like	Gar	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC109	interferon a3-like	Mac	6	6	5	5	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC110	legumain-like	Gar	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC110	legumain-like	Mac	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC112	nuclear body sp140-like	Gar	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC112	nuclear body sp140-like	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC113	procathepsin l-like	Gar	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC113	procathepsin l-like	Mac	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC114	rhamnose-binding lectin-like	Gar	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC114	rhamnose-binding lectin-like	Mac	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC115	sex-determining region protein-like	Gar	10	10	6	6	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC115	sex-determining region protein-like	Mac	12	12	9	9	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC116	sterol 26-hydroxylase mitochondrial-like	Gar	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC116	sterol 26-hydroxylase mitochondrial-like	Mac	8	8	7	7	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC117	sulfotransferase 6b1-like	Gar	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC117	sulfotransferase 6b1-like	Mac	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC118	trypsin-2-like	Gar	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC118	trypsin-2-like	Mac	9	9	6	6	0	0	3	3	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC119	vitelline membrane outer	Gar	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC119	vitelline membrane outer	Mac	7	7	6	6	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC120	xk-related 8-like	Gar	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC120	xk-related 8-like	Mac	6	6	6	6	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC121	adp-ribosylation factor 4-like	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC121	adp-ribosylation factor 4-like	Mac	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC122	btg1-like	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC122	btg1-like	Mac	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC124	cytochrome p450 3a30-like	Gar	7	7	5	5	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC124	cytochrome p450 3a30-like	Mac	7	7	5	5	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC125	cytosolic sulfotransferase 3-like	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC125	cytosolic sulfotransferase 3-like	Mac	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC126	flavin-containing monooxygenase 5-like	Gar	6	6	5	5	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC126	flavin-containing monooxygenase 5-like	Mac	4	4	4	4	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC127	glycine n-acyltransferase-like	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC127	glycine n-acyltransferase-like	Mac	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC129	histone h2a-like	Gar	34	34	10	10	3	3	10	10	11	11	0	14	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC129	histone h2a-like	Mac	34	34	7	7	0	0	4	4	23	23	0	23	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC130	intelectin-like	Gar	8	8	5	5	3	3	0	0	0	0	0	3	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC130	intelectin-like	Mac	7	7	7	7	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC131	mad2l1-binding protein-like	Gar	10	10	5	5	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC131	mad2l1-binding protein-like	Mac	9	9	3	3	0	0	6	6	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC132	olfactomedin-4-like	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC132	olfactomedin-4-like	Mac	4	4	4	4	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC133	phospholipase a2-like	Gar	22	22	20	20	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC133	phospholipase a2-like	Mac	18	18	16	16	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC134	sodium potassium-transporting atpase	Gar	10	10	5	5	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC134	sodium potassium-transporting atpase	Mac	10	10	5	5	0	0	5	5	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC135	transcription factor hes-5-like	Gar	7	7	5	5	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC135	transcription factor hes-5-like	Mac	8	8	6	6	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC136	ubiquitin-protein ligase herc3	Gar	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC136	ubiquitin-protein ligase herc3	Mac	4	4	4	4	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC137	amine sulfotransferase-like	Gar	6	6	4	4	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC137	amine sulfotransferase-like	Mac	5	5	5	5	0	0	0	0	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC138	camp-responsive element modulator-like	Gar	6	6	4	4	0	0	2	2	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC138	camp-responsive element modulator-like	Mac	6	6	5	5	0	0	1	1	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC139	aerolysin-like	Gar	7	7	3	3	0	0	4	4	0	0	0	0	PASS		
+R2 T/M/U/D/R per family unit, variant V2	GFC139	aerolysin-like	Mac	12	12	10	10	0	0	2	2	0	0	0	0	PASS		

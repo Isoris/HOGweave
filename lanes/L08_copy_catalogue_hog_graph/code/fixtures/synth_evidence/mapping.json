@@ -1,0 +1,262 @@
+{
+ "dup_nodes": [
+  {
+   "file": "dup_nodes.tsv",
+   "source_lane": "FIX-D2",
+   "method_label": "fixture reconciliation",
+   "basis": "reconciliation",
+   "tree": "tree",
+   "node": "node",
+   "position": "category",
+   "position_map": {
+    "pre_split": "before_split",
+    "Gar_lineage": "within_Gar_lineage",
+    "Mac_lineage": "within_Mac_lineage"
+   },
+   "support": "support",
+   "keep": [
+    "category"
+   ],
+   "members": {
+    "col": "leaves",
+    "hap": {
+     "const": "Gar"
+    }
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "file": "phys_copies.tsv",
+   "source_lane": "FIX-D1",
+   "method_label": "fixture organisation classes",
+   "dimension": "physical_organization",
+   "target": {
+    "type": "copy",
+    "hap": "hap",
+    "id": "gene",
+    "chrom": "chrom",
+    "start": "start",
+    "end": "end"
+   },
+   "row_key": "gene",
+   "measures": [
+    {
+     "column": "org_class",
+     "name": "organization_class",
+     "type": "category"
+    },
+    {
+     "column": "n_intervening",
+     "name": "intervening_genes",
+     "units": "genes"
+    },
+    {
+     "column": "MECH_PRIMARY",
+     "name": "MECH_PRIMARY",
+     "type": "category"
+    }
+   ]
+  },
+  {
+   "file": "phys_other.tsv",
+   "source_lane": "FIX-O1",
+   "method_label": "fixture relabel",
+   "dimension": "physical_organization",
+   "target": {
+    "type": "copy",
+    "hap": "hap",
+    "id": "gene"
+   },
+   "row_key": "gene",
+   "measures": [
+    {
+     "column": "class",
+     "name": "organization_class",
+     "type": "category"
+    }
+   ]
+  },
+  {
+   "file": "pairs_seq.tsv",
+   "source_lane": "FIX-D1",
+   "method_label": "fixture codon alignment",
+   "dimension": "sequence_divergence",
+   "target": {
+    "type": "pair",
+    "a": {
+     "id": "a",
+     "hap": "hap_a"
+    },
+    "b": {
+     "id": "b",
+     "hap": "hap_b"
+    }
+   },
+   "measures": [
+    {
+     "column": "identity",
+     "name": "aa_identity",
+     "units": "fraction",
+     "conflict_tolerance": 0.05
+    },
+    {
+     "column": "dS",
+     "name": "dS",
+     "units": "substitutions per synonymous site"
+    },
+    {
+     "column": "dNdS",
+     "name": "dN_dS",
+     "units": "ratio"
+    },
+    {
+     "column": "selection_call",
+     "name": "selection_call",
+     "type": "category"
+    }
+   ]
+  },
+  {
+   "file": "pairs_other.tsv",
+   "source_lane": "FIX-V3",
+   "method_label": "fixture protein alignment",
+   "dimension": "sequence_divergence",
+   "target": {
+    "type": "pair",
+    "hap": "hap",
+    "a": {
+     "id": "gene_a"
+    },
+    "b": {
+     "id": "gene_b"
+    }
+   },
+   "measures": [
+    {
+     "column": "pident",
+     "name": "aa_identity",
+     "units": "fraction",
+     "conflict_tolerance": 0.05
+    }
+   ]
+  },
+  {
+   "file": "node_measures.tsv",
+   "source_lane": "FIX-D2",
+   "method_label": "fixture reconciliation",
+   "dimension": "duplication_history",
+   "basis": "reconciliation",
+   "target": {
+    "type": "dup_node",
+    "tree": "tree",
+    "node": "node"
+   },
+   "measures": [
+    {
+     "column": "gar_leaves",
+     "name": "gar_leaves_below",
+     "units": "genes"
+    }
+   ]
+  },
+  {
+   "file": "population.tsv",
+   "source_lane": "FIX-V1",
+   "method_label": "fixture SNP density",
+   "dimension": "population_variation",
+   "target": {
+    "type": "copy",
+    "hap": "hap",
+    "id": "gene"
+   },
+   "row_key": "gene",
+   "distinguishable": {
+    "col": "unique"
+   },
+   "aggregate_to": {
+    "type": "locus",
+    "view": "units"
+   },
+   "measures": [
+    {
+     "column": "snp_per_kb",
+     "name": "snp_per_kb",
+     "units": "SNPs per callable kb"
+    }
+   ]
+  },
+  {
+   "file": "hog_records.tsv",
+   "source_lane": "FIX-R2",
+   "method_label": "fixture marker count",
+   "dimension": "population_variation",
+   "target": {
+    "type": "hog",
+    "scheme": "DBN8",
+    "id": "hog",
+    "hap": "hap",
+    "members": {
+     "col": "members"
+    }
+   },
+   "measures": [
+    {
+     "column": "n_markers",
+     "name": "hog_specific_markers",
+     "units": "markers"
+    }
+   ]
+  },
+  {
+   "file": "og_records.tsv",
+   "source_lane": "FIX-D2",
+   "method_label": "fixture event profile",
+   "dimension": "duplication_history",
+   "basis": "reconciliation",
+   "target": {
+    "type": "orthogroup",
+    "run": "gs",
+    "id": "orthogroup",
+    "expect_members": {
+     "Gar": "Gar_genes",
+     "Mac": "Mac_genes"
+    }
+   },
+   "row_key": "orthogroup",
+   "measures": [
+    {
+     "column": "firm_events_before_split",
+     "name": "firm_events_before_split",
+     "units": "events"
+    }
+   ]
+  },
+  {
+   "file": "locus_hist.tsv",
+   "source_lane": "FIX-WL06",
+   "method_label": "fixture sister-genome outcome",
+   "dimension": "physical_organization",
+   "target": {
+    "type": "locus",
+    "view": "units",
+    "hap": "hap",
+    "chrom": "chrom",
+    "start": "start",
+    "end": "end",
+    "group": "group",
+    "members": {
+     "col": "members"
+    }
+   },
+   "row_key": "cluster_id",
+   "measures": [
+    {
+     "column": "neighbourhood",
+     "name": "neighbourhood_conservation",
+     "type": "category"
+    }
+   ]
+  }
+ ]
+}

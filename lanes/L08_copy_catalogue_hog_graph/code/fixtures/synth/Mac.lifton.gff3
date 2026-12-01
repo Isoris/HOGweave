@@ -1,0 +1,19 @@
+##gff-version 3
+M1	LiftOn	gene	1000	2000	.	+	.	ID=gene-mA1;description=alpha;gene_biotype=protein_coding
+M1	LiftOn	mRNA	1000	2000	.	+	.	ID=rna-mA1.t1;Parent=gene-mA1;mutation=synonymous
+M1	LiftOn	CDS	1000	2000	.	+	0	ID=cds-mA1.t1-0;Parent=rna-mA1.t1
+M1	LiftOn	gene	3000	4000	.	+	.	ID=gene-mA2;description=alpha;gene_biotype=protein_coding
+M1	LiftOn	mRNA	3000	4000	.	+	.	ID=rna-mA2.t1;Parent=gene-mA2;mutation=synonymous
+M1	LiftOn	CDS	3000	4000	.	+	0	ID=cds-mA2.t1-0;Parent=rna-mA2.t1
+M1	LiftOn	gene	5000	6000	.	+	.	ID=gene-mA3;description=alpha;gene_biotype=protein_coding
+M1	LiftOn	mRNA	5000	6000	.	+	.	ID=rna-mA3.t1;Parent=gene-mA3;mutation=synonymous
+M1	LiftOn	CDS	5000	6000	.	+	0	ID=cds-mA3.t1-0;Parent=rna-mA3.t1
+M2	LiftOn	gene	100000	101000	.	+	.	ID=gene-mA4;description=alpha;gene_biotype=protein_coding
+M2	LiftOn	mRNA	100000	101000	.	+	.	ID=rna-mA4.t1;Parent=gene-mA4;mutation=synonymous
+M2	LiftOn	CDS	100000	101000	.	+	0	ID=cds-mA4.t1-0;Parent=rna-mA4.t1
+M2	LiftOn	gene	900000	901000	.	+	.	ID=gene-mA5;description=alpha;gene_biotype=protein_coding
+M2	LiftOn	mRNA	900000	901000	.	+	.	ID=rna-mA5.t1;Parent=gene-mA5;mutation=synonymous
+M2	LiftOn	CDS	900000	901000	.	+	0	ID=cds-mA5.t1-0;Parent=rna-mA5.t1
+M2	LiftOn	gene	902000	903000	.	+	.	ID=gene-mA6;description=alpha;gene_biotype=protein_coding
+M2	LiftOn	mRNA	902000	903000	.	+	.	ID=rna-mA6.t1;Parent=gene-mA6;mutation=synonymous
+M2	LiftOn	CDS	902000	903000	.	+	0	ID=cds-mA6.t1-0;Parent=rna-mA6.t1

@@ -1,0 +1,59 @@
+test_too_many_tiers_switch_to_leaders_without_overlap (test_fc10.TestCrowded.test_too_many_tiers_switch_to_leaders_without_overlap) ... provenance SYN | run RUN_OF_RECORD_synthetic: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+provenance SYN | run B4fix_SYN_S02: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+ok
+provenance SYN | run RUN_OF_RECORD_synthetic: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+provenance SYN | run B4fix_SYN_S02: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+test_annotate_refuses_a_group_without_file (test_fc10.TestDataLayer.test_annotate_refuses_a_group_without_file) ... ok
+test_dispersed_copy_keeps_group_id (test_fc10.TestDataLayer.test_dispersed_copy_keeps_group_id) ... ok
+test_group_only_from_a_named_versioned_file (test_fc10.TestDataLayer.test_group_only_from_a_named_versioned_file) ... ok
+test_legend_is_stable_between_runs (test_fc10.TestDataLayer.test_legend_is_stable_between_runs) ... ok
+test_links_typed_and_same_group_alone_is_no_link (test_fc10.TestDataLayer.test_links_typed_and_same_group_alone_is_no_link) ... ok
+test_minimum_fields_and_no_colour_in_the_biological_table (test_fc10.TestDataLayer.test_minimum_fields_and_no_colour_in_the_biological_table) ... ok
+test_rejected_candidate_is_never_plotted (test_fc10.TestDataLayer.test_rejected_candidate_is_never_plotted) ... ok
+test_reversed_pair_found_from_neighbours (test_fc10.TestDataLayer.test_reversed_pair_found_from_neighbours) ... ok
+test_run_of_record_before_test_runs_and_level_not_assessable (test_fc10.TestDataLayer.test_run_of_record_before_test_runs_and_level_not_assessable) ... ok
+test_status_of_every_copy_is_the_planted_one (test_fc10.TestDataLayer.test_status_of_every_copy_is_the_planted_one) ... ok
+provenance SYN | run RUN_OF_RECORD_synthetic: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+provenance SYN | run B4fix_SYN_S02: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+test_NEG_duplicate_group_colour_fails (test_fc10.TestRenderAndAudit.test_NEG_duplicate_group_colour_fails) ... ok
+test_NEG_glyph_without_assignment_fails (test_fc10.TestRenderAndAudit.test_NEG_glyph_without_assignment_fails) ... ok
+test_NEG_group_count_differs_from_assignment_file (test_fc10.TestRenderAndAudit.test_NEG_group_count_differs_from_assignment_file) ... provenance SYN | run RUN_OF_RECORD_synthetic: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+provenance SYN | run B4fix_SYN_S02: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+ok
+test_NEG_planted_count_mismatch_fails (test_fc10.TestRenderAndAudit.test_NEG_planted_count_mismatch_fails) ... provenance SYN | run RUN_OF_RECORD_synthetic: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+provenance SYN | run B4fix_SYN_S02: B4_group_provenance_SYN.tsv ABSENT (run made before the 2026-12-01 B4 code); group_root_node_id and node_cut_support keep the earlier text
+ok
+test_boxes_keep_coordinates_and_physical_colours (test_fc10.TestRenderAndAudit.test_boxes_keep_coordinates_and_physical_colours) ... ok
+test_caption_names_only_what_is_drawn (test_fc10.TestRenderAndAudit.test_caption_names_only_what_is_drawn) ... ok
+test_gallery_audit_passes (test_fc10.TestRenderAndAudit.test_gallery_audit_passes) ... ok
+test_main_facet_leaves_ambiguous_links_out (test_fc10.TestRenderAndAudit.test_main_facet_leaves_ambiguous_links_out) ... ok
+test_NEG_no_provenance_identical_to_code_before (test_provenance.TestProvenance.test_NEG_no_provenance_identical_to_code_before) ... ok
+test_NEG_unknown_group_is_reported_not_used (test_provenance.TestProvenance.test_NEG_unknown_group_is_reported_not_used) ... ok
+test_POS_fields_filled_from_provenance (test_provenance.TestProvenance.test_POS_fields_filled_from_provenance) ... ok
+test_finder_prefers_newest_run_with_provenance (test_provenance.TestProvenance.test_finder_prefers_newest_run_with_provenance) ... ok
+
+[test_provenance] 9.6 s
+test_C5_C6_C7_page_passes_its_audit (test_round_1201.TestManuscriptMode.test_C5_C6_C7_page_passes_its_audit) ... ok
+test_NEG_copy_missing_from_the_page_fails (test_round_1201.TestManuscriptMode.test_NEG_copy_missing_from_the_page_fails) ... ok
+test_NEG_residual_group_drawn_as_plain_group_fails (test_round_1201.TestManuscriptMode.test_NEG_residual_group_drawn_as_plain_group_fails) ... ok
+test_diagnostic_mode_draws_residual_mark_and_codes (test_round_1201.TestManuscriptMode.test_diagnostic_mode_draws_residual_mark_and_codes) ... ok
+test_fallbacks_are_named_in_the_audit (test_round_1201.TestManuscriptMode.test_fallbacks_are_named_in_the_audit) ... ok
+test_fragments_layout_counts_and_lists_what_is_outside (test_round_1201.TestManuscriptMode.test_fragments_layout_counts_and_lists_what_is_outside) ... ok
+test_inset_holds_the_dense_copies_once (test_round_1201.TestManuscriptMode.test_inset_holds_the_dense_copies_once) ... ok
+test_C8_size_table (test_round_1201.TestSizesGapsRuns.test_C8_size_table) ... ok
+test_assembly_gaps_from_fasta (test_round_1201.TestSizesGapsRuns.test_assembly_gaps_from_fasta) ... ok
+test_cds_table_from_gff (test_round_1201.TestSizesGapsRuns.test_cds_table_from_gff) ... ok
+test_orientation_runs (test_round_1201.TestSizesGapsRuns.test_orientation_runs) ... ok
+test_values_of_the_receipt_and_the_copy_states_table (test_round_1201.TestUpstreamSchemaOfRecord.test_values_of_the_receipt_and_the_copy_states_table) ... ok
+test_C1_residual_fallback_list_and_not_recorded (test_round_1201.TestVocabulary.test_C1_residual_fallback_list_and_not_recorded) ... ok
+test_C1_residual_from_column (test_round_1201.TestVocabulary.test_C1_residual_from_column) ... ok
+test_C2_label_source (test_round_1201.TestVocabulary.test_C2_label_source) ... ok
+test_C3_reason_code_column_and_fallback (test_round_1201.TestVocabulary.test_C3_reason_code_column_and_fallback) ... ok
+test_C3_two_states_and_unknown_state (test_round_1201.TestVocabulary.test_C3_two_states_and_unknown_state) ... ok
+test_C4_discovery_routes_separate_from_assignment (test_round_1201.TestVocabulary.test_C4_discovery_routes_separate_from_assignment) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 197.339s
+
+OK
+exit 0 wall 224 s

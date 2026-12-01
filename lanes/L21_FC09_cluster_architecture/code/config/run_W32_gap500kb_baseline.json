@@ -1,0 +1,89 @@
+{
+ "cluster_table": {
+  "path": "F:/data/manuscript_ready/_worklines_2026-11-26/W32_GENESPACE_all_clusters/RESULTS/W32_clusters_all_2026-11-27.tsv",
+  "version_label": "W32 all clusters 2026-11-27 (GENESPACE run on LiftOn models; 718 clusters; computed on assembly v1.0)",
+  "rule_label": "cluster rule: gap 500 kb, >= 3 members, baseline, superseded by spec 13",
+  "layout": "wide",
+  "coordinate_base": 1,
+  "member_separator": ";",
+  "column_map": {
+   "cluster_id": "cluster_id",
+   "family_id": "gfc_id",
+   "family_name": "family",
+   "hap": "hap",
+   "chrom": "chrom",
+   "start": "start",
+   "end": "end",
+   "members": "gids"
+  },
+  "min_members": 3
+ },
+ "genes": {
+  "Gar": {
+   "gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/biotype_subsets/fClaHyb_Gar.lifton.protein_coding.sorted.gff3.gz"
+   ],
+   "pseudogene_gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/biotype_subsets/fClaHyb_Gar.lifton.pseudogene.sorted.gff3.gz"
+   ],
+   "protein_fasta": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/sequences/fClaHyb_Gar.lifton.protein.faa"
+  },
+  "Mac": {
+   "gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/biotype_subsets/fClaHyb_Mac.lifton.protein_coding.sorted.gff3.gz"
+   ],
+   "pseudogene_gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/biotype_subsets/fClaHyb_Mac.lifton.pseudogene.sorted.gff3.gz"
+   ],
+   "protein_fasta": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/sequences/fClaHyb_Mac.lifton.protein.faa"
+  }
+ },
+ "gaps_bed": {
+  "Gar": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genome/fClaHyb_Gar_LG.gaps.fromFASTA.bed",
+  "Mac": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genome/fClaHyb_Mac_LG.gaps.fromFASTA.bed"
+ },
+ "excluded_bed": "D:/fClaHyb_v1.0.2_2026-11-29/MASK_INTERVALS_v1.0.2.bed",
+ "correspondence_table": {
+  "path": "F:/data/manuscript_ready/_worklines_2026-11-26/W32_GENESPACE_all_clusters/RESULTS/W32_cluster_pairs_all_2026-11-27.tsv",
+  "label": "W32 cluster pairs 2026-11-27: gene-order collinearity and DNA anchors (whole-genome alignment, flank k-mers); class and consensus position from that table",
+  "column_map": {
+   "pair_id": "pair_id",
+   "cluster_a": "Gar_cluster",
+   "cluster_b": "Mac_cluster",
+   "class": "class",
+   "support": "consensus_position"
+  }
+ },
+ "external": {
+  "cluster_columns": {
+   "src_best_class": "correspondence_class_best_partner",
+   "src_best_partner": "best_partner",
+   "src_n_hogN8_groups": "tree_groups_in_cluster",
+   "src_n_orthogroups": "orthogroups_in_cluster",
+   "src_proposed_shape_provisional": "benchmark_hand_set_shape_label_W32",
+   "src_is_largest": "is_largest_cluster_of_family",
+   "src_member_set": "member_set"
+  },
+  "sd_intervals": {
+   "path": "F:/data/_WL_GFC_SD_closure_2026-11-29/L04_SD_pair_groups/RESULTS/D09_SD_copies_2026-11-29.tsv",
+   "chrom_col": "chrom",
+   "start_col": "start",
+   "end_col": "end",
+   "id_col": "copy_id",
+   "label": "SD copies of the pair groups, table of record 1,583 Gar / 907 Mac pairs (2026-11-29); provisional until the final SD freeze"
+  },
+  "family_counts": {
+   "path": "F:/data/_WL_GFC_SD_closure_2026-11-29/L01_W34_idmap_fix/RESULTS/final_ruleB/W34_TMUDR_per_label_ruleB_2026-11-29.tsv",
+   "filters": {
+    "variant": "V0",
+    "level": "L0_label"
+   },
+   "family_col": "gfc_id",
+   "hap_col": "hap",
+   "value_col": "T",
+   "label": "genome-wide copies per family label and haplotype (copy decomposition table, rule B, 2026-11-29)"
+  }
+ },
+ "cache_dir": "D:/_WL_GFC_SD_closure_2026-11-29_data/L21_FC09_cache/W32_gap500kb",
+ "similarity_cache_dir": "D:/_WL_GFC_SD_closure_2026-11-29_data/L21_FC09_cache/similarity_store"
+}

@@ -1,0 +1,4 @@
+tree	root_rule	n_tied_roots	root_note
+T_fix	fewest duplications	3	three tied edges, first kept by the source
+T_fix	outgroup Fix_out	1	Out_1 + Out_2 not one side of a branch
+T_other	midpoint	1	

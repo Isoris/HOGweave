@@ -1,0 +1,17 @@
+# REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.
+# How much one changed choice moves the root-stable pairs (1 - Jaccard against the base setting), largest first.
+family	factor	alternative	node_equivalence	shared_copies	jaccard_of_pairs_always_together	change
+CTL	tree	tree__build1_sh80	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.2532	0.7468
+CTL	rule	rule__lca	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.3867	0.6133
+CTL	tree	tree__b2_GFC005	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	70	0.4015	0.5985
+CTL	support	support__none	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.4133	0.5867
+CTL	support	support__sh80_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.48	0.52
+CTL	tree	tree__b2_GFC003_consensus__ufb95	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.6601	0.3399
+CTL	support	support__ufb95_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.84	0.16
+CTL	root	root__loss_aware_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.8427	0.1573
+CTL	panel	panel__13taxa_MAIN13_Clariidae	equivalent on the shared taxa: Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	0.9868	0.0132
+CTL	speciestree	speciestree__ASTRAL_full17	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	1.0	0.0
+CTL	panel	panel__17taxa_SENS17_Clariidae	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	1.0	0.0
+CTL	level	level__N0_deepest	NOT equivalent (Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus vs Ameiurus_melas, Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus, Hemibagrus_wyckioides, Ictalurus_furcatus, Ictalurus_punctatus, Neoarius_graeffei, Pangasianodon_hypophthalmus, Plotosus_lineatus, Silurus_aristotelis, Silurus_meridionalis, Tachysurus_fulvidraco, Tachysurus_vachellii, Trichomycterus_rosablanca): comparison refused, counts left empty	86		
+CTL	level	level__N13_Gar_side	NOT equivalent (Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus vs Channallabes_apus, Clarias_dussumieri, Clarias_gariepinus): comparison refused, counts left empty	50		
+CTL	repertoire	repertoire__largest_cluster_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	86	1.0	0.0

@@ -1,0 +1,8 @@
+hog	parent_hog	kind	level	tree_id
+M.a	M.ab	tree_clade	L2	T_fix
+M.b	M.ab	tree_clade	L2	T_fix
+M.ab		tree_clade	L1	T_fix
+M.c	M.x	tree_clade	L2	T_fix
+M.x		tree_clade	L1	T_fix
+M.res		residual_clade	L2	T_fix
+M.d		tree_clade	L2	T_fix

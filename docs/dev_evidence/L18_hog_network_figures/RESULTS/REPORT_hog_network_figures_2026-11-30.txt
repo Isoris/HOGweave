@@ -1,0 +1,140 @@
+REPORT_hog_network_figures_2026-11-30.txt   (lane L18, sub-lane of WL12; drawing only)
+
+WHAT WAS ASKED
+Draw the L08 orthogroup / HOG evidence network of TRIM and C-type lectin (CTL), which existed only as tables: (1) orthogroup
+network, (2) sequence network, (3) layer comparison, (4) method schematic, plus a gallery per family. All numbers are L08
+method-validation counts on an UNFROZEN catalogue (L08 status "PROVISIONAL ... not production"), not family counts.
+
+INPUTS: see ..\INPUTS.md. Network tables = the L14 step-0 rerun of b5 (29 Nov 18:42-18:49, with the GENESPACE pangene pairs).
+L14 tree-based HOG assignment tables: NONE on disk on 30 Nov (searched L14 RESULTS and L08 RESULTS\rebuilt_trees_TRIM_CTL_2026-11-29\,
+whose L14_diag_* and rebuilt_L14_partial_local folders are empty). Figure 3 and step 5 of figure 4 therefore show the tree layer as PENDING.
+
+FILES (RESULTS\; every figure = PNG 450 dpi + PDF with selectable text + source-data TSV)
+  GALLERY_hog_network_TRIM_2026-11-30.pdf (12 pages), GALLERY_hog_network_CTL_2026-11-30.pdf (14 pages)
+  <F>_fig1_og_network_p1 (circular network), _p2_matrix (all orthogroup pairs + table of recovered members)
+  <F>_fig2_seq_network_p01_matrix_family, p02-p05 matrix per large subset, p06+ node-link pages
+  <F>_fig3_layer_comparison, <F>_fig4_method_schematic
+  source data: <F>_fig1_og_network_nodes / _edges, <F>_fig2_seq_network_sequences / _pages, <F>_fig3_..., <F>_fig4_... _source_data_2026-11-30.tsv
+  CHECKS_<F>_2026-11-30.tsv (every count on a figure against its table; text checks per page); _summary_<F>_2026-11-30.json; _run_log_2026-11-30.txt
+Code: ..\code\l18_common.py, l18_fig1.py, l18_fig2.py, l18_fig34.py, l18_main.py (python l18_main.py, no arguments = both families;
+TRIM 8.5 min, CTL 16 min wall time on the shared machine).
+
+LAYOUT CHOICES (stated on the figures and here)
+- Figure 1 p1: own circular layout (numpy): orthogroups on one circle in the order of the L08 coherent subsets, then size; subsets = arcs.
+  A first try with networkx 3.6.1 spring_layout + label overlap removal gave an unreadable hairball with colliding labels: replaced.
+  Each related pair = a line with one coloured strand per evidence layer (similarity, +coverage, domain, position, evolution);
+  pairs with only similarity / domain are pale; domain-level-only pairs are NOT drawn on p1 (too many) but every pair is on p2 (matrix).
+- Figure 2: page 1 = all sequence pairs of the family as a matrix (sequences ordered by subset, revised group, species; bins of 6 x 6
+  (TRIM) / 7 x 7 (CTL) sequences, colour = every layer present in the bin; upper half = similarity / domain-only, lower half = position /
+  evolution). Priority-1 subsets with > 150 network sequences get their own matrix page (TRIM S01 1,396 seq (bins 2 x 2), S02 305, S03 239,
+  S04 320; CTL S01 521, S02 171, S04 197, S05 186: 1 cell per pair). The other priority-1 subsets are node-link pages (networkx
+  spring_layout, seed 20261130, edges inside the subset only; 2-4 subsets per page, <= 240 nodes per page): TRIM 3 pages (S05-S14, S53),
+  CTL 5 pages (S03, S06-S18). Node / edge counts per subset are printed in each box and in <F>_fig2_seq_network_pages_source_data.
+  Priority-2 subsets (TRIM 44, CTL 60) and the network-only groups appear on the family matrix page only (no own page).
+- Every layout step took seconds; nothing was sampled.
+
+COUNTS READ FROM THE TABLES (TRIM / CTL)
+- Network: 3,872 / 4,465 sequences (3,457 / 3,188 with a protein); 94 / 112 orthogroups with 3,449 / 3,169 member sequences;
+  423 / 1,296 network sequences in no orthogroup (423 / 1,293 in no revised group: the 3 CTL members recovered without an orthogroup
+  gain one in the revised layer).
+- Orthogroup pairs: 3,452 / 4,696 in the pair table = related_distinct 1,566 / 752, domain_level_only 1,884 / 3,923,
+  merge 1 / 10, candidate_merge 1 / 11. Drawn on fig 1 p1: 1,568 / 773 related pairs (159 / 217 with coverage, position or evolution;
+  1,409 / 556 pale). Matrix p2 categories: domain only 1,884 / 3,923; sequence evidence only 1,470 / 650; + position 47 / 78;
+  + evolution 25 / 18; + position and evolution 26 / 27.
+- Split table: 4 / 8 orthogroups, all "architecture_variation" (no split proposed): drawn as a dashed outer ring, never as a split.
+- Missing members: proposed_member 10 / 11 (CTL: 3 of them without any orthogroup); candidate 1,154 / 1,255; rejected 485 / 1,358.
+  TRIM gains: OG14 2, OG27 2, OG3, OG10, OG76, OG150, OG18639, OG19446 1 each. CTL: OG13 gains 7 of 11.
+- Sequence pairs per layer (table rows -> unique pairs of network nodes drawn): similarity 30,646 -> 30,646 / 26,834 -> 26,834;
+  domain-level-only 62,574 / 110,538 (same); position 7,465 -> 7,425 / 196,630 -> 196,574; evolution 2,240 -> 1,531 / 729 -> 361
+  (one pair can carry several kinds: GENESPACE + N2 HOG + old tree; same locus + pangene).
+- Selection: subsets with a tree input 59 / 78 (priority 1: 15 / 18; priority 2: 44 / 60) + 13 / 13 network-only groups.
+  Every network sequence is in exactly one of: T1 tree input 1,720 / 1,804 (Gar + Mac 384 / 363), left out by R1 / R2 1,261 / 820,
+  network only 891 / 1,841. Network-only reasons (first reason of each row, TRIM / CTL): no protein 415 / 1,277, fragment 274 / 146,
+  uncertain candidate group 101 / 264, length outlier 73 / 118, group with < 4 tree inputs 20 / 16, in no revised group 8 / 16,
+  excluded LG15 interval 0 / 4.
+- Trees (L14 STAGE2_TREES_2026-11-29.tsv): TRIM 15 of 20 jobs finished (not finished: S01 17 taxa T1 and T2, S03 17 taxa, S04 13 and 17
+  taxa); CTL 36 of 37 (not finished: S05 17 taxa T1).
+- Layer comparison (fig 3), shared-copy universe = Gar + Mac copies with an original orthogroup, a revised group and a 7-species N2 HOG:
+  325 / 483 copies; groups 78 -> 78 -> 136 (TRIM), 109 -> 101 -> 199 (CTL). Original -> revised: keep 317, join 1, split off 1, move 6
+  (TRIM); keep 463, join 19, move 1 (CTL). Revised -> N2 HOG: keep 191, join 12, split off 114, move 8 (TRIM); keep 253, split off 228,
+  move 2 (CTL). Whole network (all species with an orthogroup), original -> revised: 12 copies change (TRIM; = 10 moved members + 2 merged
+  copies outside the majority orthogroup), 115 (CTL; table arithmetic gives 117 = 8 moved + 109 merged outside the majority: 2 moved
+  members (Cgari_000666 OG13 -> OG20684, Cmacr_000463 OG13 -> OG20730) land in groups that are merged back into OG13, so they keep
+  their group; receipt E8 limit 6). The N2 HOGs cut both families much finer than the orthogroups and the revised layer.
+  Definition (majority rule, fixed by me for the figure, not an L08 method): for each new group, its "origin" = the old group holding most
+  of its copies; for each old group, its "destination" = the new group holding most of its copies (ties: smallest label). A copy joins
+  when its old group is not the origin of its new group, splits off when its new group is not the destination of its old group, moves
+  when both, else keeps its group.
+
+CHECKS
+- CHECKS_<F>_2026-11-30.tsv: every node / edge / pair count on a figure is compared with its table or the manifest. All equal after the
+  final run except the CTL fig 3 line 115 vs 117 explained above (TRIM 0 failures, CTL 1 explained).
+  Mapping note: TRIM_S14 holds no orthogroup of its own in original_orthogroups order (its OG0019446 is also listed in S02);
+  orthogroups are mapped to subsets through revised_groups first, so all 59 / 78 tree-input subsets get a square.
+- Text: every text >= 11 pt (titles 12-13 pt), no two text boxes overlap (oriented boxes for rotated labels), none outside the canvas:
+  checked automatically on every page; pages inspected by eye (Read tool) for marks overlapping labels.
+
+THINGS IN THE TABLES THAT LOOK INCONSISTENT (reported, not fixed)
+1. Orthogroups with a supported candidate: nodes_orthogroups og_class gives 46 (TRIM) and 46 (CTL) "associated", 48 / 66 "candidate
+   only"; the manifests (inputs.orthogroups_with_a_supported_candidate) and receipt E5 say 44 / 50 (TRIM) and 44 / 68 (CTL).
+2. TRIM OG0000014 <-> OG0019446: reciprocal proposed members (Cgari_003768 OG19446 -> OG14 and Cgari_003788 OG14 -> OG19446, both
+   "domain_composition_only"); the two orthogroups end in different subsets (S02, S14), and OG0019446 is also listed in S02's
+   original_orthogroups. A swap of two copies between two orthogroups is worth a look.
+3. CTL position layer: 196,128 of 196,630 rows are "same_locus" pairs, 144,991 of them from ONE locus C_mac_LG11:16,324,135-21,892,288
+   (5.6 Mb) and 46,971 from C_gar_LG20:17,171,864-23,007,239 (5.8 Mb); 97 % involve candidates without a protein. A 5.6-Mb "same locus"
+   is a very wide window (the Mac LG11 interval is also the one flagged homologous_source_ambiguous in receipt E3 point 9).
+4. Receipt E5 counts predate the L14 step-0 rerun: CTL related_distinct 753 -> 752, domain_level_only 3,922 -> 3,923; TRIM candidates
+   divergent 245 -> 246, fragment 37 -> 38. The figures use the files on disk.
+5. Receipt E5 "in no tree 468 / 548" = not_in_any_tree rows 891 / 1,841 minus the sequences in no orthogroup (423 / 1,293): same data,
+   different definition.
+6. The "split proposal" tables hold only architecture_variation rows (receipt: no split applied); the file name suggests splits.
+7. The merges are marked applied_in_revised_layer = True although they are proposals (by design: applied only in the REV layer).
+8. Stale CTL files in subsets\ (STALE_FILES_not_in_manifest_2026-11-29.txt) are still there; not used.
+
+WHAT THE FIGURES CANNOT SHOW YET
+- Tree-based HOGs at the Gar-Mac ancestor (scheme of record): no run-of-record assignment table yet. The B4 stop on "N12 is not a
+  node of the species tree" (TRIM_S06, CTL_S06, CTL_S09) is fixed (absent level = "not assessable"); the rerun on all finished trees is
+  with the tree lane. Trees still running at the final draw: see fig 4 step 4 / its source data.
+- Domain positions exist only for Gar / Mac: the architecture ring of an orthogroup is read from its Gar / Mac members.
+- Coverage is the k-mer proxy (no aligner); the fig 1 "coverage" strand is that proxy.
+- Priority-2 subsets have no node-link page (family matrix only).
+- Other existing grouping schemes in nodes_sequences (GENESPACE orthogroups 360 / 505 copies, DendroBLAST N8 151 / 165, ML build-1
+  127 / 123, Gar + Mac only) are not drawn in figure 3; they can be added as further columns on their own shared universes.
+
+PLACEMENT (coordinator decision, 30 Nov): method schematic (fig 4) and layer comparison (fig 3) = Extended Data / Methods candidates;
+orthogroup network page (fig 1 p1) = SI overview; matrices (fig 1 p2, fig 2 matrix pages) and node-link pages = SI data file.
+
+REVISION 2 (30 Nov, coordinator follow-up after review of TRIM figs 1, 3, 4 with the author)
+1. No internal identifiers on any figure: subset ids -> "subset 1 (20)", network-only groups -> "not used for trees"; "Revised layer
+   (REV v1)" -> "Revised orthogroup layer"; "7-species N2 HOGs" -> "HOGs of the 7-species run"; "T1 / R1 / R2 / T3" -> "tree input",
+   "left out as a redundant distant-species sequence (rule in Methods)"; "excluded LG15 interval" -> "in a masked duplicate region";
+   fig 4 has no lane / step / error codes and no dates; tree jobs are written "the largest subset (17 species, second model)".
+   Orthogroup and HOG ids stay (they are the objects); "OG3 = OG0000003" is explained once. The ids remain in the source data and here.
+   Checked by a scan of every figure-text line of the code for lane, step, rule and tier codes (none left).
+2. Tree state re-read 30 Nov: the stopping error is fixed in L08 (B4fix_* test folders written 01:06-01:28), but no run-of-record
+   assignment table exists yet (L14 RESUME_STATE names no such run; rebuilt_trees_TRIM_CTL_2026-11-29 holds only B4fix_* check
+   folders). Fig 3 column 4 and fig 4 step 5 say "pending" in plain words, with "copies whose group depends on the root will be shown
+   as unresolved, never forced into a group". Fig 4 step 4 now reads STAGE2 at draw time: TRIM 18 of 20 trees finished (still running:
+   the largest subset 17 species second model; subset 4 13 species), CTL 37 of 37 finished (step 4 drawn as done for CTL).
+   Final run: TRIM 12 pages, 0 check failures; CTL 14 pages, 1 explained difference (fig 3, 115 vs 117, see COUNTS); 0 text overlaps,
+   0 texts < 11 pt, 0 outside the canvas on all 26 pages.
+3. Fig 1: the long leader line and the note box are gone; the dashed chords stay on the network and the key names them
+   (key header "Strands = evidence; dashed = merge:", then "proposed: OG480 + OG21789" and "candidate: OG72 + OG20797" for TRIM;
+   "proposed merges (10 pairs)" and "candidate merges (11 pairs)" for CTL).
+   Overlap check rerun: 0 overlaps on every page.
+4. Case-study clusters (integration rule): orthogroups marked with a diamond when they hold >= 3 supported catalogue copies whose
+   locus cluster overlaps the case-study window of the manuscript Results (windows from lane L22
+   CANDIDATE_COMPARISON_main_facet_2026-11-30.tsv; main-figure panel A labels "ubiquitin-protein ligase trim16-like" and
+   "c-type lectin domain"). TRIM16-like cluster (Gar LG02 3.28-5.81 Mb / Mac LG08 40.41-42.22 Mb): OG10 48, OG76 9, OG72 7, OG19878 4
+   supported copies (OG20674, OG20682, OG20796 2 each, OG20797 1: not marked). C-type lectin cluster (Gar LG20 16.89-23.35 Mb / Mac LG11
+   15.65-22.34 Mb): OG13 73, OG129 7, OG19745 5, OG1197 4, OG20838 4, OG20809 3 (others <= 2). Column case_study_supported_copies in
+   <F>_fig1_og_network_nodes_source_data. Limit: the locus field is the copy's locus-cluster interval, not the copy's own coordinates;
+   the threshold 3 is mine (to avoid marking single stray copies). Note: the CTL case-study window on Mac LG11 is the same interval as
+   the 5.6-Mb "same locus" clique flagged above (inconsistency 3).
+
+CHOICES FOR THE AUTHOR
+a. (placement decided by the coordinator, see above.)
+b. Figure 3 universe: Gar + Mac copies with an N2 HOG (325 / 483). Option: drop the N2 column and compare original -> revised -> tree-based
+   on all tree-input copies once B4 delivers (larger universe), with N2 as a separate panel.
+c. Should the domain-level-only pairs (1,884 / 3,923 orthogroup pairs) be drawn on the network page at all (currently matrix only)?
+d. Priority-2 subsets: own node-link pages or not (44 / 60 subsets, at most one copy per haplotype).

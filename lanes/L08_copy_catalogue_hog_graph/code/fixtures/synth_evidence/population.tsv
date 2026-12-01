@@ -1,0 +1,6 @@
+hap	gene	snp_per_kb	unique
+Gar	gA1	2.5	True
+Gar	gA4	0	True
+Gar	gA5	NA	True
+Gar	gA2	4.0	False
+Gar	gB1	1.0	False

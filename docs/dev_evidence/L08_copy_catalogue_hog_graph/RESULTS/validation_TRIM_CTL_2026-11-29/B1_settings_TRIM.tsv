@@ -1,0 +1,18 @@
+# REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.
+# One row per setting; every setting is an ENSEMBLE of roots (all tied fewest-duplication roots + midpoint + outgroup); no root is chosen.
+setting	tree	level	rule	min_support	leaves	gar_leaves	mac_leaves	roots_run	tied_min_dup_roots	roots_not_applicable	copies	groups_min	groups_max	distinct_partitions	root_stable_groups	copies_in_root_stable_groups	copies_unresolved_by_root	pairs_together_under_every_root	seconds
+base__b2_ASTRALc17_N12_overlap_sh80ufb95	b2_GFC007	N12	species_overlap	[80, 95]	455	43	29	31	29		72	12	12	1	12	72	0	1491	12.82
+support__none	b2_GFC007	N12	species_overlap	null	455	43	29	31	29		72	29	29	1	29	72	0	121	11.89
+support__sh80_only	b2_GFC007	N12	species_overlap	80	455	43	29	31	29		72	27	27	1	27	72	0	165	12.05
+rule__lca	b2_GFC007	N12	lca	[80, 95]	455	43	29	577	575		72	13	16	28	11	17	55	66	30.61
+speciestree__ASTRAL_full17	b2_GFC007	N12	species_overlap	[80, 95]	455	43	29	31	29		72	12	12	1	12	72	0	1491	16.57
+panel__13taxa_MAIN13_Clariidae	b2_GFC007	Clariidae	species_overlap	[80, 95]	335	43	29	26	25	"{""outgroup"": [""Neoarius_graeffei""]}: the outgroup leaves are not one side of a branch: this root cannot be applied"	72	12	12	1	12	72	0	1491	7.7
+panel__17taxa_SENS17_Clariidae	b2_GFC007	Clariidae	species_overlap	[80, 95]	455	43	29	31	29		72	12	12	1	12	72	0	1491	13.42
+root__loss_aware_only	b2_GFC007	N12	species_overlap	[80, 95]	455	43	29	25	0		72	12	12	1	12	72	0	1491	61.63
+level__N0_deepest	b2_GFC007	N0	species_overlap	[80, 95]	455	43	29	31	29		72	1	5	5	0	0	72	2023	13.28
+level__N13_Gar_side	b2_GFC007	N13	species_overlap	[80, 95]	455	43	29	31	29		43	17	17	1	17	43	0	280	12.38
+tree__build1_sh80	b1_GFC007	N12	species_overlap	80	455	43	29	140	139	"{""outgroup"": [""Trichomycterus_rosablanca""]}: the outgroup leaves are not one side of a branch: this root cannot be applied"	72	25	25	1	25	72	0	142	19.91
+repertoire__largest_cluster_only	b2_GFC007	N12	species_overlap	[80, 95]	448	39	26	31	29		65	7	7	1	7	65	0	1489	16.64
+support__ufb95_only	b2_GFC007	N12	species_overlap	[null, 95]	455	43	29	31	29		72	12	12	1	12	72	0	1491	38.2
+tree__b1_GFC008	b1_GFC008	N12	species_overlap	80	447	41	27	438	437	"{""outgroup"": [""Trichomycterus_rosablanca""]}: the outgroup leaves are not one side of a branch: this root cannot be applied"	68	24	29	23	13	27	41	78	39.05
+tree__b2_GFC009	b2_GFC009	N12	species_overlap	[80, 95]	451	42	28	27	25		70	15	15	1	15	70	0	503	16.64

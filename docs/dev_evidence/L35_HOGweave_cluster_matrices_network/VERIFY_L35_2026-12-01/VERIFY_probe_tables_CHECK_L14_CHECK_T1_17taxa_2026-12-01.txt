@@ -1,0 +1,103 @@
+
+################ TRIM  (CHECK_L14_CHECK_T1_17taxa_2026-12-01)
+A2 catalogue rows 861 | inclusive members 572 distinct 572 | outside file 289 | sum 861 | overlap members/outside 0
+A2 excluded 22 rejected (not excluded) 267 eligible 572
+A2 TMUDR recovered: recomputed {'Gar_M': 231, 'Gar_U': 0, 'Gar_D': 61, 'Gar_R': 10, 'Mac_M': 204, 'Mac_U': 0, 'Mac_D': 53, 'Mac_R': 13} | table equal: True
+A2 TMUDR annotated: recomputed {'Gar_M': 187, 'Gar_U': 0, 'Gar_D': 59, 'Gar_R': 2, 'Mac_M': 164, 'Mac_U': 0, 'Mac_D': 52, 'Mac_R': 10} | table equal: True
+A2 multi-group copies (HOG or OG with >1 id) in inclusive view: 0
+A1 M Gar: all 231 | W32 only 223 | window only 218 | both (W32 AND window) 210 | W32 without window 13 | window without W32 8
+   loci whose copies are M only through the window (Gar): {'C_gar_LG02:9594983-9642042': 4, 'C_gar_LG07:28250243-29015652': 4}
+A1 M Mac: all 204 | W32 only 197 | window only 191 | both (W32 AND window) 184 | W32 without window 13 | window without W32 7
+   loci whose copies are M only through the window (Mac): {'C_mac_LG05:27630823-28413462': 4, 'C_mac_LG08:37408440-37436687': 3}
+A3 R copies in cluster loci without component: {'Gar': 10, 'Mac': 13} | of which the locus has a positional relation to a below-minimum/single locus (V2a would read M): {'Gar': 10, 'Mac': 10}
+     Gar|C_gar_LG05:651073-1204895 10 copies -> [('C_mac_LG03:39700631-39703026', 1, 'oto_neighbour_window')]
+     Mac|C_mac_LG06:28303964-28823724 3 copies -> [('C_gar_LG03:13943368-13949050', 1, 'oto_neighbour_window'), ('C_gar_LG03:14615902-14619720', 1, 'oto_neighbour_window')]
+     Mac|C_mac_LG11:10301900-10328175 4 copies -> [('C_gar_LG20:11325699-11332920', 2, 'genespace_collinearity;whole_genome_alignment;flank_kmer_anchor'), ('C_gar_LG20:11325699-11332920', 2, 'oto_neighbour_window')]
+     Mac|C_mac_LG18:17818155-17851103 3 copies -> [('C_gar_LG26:7754011-7771615', 2, 'oto_neighbour_window')]
+A3c non-residual any unassigned copy at counterpart locus (incl. unassigned_OG) 32
+A3c non-residual in a matched component 32
+A3c non-residual labelled observed_only BUT counterpart holds unassigned or same-OG residual copies 24
+A3c non-residual labelled unknown (code rule: same-OG unassigned copy anywhere in other hap) 11
+A3c non-residual same-OG copy of a RESIDUAL group at counterpart 23
+A3c non-residual same-OG unassigned copy at counterpart locus 8
+A3c non-residual species-only groups 37
+A3c residual any unassigned copy at counterpart locus (incl. unassigned_OG) 2
+A3c residual in a matched component 2
+A3c residual labelled observed_only BUT counterpart holds unassigned or same-OG residual copies 1
+A3c residual labelled unknown (code rule: same-OG unassigned copy anywhere in other hap) 2
+A3c residual same-OG copy of a RESIDUAL group at counterpart 2
+A3c residual same-OG unassigned copy at counterpart locus 1
+A3c residual species-only groups 5
+A4 HOG: group x hap rows 109 (non-residual); >=2 copies in that hap: 12; >=2 copies in cluster loci: 11; >1 cluster locus: 0; residual rows >1 locus: 2
+A4 OG: group x hap rows 165 (non-residual); >=2 copies in that hap: 44; >=2 copies in cluster loci: 36; >1 cluster locus: 13; residual rows >1 locus: 0
+A4 recomputed: HOG groups x hap in >1 cluster locus: 2 | groups spanning >1 subset tree: 0 | distinct subset trees holding groups: 14
+A4 NEG- (HOG labels shuffled within hap, group sizes kept, 200 draws): groups x hap in >1 cluster locus median 10 (min 7, max 12); observed 0
+A4 OG x hap in >1 cluster locus: 13 of 88
+A7 recomputed HOG recovered whole-view tally (n_groups, Gar copies, Mac copies): {('eq', False): (33, 33, 33), ('gar', False): (3, 7, 4), ('mac', False): (0, 0, 0), ('Gonly', False): (28, 38, 0), ('Monly', False): (9, 0, 11), ('Gonly_unk', False): (9, 16, 0), ('Monly_unk', False): (2, 0, 2), ('shared_res', True): (15, 77, 58), ('Gonly_res', True): (4, 4, 0), ('Monly_res', True): (1, 0, 1)}
+A7 note: string compare n_Gar == n_Mac used for 'eq' (both ints written as text)
+   FIG3D groups (hog / single | shared: equal copy number | 33 33 33
+   FIG3D groups (hog / single | shared: more Gar copies | 3 7 4
+   FIG3D groups (hog / single | shared: more Mac copies | 0 0 0
+   FIG3D groups (hog / single | species-only: observed only in Gar, no unresolved candidate in Mac | 19 22 0
+   FIG3D groups (hog / single | species-only: observed only in Gar, unresolved candidates in Mac | 9 16 0
+   FIG3D groups (hog / single | species-only: observed only in Mac, no unresolved candidate in Gar | 7 0 9
+   FIG3D groups (hog / single | species-only: observed only in Mac, unresolved candidates in Gar | 2 0 2
+   FIG3D residual groups (may | shared: equal copy number | 6 8 8
+   FIG3D residual groups (may | shared: more Gar copies | 7 56 34
+   FIG3D residual groups (may | shared: more Mac copies | 2 13 16
+   FIG3D residual groups (may | species-only: observed only in Gar, no unresolved candidate in Mac | 2 2 0
+   FIG3D residual groups (may | species-only: observed only in Gar, unresolved candidates in Mac | 2 2 0
+   FIG3D residual groups (may | species-only: observed only in Mac, no unresolved candidate in Gar | 1 0 1
+   FIG3D residual groups (may | species-only: observed only in Mac, unresolved candidates in Gar | 0 0 0
+   FIG3D copies without a gro | unresolved: OG_only_HOG_unresolved |  12 13
+   FIG3D copies without a gro | unresolved: pending |  40 44
+   FIG3D copies without a gro | unresolved: tree_ineligible |  26 28
+   FIG3D copies without a gro | unresolved: unassigned_OG |  65 78
+
+################ CTL  (CHECK_L14_CHECK_T1_17taxa_2026-12-01)
+A2 catalogue rows 1850 | inclusive members 715 distinct 715 | outside file 1135 | sum 1850 | overlap members/outside 0
+A2 excluded 104 rejected (not excluded) 1031 eligible 715
+A2 TMUDR recovered: recomputed {'Gar_M': 206, 'Gar_U': 0, 'Gar_D': 118, 'Gar_R': 40, 'Mac_M': 215, 'Mac_U': 0, 'Mac_D': 98, 'Mac_R': 38} | table equal: True
+A2 TMUDR annotated: recomputed {'Gar_M': 146, 'Gar_U': 0, 'Gar_D': 110, 'Gar_R': 32, 'Mac_M': 136, 'Mac_U': 0, 'Mac_D': 90, 'Mac_R': 27} | table equal: True
+A2 multi-group copies (HOG or OG with >1 id) in inclusive view: 0
+A1 M Gar: all 206 | W32 only 131 | window only 206 | both (W32 AND window) 131 | W32 without window 0 | window without W32 75
+   loci whose copies are M only through the window (Gar): {'C_gar_LG01:12907382-13387915': 15, 'C_gar_LG01:38012204-38132372': 3, 'C_gar_LG01:47639669-47793152': 3, 'C_gar_LG02:41200971-41291220': 5, 'C_gar_LG05:37447395-38186685': 10, 'C_gar_LG07:4226041-4948233': 6, 'C_gar_LG08:900160-1018250': 3, 'C_gar_LG14:3997470-4646333': 5, 'C_gar_LG15:31429391-31522377': 4, 'C_gar_LG18:1605599-2055338': 9, 'C_gar_LG20:6675094-6754532': 3, 'C_gar_LG25:24181878-25264964': 9}
+A1 M Mac: all 215 | W32 only 145 | window only 215 | both (W32 AND window) 145 | W32 without window 0 | window without W32 70
+   loci whose copies are M only through the window (Mac): {'C_mac_LG02:3333446-3444905': 5, 'C_mac_LG02:11788521-12074541': 4, 'C_mac_LG02:34180384-34319691': 6, 'C_mac_LG03:3301240-3932421': 11, 'C_mac_LG04:568651-688372': 5, 'C_mac_LG05:4803245-5033637': 6, 'C_mac_LG08:7406787-7477394': 6, 'C_mac_LG11:5796822-6347805': 5, 'C_mac_LG13:322199-959511': 8, 'C_mac_LG16:1224380-1496430': 5, 'C_mac_LG20:3588746-3693659': 4, 'C_mac_LG27:26039719-26981766': 5}
+A3 R copies in cluster loci without component: {'Gar': 40, 'Mac': 38} | of which the locus has a positional relation to a below-minimum/single locus (V2a would read M): {'Gar': 9, 'Mac': 8}
+     Gar|C_gar_LG08:15442497-15498358 6 copies -> [('C_mac_LG04:14836651-14884092', 2, 'oto_neighbour_window')]
+     Gar|C_gar_LG23:24578897-24812881 3 copies -> [('C_mac_LG01:26417820-26423704', 1, 'oto_neighbour_window')]
+     Mac|C_mac_LG06:5051256-5284389 4 copies -> [('C_gar_LG28:6361500-6366939', 1, 'oto_neighbour_window')]
+     Mac|C_mac_LG11:6952583-7038210 4 copies -> [('C_gar_LG20:8021162-8021569', 1, 'oto_neighbour_window')]
+A3c non-residual any unassigned copy at counterpart locus (incl. unassigned_OG) 20
+A3c non-residual in a matched component 20
+A3c non-residual labelled observed_only BUT counterpart holds unassigned or same-OG residual copies 3
+A3c non-residual labelled unknown (code rule: same-OG unassigned copy anywhere in other hap) 21
+A3c non-residual same-OG copy of a RESIDUAL group at counterpart 16
+A3c non-residual same-OG unassigned copy at counterpart locus 17
+A3c non-residual species-only groups 26
+A4 HOG: group x hap rows 94 (non-residual); >=2 copies in that hap: 12; >=2 copies in cluster loci: 11; >1 cluster locus: 0; residual rows >1 locus: 1
+A4 OG: group x hap rows 201 (non-residual); >=2 copies in that hap: 53; >=2 copies in cluster loci: 47; >1 cluster locus: 7; residual rows >1 locus: 0
+A4 recomputed: HOG groups x hap in >1 cluster locus: 1 | groups spanning >1 subset tree: 0 | distinct subset trees holding groups: 13
+A4 NEG- (HOG labels shuffled within hap, group sizes kept, 200 draws): groups x hap in >1 cluster locus median 8 (min 4, max 11); observed 0
+A4 OG x hap in >1 cluster locus: 7 of 90
+A7 recomputed HOG recovered whole-view tally (n_groups, Gar copies, Mac copies): {('eq', False): (29, 30, 30), ('gar', False): (3, 15, 4), ('mac', False): (2, 2, 4), ('Gonly', False): (21, 24, 0), ('Monly', False): (5, 0, 7), ('Gonly_unk', False): (18, 21, 0), ('Monly_unk', False): (3, 0, 4), ('shared_res', True): (14, 27, 27), ('Gonly_res', True): (0, 0, 0), ('Monly_res', True): (0, 0, 0)}
+A7 note: string compare n_Gar == n_Mac used for 'eq' (both ints written as text)
+   FIG3D groups (hog / single | shared: equal copy number | 29 30 30
+   FIG3D groups (hog / single | shared: more Gar copies | 3 15 4
+   FIG3D groups (hog / single | shared: more Mac copies | 2 2 4
+   FIG3D groups (hog / single | species-only: observed only in Gar, no unresolved candidate in Mac | 3 3 0
+   FIG3D groups (hog / single | species-only: observed only in Gar, unresolved candidates in Mac | 18 21 0
+   FIG3D groups (hog / single | species-only: observed only in Mac, no unresolved candidate in Gar | 2 0 3
+   FIG3D groups (hog / single | species-only: observed only in Mac, unresolved candidates in Gar | 3 0 4
+   FIG3D residual groups (may | shared: equal copy number | 6 7 7
+   FIG3D residual groups (may | shared: more Gar copies | 4 11 6
+   FIG3D residual groups (may | shared: more Mac copies | 4 9 14
+   FIG3D residual groups (may | species-only: observed only in Gar, no unresolved candidate in Mac | 0 0 0
+   FIG3D residual groups (may | species-only: observed only in Gar, unresolved candidates in Mac | 0 0 0
+   FIG3D residual groups (may | species-only: observed only in Mac, no unresolved candidate in Gar | 0 0 0
+   FIG3D residual groups (may | species-only: observed only in Mac, unresolved candidates in Gar | 0 0 0
+   FIG3D copies without a gro | unresolved: OG_only_HOG_unresolved |  45 30
+   FIG3D copies without a gro | unresolved: pending |  58 56
+   FIG3D copies without a gro | unresolved: tree_ineligible |  72 61
+   FIG3D copies without a gro | unresolved: unassigned_OG |  91 132

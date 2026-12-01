@@ -1,0 +1,62 @@
+# REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.
+# 7-species OrthoFinder per-bin resolved gene trees (MAFFT + FastTree) of the family, reconciled here at the node of the four Clarias. Bin orthogroup ids are local to a bin.
+bin	bin_orthogroup	state	leaves	gar_leaves	mac_leaves	node	duplications	groups_at_node	catalogue_copies	tree_md5
+1	OG0002299	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N2	0	1	2	584a13709ecaae2180bf3a4def9943e6
+1	OG0003323	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	2	1	N2	2	1	3	73478f71848a35541e6df3044142576c
+1	OG0003590	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	6	1	1	N2	0	1	2	dfbe5cbef5f294f291775f6366527c48
+1	OG0003908	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	5	1	1	N2	0	1	2	9b2dfac23765b377a12455f318cc0947
+1	OG0004007	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	4	2	1	N2	1	1	3	940289e91fe120e861cecdbb45f6cb65
+1	OG0004172	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+2	OG0000012	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	50	4	5	N3	32	3	9	fd4ce47d96f95fedaa401720f9026398
+2	OG0000015	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	48	13	9	N3	29	8	22	e4b47b700cc0ab22566162573995e1a7
+2	OG0000049	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	26	5	2	N3	15	4	7	568f1cc7bd2c70799abd2ccb99b3e5db
+2	OG0000341	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	9	1	1	N3	2	1	2	4e7cde1ac66c41d45fc6f6bfd7088965
+2	OG0000900	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	ae7262543651edcc1db34172d1cf5a1e
+2	OG0002287	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	d712fe5051df6ea2b35a57adbfc369bd
+2	OG0003356	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	6	1	1	N3	2	1	2	67f08bb0bdfc5a7dd1c24841548a47af
+2	OG0003896	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	5	1	1	N3	0	1	2	6c8a91c335ccf7c9c6a9fc6af01d193f
+2	OG0004074	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+2	OG0004171	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+2	OG0004226	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+2	OG0004232	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+3	OG0000336	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	9	1	0	N3	4	1	1	fcf0da26a6ae484e437fd234cc2f9a61
+3	OG0000521	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	8	3	2	N3	3	1	5	c61cf33e1f5dfaf216a4ccef7d5871b5
+3	OG0000552	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	0	N3	4	1	1	372aebe82ccbaef9338ac398ead20bc6
+3	OG0000889	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	388bb2ea05eb1329c57c01f989e1eedb
+3	OG0000892	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	254a3a92b4058d198922487aa26852e7
+3	OG0002274	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	11c8891966b5eb80efa3b687d1dffd95
+3	OG0003535	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	6	1	4	N3	3	1	5	f43ddb5afbeae195fd0c682b6cc361ae
+3	OG0003942	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	4	1	1	N3	0	1	2	df6bb77e3788f40974ba81cbd520415d
+3	OG0003945	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	4	1	1	N3	0	1	2	644792243f6c870042606cfce487aed9
+3	OG0004031	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+3	OG0004129	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+3	OG0004162	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+4	OG0000008	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	67	6	6	N3	46	5	12	bc0ddd677040acf285b6bc6e413fdc9f
+4	OG0000011	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	54	2	2	N3	36	2	4	f37b578a9a2efef978a7895e5cd1a5c4
+4	OG0000114	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	15	2	2	N3	8	1	4	65f9257c11867ef4d0d257b479c96009
+4	OG0000198	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	13	1	1	N3	6	1	2	f5d457f0a25ca8cc5cf75b2758a71579
+4	OG0000238	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	12	1	2	N3	8	1	3	fd26982fd3a32d6de975158118c402f0
+4	OG0000448	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	8	1	1	N3	2	1	2	15b5da48e7b686ba34c458fcbb6bb89c
+4	OG0000641	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	09ef1506312ce8e17a7b7783b35fd131
+4	OG0003964	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	4	1	1	N3	0	1	2	22a5aaee3730c67f87b3c1d3360f50d0
+4	OG0004022	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	4	0	2	N3	2	1	2	68b8d3dec6e29eaee5653dfa3f1e305c
+4	OG0004045	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+4	OG0004049	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+4	OG0004212	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+5	OG0000008	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	54	6	13	N3	34	12	19	f1b671eea24a162247ef6ceb8380f724
+5	OG0000052	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	26	5	4	N3	14	5	9	1b8332778921c467c69e4551d18c818c
+5	OG0000054	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	25	3	3	N3	12	3	6	4c7f77f66950cc8ce18d576df1dfb7a1
+5	OG0000062	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	22	8	5	N3	13	6	13	02c5ebe688ca63facc0cae1bc1fd59f9
+5	OG0000114	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	16	2	1	N3	8	2	3	3cd724284d49f62d0a0405416de2f000
+5	OG0000234	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	12	4	3	N3	6	2	7	fdefeea8044dbdc164dcdc75776f1f0c
+5	OG0000243	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	12	2	4	N3	5	1	6	c0ad1c7a9ec06bfb9d7896c2aa4425cd
+5	OG0000444	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	8	2	2	N3	1	2	4	3476fbe37113745e526726557ad2f46e
+5	OG0000452	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	8	1	1	N3	2	1	2	ab934d66cbdf8e8f622a1e9815b25bc0
+5	OG0000686	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	4e35a4135ed81012f0ee8d8990cc1997
+5	OG0000895	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	1	N3	0	1	2	a9a4d7b8218cc9e056ab09f539d7da46
+5	OG0003318	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	7	1	0	N3	4	1	1	ab64673de491ca1e328df85d1fc7c7dc
+5	OG0003857	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	5	1	1	N3	2	1	2	034206441be109b96819cc361bfe0f46
+5	OG0003949	reconciled (root as given by OrthoFinder; no support values in the file: no threshold, explicit)	5	5	0	N3	4	1	5	e1bd5e903e96266150c0095a4a423929
+5	OG0004060	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+5	OG0004163	no tree file (OrthoFinder writes none for fewer than 4 genes)								
+5	OG0004179	no tree file (OrthoFinder writes none for fewer than 4 genes)								

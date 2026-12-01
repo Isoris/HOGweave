@@ -1,0 +1,86 @@
+REPORT: HOG method validation on the TRIM family and the C-type lectin family | lane L08 | 2026-11-29
+READ THIS FIRST. Everything below is a REGRESSION on the HISTORICAL trees (build 1 / build 2, restricted gene universe) and a
+method validation on an unfrozen catalogue. No number is a family count or a finding. The rebuilt trees (step B4) are not in yet.
+Tables: this folder (B1_*.tsv per family). Tree inputs for the rebuild: ..\tree_inputs_TRIM_CTL_2026-11-29\.
+
+1. DOES THE NEW CODE REPRODUCE THE EXISTING METHODS? Yes, on both families: 16 of 16 checks equal per family
+   (B1_regression_existing_methods_<FAM>.tsv).
+   - WL05 D2b on build 2, runs REAL (13 taxa) and ALL (17 taxa): leaves, number of candidate roots, fewest duplication nodes, number
+     of tied roots, losses at the primary root, and the full list of duplication nodes with their species-tree node.
+     TRIM: 335 leaves / 275 duplications / 25 tied roots (REAL); 455 / 371 / 29 (ALL).
+   - Script 21 on build 1: duplications at the best root and tied roots (TRIM 363 and 139).
+   - Script 25 groups ("sh80 c0.5"): reproduced on membership by an emulation that pools the tied roots (TRIM: 26 groups, 138 pairs
+     together, all 26 identical). The old group ids are not reproducible by design; the comparison is on members.
+
+2. A DEFECT OF MY FIRST CUT RULE, FOUND ON THE REAL TRIM TREE AND FIXED. A weakly supported duplication near the root turned its
+   whole subtree into one group (1 to 6 groups for 72 copies). The rule now passes through a weak node: supported duplications
+   below it still cut, and the copies left over form a residual group (author decision: weaker nodes are uncertain, descendants
+   are never deleted). All numbers below use the fixed rule.
+
+3. WHAT THE GRID SHOWS FOR EACH OPEN DECISION (base setting: build-2 tree, collapsed 17-species ASTRAL tree, level N12 = Gar-Mac
+   ancestor, species-overlap rule, SH-aLRT >= 80 AND UFBoot >= 95; every setting is run under ALL tied fewest-duplication roots plus
+   midpoint and outgroup roots; "change" = 1 - Jaccard of the pairs of copies grouped together under every root, against the base).
+                                              TRIM (72 copies in the tree)         C-type lectin (86 copies in the tree)
+   root (all tied roots + midpoint)           29 ties; 1 partition; no effect      91 ties; 10 partitions; 59 of 86 copies keep
+                                                                                   one group under every root, 27 do not
+   support: none instead of 80 / 95           change 0.92 (29 groups, not 12)      change 0.59 (51 groups, not 33-36)
+   support: SH-aLRT >= 80 only                change 0.89 (27 groups)              change 0.52 (45-47 groups)
+   node-call rule: LCA instead of overlap     change 0.96 (575 tied roots)         change 0.61 (397 tied roots)
+   species tree: full ASTRAL, or SENS17       no change                            no change
+   taxon panel: 13 taxa (MAIN13)              no change                            change 0.01
+   cut level: deepest node N0                 change 0.26 (0 root-stable groups)   change 0.65 (1 root-stable group)
+   cut level: N13 (Gar side, nested)          43 Gar copies, 17 groups             50 Gar copies, 37-39 groups
+   tree: build 1 instead of build 2           change 0.91                          change 0.75
+   tree: other label tree (other alignment)   0.95 (GFC008 b1), 0.68 (GFC009 b2)   0.60 (CD209 b2)
+   repertoire: largest-cluster leaves only    no change on the shared copies       no change
+   So, on these historical trees: the SUPPORT threshold, the NODE-CALL rule and the TREE (build, alignment) change the groups
+   most; the species tree and the taxon panel change almost nothing; the root matters for C-type lectin and not for TRIM
+   (under the overlap rule). The LCA rule multiplies the tied roots and leaves few copies with a root-stable group.
+   Outgroup roots: T. rosablanca and N. graeffei leaves are not one side of a branch in most trees, so that root could not be
+   applied there (listed in B1_settings, column roots_not_applicable); it was not replaced by anything.
+
+4. STABILITY TABLE (B1_stability_groups / _copies / B1_alternative_partitions). Dimensions root, topology (build 2 vs build 1),
+   panel (17 vs 13), repertoire. PROPOSAL cut-offs: stable >= 0.95 in every dimension, conditional >= 0.5.
+   TRIM: 228 configurations, 3 distinct partitions; 29 member sets seen: 8 stable, 4 conditional, 17 unstable; all 72 copies have
+   a core group under the base roots. C-type lectin: 432 configurations, 35 distinct partitions; 93 member sets: 22 stable,
+   10 conditional, 61 unstable; 59 copies have a core group, 27 are unresolved_by_root. No tied root was picked anywhere.
+   The instability of TRIM comes from the topology dimension (build 1 vs build 2), not from the root.
+
+5. AGAINST THE OTHER SCHEMES (B1_scheme_comparison; root-stable groups of the base only, shared copies only, nothing merged).
+   TRIM: with the 7-species OrthoFinder N2 HOGs 65 shared copies, 429 of 1,134 pairs kept; with the DendroBLAST N8-derived groups
+   415 of 1,491; with the build-1 script-25 groups 135 of 1,491 (the base groups are much coarser at 80 / 95 than script 25 at
+   SH 80: 12 groups against 26). C-type lectin: 59 shared copies, 29 of 114 (N2), 27 of 114 (DendroBLAST), 29 of 114 (build 1);
+   most base groups are identical to or nested in a group of the other scheme, one is incompatible with each.
+   These comparisons do not yet use the node-equivalence check or the cause attribution asked on 29 Nov (see 8).
+
+6. REBUILD SCOPE (tree inputs written; ..\tree_inputs_TRIM_CTL_2026-11-29\<FAM>_manifest.json).
+   Broad candidate repertoire as physical copies (Gar / Mac): TRIM 852, C-type lectin 1,791. Membership state: TRIM supported
+   136 / 121, candidate 170 / 151, rejected 151 / 123; C-type lectin 128 / 137, 240 / 231, 315 / 740 ("supported" = catalogue
+   label only; the Pfam screen is a discovery route and never sets membership).
+   Tree-eligible copies: TRIM 204 Gar / 158 Mac, of which 166 / 130 are a leaf of no existing tree; C-type lectin 170 / 125,
+   of which 118 / 93. These lists are <FAM>_copies_added_by_a_rebuild.tsv.
+   Tree-input FASTA: TRIM 1,872 sequences (17 taxa) / 1,374 (13 taxa); C-type lectin 1,333 / 1,046. They include every panel
+   protein of the 46 orthogroups that hold a supported candidate. THIS IS LARGE: the author should decide whether the build uses
+   all of it or a subset (the leaf map carries orthogroup and membership state for subsetting).
+   Not eligible, with reasons (eligibility table): no protein sequence (unannotated candidates, pseudogene records), rejected
+   single-route windows, fragments under 0.5 x median length, length outliers over 1.8 x median (156 in C-type lectin: mostly
+   multi-domain proteins such as mannose receptors, not shown to be fused models), copies in the excluded interval (5 annotated
+   Mac C-type lectin copies on LG15 plus 10 recovered windows; 1 TRIM-set copy), no family domain. All stay in the network.
+
+7. TIMES (measured). B1 with 12-13 settings per family: TRIM 327 s, C-type lectin 282 s (per setting 8-39 s; stability table 1-4 s).
+   B2 (both families, with outgroup sequences and multi-k): about 10 min. Whole test suite: 174 tests in 115 s.
+
+8. NOT DONE. Step B4 (rebuilt trees). The C-type lectin consensus tree was not received. Decisions of 29 Nov on the L13 inventory:
+   the 7-species resolved gene trees are not imported yet (decision 1) and the disagreement-by-cause table is not built
+   (decision 3); the validated GENESPACE id crosswalk and the node-equivalence check exist as tested code but were not run on
+   the real identifiers / schemes. The end-to-end microsynteny figure-data table waits for B4.
+
+9. UPDATE, 2026-11-29 EVENING (second worker; detail in the receipt, addendum 5). The items of section 8 except the rebuilt trees are done:
+   7-species resolved trees imported and compared (B6_7sp_resolved_trees_<FAM>.tsv, B6_scheme_comparison_at_nodes_<FAM>.tsv); disagreement
+   by cause (B6_disagreement_by_cause_<FAM>.tsv); every scheme comparison now passes the node-equivalence check (B1 tables rewritten with
+   node columns; settings cut at non-equivalent nodes are refused); GENESPACE crosswalk on the real ids (47,960 ids, all accepted, 2,045 through
+   the ':' / '/' rule with agreeing coordinates); the C-type lectin consensus tree is in the stability tables as an alternative topology
+   (read with UFBoot >= 95: it has one support value), so the C-type lectin stability counts of section 4 are now 21 stable / 11 conditional /
+   65 unstable member sets. New B1 setting root__loss_aware_only. The decided 80 / 95 rule is now the code default. Section 6 is superseded:
+   the broad FASTA files are the candidate repertoire; the tree inputs are the coherent subsets in ..\tree_inputs_TRIM_CTL_2026-11-29\subsets\.
+   The one-command B4 run was tested on the historical trees cut to the subsets (..\rebuilt_trees_TRIM_CTL_2026-11-29\TEST_on_historical_trees_cut_to_subsets\).

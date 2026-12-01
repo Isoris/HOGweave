@@ -1,0 +1,22 @@
+{
+ "pairs_compared": 4056,
+ "pairs_of_record": 4056,
+ "classed_pairs": 353,
+ "classed_pairs_of_record": 353,
+ "differences": {
+  "B_support": 0,
+  "C1_support": 0,
+  "C2_support": 0,
+  "A_support": 0,
+  "base_class": 0,
+  "class (final table)": 0
+ },
+ "total_differences": 0,
+ "classes": {
+  "concordant counterpart": 278,
+  "one-to-many": 31,
+  "unresolved": 28,
+  "syntenic counterpart with internal rearrangement": 14,
+  "relocated candidate": 2
+ }
+}

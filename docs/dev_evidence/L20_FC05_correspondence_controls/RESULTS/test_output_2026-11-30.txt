@@ -1,0 +1,30 @@
+test_NEG_each_category_alone (tests.test_fc05_controls.TestFixture.test_NEG_each_category_alone) ... ok
+test_NEG_false_matches_shrink_with_the_tolerance (tests.test_fc05_controls.TestFixture.test_NEG_false_matches_shrink_with_the_tolerance) ... ok
+test_POS_each_planted_class_alone (tests.test_fc05_controls.TestFixture.test_POS_each_planted_class_alone) ... ok
+test_POS_move_below_tolerance_is_not_judged_and_not_seen (tests.test_fc05_controls.TestFixture.test_POS_move_below_tolerance_is_not_judged_and_not_seen) ... ok
+test_POS_tolerance_decides_what_a_relocation_is (tests.test_fc05_controls.TestFixture.test_POS_tolerance_decides_what_a_relocation_is) ... ok
+test_fixture_is_deterministic_and_plants_are_called (tests.test_fc05_controls.TestFixture.test_fixture_is_deterministic_and_plants_are_called) ... ok
+test_shuffle_keeps_clusters_per_chromosome (tests.test_fc05_controls.TestFixture.test_shuffle_keeps_clusters_per_chromosome) ... ok
+test_slot_model_equals_the_rule (tests.test_fc05_controls.TestFixture.test_slot_model_equals_the_rule) ... ok
+test_other_cluster_table_through_one_path (tests.test_fc05_controls.TestInputPath.test_other_cluster_table_through_one_path)
+a table with other column names (as the F-C04 lane may write) loads through aliases, and through a colmap sidecar ... ok
+test_POS_component_shapes_and_NEG_composition_only_through_gfcgraph (tests.test_fc05_controls.TestL08Api.test_POS_component_shapes_and_NEG_composition_only_through_gfcgraph) ... ok
+test_edges_are_typed_and_composition_is_separate (tests.test_fc05_controls.TestL08Api.test_edges_are_typed_and_composition_is_separate) ... ok
+test_defaults_reproduce_the_W32_tables_of_record (tests.test_fc05_controls.TestRealRegression.test_defaults_reproduce_the_W32_tables_of_record) ... ok
+test_NEG_composition_without_position_is_never_a_counterpart (tests.test_fc05_controls.TestRuleParts.test_NEG_composition_without_position_is_never_a_counterpart)
+same orthogroups, no anchors anywhere: no positional class; 'unresolved: orthology only' is the only label allowed ... ok
+test_hand_made_one_by_two_inside_the_tolerance_is_one_to_many (tests.test_fc05_controls.TestRuleParts.test_hand_made_one_by_two_inside_the_tolerance_is_one_to_many)
+property of the rule as written: ONE Gar cluster facing two Mac clusters 0.7 Mb apart is called one-to-many at the ... ok
+test_hand_made_two_by_two_margin_and_tolerance (tests.test_fc05_controls.TestRuleParts.test_hand_made_two_by_two_margin_and_tolerance)
+two clusters of one family 0.7 Mb apart in both haplotypes: with the closest-cluster margin each pairs by position; ... ok
+test_spearman_known_values (tests.test_fc05_controls.TestRuleParts.test_spearman_known_values) ... ok
+test_verdict_rule_per_cell (tests.test_fc05_controls.TestRuleParts.test_verdict_rule_per_cell) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 18.748s
+
+OK
+
+real	0m22.636s
+user	0m0.031s
+sys	0m0.094s

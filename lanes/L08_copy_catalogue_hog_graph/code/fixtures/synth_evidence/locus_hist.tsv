@@ -1,0 +1,6 @@
+cluster_id	hap	chrom	start	end	group	members	neighbourhood
+X_C01	Gar	G1	900	9400	FUX01		conserved
+X_C02	Gar					gA5;gA6	conserved
+X_C03	Gar						conserved
+X_C04	Gar	G1	900	9400			not conserved
+X_C05	Gar	G2	2000500	2050000	FUX01		conserved

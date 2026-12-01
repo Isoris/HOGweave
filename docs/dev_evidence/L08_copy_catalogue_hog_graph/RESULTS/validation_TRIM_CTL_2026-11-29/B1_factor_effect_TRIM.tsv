@@ -1,0 +1,17 @@
+# REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.
+# How much one changed choice moves the root-stable pairs (1 - Jaccard against the base setting), largest first.
+family	factor	alternative	node_equivalence	shared_copies	jaccard_of_pairs_always_together	change
+TRIM	rule	rule__lca	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	0.0443	0.9557
+TRIM	tree	tree__b1_GFC008	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	68	0.0524	0.9476
+TRIM	support	support__none	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	0.0812	0.9188
+TRIM	tree	tree__build1_sh80	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	0.093	0.907
+TRIM	support	support__sh80_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	0.1107	0.8893
+TRIM	tree	tree__b2_GFC009	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	70	0.3155	0.6845
+TRIM	speciestree	speciestree__ASTRAL_full17	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	1.0	0.0
+TRIM	panel	panel__13taxa_MAIN13_Clariidae	equivalent on the shared taxa: Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	1.0	0.0
+TRIM	panel	panel__17taxa_SENS17_Clariidae	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	1.0	0.0
+TRIM	root	root__loss_aware_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	1.0	0.0
+TRIM	level	level__N0_deepest	NOT equivalent (Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus vs Ameiurus_melas, Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus, Hemibagrus_wyckioides, Ictalurus_furcatus, Ictalurus_punctatus, Neoarius_graeffei, Pangasianodon_hypophthalmus, Plotosus_lineatus, Silurus_aristotelis, Silurus_meridionalis, Tachysurus_fulvidraco, Tachysurus_vachellii, Trichomycterus_rosablanca): comparison refused, counts left empty	72		
+TRIM	level	level__N13_Gar_side	NOT equivalent (Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus vs Channallabes_apus, Clarias_dussumieri, Clarias_gariepinus): comparison refused, counts left empty	43		
+TRIM	repertoire	repertoire__largest_cluster_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	65	1.0	0.0
+TRIM	support	support__ufb95_only	equivalent on the shared taxa: Channallabes_apus, Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus	72	1.0	0.0

@@ -1,0 +1,4 @@
+family	group	kind	here	n	OG	state_other_hap	n_unassigned_at_counterpart	n_unassigned_no_OG	n_same_OG_unassigned	n_same_OG_in_residual_group	counterpart_loci
+CTL	N12.g3f307b4c	singleton	Gar	1	OG0021779	observed_only	83	56	0	0	C_mac_LG11:16630555-21393750
+CTL	N12.g4f03c457	hog	Mac	2	OG0000038	observed_only	1	1	0	2	C_gar_LG08:900160-1018250
+CTL	N12.gc7b0b134	singleton	Gar	1	OG0016678	observed_only	83	56	0	0	C_mac_LG11:16630555-21393750

@@ -1,0 +1,14 @@
+{
+ "label": "pre-freeze catalogue, M047 500-kb rule (W32 clusters of 2026-11-27; assembly coordinates v1.0)",
+ "clusters": "F:/data/manuscript_ready/_worklines_2026-11-26/W32_GENESPACE_all_clusters/RESULTS/W32_clusters_all_2026-11-27.tsv",
+ "cluster_kinds": null,
+ "genespace_synhits": "D:/worklines_2026-11-27/W32/genespace_run/syntenicHits/fClaHybGar_vs_fClaHybMac.synHits.txt.gz",
+ "m105_gar_to_mac": "F:/data/locus_correspondence_2026-11-24/CONTROL_protein_coding_Gar_Mac_asm20.A_to_B.tsv",
+ "m105_mac_to_gar": "F:/data/locus_correspondence_2026-11-24/CONTROL_protein_coding_Gar_Mac_asm20.B_to_A.tsv",
+ "orthogroups": "D:/_WL12_L20_FC05_controls_2026-11-30/inputs_real/W32_step1_orthogroups.tsv",
+ "members": "D:/_WL12_L20_FC05_controls_2026-11-30/inputs_real/W32_step1_members.tsv",
+ "kmer_pairs": "D:/worklines_2026-11-27/W32/work/all_same_label_pairs.tsv",
+ "kmer_pairs_group_column": "gfc_id",
+ "w32_all_pairs_of_record": "D:/worklines_2026-11-27/W32/work/all_same_label_pairs.tsv",
+ "w32_pairs_of_record": "F:/data/manuscript_ready/_worklines_2026-11-26/W32_GENESPACE_all_clusters/RESULTS/W32_cluster_pairs_all_2026-11-27.tsv"
+}

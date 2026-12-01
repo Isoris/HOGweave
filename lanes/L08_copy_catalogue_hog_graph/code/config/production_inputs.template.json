@@ -1,0 +1,47 @@
+{
+ "notes": [
+  "TEMPLATE, never run by the F-C03 worker. Paths are the ones the W33 / W38 code reads today (2026-11-29); `python gfc_graph.py discover` checks them.",
+  "status stays PROVISIONAL until the copy universe is frozen after gate A0 (assembly correction); then set status FROZEN and universe_freeze_id.",
+  "The annotation files predate fClaHyb v1.0.1: models inside the two LG15 intervals still exist in them and are flagged by the exclusion BED.",
+  "W38 member table v1 is NOT genome-wide (largest cluster +- 500 kb): as evidence it adds candidates only there.",
+  "No N-level HOG files of the 17-species run are on disk: only the N8 membership table and the per-family ML groups can be imported.",
+  "Open: which cluster table / rank-first caller defines R4 (F-C04); which evidence feeds locus_matches (F-C05)."
+ ],
+ "name": "fClaHyb_GFC_PROVISIONAL",
+ "status": "PROVISIONAL",
+ "genome_version": "fClaHyb v1.0.2 (coordinates unchanged from the deposit; LG15 duplicate intervals masked: D:\\fClaHyb_v1.0.2_2026-11-29\\MASK_INTERVALS_v1.0.2.bed); annotation v1.0",
+ "universe_freeze_id": "",
+ "out_dir": "D:\\gfcgraph_out_PROVISIONAL",
+ "exclusion_bed": "D:\\fClaHyb_v1.0.2_2026-11-29\\MASK_INTERVALS_v1.0.2.bed",
+ "evidence": [
+  {"loader": "gff_models", "hap": "Gar", "source": "lifton", "kind": "gene_model", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Gar\\fClaHyb_Gar_genes_lifton\\biotype_subsets\\fClaHyb_Gar.lifton.protein_coding.gff3"},
+  {"loader": "gff_models", "hap": "Mac", "source": "lifton", "kind": "gene_model", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_genes_lifton\\biotype_subsets\\fClaHyb_Mac.lifton.protein_coding.gff3"},
+  {"loader": "gff_models", "hap": "Gar", "source": "lifton_pseudogene", "kind": "pseudogene_record", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Gar\\fClaHyb_Gar_genes_lifton\\biotype_subsets\\fClaHyb_Gar.lifton.pseudogene.gff3"},
+  {"loader": "gff_models", "hap": "Mac", "source": "lifton_pseudogene", "kind": "pseudogene_record", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_genes_lifton\\biotype_subsets\\fClaHyb_Mac.lifton.pseudogene.gff3"},
+  {"loader": "gff_models", "hap": "Gar", "source": "braker3", "kind": "de_novo_model", "path": "D:\\fClaHyb_Gar_braker3_symmetric_2026-11-19\\fClaHyb_Gar_LG.braker3.output_gff"},
+  {"loader": "gff_models", "hap": "Mac", "source": "braker3", "kind": "de_novo_model", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_genes_braker3\\fClaHyb_Mac_LG.braker3.gff3"},
+  {"loader": "miniprot_gff", "hap": "Gar", "source": "miniprot", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Gar\\fClaHyb_Gar_genes_lifton\\raw\\miniprot_Gar.gff3"},
+  {"loader": "miniprot_gff", "hap": "Mac", "source": "miniprot", "path": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_genes_lifton\\raw\\miniprot_Mac.gff3"},
+  {"loader": "candidates_tsv", "source": "candidate", "path": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W38_cluster_member_funnel\\RESULTS\\W38_members_final_2026-11-28.tsv"}
+ ],
+ "labels": {"path": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\units_per_row.tsv", "columns": {"label_id": "gfc_id"}, "source": "M125 units_per_row (W33)"},
+ "label_relations": {"path": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\RESULTS\\W33_label_relations_ABC_2026-11-27.tsv", "columns": {"label_a": "node_a", "label_b": "node_b"}, "source": "M125 label relations (W33)"},
+ "memberships": [
+  {"path": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\membership_genome.tsv", "columns": {"label_id": "gfc_id", "id": "gid"}, "source": "M046 membership_genome (W33 step 01)"}
+ ],
+ "orthogroup_runs": [
+  {"run": "of17", "format": "long", "hap_col": "hap", "id_col": "gid", "group_col": "og", "path": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\genes_all.tsv", "source": "17-species OrthoFinder, as mapped to genes by W33 step 01"},
+  {"run": "genespace", "format": "wide", "columns": {"Gar": "fClaHybGar", "Mac": "fClaHybMac"}, "strip_prefix": {"Gar": "fClaHybGar_", "Mac": "fClaHybMac_"}, "path": "D:\\worklines_2026-11-27\\W32\\genespace_run\\Orthogroups_gs.tsv", "source": "GENESPACE OrthoFinder (W32)"}
+ ],
+ "og_crosswalks": [["of17", "genespace"]],
+ "hog_schemes": [
+  {"scheme": "DB_HOG_N8", "assignments": {"path": "F:\\data\\manuscript_ready\\_repetitive\\analysis_array_catalogue_lifton\\out\\hog_n8_membership.tsv", "columns": {"id": "gid"}},
+   "meta": {"method": "OrthoFinder DendroBLAST groups at N8, as recorded by W33 (R3_DB_HOG_N8)", "ancestral_node": "N8", "level": "N8"}, "source": "hog_n8_membership.tsv"},
+  {"scheme": "ML_sh80_c0.5", "scheme_from_column": "slug", "assignments": {"path": "F:\\data\\manuscript_ready\\_repetitive\\analysis_array_catalogue_lifton\\out\\hog_n8_ml_sh80_c0.5_genes.tsv", "columns": {"id": "gid"}},
+   "meta": {"method": "ML family-tree groups (ids local to the family tree), as recorded by W33 (R3_ML_group)", "ancestral_node": "see W33 crosswalk header", "level": "ML"}, "source": "hog_n8_ml_sh80_c0.5_genes.tsv"}
+ ],
+ "views": [
+  {"name": "units_gaprule_M047", "family_level": "R1_unit"},
+  {"name": "labels_gaprule_M047", "family_level": "R1_label"}
+ ]
+}

@@ -1,0 +1,18 @@
+# REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.
+family	check	tree	expected_from	expected	obtained	equal	note
+TRIM	D2b REAL: leaves	b2_GFC007	D2b_family_tree_reconciliation.tsv	335	335	True	
+TRIM	D2b REAL: candidate roots (edges)	b2_GFC007	same	667	667	True	
+TRIM	D2b REAL: fewest duplication nodes	b2_GFC007	same	275	275	True	
+TRIM	D2b REAL: tied roots	b2_GFC007	same	25	25	True	
+TRIM	D2b REAL: losses at the primary root	b2_GFC007	same	202	202	True	18.1 s for all 667 roots
+TRIM	D2b REAL: duplication nodes (node number, species-tree node) at the primary root	b2_GFC007	D2b_duplication_events_primary_root.tsv	275	275	True	identical lists: True; in both 275, only D2b 0, only here 0
+TRIM	D2b ALL: leaves	b2_GFC007	D2b_family_tree_reconciliation.tsv	455	455	True	
+TRIM	D2b ALL: candidate roots (edges)	b2_GFC007	same	907	907	True	
+TRIM	D2b ALL: fewest duplication nodes	b2_GFC007	same	371	371	True	
+TRIM	D2b ALL: tied roots	b2_GFC007	same	29	29	True	
+TRIM	D2b ALL: losses at the primary root	b2_GFC007	same	272	272	True	31.5 s for all 907 roots
+TRIM	D2b ALL: duplication nodes (node number, species-tree node) at the primary root	b2_GFC007	D2b_duplication_events_primary_root.tsv	371	371	True	identical lists: True; in both 371, only D2b 0, only here 0
+TRIM	script 21: leaves	b1_GFC007	reconcile_summary.tsv	455	455	True	
+TRIM	script 21: duplications at the best root	b1_GFC007	same	363	363	True	script 21 counts overlapping child PAIRS, this code counts nodes: equal on a binary tree
+TRIM	script 21: tied best roots	b1_GFC007	same	139	139	True	
+TRIM	script 25 groups (sh80, c0.5, N0 / N12) reproduced on membership	b1_GFC007	hog_n8_ml_sh80_c0.5_genes.tsv	26 groups, 138 pairs together	26 groups, 138 pairs together	True	shared genes 72; pairs together in both 138; identical groups 26; incompatible 0; ids differ by design (the old ids are not stable)

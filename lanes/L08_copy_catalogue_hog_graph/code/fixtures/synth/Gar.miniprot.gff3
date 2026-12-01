@@ -1,0 +1,20 @@
+##gff-version 3
+##PAF	protA	300	0	300	+	G1	5000000	999	2000	1000	1001	0	AS:i:100
+G1	miniprot	mRNA	1000	2000	100	+	.	ID=MP000001;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 1 300
+G1	miniprot	CDS	1000	1400	100	+	0	Parent=MP000001;Rank=1;Identity=0.9500;Target=protA 1 300
+G1	miniprot	CDS	1600	2000	100	+	0	Parent=MP000001;Rank=1;Identity=0.9500;Target=protA 1 300
+##PAF	protA	300	0	300	+	G1	5000000	2999	4000	1000	1001	0	AS:i:100
+G1	miniprot	mRNA	3000	4000	100	+	.	ID=MP000002;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 1 300
+G1	miniprot	CDS	3000	4000	100	+	0	Parent=MP000002;Rank=1;Identity=0.9500;Target=protA 1 300
+##PAF	protA	300	0	300	+	G1	5000000	4999	6000	1000	1001	0	AS:i:100
+G1	miniprot	mRNA	5000	6000	100	+	.	ID=MP000003;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 1 300
+G1	miniprot	CDS	5000	6000	100	+	0	Parent=MP000003;Rank=1;Identity=0.9500;Target=protA 1 300
+##PAF	protA	300	0	150	+	G1	5000000	7999	8400	400	401	0	AS:i:100
+G1	miniprot	mRNA	8000	8400	100	+	.	ID=MP000004;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 1 150
+G1	miniprot	CDS	8000	8400	100	+	0	Parent=MP000004;Rank=1;Identity=0.9500;Target=protA 1 150
+##PAF	protA	300	150	300	+	G1	5000000	8899	9300	400	401	0	AS:i:100
+G1	miniprot	mRNA	8900	9300	100	+	.	ID=MP000005;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 151 300
+G1	miniprot	CDS	8900	9300	100	+	0	Parent=MP000005;Rank=1;Identity=0.9500;Target=protA 151 300
+##PAF	protA	300	0	100	+	G2	5000000	900099	900400	300	301	0	AS:i:100
+G2	miniprot	mRNA	900100	900400	100	+	.	ID=MP000006;Rank=1;Identity=0.9500;Positive=0.9700;Target=protA 1 100
+G2	miniprot	CDS	900100	900400	100	+	0	Parent=MP000006;Rank=1;Identity=0.9500;Target=protA 1 100

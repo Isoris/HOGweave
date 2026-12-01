@@ -1,0 +1,24 @@
+test_too_many_tiers_switch_to_leaders_without_overlap (test_fc10.TestCrowded.test_too_many_tiers_switch_to_leaders_without_overlap) ... ok
+test_annotate_refuses_a_group_without_file (test_fc10.TestDataLayer.test_annotate_refuses_a_group_without_file) ... ok
+test_dispersed_copy_keeps_group_id (test_fc10.TestDataLayer.test_dispersed_copy_keeps_group_id) ... ok
+test_group_only_from_a_named_versioned_file (test_fc10.TestDataLayer.test_group_only_from_a_named_versioned_file) ... ok
+test_legend_is_stable_between_runs (test_fc10.TestDataLayer.test_legend_is_stable_between_runs) ... ok
+test_links_typed_and_same_group_alone_is_no_link (test_fc10.TestDataLayer.test_links_typed_and_same_group_alone_is_no_link) ... ok
+test_minimum_fields_and_no_colour_in_the_biological_table (test_fc10.TestDataLayer.test_minimum_fields_and_no_colour_in_the_biological_table) ... ok
+test_rejected_candidate_is_never_plotted (test_fc10.TestDataLayer.test_rejected_candidate_is_never_plotted) ... ok
+test_reversed_pair_found_from_neighbours (test_fc10.TestDataLayer.test_reversed_pair_found_from_neighbours) ... ok
+test_run_of_record_before_test_runs_and_level_not_assessable (test_fc10.TestDataLayer.test_run_of_record_before_test_runs_and_level_not_assessable) ... ok
+test_status_of_every_copy_is_the_planted_one (test_fc10.TestDataLayer.test_status_of_every_copy_is_the_planted_one) ... ok
+test_NEG_duplicate_group_colour_fails (test_fc10.TestRenderAndAudit.test_NEG_duplicate_group_colour_fails) ... ok
+test_NEG_glyph_without_assignment_fails (test_fc10.TestRenderAndAudit.test_NEG_glyph_without_assignment_fails) ... ok
+test_NEG_group_count_differs_from_assignment_file (test_fc10.TestRenderAndAudit.test_NEG_group_count_differs_from_assignment_file) ... ok
+test_NEG_planted_count_mismatch_fails (test_fc10.TestRenderAndAudit.test_NEG_planted_count_mismatch_fails) ... ok
+test_boxes_keep_coordinates_and_physical_colours (test_fc10.TestRenderAndAudit.test_boxes_keep_coordinates_and_physical_colours) ... ok
+test_caption_names_only_what_is_drawn (test_fc10.TestRenderAndAudit.test_caption_names_only_what_is_drawn) ... ok
+test_gallery_audit_passes (test_fc10.TestRenderAndAudit.test_gallery_audit_passes) ... ok
+test_main_facet_leaves_ambiguous_links_out (test_fc10.TestRenderAndAudit.test_main_facet_leaves_ambiguous_links_out) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 89.479s
+
+OK

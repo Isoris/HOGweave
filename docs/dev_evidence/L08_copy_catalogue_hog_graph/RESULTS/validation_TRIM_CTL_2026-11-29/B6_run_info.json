@@ -1,0 +1,250 @@
+{
+ "CTL": {
+  "family": "CTL",
+  "seconds": 289.9,
+  "trees_7sp": 45,
+  "copies_in_7sp_trees": 196,
+  "comparisons": [
+   {
+    "cause": "tree against tree",
+    "comparison": "build-2 ML family tree vs 7-species OrthoFinder resolved trees, both reconciled by this code",
+    "shared_copies": 55,
+    "pairs_together_a": 78,
+    "pairs_together_b": 42,
+    "pairs_together_both": 27,
+    "pairs_affected": 66,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   },
+   {
+    "cause": "grouping method (same trees)",
+    "comparison": "this code vs OrthoFinder's own HOGs, on the SAME resolved trees and node",
+    "shared_copies": 189,
+    "pairs_together_a": 180,
+    "pairs_together_b": 196,
+    "pairs_together_both": 170,
+    "pairs_affected": 36,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   },
+   {
+    "cause": "tree method inside OrthoFinder",
+    "comparison": "per-bin MSA resolved trees vs DendroBLAST N2 HOGs (L13 table)",
+    "shared_copies": 194,
+    "pairs_together_a": 184,
+    "pairs_together_b": 182,
+    "pairs_together_both": 135,
+    "pairs_affected": 96,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   }
+  ],
+  "causes": [
+   {
+    "cause": "TOTAL (reference pair)",
+    "comparison": "build-2 ML root-stable groups vs OrthoFinder 7-species N2 HOGs",
+    "shared_copies": 59,
+    "pairs_affected": 91,
+    "groups_of_a_not_identical_in_b": 10,
+    "separable": "the causes below are not additive"
+   },
+   {
+    "cause": "repertoire membership",
+    "comparison": "copies present in one scheme only",
+    "shared_copies": 59,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": null,
+    "separable": "yes: these pairs cannot be compared at all (pairs_affected = pairs of A with a copy absent from B); copies of B absent from the tree are 427"
+   },
+   {
+    "cause": "taxon sampling",
+    "comparison": "build-2 ML tree: 17 taxa vs the same tree pruned to the 7 taxa of the OrthoFinder run",
+    "shared_copies": 55,
+    "pairs_affected": 4,
+    "groups_of_a_not_identical_in_b": 2,
+    "separable": "yes"
+   },
+   {
+    "cause": "taxon sampling",
+    "comparison": "build-2 ML tree: 17 taxa vs 13 taxa (projected proteomes removed)",
+    "shared_copies": 56,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": 0,
+    "separable": "not separable from the species-tree topology (ASTRAL vs WL05 MAIN13); B1 shows the species tree alone changes nothing"
+   },
+   {
+    "cause": "rooting",
+    "comparison": "92 roots of the base ensemble (all tied fewest-duplication roots + midpoint + outgroup where applicable)",
+    "shared_copies": 86,
+    "pairs_affected": 85,
+    "groups_of_a_not_identical_in_b": "",
+    "separable": "yes"
+   },
+   {
+    "cause": "rooting",
+    "comparison": "all roots of the base ensemble vs the loss-aware roots only (fewest duplications, then fewest losses)",
+    "shared_copies": 59,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": 0,
+    "separable": "yes"
+   },
+   {
+    "cause": "topology",
+    "comparison": "build-2 ML tree vs build-2 UFBoot consensus tree, both read with UFBoot >= 95",
+    "shared_copies": 59,
+    "pairs_affected": 3,
+    "groups_of_a_not_identical_in_b": 2,
+    "separable": "yes"
+   },
+   {
+    "cause": "topology",
+    "comparison": "build-2 tree vs build-1 tree, both read with SH-aLRT >= 80",
+    "shared_copies": 57,
+    "pairs_affected": 11,
+    "groups_of_a_not_identical_in_b": 6,
+    "separable": "topology together with substitution model and search (LG+G4 --fast vs ModelFinder): not separable from each other"
+   },
+   {
+    "cause": "grouping method",
+    "comparison": "build-1 tree: root-stable groups of this code vs the script-25 groups (pooled over tied roots, smallest daughter set)",
+    "shared_copies": 65,
+    "pairs_affected": 10,
+    "groups_of_a_not_identical_in_b": 7,
+    "separable": "yes"
+   },
+   {
+    "cause": "grouping method",
+    "comparison": "7-species resolved trees: this code vs OrthoFinder's own HOGs",
+    "shared_copies": 189,
+    "pairs_affected": 36,
+    "groups_of_a_not_identical_in_b": 14,
+    "separable": "yes"
+   },
+   {
+    "cause": "grouping method (support rule)",
+    "comparison": "build-2 tree: SH-aLRT >= 80 and UFBoot >= 95 vs no support threshold",
+    "shared_copies": 59,
+    "pairs_affected": 88,
+    "groups_of_a_not_identical_in_b": 2,
+    "separable": "yes"
+   }
+  ]
+ },
+ "TRIM": {
+  "family": "TRIM",
+  "seconds": 168.4,
+  "trees_7sp": 30,
+  "copies_in_7sp_trees": 221,
+  "comparisons": [
+   {
+    "cause": "tree against tree",
+    "comparison": "build-2 ML family tree vs 7-species OrthoFinder resolved trees, both reconciled by this code",
+    "shared_copies": 68,
+    "pairs_together_a": 1435,
+    "pairs_together_b": 544,
+    "pairs_together_both": 447,
+    "pairs_affected": 1085,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   },
+   {
+    "cause": "grouping method (same trees)",
+    "comparison": "this code vs OrthoFinder's own HOGs, on the SAME resolved trees and node",
+    "shared_copies": 220,
+    "pairs_together_a": 1205,
+    "pairs_together_b": 1188,
+    "pairs_together_both": 1165,
+    "pairs_affected": 63,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   },
+   {
+    "cause": "tree method inside OrthoFinder",
+    "comparison": "per-bin MSA resolved trees vs DendroBLAST N2 HOGs (L13 table)",
+    "shared_copies": 213,
+    "pairs_together_a": 1179,
+    "pairs_together_b": 1148,
+    "pairs_together_both": 1085,
+    "pairs_affected": 157,
+    "node_equivalence": "taxa below both nodes on the shared sampling: Clarias_dussumieri, Clarias_fuscus, Clarias_gariepinus, Clarias_macrocephalus"
+   }
+  ],
+  "causes": [
+   {
+    "cause": "TOTAL (reference pair)",
+    "comparison": "build-2 ML root-stable groups vs OrthoFinder 7-species N2 HOGs",
+    "shared_copies": 65,
+    "pairs_affected": 799,
+    "groups_of_a_not_identical_in_b": 6,
+    "separable": "the causes below are not additive"
+   },
+   {
+    "cause": "repertoire membership",
+    "comparison": "copies present in one scheme only",
+    "shared_copies": 65,
+    "pairs_affected": 357,
+    "groups_of_a_not_identical_in_b": null,
+    "separable": "yes: these pairs cannot be compared at all (pairs_affected = pairs of A with a copy absent from B); copies of B absent from the tree are 262"
+   },
+   {
+    "cause": "taxon sampling",
+    "comparison": "build-2 ML tree: 17 taxa vs the same tree pruned to the 7 taxa of the OrthoFinder run",
+    "shared_copies": 72,
+    "pairs_affected": 55,
+    "groups_of_a_not_identical_in_b": 2,
+    "separable": "yes"
+   },
+   {
+    "cause": "taxon sampling",
+    "comparison": "build-2 ML tree: 17 taxa vs 13 taxa (projected proteomes removed)",
+    "shared_copies": 72,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": 0,
+    "separable": "not separable from the species-tree topology (ASTRAL vs WL05 MAIN13); B1 shows the species tree alone changes nothing"
+   },
+   {
+    "cause": "rooting",
+    "comparison": "31 roots of the base ensemble (all tied fewest-duplication roots + midpoint + outgroup where applicable)",
+    "shared_copies": 72,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": "",
+    "separable": "yes"
+   },
+   {
+    "cause": "rooting",
+    "comparison": "all roots of the base ensemble vs the loss-aware roots only (fewest duplications, then fewest losses)",
+    "shared_copies": 72,
+    "pairs_affected": 0,
+    "groups_of_a_not_identical_in_b": 0,
+    "separable": "yes"
+   },
+   {
+    "cause": "topology",
+    "comparison": "build-2 tree vs build-1 tree, both read with SH-aLRT >= 80",
+    "shared_copies": 72,
+    "pairs_affected": 191,
+    "groups_of_a_not_identical_in_b": 16,
+    "separable": "topology together with substitution model and search (LG+G4 --fast vs ModelFinder): not separable from each other"
+   },
+   {
+    "cause": "grouping method",
+    "comparison": "build-1 tree: root-stable groups of this code vs the script-25 groups (pooled over tied roots, smallest daughter set)",
+    "shared_copies": 72,
+    "pairs_affected": 4,
+    "groups_of_a_not_identical_in_b": 1,
+    "separable": "yes"
+   },
+   {
+    "cause": "grouping method",
+    "comparison": "7-species resolved trees: this code vs OrthoFinder's own HOGs",
+    "shared_copies": 220,
+    "pairs_affected": 63,
+    "groups_of_a_not_identical_in_b": 14,
+    "separable": "yes"
+   },
+   {
+    "cause": "grouping method (support rule)",
+    "comparison": "build-2 tree: SH-aLRT >= 80 and UFBoot >= 95 vs no support threshold",
+    "shared_copies": 72,
+    "pairs_affected": 1370,
+    "groups_of_a_not_identical_in_b": 1,
+    "separable": "yes"
+   }
+  ]
+ }
+}

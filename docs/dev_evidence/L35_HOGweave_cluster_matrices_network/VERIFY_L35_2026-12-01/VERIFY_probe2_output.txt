@@ -1,0 +1,48 @@
+P09 source rows 578 roles Counter({'elsewhere in the genome': 560, 'in the plotted neighbourhood': 18})
+P09 figure copies inside the small-cluster window: 18
+  old -    (no group)       Gar 4 / Mac 3  status=Counter({'not_tree_eligible': 4, 'assignment_pending': 3}) -> current {('', ''): 7}
+  old H1   N12.g1117030c    Gar 1 / Mac 0  status=Counter({'residual_singleton': 1}) -> current {('N12.g1117030c', 'singleton'): 1}
+  old H2   N12.g35998be2    Gar 3 / Mac 2  status=Counter({'assigned': 5}) -> current {('N12.g35998be2', 'residual'): 5}
+  old H3   N12.ga61e3589    Gar 0 / Mac 3  status=Counter({'assigned': 3}) -> current {('N12.ga61e3589', 'hog'): 3}
+  old H4   N12.gbea599c6    Gar 2 / Mac 0  status=Counter({'assigned': 2}) -> current {('N12.gbea599c6', 'hog'): 2}
+
+W32 TRIM: {'pairs_of_the_labels': 25, 'pairs_with_a_cluster_locus_on_both_sides': 23, 'pairs_without': 2, 'pairs_hitting_several_loci': 0}
+  pair without cluster on both sides: W32P00029 GFC007 concordant counterpart C_gar_LG20:11201263-11351688 C_mac_LG11:10181362-10328175 | Gar loci: [('below_minimum', 2)] | Mac loci: [('cluster', 4)] | support B/C1/C2: True True True | W32 copies: 4 4
+  pair without cluster on both sides: W32P00030 GFC007 concordant counterpart C_gar_LG20:23214841-23362946 C_mac_LG11:21873423-21962313 | Gar loci: [('below_minimum', 2)] | Mac loci: [('single', 1)] | support B/C1/C2: True True True | W32 copies: 4 3
+
+WINDOW TRIM: oto edges 16, of which also W32: 14; with uncertainty 'several cluster loci': 2
+  window widths (bp): median 751117 min 176942 max 2425400 n 38
+  OTO-only C_gar_LG02:9594983-9642042 (n=4) nearest family locus (1845065, 'single', 1) <-> C_mac_LG08:37408440-37436687 (n=3) nearest family locus (1688717, 'single', 1) | lead Gar window C_mac_LG08:37103539-37791949 (688410 bp, 1 cl, 0 other); lead Mac window C_gar_LG02:9246864-9935063 (688199 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG07:28250243-29015652 (n=4) nearest family locus none on chrom <-> C_mac_LG05:27630823-28413462 (n=4) nearest family locus (2916631, 'single', 1) | lead Gar window C_mac_LG05:27549287-28732395 (1183108 bp, 1 cl, 0 other); lead Mac window C_gar_LG07:28163732-29301152 (1137420 bp, 1 cl, 0 other)
+
+W32 CTL: {'pairs_of_the_labels': 6, 'pairs_with_a_cluster_locus_on_both_sides': 5, 'pairs_without': 1, 'pairs_hitting_several_loci': 0}
+  pair without cluster on both sides: W32P00005 GFC003 one-to-many C_gar_LG20:1772981-3460416 C_mac_LG15:26109149-26582370 | Gar loci: [('cluster', 16)] | Mac loci: [] | support B/C1/C2: True True False | W32 copies: 11 4
+
+WINDOW CTL: oto edges 16, of which also W32: 4; with uncertainty 'several cluster loci': 0
+  window widths (bp): median 776560 min 60440 max 5833072 n 43
+  OTO-only C_gar_LG01:12907382-13387915 (n=15) nearest family locus (1584643, 'single', 1) <-> C_mac_LG02:34180384-34319691 (n=6) nearest family locus (1855254, 'cluster', 12) | lead Gar window C_mac_LG02:34223382-34418357 (194975 bp, 1 cl, 0 other); lead Mac window C_gar_LG01:12766666-13832410 (1065744 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG01:38012204-38132372 (n=3) nearest family locus (1553078, 'below_minimum', 2) <-> C_mac_LG02:11788521-12074541 (n=4) nearest family locus (1473739, 'below_minimum', 2) | lead Gar window C_mac_LG02:11571955-12157285 (585330 bp, 1 cl, 0 other); lead Mac window C_gar_LG01:37601518-38347555 (746037 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG01:47639669-47793152 (n=3) nearest family locus (9507297, 'cluster', 3) <-> C_mac_LG02:3333446-3444905 (n=5) nearest family locus (2378153, 'single', 1) | lead Gar window C_mac_LG02:3048572-3694941 (646369 bp, 1 cl, 0 other); lead Mac window C_gar_LG01:47304322-48121116 (816794 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG02:41200971-41291220 (n=5) nearest family locus (9079189, 'single', 1) <-> C_mac_LG08:7406787-7477394 (n=6) nearest family locus (914628, 'single', 1) | lead Gar window C_mac_LG08:7133296-7793342 (660046 bp, 1 cl, 0 other); lead Mac window C_gar_LG02:40868103-41594178 (726075 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG05:37447395-38186685 (n=10) nearest family locus (12169827, 'single', 1) <-> C_mac_LG03:3301240-3932421 (n=11) nearest family locus (12089247, 'single', 1) | lead Gar window C_mac_LG03:3332481-4217837 (885356 bp, 1 cl, 0 other); lead Mac window C_gar_LG05:37186740-38186685 (999945 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG07:4226041-4948233 (n=6) nearest family locus (2857432, 'below_minimum', 2) <-> C_mac_LG05:4803245-5033637 (n=6) nearest family locus (567719, 'single', 1) | lead Gar window C_mac_LG05:3923408-5252338 (1328930 bp, 1 cl, 1 other); lead Mac window C_gar_LG07:4509120-5158687 (649567 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG08:900160-1018250 (n=3) nearest family locus (818470, 'below_minimum', 2) <-> C_mac_LG04:568651-688372 (n=5) nearest family locus (1102483, 'single', 1) | lead Gar window C_mac_LG04:373916-1001281 (627365 bp, 1 cl, 0 other); lead Mac window C_gar_LG08:373912-1286828 (912916 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG14:3997470-4646333 (n=5) nearest family locus (2797005, 'single', 1) <-> C_mac_LG27:26039719-26981766 (n=5) nearest family locus (2386860, 'single', 1) | lead Gar window C_mac_LG27:25848918-27234097 (1385179 bp, 1 cl, 0 other); lead Mac window C_gar_LG14:3663255-5180518 (1517263 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG15:31429391-31522377 (n=4) nearest family locus (1949856, 'single', 1) <-> C_mac_LG20:3588746-3693659 (n=4) nearest family locus (3304328, 'below_minimum', 2) | lead Gar window C_mac_LG20:3163692-3984577 (820885 bp, 1 cl, 0 other); lead Mac window C_gar_LG15:31127160-32001906 (874746 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG18:1605599-2055338 (n=9) nearest family locus (834540, 'single', 1) <-> C_mac_LG16:1224380-1496430 (n=5) nearest family locus (4091661, 'single', 1) | lead Gar window C_mac_LG16:938814-1531139 (592325 bp, 1 cl, 0 other); lead Mac window C_gar_LG18:1314944-2493172 (1178228 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG20:6675094-6754532 (n=3) nearest family locus (1266630, 'single', 1) <-> C_mac_LG11:5796822-6347805 (n=5) nearest family locus (604778, 'cluster', 4) | lead Gar window C_mac_LG11:5545271-6172317 (627046 bp, 1 cl, 0 other); lead Mac window C_gar_LG20:6355926-7417171 (1061245 bp, 1 cl, 0 other)
+  OTO-only C_gar_LG25:24181878-25264964 (n=9) nearest family locus (17767809, 'single', 1) <-> C_mac_LG13:322199-959511 (n=8) nearest family locus (14289692, 'below_minimum', 2) | lead Gar window C_mac_LG13:67855-1216468 (1148613 bp, 1 cl, 0 other); lead Mac window C_gar_LG25:23952390-25473052 (1520662 bp, 1 cl, 0 other)
+
+OCC TRIM: NEG- labels shuffled WITHIN subset tree x hap (non-residual grouped copies, 500 draws): groups in >1 cluster locus median 6 (2.5% 3, 97.5% 7); P(null==0) = 0.000; subset-tree x hap with grouped copies in >1 cluster locus: 7 of 18
+
+OCC CTL: NEG- labels shuffled WITHIN subset tree x hap (non-residual grouped copies, 500 draws): groups in >1 cluster locus median 2 (2.5% 1, 97.5% 4); P(null==0) = 0.004; subset-tree x hap with grouped copies in >1 cluster locus: 5 of 21
+
+FIG3B pilot rows checked: 108; mismatches 0; 'copies without a group' rows where n_groups blank became 0: 24
+FIG3B historical 'unresolved' rows n_groups: ['0']
+HISTORICAL rows 133 ; blank / NA cells per column (would be summed as 0 in FIG3B): {}
+of-record refused? 'L14_CHECK_T1_17taxa_2026-12-01' True
+of-record refused? 'l14_check_T1_17taxa_2026-12-01' False
+of-record refused? 'B4_RECORD_copy_of_L14_CHECK_T1' False
+of-record refused? 'TEST_SMOKE_L08fix_2026-12-01' True
+of-record refused? ' L14_CHECK_T1_17taxa_2026-12-01' False
+of-record refused? 'L14_RECORD_T1_17taxa_2026-11-30_v2' True

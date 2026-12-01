@@ -1,0 +1,4 @@
+label	gfc_id	hap	chrom	start	end	copy_class	gene_ids	routes	n_routes	orf_status	W33_copy_id
+alpha	GFCX01	Gar	G1	8000	9300	unannotated candidate		Rc+Re	2	partial	unannot:G1:8000-9300
+alpha	GFCX01	Mac	M1	1000	2000	annotated protein-coding	mA1	Ra+Rb	2	intact ORF	Mac:mA1
+alpha	GFCX01	Mac	M1	7000	7600	unannotated candidate		Rc	1	undetermined	unannot:M1:7000-7600

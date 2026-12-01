@@ -1,0 +1,3 @@
+label_a	label_b	relation	relation_name
+GFCX02	GFCX01	A	redundant alias
+GFCX03	GFCX01	B	nested

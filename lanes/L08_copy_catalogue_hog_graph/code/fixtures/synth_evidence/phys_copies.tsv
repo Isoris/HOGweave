@@ -1,0 +1,8 @@
+hap	gene	chrom	start	end	org_class	MECH_PRIMARY	n_intervening
+Gar	gene-gA1	G1	1000	2000	tandem	MECH_TAND	0
+Gar	gA2				tandem	MECH_TAND	1
+Gar		G2	900000	901000	tandem	MECH_TAND	0
+Gar		G2	50000	51000	dispersed	MECH_DISP	NA
+Gar	gA8	G2	2010000	2011000	dispersed	MECH_DISP	0
+Gar	gZZ				tandem	MECH_TAND	0
+Gar	gA3	G1	3000	4000	tandem	MECH_TAND	0

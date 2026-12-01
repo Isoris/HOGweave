@@ -1,0 +1,6 @@
+# Summary of the crosswalk: 47960 GENESPACE ids, 62769 current gene records. Source ids: D:\worklines_2026-11-27\W32\genespace_run\bed\fClaHyb<hap>.bed (with coordinates); genes: LiftOn GFF3 (gene and pseudogene features).
+hap	status	rule	reason	ids	examples
+Gar	accepted	':' or '/' written as '_'; coordinates agree		1029	fClaHybGar_si_ch73-174h16.4; fClaHybGar_si_ch211-188c16.1; fClaHybGar_zgc_153913; fClaHybGar_si_ch211-241e1.3; fClaHybGar_si_cabz01074946.1; fClaHybGar_si_cabz01074944.1; fClaHybGar_zgc_101810; fClaHy
+Gar	accepted	exact id; coordinates agree		23284	fClaHybGar_LOC128506923; fClaHybGar_LOC128506333; fClaHybGar_LOC128506334; fClaHybGar_LOC128524002_5; fClaHybGar_LOC128543102; fClaHybGar_LOC128523978; fClaHybGar_LOC128517138; fClaHybGar_LOC128509097
+Mac	accepted	':' or '/' written as '_'; coordinates agree		1016	fClaHybMac_si_dkey-211g8.9; fClaHybMac_si_ch211-81a5.8; fClaHybMac_si_ch211-264f5.6; fClaHybMac_si_dkey-174m14.3; fClaHybMac_si_dkey-63b1.1; fClaHybMac_si_dkey-177p2.6; fClaHybMac_si_dkeyp-55f12.3; fC
+Mac	accepted	exact id; coordinates agree		22631	fClaHybMac_LOC128516074_1; fClaHybMac_LOC128515661; fClaHybMac_usf2; fClaHybMac_LOC128515561; fClaHybMac_LOC128515559; fClaHybMac_enkur; fClaHybMac_tekt2; fClaHybMac_olah; fClaHybMac_ago3b; fClaHybMac

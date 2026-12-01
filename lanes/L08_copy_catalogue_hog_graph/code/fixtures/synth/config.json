@@ -1,0 +1,192 @@
+{
+ "name": "synthetic_fixture",
+ "status": "FIXTURE",
+ "genome_version": "synthetic (no genome)",
+ "universe_freeze_id": "",
+ "exclusion_bed": "exclusion.bed",
+ "evidence": [
+  {
+   "loader": "gff_models",
+   "path": "Gar.lifton.gff3",
+   "hap": "Gar",
+   "source": "lifton",
+   "kind": "gene_model"
+  },
+  {
+   "loader": "gff_models",
+   "path": "Mac.lifton.gff3",
+   "hap": "Mac",
+   "source": "lifton",
+   "kind": "gene_model"
+  },
+  {
+   "loader": "gff_models",
+   "path": "Gar.braker3.gff3",
+   "hap": "Gar",
+   "source": "braker3",
+   "kind": "de_novo_model"
+  },
+  {
+   "loader": "miniprot_gff",
+   "path": "Gar.miniprot.gff3",
+   "hap": "Gar",
+   "source": "miniprot"
+  },
+  {
+   "loader": "candidates_tsv",
+   "path": "candidates.tsv",
+   "source": "candidate"
+  }
+ ],
+ "labels": {
+  "path": "labels.tsv",
+  "columns": {
+   "label_id": "gfc_id",
+   "label_name": "family_label",
+   "family_unit_name": "family_unit_label"
+  },
+  "source": "fixture units"
+ },
+ "label_relations": {
+  "path": "label_relations.tsv",
+  "source": "fixture relations"
+ },
+ "memberships": [
+  {
+   "path": "membership.tsv",
+   "columns": {
+    "label_id": "gfc_id",
+    "id": "gid"
+   },
+   "source": "fixture member table"
+  }
+ ],
+ "orthogroup_runs": [
+  {
+   "run": "of17",
+   "format": "long",
+   "path": "genes_og_of17.tsv",
+   "hap_col": "hap",
+   "id_col": "gid",
+   "group_col": "og"
+  },
+  {
+   "run": "gs",
+   "format": "wide",
+   "path": "Orthogroups_gs.tsv",
+   "columns": {
+    "Gar": "fxGar",
+    "Mac": "fxMac"
+   },
+   "strip_prefix": {
+    "Gar": "fxGar_",
+    "Mac": "fxMac_"
+   }
+  }
+ ],
+ "og_crosswalks": [
+  [
+   "of17",
+   "gs"
+  ]
+ ],
+ "hog_schemes": [
+  {
+   "scheme": "DBN8",
+   "assignments": {
+    "path": "hog_membership.tsv",
+    "columns": {
+     "id": "gid"
+    }
+   },
+   "groups": {
+    "path": "hog_groups.tsv"
+   },
+   "meta": {
+    "method": "imported fixture groups",
+    "ancestral_node": "N8",
+    "level": "N8",
+    "root": "fixture rooting"
+   },
+   "source": "fixture HOG table"
+  }
+ ],
+ "blocks": {
+  "path": "blocks.tsv",
+  "source": "fixture blocks"
+ },
+ "pair_scores": [
+  {
+   "edge_type": "seq_similarity",
+   "path": "pair_scores.tsv",
+   "source": "L07_fixture",
+   "method_version": "fixture"
+  }
+ ],
+ "views": [
+  {
+   "name": "units",
+   "family_level": "R1_unit"
+  },
+  {
+   "name": "labels",
+   "family_level": "R1_label"
+  },
+  {
+   "name": "og_gs",
+   "family_level": "R2:gs"
+  },
+  {
+   "name": "hog_dbn8",
+   "family_level": "R3:DBN8",
+   "scope_labels": [
+    "GFCX01"
+   ]
+  },
+  {
+   "name": "hog_n5",
+   "family_level": "R3:DBN8@N5",
+   "scope_labels": [
+    "GFCX01"
+   ]
+  },
+  {
+   "name": "alpha_imported",
+   "family_level": "R1_label",
+   "scope_labels": [
+    "GFCX04",
+    "GFCX01"
+   ],
+   "locus_source": "imported",
+   "clusters": {
+    "path": "imported_clusters.tsv"
+   }
+  }
+ ],
+ "locus_matches": [
+  {
+   "view": "units",
+   "path": "locus_matches.tsv",
+   "source": "fixture"
+  }
+ ],
+ "composition_edges": [
+  {
+   "view": "units",
+   "level": "R3:DBN8"
+  }
+ ],
+ "components": [
+  {
+   "view": "units",
+   "component_set": "all"
+  },
+  {
+   "view": "units",
+   "component_set": "dna_only",
+   "evidence_types": [
+    "dna_anchor"
+   ]
+  }
+ ]
+}

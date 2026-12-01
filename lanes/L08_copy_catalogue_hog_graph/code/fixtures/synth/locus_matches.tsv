@@ -1,0 +1,7 @@
+evidence_type	group	hap_a	chrom_a	start_a	end_a	hap_b	chrom_b	start_b	end_b	metric	value
+genespace_collinearity	FUX01	Gar	G1	900	9400	Mac	M1	900	7700	anchors	5
+dna_anchor	FUX01	Gar	G1	900	9400	Mac	M1	900	7700	anchors	3
+hog_composition	FUX01	Gar	G2	899000	906000	Mac	M1	900	7700	shared_groups	2
+dna_anchor	FUX01	Gar	G2	899000	906000	Mac	M2	899000	904000	anchors	2
+genespace_collinearity	FUX01	Gar	G2	2100600	2101600	Mac	M2	899000	904000	anchors	1
+dna_anchor	FUX01	Gar	G2	4000000	4000100	Mac	M2	899000	904000	anchors	1

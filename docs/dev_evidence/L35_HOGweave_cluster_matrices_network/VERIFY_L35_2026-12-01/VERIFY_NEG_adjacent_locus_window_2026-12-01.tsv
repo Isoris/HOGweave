@@ -1,0 +1,18 @@
+# verifier control, synthetic, 2 chromosomes x 40 Mb, seed 20261201
+cell	n	called	rate_ci	verdict
+NEG-A'_deleted|dense|gap1100kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|dense|gap1500kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|dense|gap550kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|dense|gap800kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|sparse|gap1100kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|sparse|gap1500kb	40	0	0.000 [-0.0, 0.088]	PASS
+NEG-A'_deleted|sparse|gap550kb	40	40	1.000 [0.912, 1.0]	FAIL
+NEG-A'_deleted|sparse|gap800kb	40	40	1.000 [0.912, 1.0]	FAIL
+POS-adjacent_pair_kept_apart|dense|gap1100kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|dense|gap1500kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|dense|gap550kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|dense|gap800kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|sparse|gap1100kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|sparse|gap1500kb	40	40	1.000 [0.912, 1.0]	PASS
+POS-adjacent_pair_kept_apart|sparse|gap550kb	40	0	0.000 [-0.0, 0.088]	FAIL
+POS-adjacent_pair_kept_apart|sparse|gap800kb	40	0	0.000 [-0.0, 0.088]	FAIL

@@ -1,0 +1,43 @@
+{
+ "family": "CTL",
+ "label": "REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.",
+ "configurations_in_stability": 630,
+ "stability_seconds": 17.4,
+ "group_states": {
+  "unstable": 65,
+  "conditional": 11,
+  "stable": 21
+ },
+ "copy_primary_states": {
+  "core_group": 59,
+  "unresolved_by_root": 27
+ },
+ "distinct_partitions": 59,
+ "settings": {
+  "base__b2_ASTRALc17_N12_overlap_sh80ufb95": 25.64,
+  "support__none": 13.22,
+  "support__sh80_only": 17.91,
+  "rule__lca": 20.59,
+  "speciestree__ASTRAL_full17": 13.37,
+  "panel__13taxa_MAIN13_Clariidae": 7.71,
+  "panel__17taxa_SENS17_Clariidae": 13.53,
+  "root__loss_aware_only": 67.01,
+  "level__N0_deepest": 21.18,
+  "level__N13_Gar_side": 16.45,
+  "tree__build1_sh80": 17.94,
+  "repertoire__largest_cluster_only": 19.37,
+  "support__ufb95_only": 63.41,
+  "tree__b2_GFC005": 18.54,
+  "tree__b2_GFC003_consensus__ufb95": 67.01
+ },
+ "total_seconds": 274.1,
+ "regression_checks": 16,
+ "regression_equal": 16,
+ "trees_present": [
+  "b1_GFC003",
+  "b2_GFC003",
+  "b2_GFC003_consensus",
+  "b2_GFC005"
+ ],
+ "trees_absent": []
+}

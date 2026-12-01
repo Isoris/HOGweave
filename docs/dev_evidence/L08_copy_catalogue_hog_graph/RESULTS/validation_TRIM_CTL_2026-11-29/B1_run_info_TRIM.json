@@ -1,0 +1,42 @@
+{
+ "family": "TRIM",
+ "label": "REGRESSION on historical trees; restricted universe; method validation on an unfrozen catalogue: not family counts.",
+ "configurations_in_stability": 228,
+ "stability_seconds": 2.0,
+ "group_states": {
+  "conditional": 4,
+  "unstable": 17,
+  "stable": 8
+ },
+ "copy_primary_states": {
+  "core_group": 72
+ },
+ "distinct_partitions": 3,
+ "settings": {
+  "base__b2_ASTRALc17_N12_overlap_sh80ufb95": 12.82,
+  "support__none": 11.89,
+  "support__sh80_only": 12.05,
+  "rule__lca": 30.61,
+  "speciestree__ASTRAL_full17": 16.57,
+  "panel__13taxa_MAIN13_Clariidae": 7.7,
+  "panel__17taxa_SENS17_Clariidae": 13.42,
+  "root__loss_aware_only": 61.63,
+  "level__N0_deepest": 13.28,
+  "level__N13_Gar_side": 12.38,
+  "tree__build1_sh80": 19.91,
+  "repertoire__largest_cluster_only": 16.64,
+  "support__ufb95_only": 38.2,
+  "tree__b1_GFC008": 39.05,
+  "tree__b2_GFC009": 16.64
+ },
+ "total_seconds": 161.7,
+ "regression_checks": 16,
+ "regression_equal": 16,
+ "trees_present": [
+  "b1_GFC007",
+  "b1_GFC008",
+  "b2_GFC007",
+  "b2_GFC009"
+ ],
+ "trees_absent": []
+}

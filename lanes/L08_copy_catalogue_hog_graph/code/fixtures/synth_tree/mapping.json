@@ -1,0 +1,48 @@
+{
+ "trees": [
+  {
+   "tree_id": "T_fix",
+   "file": "tree.nwk",
+   "source_lane": "FIX-tree",
+   "method_label": "fixture ML tree",
+   "support_labels": [
+    "SH-aLRT",
+    "UFBoot"
+   ],
+   "leaf": {
+    "sep": "|",
+    "species": 0,
+    "id": 1,
+    "og": 2
+   },
+   "hap_of_species": {
+    "Fix_gar": "Gar",
+    "Fix_mac": "Mac"
+   },
+   "bridge": {
+    "file": "bridge.tsv",
+    "from": "leaf_id",
+    "to": "gene"
+   },
+   "rooting_as_given": "unrooted ML tree",
+   "alternative_roots": {
+    "file": "roots.tsv",
+    "where": {
+     "tree": "T_fix"
+    },
+    "keep": [
+     "root_rule",
+     "n_tied_roots",
+     "root_note"
+    ]
+   }
+  }
+ ],
+ "scheme_tree_checks": [
+  {
+   "scheme": "MLFIX",
+   "tree": "T_fix",
+   "anchor": true
+  }
+ ]
+}

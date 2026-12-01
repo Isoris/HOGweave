@@ -1,0 +1,5 @@
+group	kind	copies
+T1	hog	Gar:gA1;Gar:gA2;Mac:mA1
+T2	hog	Gar:gA5;Mac:mA5
+T3	hog	Gar:gA6;Mac:mA2
+T4	residual	Gar:gA3;Gar:gA4;Mac:mA3;Mac:mA4

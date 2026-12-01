@@ -1,0 +1,99 @@
+REPORT L28 - duplication age, simple model (speciation brackets), TRIM16-like and C-type lectin - 2026-11-30
+ALL NUMBERS: TEST TREES, NOT THE RUN OF RECORD (L14 b4_trees on disk, 15 TRIM + 18 CTL subset trees; some subsets have no tree yet).
+
+1. Dated species tree
+No dated species tree with node ages exists on disk (searched _FILE_REGISTRY, _REGISTRIES, manuscript_ready, thesis_ready,
+published_trees, Siluriformes / fClaHyb comparative folders; the A2864 "timetree16" files are undated topologies and its audit says
+"No divergence-time analysis of any kind is present"; RATES_INVENTORY 2026-11-01 found the same). Brackets are therefore species-tree
+node names only. Published estimates (not the project's): RESULTS\L28_published_divergence_estimates_2026-11-30.tsv
+(De Alwis et al. 2023 Life 13:482, mitogenome RelTime: Indo-African vs Asian Clarias ~28.66 Mya, no interval).
+
+2. Method (reused, not rewritten)
+L08 gfcgraph.reconcile (imported read-only): species-overlap call, M mapping, support rule SH-aLRT >= 80 AND UFBoot >= 95 from
+gfcgraph.settings, prune_species_tree, resolve_level, roots(). Species tree = the collapsed 17-taxon ASTRAL tree B4 uses.
+Bracket of a duplication mapped to M = (parent(M), M); tip M -> one-sided "after the split at parent(M)"; root M -> one-sided "older".
+A clade counts as bracketed only if it is a supported duplication with one M in EVERY rooted reading of the ensemble.
+Two ensembles are reported: full B4 ensemble (all min_dup ties + min_dup_min_loss ties + midpoint + outgroup) and loss-aware
+(min_dup_min_loss ties + outgroup). See section 5: only the loss-aware one passes the POS- control, so it is shown first.
+
+3. Counts (loss-aware; full-ensemble in brackets). Clades with a Gar or Mac copy below.  RESULTS\L28_counts_2026-11-30_TEST.tsv
+TRIM16-like: 385 duplication-type clades. Bracketed or one-sided 64 [55]: before the Gar-Mac split 35 [29] (28 mapped to N12, 7 older
+  than the panel root), after the split on the Gar lineage 18 [17] (13 one-sided at the Gar tip), on the Mac lineage 11 [9] (9 tip).
+  Unresolved 266 [330]: support 152, root 114; 55 not called duplication under the loss-aware roots.
+  Pre-split duplications retained as >= 2 copies: in Gar 25, in Mac 17.
+C-type lectin: 489 clades. Bracketed or one-sided 65 [50]: before 34 [22] (30 N12, 4 older than root), after Gar 18 [15], after Mac 13 [13].
+  Unresolved 290 [439]: support 85, root 205; 134 not called. Pre-split retained in Gar 25, in Mac 15.
+Losses inferred (children species sets differ) in 38 / 64 TRIM and 37 / 65 CTL bracketed nodes: those brackets rest on parsimony.
+
+4. Three ages per locus (L22 locus pairs; RESULTS\L28_locus_three_ages_2026-11-30_TEST.tsv)
+TRIM 22 locus pairs: family diversification before the split 14, after the split 2 (Gar 1, Mac 1), no bracketed node separates the
+  copies 5, copies in several subset trees 1. Locus establishment before the split (root-stable N12 speciation node joining Gar and Mac
+  copies of the two windows) 19 / 22; older bound not assessable without outgroup loci. Local amplification nodes 26.
+CTL 26 locus pairs: diversification before 11, after (Gar) 1, not separated 13, several subset trees 1; establishment before the split 16 / 26;
+  local amplification nodes 23. By construction a local-amplification node maps to a tip species (after the split): not independent evidence.
+
+5. Controls
+POS- (RESULTS\L28_control_POS_cells_2026-11-30.tsv; 8 cells x 200 synthetic trees, random taxon sampling, same code path):
+  loss-aware roots: 8 / 8 cells recovered 200 / 200 (1.00) - before split, after split N13, Gar tip, Mac tip, above root, one loss,
+  20% low-support branches elsewhere, planted node under the support rule (-> UNRESOLVED as expected).
+  full B4 ensemble: 7 / 8 cells 0.00 (only the root cell 1.00): plain min_dup ties put roots inside the duplicated clade, which then
+  reads as a root duplication. -> The full ensemble is not suitable for brackets; reported only as a sensitivity.
+  LIMIT-1 (each paralogue survives on one side of the split only): 0 / 200 in both - a loss can make an old duplication look like a speciation.
+NEG- (RESULTS\L28_control_NEG_2026-11-30_TEST.tsv): age class shuffled among nodes within family, 200 datasets x 199 draws per cell;
+  40 / 40 cells pass (called fraction 0.000-0.070 at P < 0.05; PROPOSAL rule <= 0.081).
+
+6. Organization profiles and tests (RESULTS\L28_profiles_by_age_class_*, L28_tests_*, L28_per_cluster_*)
+Unit = node (mean over its Gar / Mac rows; a row-level statistic was found to mix row multiplicity into P and was replaced before
+reporting). One family of 40 tests (2 families x 2 ensembles x 5 statistics x 2 units: node, node weighted 1 / nodes per region),
+9,999 draws, smallest resolvable P 1e-4, BH over 40. No test below q 0.05: smallest P 0.040 (TRIM, loss-aware, weighted, fraction in
+the same 500-kb region, after minus before -0.09), q 0.90. Profiles (loss-aware, rows): closest pair in the same 500-kb region incl.
+tandem: TRIM before 42/42, after Gar 18/18, after Mac 9/11; CTL before 37/40, after Gar 16/16, after Mac 11/13. Tandem neighbours:
+TRIM 22/42, 7/18, 4/11; CTL 21/40, 10/16, 8/13. Median log10 distance of the closest pair (bp+1) [IQR]: TRIM 4.27 [3.72-4.95],
+4.68 [3.94-5.35], 4.49 [3.96-5.12]; CTL 4.84 [4.35-5.29], 4.44 [3.74-4.89], 4.75 [4.37-4.96]. Shared SD group: 0 TRIM rows, 1 / 40 CTL
+before. Wording: no association of bracket class with organization detected; power not validated (n = 29 nodes after, 29-30 before).
+No age derived from divergence was correlated with divergence (circularity trap avoided by design).
+
+7. Traps
+(a) Conversion: after-the-split duplications that pair tandem neighbours (recency only an upper bound): TRIM 7 / 18 Gar, 4 / 11 Mac;
+CTL 10 / 18 Gar, 8 / 13 Mac (29 of 60). Within-haplotype tree sisters in one region whose positional partners differ: TRIM 0 (24 not
+assessable, partner missing; 15 shared partners), CTL 5 (3 of them bracketed after the split) - node ids in L28_counts, column note.
+Pre-split nodes with Ks ratio < 1 (Ks says younger than the split): 3 per family.
+(b) Ks-ratio age: approximate column only (median D1 paralogue dS / 0.1332; 0.133 verified: 0.13320 over 17,610 orthologue pairs).
+Medians: before split 1.96 (TRIM) and 2.22 (CTL) split units; after Gar 0.75 / 0.74; after Mac 0.37 / 0.68. Not used for any claim.
+
+8. Figure: RESULTS\L28_FIG_duplication_landscape_2026-11-30_TEST_LA.png (500 dpi) + .pdf + _source_data.tsv; _strict variant beside it.
+
+9. Not done / limits: run of record (L14 unfinished; rerun: python -B code\l28_run.py --trees-dir DIR --b4 NAME --record --date D, then
+l28_summary.py / l28_figure.py --tag D); T2 and 13-taxon trees not used; POS- has one planted event per tree (multi-event trees not
+tested); clusters are 500-kb regions (L19 rank rule not chosen); intervening genes counted for the closest pair only.
+
+10. Questions for the author
+Q1. Root ensemble for brackets: loss-aware roots (POS- 8/8 cells 1.00) or the full B4 ensemble used for the groups (POS- 7/8 cells 0.00)?
+    The numbers favour loss-aware; the group lane (B4) uses the full ensemble. Options: (a) loss-aware for ages only, (b) both reported, (c) change B4.
+Q2. Is "established before the split" (Gar and Mac copies of corresponding loci joined by a root-stable N12 speciation node) the
+    definition you want for locus establishment, or should it require microsynteny (pangene partners) as well?
+Q3. Report the published 28.66-Mya mitogenome estimate beside the brackets (flagged external), or keep brackets as node names only?
+Q4. Cluster unit for profiles: 500-kb regions (used here) or the rank-first rule once AD042 is decided?
+
+11. Coordinator decisions applied (2026-11-30)
+(1) loss-aware roots primary, full root set beside (unchanged outputs). (2) locus establishment reported twice, no choice made:
+current rule / with a GENESPACE pangene pair across the N12 speciation node: TRIM 19 / 10 of 22 locus pairs, CTL 16 / 16 of 26
+(full root set: 18 / 9, 15 / 15); column locus_establishment_with_microsynteny. (3) 28.66 Mya only in the Supplementary Note draft,
+flagged. (4) clusters = 500-kb regions; option --cluster-rule rank:<delta_r_max> reads the L19 rank-first calls (PROPOSAL, not run).
+Results drafts marked HOLD UNTIL RUN OF RECORD. Tests / controls unchanged by the rerun (same seed; smallest P 0.040, q 0.90).
+
+12. Follow-up: does the root-set weakness affect B4 GROUP ASSIGNMENT at N12?  VERDICT: DEFECT (residual flag lost) + power loss.
+Path reproduced read-only: prune -> resolve_level -> Rooted per root -> partition_of(N12) -> b4._core (code\l28_b4_planted.py,
+11 cells x 200 synthetic trees, two runs of 105 s and 80 s). Table: RESULTS\L28_B4_group_assignment_planted_control_2026-11-30.tsv.
+B4 root set as run: wrong-and-stable 0.00 in every cell. Right partition >= 0.80 in B4-1 (0.93), B4-5 (1.00), B4-7 (0.955), B4-10 (0.91);
+  B4-6 (Mac lost from one paralogue) 0.70, rest unresolved (no wrong claim). Every after-the-split cell (B4-2, -3, -4, -8): 0.00 right,
+  1.00 unresolved_by_root -> the groups whose duplication is younger than the split are never assigned (power loss, stated as unresolved).
+Loss-aware roots: right 1.00 in B4-2..-5 and -8, 0.965 in B4-6, 0.92-0.955 elsewhere; but B4-9 (duplication before the split under the
+  support rule) returns ONE root-stable group with both paralogues in 200 / 200 (wrong-and-stable 1.00 > 0.05 = DEFECT), and LIMIT-1
+  (reciprocal loss) 1.00 (inevitable). Cause: Rooted.hogs marks such a group 'residual' (may hold > 1 ancestral gene), b4.process_tree
+  stores it as an ordinary group with flags = []. Real test trees (code\l28_b4_residual_check.py, RESULTS\L28_B4_residual_groups_real_test_trees_2026-11-30.tsv):
+  34 of 168 root-stable N12 groups (195 copies) under the B4 root set as run, 42 of 191 (235 copies) under loss-aware roots, are residual
+  in at least one reading and carry no flag in the B4 tables today. Copies unresolved_by_root: 102 (B4 set) vs 30 (loss-aware).
+Change request (no L08 edit): RESULTS\CHANGE_REQUEST_L08_B4_root_set_and_residual_flag_2026-11-30.md - carry kind / flags of
+  Rooted.hogs into the stored scheme and tables (residual never reported as stable), and use loss-aware roots for the stored core with
+  min_dup / midpoint as a sensitivity; both parts together; the 11 planted cells as fixture tests.

@@ -1,0 +1,13 @@
+# POS- regression (known answer): W32 cluster table as the universe, W32 pair table through the L35 conversion and gfcgraph; reference F:\data\_WL_GFC_SD_closure_2026-11-29\L20_FC05_correspondence_controls\RESULTS\real_components_default_2026-11-30.tsv
+# inputs: F:\data\manuscript_ready\_worklines_2026-11-26\W32_GENESPACE_all_clusters\RESULTS\W32_clusters_all_2026-11-27.tsv (md5 ab7d9b47); F:\data\manuscript_ready\_worklines_2026-11-26\W32_GENESPACE_all_clusters\RESULTS\W32_cluster_pairs_all_2026-11-27.tsv (md5 6a797a9e); pre-freeze catalogue, assembly coordinates unchanged since v1.0
+regression	key	expected_L20	observed_L35	verdict
+R1 components on the W32 universe	Gar 1 : Mac 1	285	285	PASS
+R1 components on the W32 universe	Gar 1 : Mac 2	6	6	PASS
+R1 components on the W32 universe	Gar 2 : Mac 1	13	13	PASS
+R1 components on the W32 universe	Gar 2 : Mac 2	5	5	PASS
+R1 components on the W32 universe	Gar 4 : Mac 3	1	1	PASS
+R1 components on the W32 universe	Gar 5 : Mac 3	1	1	PASS
+R1 locus_match edges by evidence type	flank_kmer_anchor	296	296	PASS
+R1 locus_match edges by evidence type	genespace_collinearity	338	338	PASS
+R1 locus_match edges by evidence type	whole_genome_alignment	349	349	PASS
+R1 note: pairs resolved by coordinates without the label (pilot route)	pairs hitting several W32 loci		161	INFO

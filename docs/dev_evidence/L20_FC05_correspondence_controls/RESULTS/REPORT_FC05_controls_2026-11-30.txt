@@ -1,0 +1,209 @@
+REPORT F-C05 correspondence controls: C016 (planted relocation / swap), C017 (shuffled partners), S009 (tolerance sweep)
+Lane WL12 / L20_FC05_correspondence_controls, 2026-11-30. Fable coding worker.
+
+1. WHAT WAS ASKED
+Build the three controls that the cluster-correspondence method M126 (W32, consensus of orthology + GENESPACE collinearity + DNA)
+never had, run them on fixtures and, read-only, on the current cluster calls, and make them re-runnable on the F-C04 calls
+through one input path.
+
+2. WHAT WAS BUILT (code\fc05_controls, new package; nothing edited in L08 or W32)
+- matcher.py   the M126 rule of W32 step 03 as a function; its constants are parameters (tolerance, anchors per edge, dominance,
+               closest-cluster margin, orthogroup cut). No new method.
+- fixtures.py  synthetic two-haplotype genomes with a planted truth table (10 relations + 1 negative), anchors with drop-out,
+               wrong targets and anchor-poor flanks; clusters are called from members with the M047 rule.
+- controls.py  C016 on fixtures and as in-silico plants on the real evidence; C017 shuffles; per-cell verdicts.
+- graphio.py   passes the pairs through the L08 API unchanged (add_locus_matches, build_components, r5_state).
+- inputs.py    one cluster-table path (column aliases, colmap sidecar, optional member table).
+Why a new package and not L08: L08 holds the graph primitives but no matcher; two L08 files were being edited by another
+worker; the brief forbids changing L08 semantics.
+
+3. REGRESSION (is the callable rule the rule of record?)
+Defaults against the W32 tables of 2026-11-27: 4,056 same-label pairs, 0 differences in B, C1, C2, A support and base class;
+353 classed pairs identical (concordant 278, one-to-many 31, unresolved 28, internal rearrangement 14, relocated candidate 2);
+largest-to-largest 120 / 132 labels. File: regression_vs_W32_2026-11-30.json.
+
+4. RESULTS AT THE DEFAULT PARAMETERS (tolerance 1 Mb, 10 anchors, margin 100 kb, orthogroup cut 0.5)
+Each cell alone: called / tested, rate (Wilson 95% interval). POS- passes at >= 0.80, NEG- at <= 0.05.
+File: C016_C017_S009_2026-11-30.tsv.
+
+4a. FIXTURES (60 genomes, 2,340 planted families, 17 left out because the called clusters differed from the plant)
+C016 POS-  concordant                 179 / 180  0.994 (0.969-0.999)  PASS
+           one-to-many (split)        164 / 164  1.000 (0.977-1.000)  PASS
+           relocated, other chrom.    179 / 180  0.994 (0.969-0.999)  PASS
+           relocated by 3 Mb          176 / 180  0.978 (0.944-0.991)  PASS
+           relocated by 6 Mb          180 / 180  1.000 (0.979-1.000)  PASS
+           rank swap                  176 / 180  0.978 (0.944-0.991)  PASS  (large Gar pairs with small Mac at the same position)
+           internal rearrangement     178 / 180  0.989 (0.960-0.997)  PASS  (order signal only; see limits)
+           content swap               179 / 179  1.000 (0.979-1.000)  PASS  (expected answer of the rule = unresolved)
+           adjacent pair 0.6-0.9 Mb   130 / 180  0.722 (0.653-0.783)  FAIL  (called one-to-many instead of two concordant pairs)
+     not judged (move not beyond 2 x tolerance): relocated by 0.3 Mb 0 / 180 and by 0.75 Mb 0 / 180 (called concordant or
+           internal rearrangement); relocated by 1.5 Mb 158 / 180 = 0.878.
+     through the L08 API (20 genomes, component shape per relation): 7 cells, all PASS (0.80 to 1.00; adjacent pair 48 / 60).
+C016 NEG-  same label elsewhere, other orthogroup: any classed pair   0 / 180    0.000  PASS
+C017 NEG-  composition only joined in a component (L08)                0 / 233    0.000  PASS
+           point targets shuffled: consensus call                      5 / 2,879  0.002  PASS
+           shuffled partners genome-wide: false match                  514 / 28,790   0.018 (0.016-0.019)  PASS
+           shuffled partners within chromosome: false match            1,507 / 28,790 0.052 (0.050-0.055)  FAIL
+                (0.034 within the tolerance of the reference position, 0.018 beyond)
+           same-family pair not planted called consensus               90 / 1,455     0.062 (0.051-0.075)  FAIL
+Cause of the two fixture failures that share a cause (adjacent pair, pair not planted): the anchor-poor flank. With that
+fixture property switched off, adjacent pair = 170 / 180 (0.944) and pair not planted = 28 / 1,461 (0.019). When the flank
+between two neighbouring same-family clusters has no anchors, the projected edge reaches across the neighbour and both are
+called one-to-many. The share of anchor-poor flanks in the fixture (15%) is a fixture assumption, not a genome estimate.
+
+4b. REAL INPUTS (pre-freeze catalogue, M047 500-kb rule, W32 clusters of 2026-11-27, coordinates of assembly v1.0)
+In-silico plants on the real evidence: reference-side check, not real-data validation. Events = at most 3 pairs per family
+(203 events from 268 eligible concordant pairs in 145 families).
+C016 POS-  relocated to another chromosome  190 / 203  0.936 (0.894-0.962)  PASS
+           relocated by 3 Mb                186 / 203  0.916 (0.870-0.947)  PASS
+           relocated by 6 Mb                189 / 203  0.931 (0.888-0.959)  PASS
+           identities of two Mac clusters exchanged: support follows the position  75 / 75  1.000 (0.951-1.000)  PASS
+                (35 of the 150 exchanged pairs keep >= 50% shared orthogroups; the other 115 become unresolved by the rule)
+     not judged: relocated by 0.3 Mb 0 / 203; by 0.75 Mb 1 / 203; by 1.5 Mb 144 / 203 = 0.709.
+C017 NEG-  shuffled partners genome-wide: false match        856 / 76,800     0.011 (0.010-0.012)  PASS
+                per shuffle 4.3 +- 2.3 of 384 Gar clusters (range 0-11), 200 shuffles
+           shuffled partners within chromosome: false match  10,268 / 76,800  0.134 (0.131-0.136)  FAIL
+                per shuffle 51.3 +- 6.2 of 384 (range 37-72); 0.113 within the tolerance of the reference position,
+                0.019 beyond, 0.001 without a reference position
+     descriptive: Gar clusters with a consensus counterpart: unshuffled 317 of 384; within-chromosome shuffles 79.2 +- 7.2
+           (range 59-98); genome-wide shuffles 5.9 +- 2.7 (range 1-13); 0 of 200 shuffles reach 317; permutation P = 0.005
+           (the floor 1 / 201) for both shuffle types.
+Through the L08 API (real_components_default_2026-11-30.tsv; pre-freeze, not a production table): 336 pairs where B and C agree
+give 312 components (290 one-to-one, 15 Gar 2 : Mac 1, 5 Gar 1 : Mac 2, 2 Gar 2 : Mac 2); 329 of 384 Gar and 319 of 334 Mac
+loci matched, the rest unresolved (no absence record was supplied, so none is 'absent'); 0 input rows without a locus pair.
+
+5. S009 SWEEP (34 parameter sets: tolerance x anchors 7 x 4, margin 4, orthogroup cut 2)
+Files: S009_sweep_2026-11-30.tsv (1,428 cell rows), S009_real_class_counts_2026-11-30.tsv (classes per pair, real inputs).
+Tolerance, at 10 anchors (0 / 0.1 / 0.25 / 0.5 / 1 / 2 / 5 Mb):
+- fixture POS- concordant               0.83  0.83  0.92  0.98  0.99  0.99  0.99
+- fixture POS- rank swap                0.72  0.76  0.88  0.96  0.98  0.98  0.98
+- fixture POS- relocated by 0.75 Mb     0.93  0.92  0.86  0.31  0.00  0.00  0.00      real: 0.90  0.86  0.75  0.34  0.00  0.00  0.00
+- fixture POS- relocated by 1.5 Mb      0.99  0.99  0.99  0.99  0.88  0.00  0.00      real: 0.97  0.97  0.96  0.95  0.71  0.00  0.00
+- fixture NEG- within-chrom. false m.   0.008 0.010 0.015 0.027 0.052 0.098 0.226     real: 0.057 0.071 0.083 0.100 0.134 0.188 0.290
+- fixture NEG- genome-wide false match  0.003 0.004 0.006 0.010 0.018 0.034 0.081     real: 0.005 0.006 0.007 0.009 0.011 0.015 0.024
+- real consensus pairs                  309   311   318   320   323   325   328
+- real largest-to-largest (of 132)      117   118   120   120   120   120   120
+- real one-to-many pairs                20    22    26    26    31    33    38
+- real relocated candidates             8     6     6     3     2     2     2
+- real pairs whose class differs from the default (of 353)   26  21  13  8  0  5  10
+Reading: the tolerance is the smallest move the rule can call a relocation, and at the same time the radius in which a
+same-family cluster at a neighbouring position is taken as the counterpart. Below 0.5 Mb true counterparts are lost on the
+fixtures (concordant 0.83 at 0); above 1 Mb relocations up to the tolerance vanish and one-to-many calls rise.
+Anchors per edge, at 1 Mb (3 / 5 / 10 / 20): fixture adjacent pair 0.79 / 0.79 / 0.72 / 0.56; real relocated by 1.5 Mb
+0.87 / 0.81 / 0.71 / 0.47; real pairs differing from the default 9 / 7 / 0 / 21; largest-to-largest 120 in all four.
+Closest-cluster margin, at 1 Mb and 10 anchors (0 / 50 / 100 / 250 kb / off): real pairs differing from the default
+0 / 0 / 0 / 3 / 61; with the margin off, one-to-many 31 -> 73 and concordant 278 -> 260; fixture adjacent pair
+0.76 / 0.73 / 0.72 / 0.66 / 0.01. The margin is needed; its value between 0 and 100 kb changes nothing on the real inputs.
+Orthogroup cut (0.3 / 0.5 / 0.7): consensus pairs 325 / 323 / 317; pairs differing from the default 4 / 0 / 7.
+Stability statement: inside the tolerance x anchors grid the headline 120 / 132 holds in every set with tolerance >= 0.25 Mb
+except one (20 anchors at 0.25 Mb: 119) and is 117-120 at 0-0.1 Mb; it is 121 with the margin off and with the orthogroup
+cut at 0.3. The class of a pair is less stable than the headline: up to 34 of about 353 pairs change
+class inside the tolerance x anchors grid, 61 with the margin off. The tolerance-sensitive classes are one-to-many (20 to 38)
+and relocated candidate (8 to 2).
+
+6. WHAT THE CONTROLS SHOW TODAY (wording for the text; pre-freeze, so 'supported provisionally')
+- Supported provisionally: the M126 rule calls planted concordant, split (one-to-many), rank-swapped and relocated clusters
+  as expected when the move is at least twice the tolerance (fixtures 0.98-1.00; real evidence with in-silico moves 0.92-0.94).
+- Supported provisionally: a counterpart is not produced by chance placement in the genome (genome-wide shuffle 1.1% of Gar
+  clusters per shuffle; unshuffled 317 of 384 against 5.9 +- 2.7).
+- Limit, observation: the rule does not separate positions closer than its 1-Mb tolerance. A cluster moved by <= 0.75 Mb is
+  called concordant (0 and 1 of 203 seen as relocated at 0.3 and 0.75 Mb); a same-family cluster placed on another cluster position of the same chromosome is
+  taken as the counterpart for 13.4% of the Gar clusters per shuffle, 11.3% within 1 Mb of the reference position.
+- Limit, observation (fixtures only): two neighbouring same-family clusters with an anchor-poor flank between them are called
+  one-to-many (0.72 recovered). One Gar cluster facing two Mac clusters inside the tolerance is one-to-many by the rule as
+  written. The one-to-many class is the least stable class in the sweep.
+- Not tested: the k-mer line (C2) under plants on fixtures (it is used as recorded on the real inputs); outgroup polarity
+  (V012) for relocated candidates; internal rearrangement against gene trees (W37).
+
+7. ASSEMBLY VERSION CHECK
+All real numbers are on v1.0 coordinates and on the pre-freeze catalogue. Three of the 718 clusters lie in the two LG15
+intervals masked in v1.0.2: GFC003_Mac_C03 (C-type lectin domain, 4 copies), GFC085_Mac_C02 (CD48 antigen-like, 3),
+GFC133_Gar_C02 (phospholipase A2-like, 5). All three are in one-to-many pairs of the W32 table: these one-to-many calls
+come from the duplicated assembly intervals and must be redone on v1.0.2 before any count is quoted.
+
+8. LIMITS
+- Fixture constants other than the two anchors-per-gene ratios are assumptions (wrong targets 2%, anchor-poor flanks 15%,
+  member mis-projection 5%, members without orthogroup 15%); a fixture pass is not a real-data validation.
+- 'Judged when the move is >= 2 x tolerance' is a proposal of this lane (the projected edge sits about 0.2 Mb outside a cluster).
+- M126 has no 'swapped' class: a rank swap is two concordant pairs by position, a content swap is two unresolved pairs.
+- Within-chromosome shuffle: a position that overlaps or lies inside the tolerance of the reference position counts as a
+  false match here; on the real genome clusters of different families overlap, so this cell is above 0.05 even at tolerance 0
+  with 10 anchors (0.057).
+- Time: sweep 25.4 min on a shared machine (plan written before the run: upper bound 24.0 min, exceeded by 1.4 min; the 20-min aim was missed).
+
+9. NOT DONE
+- Production correspondence (waits for the frozen catalogue and v1.0.2); the run on the F-C04 calls was done afterwards
+  (section 10); V012 outgroup polarity; S007 was located and linked, not rerun
+  (analysis_flank_kmer_anchors_2026-11-10\out\sweep_family_classes.tsv, 108 parameter rows).
+
+10. ADDENDUM (coordinator message of 2026-11-30): THE SAME CONTROLS ON THE RANK-FIRST CLUSTER CALLS (order F-C04)
+The rank-first calls were delivered while this lane ran. No cluster rule is chosen; the settings the author is choosing
+between were run beside the legacy calls: rank gap 1 (strict adjacency), 2 (one gene between), 3, each with a minimum of
+3 and of 5 copies; label universe, original rank lane (the LG15 intervals masked in v1.0.2 are already left out of these
+calls). Same evidence, same rule, 10 anchors, margin 100 kb, orthogroup cut 0.5; 7 tolerances; 200 shuffles; 56 cells,
+7.8 min. Files: FC05_classes_by_cluster_setting_2026-11-30.tsv, FC05_controls_by_cluster_setting_2026-11-30.tsv (952 rows,
+every cell called / tested), FC05_components_by_cluster_setting_2026-11-30.tsv. Fixtures were not rerun: they do not
+depend on the real cluster table.
+
+10a. Correspondence classes at the 1-Mb tolerance (cluster pairs)
+setting                      clusters    classed  concordant  internal  one-to-  relocated  unresolved  largest Gar at
+                             Gar / Mac   pairs                rearr.    many     candidate              largest Mac
+legacy 500-kb gap, >= 3      384 / 334   353      278         14        31       2          28          120 of 132
+legacy 500-kb gap, >= 5      246 / 212   209      166         13        14       3          13          106 of 118
+rank gap 1, >= 3             389 / 331   788      138         2         323      1          324         100 of 120
+rank gap 1, >= 5             212 / 168   305      81          3         120      0          101         73 of 86
+rank gap 2, >= 3             361 / 319   622      181         6         195      2          238         108 of 127
+rank gap 2, >= 5             221 / 182   284      111         5         75       0          93          88 of 103
+rank gap 3, >= 3             353 / 300   434      204         7         105      4          114         114 of 129
+rank gap 3, >= 5             225 / 179   228      126         7         39       0          56          95 of 108
+(the denominator of the last column = families of the 132-family catalogue that have a cluster in both haplotypes under
+the setting; it is not the same set of families from row to row, so the rows must not be compared as shares of 132.)
+
+10b. Matched components at the 1-Mb tolerance (L08 API; a component = clusters linked by collinearity and DNA together)
+setting                      components  one-to-one  one Gar :    several Gar  several :  largest     Gar clusters
+                                                     several Mac  : one Mac    several    component   matched / all
+legacy 500-kb gap, >= 3      312         290         5            15           2          4 clusters  329 / 384
+legacy 500-kb gap, >= 5      192         182         3            7            0          3           199 / 246
+rank gap 1, >= 3             212         132         20           28           32         16          334 / 389
+rank gap 1, >= 5             110         82          4            11           13         12          161 / 212
+rank gap 2, >= 3             232         173         12           18           29         14          313 / 361
+rank gap 2, >= 5             135         110         3            9            13         10          172 / 221
+rank gap 3, >= 3             245         203         5            15           22         10          303 / 353
+rank gap 3, >= 5             149         133         1            7            8          8           175 / 225
+
+10c. Control rates at the 1-Mb tolerance (called / tested, rate; plants are drawn from the concordant pairs of each setting)
+setting              moved to another   moved by 3 Mb      identities       genome-wide shuffle     within-chromosome shuffle
+                     chromosome                            exchanged        false match             false match
+legacy, >= 3         190 / 203  0.936   186 / 203  0.916   75 / 75  1.000   856 / 76,800    0.011   10,268 / 76,800  0.134
+legacy, >= 5         144 / 152  0.947   140 / 152  0.921   30 / 30  1.000   479 / 49,200    0.010   6,254 / 49,200   0.127
+rank gap 1, >= 3     110 / 110  1.000   107 / 110  0.973   28 / 28  1.000   1,585 / 77,800  0.020   15,452 / 77,800  0.199
+rank gap 1, >= 5     68 / 70    0.971   68 / 70    0.971   10 / 10  1.000   641 / 42,400    0.015   6,681 / 42,400   0.158
+rank gap 2, >= 3     137 / 137  1.000   133 / 137  0.971   43 / 43  1.000   1,335 / 72,200  0.018   13,477 / 72,200  0.187
+rank gap 2, >= 5     94 / 97    0.969   90 / 97    0.928   14 / 14  1.000   623 / 44,200    0.014   6,999 / 44,200   0.158
+rank gap 3, >= 3     150 / 154  0.974   148 / 154  0.961   52 / 52  1.000   948 / 70,600    0.013   11,245 / 70,600  0.159
+rank gap 3, >= 5     110 / 113  0.974   106 / 113  0.938   22 / 22  1.000   426 / 45,000    0.009   5,410 / 45,000   0.120
+Verdicts are the same in all eight settings: the planted-move cells and the genome-wide shuffle pass, the
+within-chromosome shuffle fails (0.12 to 0.20). Within-chromosome false match over the tolerance (0 to 5 Mb):
+legacy >= 3: 0.057 to 0.290; rank gap 1, >= 3: 0.109 to 0.345; rank gap 3, >= 5: 0.062 to 0.257. Gar clusters with a
+consensus counterpart against the shuffles, example rank gap 2, >= 3: 293 of 361 unshuffled, 107.8 +- 7.0 within chromosome,
+10.1 +- 4.8 genome-wide. In every setting 0 of 200 shuffles reach the unshuffled count (P = 0.005, the floor).
+
+10d. Reading
+- The cluster rule changes the correspondence classes far more than the tolerance does. With the legacy 500-kb rule 31 of
+  353 classed pairs are one-to-many; with strict adjacency and >= 3 copies 323 of 788 are, and 324 are unresolved. The
+  rank-first rule cuts one legacy cluster into several arrays that lie well inside the 1-Mb tolerance, so every array of one
+  haplotype is supported against every array of the other. The pair classes of M126 (and its closest-cluster margin of
+  100 kb) were set for 500-kb clusters and do not carry over to rank-first calls.
+- At the level of components the picture is simpler: the same arrays form 212 to 245 components at >= 3 copies, of which
+  132 (gap 1), 173 (gap 2) and 203 (gap 3) are one-to-one, with components of up to 16, 14 and 10 clusters. With
+  rank-first calls the unit to report is the matched component, not the cluster pair.
+- "Largest Gar cluster at the largest Mac cluster" falls from 120 of 132 (legacy) to 100 of 120 (gap 1), 108 of 127 (gap 2)
+  and 114 of 129 (gap 3) at >= 3 copies: when clusters are split, the largest piece is less often the same piece in both
+  haplotypes. The legacy headline cannot be quoted for a rank-first rule.
+- What the cluster-discovery lane established about these calls, to read with the tables: against a shuffle of the gene
+  order, the expected number of clusters of >= 3 copies is 2-3% of the observed number at rank gap 1, 7-10% at gap 2 and
+  14-19% at gap 3; for >= 5 copies it is 0.1 to 5 clusters. The setting with the most chance clusters (gap 3, >= 3) is
+  also the one with the most one-to-one components: a higher one-to-one count is not by itself a reason to prefer a rule.
+- Limits of this addendum: the recorded k-mer counterparts were made on the legacy clusters and are matched to the new
+  clusters by overlap and family label, so one record can support several split arrays; plants are drawn per setting, so n
+  differs; pre-freeze member universe.

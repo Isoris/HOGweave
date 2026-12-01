@@ -1,0 +1,2 @@
+# fixture exclusion BED, 0-based half-open
+G2	1999999	2100000	FIX_G2_duplicate_interval

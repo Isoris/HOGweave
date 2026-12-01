@@ -1,0 +1,5 @@
+tree	node	category	support	leaves
+T_alpha	n1	pre_split	95	gA1;gA3
+T_alpha	n2	Gar_lineage	80	gA1;gA2
+T_alpha	n3	odd_value	10	
+T_alpha	n1	pre_split	95	

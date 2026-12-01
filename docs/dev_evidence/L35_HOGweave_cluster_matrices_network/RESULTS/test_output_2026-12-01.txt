@@ -1,0 +1,44 @@
+test_POS_contract_illustration_wide_matrix (tests.test_core.Composition.test_POS_contract_illustration_wide_matrix) ... ok
+test_levels_are_separate_partitions (tests.test_core.Composition.test_levels_are_separate_partitions) ... ok
+test_multi_group_copy_is_flagged_never_summed (tests.test_core.Composition.test_multi_group_copy_is_flagged_never_summed) ... ok
+test_residual_classes_exclusive (tests.test_core.Composition.test_residual_classes_exclusive) ... ok
+test_residual_group_is_its_own_kind (tests.test_core.Composition.test_residual_group_is_its_own_kind) ... ok
+test_row_sums_and_dispersed_row (tests.test_core.Composition.test_row_sums_and_dispersed_row) ... ok
+test_unknown_is_not_zero (tests.test_core.Composition.test_unknown_is_not_zero) ... ok
+test_U_is_zero_without_a_callable_record (tests.test_core.Decomposition.test_U_is_zero_without_a_callable_record) ... ok
+test_bucket_ignores_the_group (tests.test_core.Decomposition.test_bucket_ignores_the_group) ... ok
+test_buckets (tests.test_core.Decomposition.test_buckets) ... ok
+test_copy_in_two_buckets_is_refused (tests.test_core.Decomposition.test_copy_in_two_buckets_is_refused) ... ok
+test_largest_columns (tests.test_core.Decomposition.test_largest_columns) ... ok
+test_unknown_group_can_be_M (tests.test_core.Decomposition.test_unknown_group_can_be_M) ... ok
+test_NEG_same_group_partner_is_not_flagged (tests.test_core.Discordance.test_NEG_same_group_partner_is_not_flagged) ... ok
+test_component_level_flag_H3_H4 (tests.test_core.Discordance.test_component_level_flag_H3_H4) ... ok
+test_copy_level_flag (tests.test_core.Discordance.test_copy_level_flag) ... ok
+test_reproducible_and_labelled (tests.test_core.NegShuffle.test_reproducible_and_labelled) ... ok
+test_POS_H4_one_locus_plus_one_dispersed (tests.test_core.Occupancy.test_POS_H4_one_locus_plus_one_dispersed) ... ok
+test_POS_one_group_over_four_clusters (tests.test_core.Occupancy.test_POS_one_group_over_four_clusters) ... ok
+test_sum_rule (tests.test_core.Occupancy.test_sum_rule) ... ok
+test_NEG_haplotype_label_swap_flips_the_classes (tests.test_core.SharedPrivate.test_NEG_haplotype_label_swap_flips_the_classes) ... ok
+test_POS_illustration_classes (tests.test_core.SharedPrivate.test_POS_illustration_classes) ... ok
+test_repertoire_observed_only_vs_unknown (tests.test_core.SharedPrivate.test_repertoire_observed_only_vs_unknown) ... ok
+test_tally_keeps_species_only_and_unresolved_apart (tests.test_core.SharedPrivate.test_tally_keeps_species_only_and_unresolved_apart) ... ok
+test_tri_state_never_absent_without_a_record (tests.test_core.SharedPrivate.test_tri_state_never_absent_without_a_record) ... ok
+test_unmatched_locus_is_not_a_private_group (tests.test_core.SharedPrivate.test_unmatched_locus_is_not_a_private_group) ... ok
+test_NEG_real_pairs_shuffled_genome_wide (tests.test_integration.Controls.test_NEG_real_pairs_shuffled_genome_wide) ... ok
+test_POS_cells_of_both_routes (tests.test_integration.Controls.test_POS_cells_of_both_routes) ... ok
+test_L22_regions_reproduced (tests.test_integration.Pilot.test_L22_regions_reproduced) ... ok
+test_every_eligible_copy_in_one_locus_and_gate (tests.test_integration.Pilot.test_every_eligible_copy_in_one_locus_and_gate) ... ok
+test_only_cluster_loci_are_joined (tests.test_integration.Pilot.test_only_cluster_loci_are_joined) ... ok
+test_positional_edges_do_not_depend_on_groups (tests.test_integration.Pilot.test_positional_edges_do_not_depend_on_groups)
+shuffle the groups of the copies (NEG-): loci, evidence rows and components are unchanged ... ok
+test_rank_views_place_every_copy_once (tests.test_integration.Pilot.test_rank_views_place_every_copy_once) ... ok
+test_R1_components_equal_L20 (tests.test_integration.Regressions.test_R1_components_equal_L20) ... ok
+test_R2_TMUDR_equals_W34_ruleB (tests.test_integration.Regressions.test_R2_TMUDR_equals_W34_ruleB) ... ok
+test_of_record_is_refused_for_a_check_folder (tests.test_integration.Runner.test_of_record_is_refused_for_a_check_folder) ... ok
+test_new_columns_are_read_when_present (tests.test_integration.Schemas.test_new_columns_are_read_when_present) ... ok
+test_old_tables_use_the_documented_fallbacks (tests.test_integration.Schemas.test_old_tables_use_the_documented_fallbacks) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 110.063s
+
+OK

@@ -1,0 +1,4 @@
+hap_a	id_a	hap_b	id_b	metric	k	value
+Gar	gA1	Mac	mA1	set_jaccard	4	0.82
+Gar	gA1	Mac	mA1	containment_a_in_b	4	0.9
+Gar	gA1	Mac	mZZ	set_jaccard	4	0.1

@@ -1,0 +1,67 @@
+cell	seed	scope	tested	right	residual	unresolved	wrong_and_stable	other	stability_word_on_residual_copy_rows	copy_states	note
+E01_B4-9+mac_lost_p2	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 60	duplication before the split under the support rule, Mac lost from paralogue 2
+E01_B4-9+mac_lost_p2	20261201	core_oth	20	0	20	0	0				duplication before the split under the support rule, Mac lost from paralogue 2
+E01_B4-9+mac_lost_p2	20261201	any	20	0	20	0	0				duplication before the split under the support rule, Mac lost from paralogue 2
+E02_B4-9+gar_lost_p2	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 60	the same, Gar lost from paralogue 2
+E02_B4-9+gar_lost_p2	20261201	core_oth	20	0	20	0	0				the same, Gar lost from paralogue 2
+E02_B4-9+gar_lost_p2	20261201	any	20	0	20	0	0				the same, Gar lost from paralogue 2
+E03_B4-7+B4-9	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 80	planted node under the rule AND 20 % of other branches under the rule
+E03_B4-7+B4-9	20261201	core_oth	20	0	20	0	0				planted node under the rule AND 20 % of other branches under the rule
+E03_B4-7+B4-9	20261201	any	20	0	20	0	0				planted node under the rule AND 20 % of other branches under the rule
+E04_Gar_dup_no_outgroup	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 60	Gar-only duplication after the split, outgroup copy lost
+E04_Gar_dup_no_outgroup	20261201	core_oth	20	20	0	0	0				Gar-only duplication after the split, outgroup copy lost
+E04_Gar_dup_no_outgroup	20261201	any	20	20	0	0	0				Gar-only duplication after the split, outgroup copy lost
+E05_Mac_dup_no_outgroup	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 60	Mac-only duplication after the split, outgroup copy lost
+E05_Mac_dup_no_outgroup	20261201	core_oth	20	20	0	0	0				Mac-only duplication after the split, outgroup copy lost
+E05_Mac_dup_no_outgroup	20261201	any	20	20	0	0	0				Mac-only duplication after the split, outgroup copy lost
+E06_N13_dup_lowsup_no_outgroup	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 60	duplication after the split (N13) under the rule, outgroup lost
+E06_N13_dup_lowsup_no_outgroup	20261201	core_oth	20	20	0	0	0				duplication after the split (N13) under the rule, outgroup lost
+E06_N13_dup_lowsup_no_outgroup	20261201	any	20	20	0	0	0				duplication after the split (N13) under the rule, outgroup lost
+E07_polytomy_3_paralogues	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 120	three paralogues before the split as a polytomy at the planted node
+E07_polytomy_3_paralogues	20261201	core_oth	20	20	0	0	0				three paralogues before the split as a polytomy at the planted node
+E07_polytomy_3_paralogues	20261201	any	20	20	0	0	0				three paralogues before the split as a polytomy at the planted node
+E08_zero_branch_lengths	20261201	core	20	19	0	1	0		0	assigned_root_stable_group/ 76; unresolved_after_analysis/unresolved_by_root 4	B4-1 with every branch length 0 (midpoint cannot be applied)
+E08_zero_branch_lengths	20261201	core_oth	20	19	0	1	0				B4-1 with every branch length 0 (midpoint cannot be applied)
+E08_zero_branch_lengths	20261201	any	20	19	0	1	0				B4-1 with every branch length 0 (midpoint cannot be applied)
+E09_support_80_95_exact	20261201	core	20	19	0	1	0		0	assigned_root_stable_group/ 76; unresolved_after_analysis/unresolved_by_root 4	planted node exactly at the rule (>= passes): two groups expected
+E09_support_80_95_exact	20261201	core_oth	20	19	0	1	0				planted node exactly at the rule (>= passes): two groups expected
+E09_support_80_95_exact	20261201	any	20	19	0	1	0				planted node exactly at the rule (>= passes): two groups expected
+E10_support_79.9_95	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 80	planted node just under the rule (SH-aLRT)
+E10_support_79.9_95	20261201	core_oth	20	0	20	0	0				planted node just under the rule (SH-aLRT)
+E10_support_79.9_95	20261201	any	20	0	20	0	0				planted node just under the rule (SH-aLRT)
+E11_support_80_94.9	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 80	planted node just under the rule (UFBoot)
+E11_support_80_94.9	20261201	core_oth	20	0	20	0	0				planted node just under the rule (UFBoot)
+E11_support_80_94.9	20261201	any	20	0	20	0	0				planted node just under the rule (UFBoot)
+E12_single_haplotype_Gar	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 40	a tree with Gar only (Mac absent): N12 not assessable
+E12_single_haplotype_Gar	20261201	core_oth	20	20	0	0	0				a tree with Gar only (Mac absent): N12 not assessable
+E12_single_haplotype_Gar	20261201	any	20	20	0	0	0				a tree with Gar only (Mac absent): N12 not assessable
+E13_unbalanced_random_loss	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 80	B4-1 with random loss of each non-focal species per paralogue (p 0.4)
+E13_unbalanced_random_loss	20261201	core_oth	20	20	0	0	0				B4-1 with random loss of each non-focal species per paralogue (p 0.4)
+E13_unbalanced_random_loss	20261201	any	20	20	0	0	0				B4-1 with random loss of each non-focal species per paralogue (p 0.4)
+E14_4_paralogues_nested	20261201	core	20	19	0	1	0		0	assigned_root_stable_group/ 152; unresolved_after_analysis/unresolved_by_root 8	two rounds of duplication before the split: four groups
+E14_4_paralogues_nested	20261201	core_oth	20	19	0	1	0				two rounds of duplication before the split: four groups
+E14_4_paralogues_nested	20261201	any	20	19	0	1	0				two rounds of duplication before the split: four groups
+E15_N0_dup_p2_outgroups_lost	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 80	duplication above the panel root, paralogue 2 lost in most non-Clarias taxa
+E15_N0_dup_p2_outgroups_lost	20261201	core_oth	20	20	0	0	0				duplication above the panel root, paralogue 2 lost in most non-Clarias taxa
+E15_N0_dup_p2_outgroups_lost	20261201	any	20	20	0	0	0				duplication above the panel root, paralogue 2 lost in most non-Clarias taxa
+E16_lowsup_random_loss	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 80	B4-9 with random loss (p 0.4) of non-focal species per paralogue
+E16_lowsup_random_loss	20261201	core_oth	20	0	20	0	0				B4-9 with random loss (p 0.4) of non-focal species per paralogue
+E16_lowsup_random_loss	20261201	any	20	0	20	0	0				B4-9 with random loss (p 0.4) of non-focal species per paralogue
+E17_N8side_lowsup_noise	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 80	duplication above the panel root under the rule, 20 % other branches under the rule
+E17_N8side_lowsup_noise	20261201	core_oth	20	20	0	0	0				duplication above the panel root under the rule, 20 % other branches under the rule
+E17_N8side_lowsup_noise	20261201	any	20	20	0	0	0				duplication above the panel root under the rule, 20 % other branches under the rule
+E18_B4-1_noise_random_loss	20261201	core	20	19	0	1	0		0	assigned_root_stable_group/ 76; unresolved_after_analysis/unresolved_by_root 4	B4-1 with noise and random loss: correct answer two groups
+E18_B4-1_noise_random_loss	20261201	core_oth	20	19	0	1	0				B4-1 with noise and random loss: correct answer two groups
+E18_B4-1_noise_random_loss	20261201	any	20	10	9	1	0				B4-1 with noise and random loss: correct answer two groups
+E19_single_haplotype_no_Mac_side	20261201	core	20	0	0	0	0	N12_NOT_ASSESSABLE 20	0	unresolved_after_analysis/gar_mac_level_not_assessable 40	Gar only on the N12 split (Mac and C. fuscus absent): N12 not assessable
+E19_single_haplotype_no_Mac_side	20261201	core_oth	20	0	0	0	0	N12_NOT_ASSESSABLE 20			Gar only on the N12 split (Mac and C. fuscus absent): N12 not assessable
+E19_single_haplotype_no_Mac_side	20261201	any	20	0	0	0	0	N12_NOT_ASSESSABLE 20			Gar only on the N12 split (Mac and C. fuscus absent): N12 not assessable
+E20_N0_dup_lowsup_p2_Clarias_only	20261201	core	20	20	0	0	0		0	assigned_root_stable_group/ 80	duplication above the panel root under the rule; paralogue 2 kept only in Clarias
+E20_N0_dup_lowsup_p2_Clarias_only	20261201	core_oth	20	20	0	0	0				duplication above the panel root under the rule; paralogue 2 kept only in Clarias
+E20_N0_dup_lowsup_p2_Clarias_only	20261201	any	20	20	0	0	0				duplication above the panel root under the rule; paralogue 2 kept only in Clarias
+E21_B4-9_noise_no_outgroup	20261201	core	20	0	20	0	0		0	in_residual_group/unresolved_duplication_inside_group_support_below_rule 80	B4-9 + 20 % noise, outgroup absent (no outgroup root)
+E21_B4-9_noise_no_outgroup	20261201	core_oth	20	0	20	0	0				B4-9 + 20 % noise, outgroup absent (no outgroup root)
+E21_B4-9_noise_no_outgroup	20261201	any	20	0	20	0	0				B4-9 + 20 % noise, outgroup absent (no outgroup root)
+E22_B4-1_noise_no_outgroup	20261201	core	20	17	0	3	0		0	assigned_root_stable_group/ 68; unresolved_after_analysis/unresolved_by_root 12	B4-1 + 20 % noise, outgroup absent: correct answer two groups
+E22_B4-1_noise_no_outgroup	20261201	core_oth	20	17	0	3	0				B4-1 + 20 % noise, outgroup absent: correct answer two groups
+E22_B4-1_noise_no_outgroup	20261201	any	20	10	7	3	0				B4-1 + 20 % noise, outgroup absent: correct answer two groups

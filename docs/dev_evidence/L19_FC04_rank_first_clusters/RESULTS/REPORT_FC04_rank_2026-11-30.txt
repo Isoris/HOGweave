@@ -1,0 +1,177 @@
+REPORT F-C04: rank-first discovery of gene-family clusters and tandem arrays (2026-11-30)
+Lane: F:\data\_WL_GFC_SD_closure_2026-11-29\L19_FC04_rank_first_clusters\ (WL12 sub-lane L19). Written by code\make_report.py from the RESULTS tables.
+
+STATUS OF EVERY NUMBER BELOW: PRE-FREEZE copy universe (LiftOn protein-coding loci, annotation v1.0, fClaHyb v1.0.2 masks applied); not the frozen member universe (gate G1); no primary rule chosen (AD042 / AD043 open).
+Evidence wording: observation on real annotation tables; controls per cell; the null is a descriptive background, no enrichment test is made.
+
+1. WHAT WAS BUILT
+  Package code\gfcrank (own package, nothing edited in L08): chromosome-wide rank of physical loci, delta_r between consecutive members of one
+  declared group, single linkage in rank space, strict (delta_r = 1) and one-spacer (delta_r <= 2) arrays as nested descriptors, signed bp gaps,
+  orientation as description only, between-ranks placement of copies without a rank, boundary and review flags, legacy bp-gap rules (M047, M048),
+  membership crosswalk, known-array recovery, vectorised random-label null, and the plug for gfcgraph.build_view (item HOG.FC04.I045).
+  Tests: code\tests\test_gfcrank.py, 35 tests, 15 s; 11 of 11 planted code defects make a test fail (mutation check on a copy).
+  The vectorised counter equals the reference caller in every real cell (3 universes x 2 haplotypes x 22 rules x 3 sizes; asserted in the run).
+
+2. RANK UNIVERSE (table FC04_rank_table, D:)
+  Gar: 24,335 LiftOn protein-coding loci; ranked 24,288 (original lane); 47 excluded (masked LG15 interval); 10 with a tied start; 919 overlapping an earlier locus, 483 of them nested; QC lane ranks 24,052.
+  Mac: 23,752 LiftOn protein-coding loci; ranked 23,730 (original lane); 22 excluded (masked LG15 interval); 28 with a tied start; 819 overlapping an earlier locus, 380 of them nested; QC lane ranks 23,518.
+  Member rows excluded by the mask: 150 (listed, not deleted). GENESPACE ids resolved by coordinates: 2045; unresolved: 0.
+  Members: label|original Gar 4,176 / Mac 3,891; label|qc_no_te_no_protein Gar 4,176 / Mac 3,891; label_plus_W38_nonmodel|original Gar 4,379 / Mac 4,052; og17|original Gar 23,905 / Mac 22,679; gs_og|original Gar 24,266 / Mac 23,625
+
+3. SWEEP, LABEL UNIVERSE (140 catalogue labels, original lane). Clusters and share of members inside them; NEG- = random-label null, mean +- SD over 200 replicates.
+  delta_r | >= 3 copies: Gar clusters (recovery; NEG-) | Mac clusters (recovery; NEG-) || >= 5 copies: Gar (NEG-) | Mac (NEG-)
+        1 |  389 (0.57; 8.1 +- 3.1) |  331 (0.56; 10.1 +- 3.4) ||  212 (0.1 +- 0.3) |  168 (0.1 +- 0.4)
+        2 |  361 (0.64; 26.2 +- 5.5) |  319 (0.63; 31.8 +- 5.2) ||  221 (0.7 +- 0.9) |  182 (1.7 +- 1.3)
+        3 |  353 (0.68; 48.8 +- 6.9) |  300 (0.66; 57.2 +- 6.3) ||  225 (3.0 +- 1.8) |  179 (5.3 +- 2.2)
+        4 |  340 (0.69; 72.3 +- 7.5) |  295 (0.67; 80.8 +- 7.5) ||  232 (7.0 +- 2.6) |  187 (11.4 +- 3.2)
+        6 |  337 (0.71; 116.2 +- 8.5) |  300 (0.69; 120.2 +- 8.2) ||  233 (19.7 +- 4.2) |  187 (26.3 +- 3.9)
+       11 |  338 (0.74; 190.7 +- 10.4) |  300 (0.72; 175.6 +- 9.5) ||  233 (53.3 +- 5.0) |  190 (56.2 +- 5.0)
+       21 |  351 (0.77; 259.2 +- 11.4) |  308 (0.75; 225.6 +- 10.2) ||  234 (82.3 +- 6.3) |  195 (73.8 +- 5.8)
+       50 |  366 (0.83; 329.8 +- 10.3) |  330 (0.81; 286.5 +- 10.5) ||  254 (138.1 +- 7.9) |  223 (118.1 +- 6.4)
+  Size of clusters >= 3, median (quartiles): delta_r 1: Gar 5 (3-7), Mac 5 (3-7); delta_r 2: Gar 5 (4-8), Mac 5 (3-8); delta_r 3: Gar 5 (4-9), Mac 5 (3-9); delta_r 6: Gar 6 (4-9), Mac 5 (3-9); delta_r 21: Gar 6 (3-10), Mac 6 (3-9)
+  The cluster count is not monotonic in delta_r: widening the rule merges clusters and lets short runs reach the minimum size at the same time.
+
+4. MEMBERSHIP STABILITY BETWEEN NEIGHBOURING SETTINGS (label universe, clusters >= 3; compared within each label)
+  step | Gar: identical / grown / merge of 2+ / new (share identical) | Mac: same
+  1 -> 2 | 211 / 69 / 45 / 36 (0.58) | 188 / 58 / 37 / 36 (0.59)
+  2 -> 3 | 273 / 32 / 26 / 22 (0.77) | 236 / 20 / 28 / 16 (0.79)
+  3 -> 4 | 291 / 24 / 17 / 8 (0.86) | 264 / 13 / 11 / 7 (0.89)
+  4 -> 5 | 312 / 8 / 10 / 4 (0.93) | 269 / 11 / 7 / 13 (0.90)
+  5 -> 6 | 316 / 14 / 2 / 5 (0.94) | 279 / 13 / 4 / 4 (0.93)
+  6 -> 7 | 316 / 7 / 7 / 5 (0.94) | 290 / 4 / 3 / 9 (0.95)
+  10 -> 11 | 325 / 4 / 5 / 4 (0.96) | 287 / 6 / 5 / 2 (0.96)
+  20 -> 21 | 342 / 5 / 0 / 4 (0.97) | 303 / 1 / 1 / 3 (0.98)
+  21 -> 50 | 260 / 55 / 16 / 35 (0.71) | 233 / 50 / 12 / 35 (0.71)
+  Boundary: clusters >= 3 whose next same-label copy lies one rank beyond the rule (Gar / Mac): delta_r 1: 178 / 143; delta_r 2: 88 / 83; delta_r 3: 62 / 36; delta_r 4: 28 / 26; delta_r 6: 21 / 10; delta_r 11: 5 / 14; delta_r 21: 3 / 5
+  delta_r 1: 720 clusters >= 3 (both haplotypes); 212 keep exactly the same members up to delta_r 21; 0 join separate one-spacer arrays; 24 hold a bp-gap outlier (pair at or above the 99th percentile of the background for its rank difference).
+  delta_r 2: 680 clusters >= 3 (both haplotypes); 299 keep exactly the same members up to delta_r 21; 0 join separate one-spacer arrays; 23 hold a bp-gap outlier (pair at or above the 99th percentile of the background for its rank difference).
+  delta_r 3: 653 clusters >= 3 (both haplotypes); 365 keep exactly the same members up to delta_r 21; 79 join separate one-spacer arrays; 27 hold a bp-gap outlier (pair at or above the 99th percentile of the background for its rank difference).
+  delta_r 6: 637 clusters >= 3 (both haplotypes); 441 keep exactly the same members up to delta_r 21; 121 join separate one-spacer arrays; 28 hold a bp-gap outlier (pair at or above the 99th percentile of the background for its rank difference).
+
+5. RANK-GAP DISTRIBUTION OF CONSECUTIVE SAME-GROUP MEMBERS AGAINST THE RANDOM-LABEL NULL (observed pairs / null mean)
+  label Gar: delta_r 1: 2218 / 127 = 17.46; delta_r 2: 292 / 117 = 2.50; delta_r 3: 139 / 110 = 1.27; delta_r 4: 80 / 101 = 0.79; delta_r 5: 37 / 96 = 0.39; delta_r 6: 36 / 89 = 0.40; delta_r 8: 27 / 78 = 0.35; delta_r 11: 18 / 66 = 0.27; delta_r >21: 539 / 2045 = 0.26. Observed above the null 97.5th percentile for every delta_r up to 3.
+  label Mac: delta_r 1: 2048 / 131 = 15.61; delta_r 2: 254 / 121 = 2.09; delta_r 3: 122 / 111 = 1.10; delta_r 4: 55 / 101 = 0.54; delta_r 5: 42 / 93 = 0.45; delta_r 6: 31 / 87 = 0.36; delta_r 8: 31 / 75 = 0.41; delta_r 11: 17 / 60 = 0.28; delta_r >21: 537 / 1856 = 0.29. Observed above the null 97.5th percentile for every delta_r up to 2.
+  og17  Gar: delta_r 1: 1924 / 38 = 50.42; delta_r 2: 342 / 36 = 9.40; delta_r 3: 159 / 36 = 4.42; delta_r 4: 78 / 35 = 2.25; delta_r 5: 48 / 34 = 1.42; delta_r 6: 32 / 33 = 0.97; delta_r 8: 24 / 31 = 0.77; delta_r 11: 12 / 28 = 0.43; delta_r >21: 230 / 2365 = 0.10. Observed above the null 97.5th percentile for every delta_r up to 5.
+  og17  Mac: delta_r 1: 1506 / 33 = 46.27; delta_r 2: 289 / 32 = 9.01; delta_r 3: 126 / 31 = 4.09; delta_r 4: 61 / 30 = 2.07; delta_r 5: 62 / 29 = 2.14; delta_r 6: 40 / 28 = 1.44; delta_r 8: 30 / 26 = 1.13; delta_r 11: 9 / 24 = 0.38; delta_r >21: 166 / 1894 = 0.09. Observed above the null 97.5th percentile for every delta_r up to 6.
+  gs_og Gar: delta_r 1: 1599 / 25 = 62.89; delta_r 2: 341 / 24 = 13.97; delta_r 3: 132 / 24 = 5.49; delta_r 4: 83 / 24 = 3.52; delta_r 5: 43 / 23 = 1.86; delta_r 6: 45 / 23 = 1.93; delta_r 8: 23 / 22 = 1.02; delta_r 11: 9 / 21 = 0.43; delta_r >21: 218 / 2178 = 0.10. Observed above the null 97.5th percentile for every delta_r up to 6.
+  gs_og Mac: delta_r 1: 1372 / 26 = 52.40; delta_r 2: 260 / 25 = 10.27; delta_r 3: 129 / 25 = 5.08; delta_r 4: 69 / 25 = 2.78; delta_r 5: 57 / 24 = 2.40; delta_r 6: 35 / 23 = 1.49; delta_r 8: 23 / 23 = 1.01; delta_r 11: 9 / 21 = 0.42; delta_r >21: 167 / 1806 = 0.09. Observed above the null 97.5th percentile for every delta_r up to 5.
+  This is a description (which gap classes are more frequent than under random placement), not a test and not a threshold by itself.
+
+6. CONTROLS
+  POS- C001 known arrays (AD026: hatching enzyme Mac, aerolysin Mac, heat shock Gar, histone). Positive set = the recorded M047 cluster of the named array:
+  independent of the rank rule, NOT independent of the legacy bp rule (M047 recovers each by construction). Sequence-class support per cell (one 17-species
+  orthogroup / one Pfam set or not) is in FC04_control_C001_cells. No nucleotide self-alignment (V022 / M122) was run here. Each cell judged alone:
+    POS-hatching_enzyme_Mac [AD026]: 10 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 1; delta_r 1: recovered_exact; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: recovered_exact.
+    POS-aerolysin_Mac [AD026]: 10 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 1; delta_r 1: recovered_exact; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: recovered_exact.
+    POS-heat_shock_Gar [AD026]: 8 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 2; delta_r 1: partly_recovered; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: partly_recovered.
+    POS-histone_H2B_Mac_LG12 [AD026]: 42 copies, 3 orthogroup(s) (top share 0.93); whole in one cluster from delta_r 6; delta_r 1: partly_recovered; 2: partly_recovered; 3: partly_recovered; 6: recovered_exact; M048: partly_recovered.
+    POS-histone_H2A_Mac_LG12 [AD026]: 20 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 17; delta_r 1: not_recovered; 2: not_recovered; 3: not_recovered; 6: partly_recovered; M048: not_recovered.
+    POS-histone_H1_Mac_LG12 [AD026]: 20 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 11; delta_r 1: not_recovered; 2: not_recovered; 3: not_recovered; 6: partly_recovered; M048: not_recovered.
+    POS-histone_label_Mac_LG12 [AD026]: 133 copies, 8 orthogroup(s) (top share 0.29); whole in one cluster from delta_r 2; delta_r 1: partly_recovered; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: partly_recovered.
+    POS-histone_H2B_Gar_LG28 [AD026]: 6 copies, 2 orthogroup(s) (top share 0.67); whole in one cluster from delta_r 8; delta_r 1: not_recovered; 2: not_recovered; 3: not_recovered; 6: split_over_2; M048: not_recovered.
+    POS-histone_H2A_Gar_LG28 [AD026]: 5 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 6; delta_r 1: not_recovered; 2: not_recovered; 3: not_recovered; 6: recovered_exact; M048: not_recovered.
+    POS-histone_H1_Gar_LG28 [AD026]: 5 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 12; delta_r 1: not_recovered; 2: not_recovered; 3: not_recovered; 6: partly_recovered; M048: not_recovered.
+    POS-histone_label_Gar_LG28 [AD026]: 29 copies, 8 orthogroup(s) (top share 0.24); whole in one cluster from delta_r 4; delta_r 1: partly_recovered; 2: partly_recovered; 3: partly_recovered; 6: recovered_exact; M048: partly_recovered.
+    POS-aerolysin_Gar [extra (other haplotype)]: 3 copies, 2 orthogroup(s) (top share 0.67); whole in one cluster from delta_r 1; delta_r 1: recovered_exact; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: not_recovered.
+    POS-hatching_enzyme_Gar [extra (other haplotype)]: 7 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 3; delta_r 1: partly_recovered; 2: partly_recovered; 3: recovered_exact; 6: recovered_exact; M048: partly_recovered.
+    POS-heat_shock_Mac [extra (other haplotype)]: 7 copies, 1 orthogroup(s) (top share 1.00); whole in one cluster from delta_r 2; delta_r 1: partly_recovered; 2: recovered_exact; 3: recovered_exact; 6: recovered_exact; M048: partly_recovered.
+  AD026 cells recovered whole (clusters >= 3): delta_r 1: 2 of 11; delta_r 2: 4 of 11; delta_r 3: 4 of 11; delta_r 4: 5 of 11; delta_r 6: 7 of 11; delta_r 11: 9 of 11; delta_r 21: 11 of 11; delta_r 50: 11 of 11.
+  With a minimum of 5 copies: delta_r 1: 2 of 11; delta_r 2: 4 of 11; delta_r 3: 4 of 11; delta_r 4: 5 of 11; delta_r 6: 7 of 11; delta_r 11: 9 of 11; delta_r 21: 11 of 11; delta_r 50: 11 of 11.
+  Other-haplotype cells (not in the AD026 wording), whole at >= 3: delta_r 1: 1 of 3; delta_r 2: 2 of 3; delta_r 3: 3 of 3; delta_r 6: 3 of 3. Aerolysin Gar has 3 copies: never a cluster at a minimum of 5.
+  No cluster that holds a positive set whole carries an extra copy of the label at any setting (extra_members_in_best = 0 in every POS- row: True).
+  NEG- rank shuffle within chromosome (labels kept on the loci; 200 replicates; each cell alone). Null clusters as a share of the observed count:
+    label >= 3: delta_r 1: Gar 0.021, Mac 0.030; delta_r 2: Gar 0.073, Mac 0.100; delta_r 3: Gar 0.138, Mac 0.191; delta_r 6: Gar 0.345, Mac 0.401; delta_r 11: Gar 0.564, Mac 0.585; delta_r 21: Gar 0.738, Mac 0.732; delta_r 50: Gar 0.901, Mac 0.868
+    label >= 5: delta_r 1: Gar 0.001, Mac 0.001; delta_r 2: Gar 0.003, Mac 0.009; delta_r 3: Gar 0.013, Mac 0.030; delta_r 6: Gar 0.085, Mac 0.141; delta_r 11: Gar 0.229, Mac 0.296; delta_r 21: Gar 0.352, Mac 0.379; delta_r 50: Gar 0.544, Mac 0.530
+    og17  >= 3: delta_r 1: Gar 0.003, Mac 0.004; delta_r 2: Gar 0.008, Mac 0.011; delta_r 3: Gar 0.017, Mac 0.021; delta_r 6: Gar 0.052, Mac 0.060; delta_r 11: Gar 0.118, Mac 0.129; delta_r 21: Gar 0.229, Mac 0.231; delta_r 50: Gar 0.418, Mac 0.389
+    og17  >= 5: delta_r 1: Gar 0.000, Mac 0.000; delta_r 2: Gar 0.000, Mac 0.000; delta_r 3: Gar 0.001, Mac 0.002; delta_r 6: Gar 0.008, Mac 0.014; delta_r 11: Gar 0.035, Mac 0.057; delta_r 21: Gar 0.109, Mac 0.149; delta_r 50: Gar 0.259, Mac 0.292
+    gs_og >= 3: delta_r 1: Gar 0.001, Mac 0.003; delta_r 2: Gar 0.004, Mac 0.007; delta_r 3: Gar 0.008, Mac 0.015; delta_r 6: Gar 0.028, Mac 0.044; delta_r 11: Gar 0.070, Mac 0.107; delta_r 21: Gar 0.165, Mac 0.221; delta_r 50: Gar 0.357, Mac 0.378
+    gs_og >= 5: delta_r 1: Gar 0.000, Mac 0.000; delta_r 2: Gar 0.000, Mac 0.000; delta_r 3: Gar 0.000, Mac 0.000; delta_r 6: Gar 0.002, Mac 0.005; delta_r 11: Gar 0.011, Mac 0.028; delta_r 21: Gar 0.053, Mac 0.118; delta_r 50: Gar 0.218, Mac 0.309
+
+7. LEGACY COMPARISON (membership crosswalk within each label; table FC04_legacy_to_new_cluster_crosswalk + _SUMMARY)
+  Regression: gfcrank.legacy_gap_clusters (500 kb, >= 3) on the W33 member table without the mask gives 542 of 542 recorded M047 member sets exactly (0 only recorded, 0 only recomputed). With the mask: M047_recorded_W33 Gar 351 / Mac 304, M047_recomputed Gar 350 / Mac 302, M048_recomputed Gar 274 / Mac 225, M047_recorded_W32 Gar 361 / Mac 317, GENESPACE_arrays Gar 968 / Mac 800.
+  M047 recorded (W33) against the rank rule at >= 3: identical / kept at Jaccard >= 0.5 / split over 2+ / no rank cluster
+    delta_r  1: Gar 112 / 213 / 65 / 90 of 351; Mac 107 / 189 / 54 / 76 of 304; rank clusters without an M047 cluster: Gar 0, Mac 0; rank clusters that merge M047 clusters: Gar 1, Mac 1
+    delta_r  2: Gar 158 / 257 / 51 / 72 of 351; Mac 150 / 221 / 43 / 59 of 304; rank clusters without an M047 cluster: Gar 0, Mac 0; rank clusters that merge M047 clusters: Gar 2, Mac 1
+    delta_r  3: Gar 194 / 275 / 45 / 58 of 351; Mac 178 / 244 / 29 / 46 of 304; rank clusters without an M047 cluster: Gar 0, Mac 0; rank clusters that merge M047 clusters: Gar 4, Mac 1
+    delta_r  4: Gar 217 / 292 / 36 / 50 of 351; Mac 192 / 251 / 25 / 41 of 304; rank clusters without an M047 cluster: Gar 0, Mac 0; rank clusters that merge M047 clusters: Gar 4, Mac 1
+    delta_r  6: Gar 234 / 299 / 30 / 42 of 351; Mac 216 / 268 / 23 / 30 of 304; rank clusters without an M047 cluster: Gar 0, Mac 1; rank clusters that merge M047 clusters: Gar 6, Mac 1
+    delta_r 11: Gar 285 / 326 / 6 / 14 of 351; Mac 252 / 287 / 11 / 17 of 304; rank clusters without an M047 cluster: Gar 5, Mac 3; rank clusters that merge M047 clusters: Gar 10, Mac 1
+    delta_r 21: Gar 282 / 330 / 2 / 2 of 351; Mac 260 / 289 / 1 / 6 of 304; rank clusters without an M047 cluster: Gar 19, Mac 18; rank clusters that merge M047 clusters: Gar 19, Mac 9
+    delta_r 50: Gar 226 / 312 / 0 / 1 of 351; Mac 214 / 279 / 0 / 2 of 304; rank clusters without an M047 cluster: Gar 48, Mac 45; rank clusters that merge M047 clusters: Gar 30, Mac 17
+  M048 (250 kb, 0 intervening, >= 4; recomputed) against strict adjacency at >= 4: identical Gar 269 of 274, Mac 222 of 225: the immune rule is strict adjacency plus a bp cap.
+  GENESPACE arrays (>= 2 members, W32 run) against the rank rule on GENESPACE orthogroups at delta_r 2: identical Gar 596 of 968, Mac 508 of 800; arrays without a rank cluster: Gar 199, Mac 162.
+  GENESPACE arrays (>= 2 members, W32 run) against the rank rule on GENESPACE orthogroups at delta_r 50: identical Gar 889 of 968, Mac 754 of 800; arrays without a rank cluster: Gar 53, Mac 34.
+  GENESPACE is not reimplemented: arrayJump = 50 is the value recorded in the W32 report (source not re-read; GENESPACE orders genes on its own peptide-bearing set).
+  W32 sweep S001 (bp gap x intervening genes) is kept as historical evidence and was not recomputed.
+
+8. SENSITIVITY LANES (clusters >= 3 / >= 5, Gar | Mac)
+  label, original ranks: delta_r 1: 389 / 212 | 331 / 168; delta_r 2: 361 / 221 | 319 / 182; delta_r 3: 353 / 225 | 300 / 179; delta_r 6: 337 / 233 | 300 / 187
+  label, QC ranks (PROPOSAL: no TE-like Pfam, no protein-less models): delta_r 1: 388 / 219 | 333 / 171; delta_r 2: 362 / 221 | 316 / 181; delta_r 3: 350 / 231 | 300 / 179; delta_r 6: 340 / 233 | 300 / 187
+  label + W38 counted non-model copies, placed between ranks: delta_r 1: 405 / 221 | 344 / 185; delta_r 2: 370 / 227 | 322 / 188; delta_r 3: 357 / 229 | 300 / 184; delta_r 6: 340 / 237 | 300 / 190
+  17-species orthogroups: delta_r 1: 397 / 131 | 290 / 80; delta_r 2: 425 / 167 | 340 / 104; delta_r 3: 445 / 174 | 353 / 121; delta_r 6: 444 / 191 | 369 / 132
+  GENESPACE orthogroups: delta_r 1: 315 / 106 | 267 / 86; delta_r 2: 373 / 148 | 313 / 105; delta_r 3: 400 / 156 | 328 / 116; delta_r 6: 413 / 171 | 342 / 125
+  Genes of orthogroups with >= 4 copies on the haplotype that sit in runs of >= 2: Gar 0.64 (delta_r 1), 0.79 (delta_r 6), 0.81 (delta_r 11) of 3,159; Mac 0.64 (delta_r 1), 0.81 (delta_r 6), 0.84 (delta_r 11) of 2,295. (SI sentence: 79% Gar, 82% Mac at up to five intervening genes, 65-84% over 0-10 genes; its denominator rule is not stated in the sentence, so this is a comparison, not a reproduction.)
+  bp gap between ranked loci, median / 99th percentile (kb): Gar rank difference 1: 5 / 240; Gar rank difference 2: 30 / 462; Gar rank difference 6: 151 / 1010; Gar rank difference 21: 699 / 2266; Mac rank difference 1: 5 / 223; Mac rank difference 2: 28 / 450; Mac rank difference 6: 146 / 950; Mac rank difference 21: 668 / 2130.
+
+9. EVIDENCE FOR AD042 (which rank-gap rule), written as options. No option is chosen here. Full numbers: FC04_chosen_threshold_rationale.
+  Option strict adjacency (delta_r = 1; 0 intervening loci):
+    clusters >= 3: Gar 389, Mac 331; members inside: 0.57 / 0.56; random-label background 8.1 +- 3.1 / 10.1 +- 3.4 clusters = 2% / 3% of the observed count;
+    known arrays (AD026) whole: 2 of 11 (not whole: POS-heat_shock_Gar;POS-histone_H2B_Mac_LG12;POS-histone_H2A_Mac_LG12;POS-histone_H1_Mac_LG12;POS-histone_label_Mac_LG12;POS-histone_H2B_Gar_LG28;POS-histone_H2A_Gar_LG28;POS-histone_H1_Gar_LG28;POS-histone_label_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 112 of 351, Mac 107 of 304; split: 65 / 54; no rank cluster: 90 / 76;
+    boundary one rank beyond the rule: 178 / 143; labels with a cluster >= 3 in either / both haplotypes: 133 / 125 of 140.
+  Option one spacer (delta_r <= 2; <= 1 intervening locus):
+    clusters >= 3: Gar 361, Mac 319; members inside: 0.64 / 0.63; random-label background 26.2 +- 5.5 / 31.8 +- 5.2 clusters = 7% / 10% of the observed count;
+    known arrays (AD026) whole: 4 of 11 (not whole: POS-histone_H2B_Mac_LG12;POS-histone_H2A_Mac_LG12;POS-histone_H1_Mac_LG12;POS-histone_H2B_Gar_LG28;POS-histone_H2A_Gar_LG28;POS-histone_H1_Gar_LG28;POS-histone_label_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 158 of 351, Mac 150 of 304; split: 51 / 43; no rank cluster: 72 / 59;
+    boundary one rank beyond the rule: 88 / 83; labels with a cluster >= 3 in either / both haplotypes: 139 / 132 of 140.
+  Option delta_r <= 3 (<= 2 intervening loci):
+    clusters >= 3: Gar 353, Mac 300; members inside: 0.68 / 0.66; random-label background 48.8 +- 6.9 / 57.2 +- 6.3 clusters = 14% / 19% of the observed count;
+    known arrays (AD026) whole: 4 of 11 (not whole: POS-histone_H2B_Mac_LG12;POS-histone_H2A_Mac_LG12;POS-histone_H1_Mac_LG12;POS-histone_H2B_Gar_LG28;POS-histone_H2A_Gar_LG28;POS-histone_H1_Gar_LG28;POS-histone_label_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 194 of 351, Mac 178 of 304; split: 45 / 29; no rank cluster: 58 / 46;
+    boundary one rank beyond the rule: 62 / 36; labels with a cluster >= 3 in either / both haplotypes: 139 / 134 of 140.
+  Option delta_r <= 4 (<= 3 intervening loci):
+    clusters >= 3: Gar 340, Mac 295; members inside: 0.69 / 0.67; random-label background 72.3 +- 7.5 / 80.8 +- 7.5 clusters = 21% / 27% of the observed count;
+    known arrays (AD026) whole: 5 of 11 (not whole: POS-histone_H2B_Mac_LG12;POS-histone_H2A_Mac_LG12;POS-histone_H1_Mac_LG12;POS-histone_H2B_Gar_LG28;POS-histone_H2A_Gar_LG28;POS-histone_H1_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 217 of 351, Mac 192 of 304; split: 36 / 25; no rank cluster: 50 / 41;
+    boundary one rank beyond the rule: 28 / 26; labels with a cluster >= 3 in either / both haplotypes: n/a / n/a of 140.
+  Option delta_r <= 6 (<= 5 intervening loci; the value of the tandem-array sentence already in the SI):
+    clusters >= 3: Gar 337, Mac 300; members inside: 0.71 / 0.69; random-label background 116.2 +- 8.5 / 120.2 +- 8.2 clusters = 34% / 40% of the observed count;
+    known arrays (AD026) whole: 7 of 11 (not whole: POS-histone_H2A_Mac_LG12;POS-histone_H1_Mac_LG12;POS-histone_H2B_Gar_LG28;POS-histone_H1_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 234 of 351, Mac 216 of 304; split: 30 / 23; no rank cluster: 42 / 30;
+    boundary one rank beyond the rule: 21 / 10; labels with a cluster >= 3 in either / both haplotypes: 140 / 137 of 140.
+  Option delta_r <= 11 (<= 10 intervening loci):
+    clusters >= 3: Gar 338, Mac 300; members inside: 0.74 / 0.72; random-label background 190.7 +- 10.4 / 175.6 +- 9.5 clusters = 56% / 59% of the observed count;
+    known arrays (AD026) whole: 9 of 11 (not whole: POS-histone_H2A_Mac_LG12;POS-histone_H1_Gar_LG28);
+    recorded M047 clusters kept identical: Gar 285 of 351, Mac 252 of 304; split: 6 / 11; no rank cluster: 14 / 17;
+    boundary one rank beyond the rule: 5 / 14; labels with a cluster >= 3 in either / both haplotypes: 140 / 137 of 140.
+  Option delta_r <= 21 (<= 20 intervening loci; upper end of the range named in file 13):
+    clusters >= 3: Gar 351, Mac 308; members inside: 0.77 / 0.75; random-label background 259.2 +- 11.4 / 225.6 +- 10.2 clusters = 74% / 73% of the observed count;
+    known arrays (AD026) whole: 11 of 11;
+    recorded M047 clusters kept identical: Gar 282 of 351, Mac 260 of 304; split: 2 / 1; no rank cluster: 2 / 6;
+    boundary one rank beyond the rule: 3 / 5; labels with a cluster >= 3 in either / both haplotypes: 140 / 137 of 140.
+  Option delta_r <= 50 (GENESPACE arrayJump as recorded for the W32 run; comparison value):
+    clusters >= 3: Gar 366, Mac 330; members inside: 0.83 / 0.81; random-label background 329.8 +- 10.3 / 286.5 +- 10.5 clusters = 90% / 87% of the observed count;
+    known arrays (AD026) whole: 11 of 11;
+    recorded M047 clusters kept identical: Gar 226 of 351, Mac 214 of 304; split: 0 / 0; no rank cluster: 1 / 2;
+    boundary one rank beyond the rule: 7 / 5; labels with a cluster >= 3 in either / both haplotypes: 140 / 137 of 140.
+  Common rule for Gar and Mac: in the label universe the observed rank-gap classes exceed the null 97.5th percentile up to delta_r 3 in Gar and 2 in Mac; 17-species orthogroups: 5 and 6; GENESPACE orthogroups: 6 and 5.
+  Family-specific thresholds were not fitted (file 13: sensitivity only); the per-cell C001 table shows what one family (histone types interleaved in one repeat) needs.
+
+10. EVIDENCE FOR AD043 (headline minimum size 3 or 5; the 2+ catalogue is kept either way)
+  delta_r 1: >= 3: 389 Gar / 331 Mac clusters, labels with one in either / both haplotypes 133 / 125 of 140, background 2.1% / 3.0% of observed; >= 5: 212 / 168, labels 118 / 87, background 0.1% / 0.1%; AD026 arrays whole 2 (>= 3) and 2 (>= 5) of 11.
+  delta_r 2: >= 3: 361 Gar / 319 Mac clusters, labels with one in either / both haplotypes 139 / 132 of 140, background 7.3% / 10.0% of observed; >= 5: 221 / 182, labels 129 / 104, background 0.3% / 0.9%; AD026 arrays whole 4 (>= 3) and 4 (>= 5) of 11.
+  delta_r 3: >= 3: 353 Gar / 300 Mac clusters, labels with one in either / both haplotypes 139 / 134 of 140, background 13.8% / 19.1% of observed; >= 5: 225 / 179, labels 134 / 109, background 1.3% / 3.0%; AD026 arrays whole 4 (>= 3) and 4 (>= 5) of 11.
+  delta_r 6: >= 3: 337 Gar / 300 Mac clusters, labels with one in either / both haplotypes 140 / 137 of 140, background 34.5% / 40.1% of observed; >= 5: 233 / 187, labels 140 / 117, background 8.5% / 14.1%; AD026 arrays whole 7 (>= 3) and 7 (>= 5) of 11.
+  Recorded M047 (W33 member table): >= 3: 351 Gar / 304 Mac clusters, labels either / both 140 / 137 of 140; >= 5: 234 / 195, labels 140 / 120.
+  Pairs: at delta_r 1 the 2+ catalogue holds 613 Gar / 545 Mac runs, of which 224 / 214 are pairs; the random-label background for runs >= 2 is 19% / 22% of the observed count. A pair is flagged not eligible for recurrence metrics.
+
+11. DOWNSTREAM DELTA (tables FC04_downstream_delta_report, _PER_LABEL). Nothing downstream was recomputed (X003, X012, T = M + U + D + R, Fig. 3A wait for the frozen catalogue).
+  Manuscript sentence '140 families formed clusters of at least five copies in at least one haplotype, 132 of them present in both': on the W33 member table the recorded M047 clusters give 140 labels with a cluster >= 5 in at least one haplotype, 120 with one >= 5 in both, 137 with one >= 3 in both. The count of 132 is the catalogue's own list (units_per_row in_132), not reproduced by a size rule here: question for the author below.
+
+12. LIMITS
+  Pre-freeze universe; LiftOn gene models only in the main lanes (BRAKER3-only and miniprot-only copies are not in the rank universe; W38 non-model copies only near the largest clusters).
+  The C001 positive sets were delimited with the legacy rule. Cells whose copies fall in one 17-species orthogroup: 9 of 14; in several: POS-histone_H2B_Mac_LG12 (3), POS-histone_label_Mac_LG12 (8), POS-histone_H2B_Gar_LG28 (2), POS-histone_label_Gar_LG28 (8), POS-aerolysin_Gar (2).
+  No enrichment claim is made or tested (file 13 section 5 conditions apply if one is wanted). No density-based caller, no CTDGFinder / LoGIC (not compulsory per file 13).
+  Annotation tables predate the v1.0.2 mask: loci in the two masked intervals are excluded, coordinates otherwise unchanged.
+
+FILES: RESULTS\FC04_*_2026-11-30.tsv (small tables); D:\_WL_GFC_SD_closure_2026-11-29_data\L19_FC04_rank (rank table, all gaps, all clusters of every universe and setting, per-copy membership, full crosswalk).

@@ -1,0 +1,4 @@
+group	hap	chrom	start	end	cluster_id
+GFCX01	Gar	G1	1000	9300	GFCX01_Gar_C01
+GFCX01	Gar	G2	900000	905000	GFCX01_Gar_C02
+GFCX01	Mac	M1	1000	6000	GFCX01_Mac_C01

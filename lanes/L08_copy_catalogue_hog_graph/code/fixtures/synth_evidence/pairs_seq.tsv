@@ -1,0 +1,6 @@
+hap_a	a	hap_b	b	identity	dS	dNdS	selection_call
+Gar	rna-gA1.t1	Gar	rna-gA2.t1	0.9	0.1	0.4	positive selection
+Gar	gA2	Gar	gA3	0.8	NA	NA	
+Gar	gA1	Mac	mA1	0.95	0.05	0.2	
+Gar	gA1.t1	Gar	gA1.t2	1.0	0.0	NA	
+Gar	gA1	Gar	gA8	0.7	0.6	0.3	

@@ -1,0 +1,9 @@
+lane	command (run in the package folder)	tests_run	result	time_and_memory	log	note
+L19	python -B -W error -m unittest discover -s tests	35	OK	11.3 s; free before 641 MB	test_logs\TEST_L19_1_2026-12-01.log	
+L21	python -B -W error -m unittest discover -s tests	38	OK	103.0 s; free before 302 MB	test_logs\TEST_L21_1_2026-12-01.log	second command = self-test
+L21	python -B gfc_arch.py		SELF-TEST PASSED: 30 of 30 checks	89.7 s; free before 514 MB	test_logs\TEST_L21_2_2026-12-01.log	second command = self-test
+L22	python -B -m unittest discover -s tests	54	OK	287.2 s; free before 439 MB	test_logs\TEST_L22_1_2026-12-01.log	
+L20	python -B -m unittest -v tests.test_fc05_controls	17	OK	24.7 s; free before 335 MB	test_logs\TEST_L20_1_2026-12-01.log	
+L35	python -B -W ignore -m unittest tests.test_core tests.test_integration tests.test_fixround -v	66	OK	194.1 s; free before 492 MB	test_logs\TEST_L35_1_2026-12-01.log	
+L08	python -B -W error -m unittest discover -s tests	244	FAILED (errors=13, skipped=1)	56.3 s; free before 511 MB	test_logs\TEST_L08_1_2026-12-01.log	all 13 errors are FileNotFoundError on the excluded real-data fixtures (family_trim, family_ctl, family_chitinase, real_layout), cause {excluded fixture}; 6 of them are setUpClass errors, each hiding a whole class, so 244 is below the lane count (266); run with aamultik from KWeave on PYTHONPATH
+L08	python -B gfc_graph.py		SELF-TEST PASSED	15.2 s; free before 411 MB	test_logs\TEST_L08_2_2026-12-01.log	self-test on synthetic fixtures

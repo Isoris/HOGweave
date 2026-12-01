@@ -1,0 +1,6 @@
+hog	parent_hog	kind	level	ancestral_node	tree_id	root
+OG0000001.1	OG0000001.N5.0	hog	N8	N8	tree_OG0000001	fixture rooting
+OG0000001.2	OG0000001.N5.0	hog	N8	N8	tree_OG0000001	fixture rooting
+OG0000001.N5.0		hog	N5	N5	tree_OG0000001	fixture rooting
+OG0000001.res		residual_clade	N8	N8	tree_OG0000001	fixture rooting
+OG0000001.s1		singleton	N8	N8	tree_OG0000001	fixture rooting

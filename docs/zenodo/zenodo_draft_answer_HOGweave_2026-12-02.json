@@ -1,0 +1,74 @@
+{
+ "created": "2026-12-02T15:57:06.516921+00:00",
+ "modified": "2026-12-02T15:57:06.592787+00:00",
+ "id": 24755046,
+ "conceptrecid": "24755045",
+ "metadata": {
+  "title": "HOGweave: evolutionary and genomic characterization of multicopy gene-family clusters",
+  "publication_date": "2026-12-02",
+  "description": "<p>HOGweave integrates sequence similarity, orthogroups (OGs), groups of orthologues cut on reconciled gene trees at a stated ancestral node (HOG notion) and microsynteny to recover gene copies that an annotation misses, to describe which evolutionary groups make up each physical gene cluster, to compare cluster composition between two haplotypes or species, and to describe the internal organisation of clusters (order, orientation, sequence classes, spacing).</p><p>Flow: similarity network, OrthoFinder orthogroups, GENESPACE positions on orthogroups, subset gene trees and groups at the chosen node (groups that enclose an unsupported duplication are kept apart as residual groups), physical clusters by a stated distance rule, cluster-by-group matrices, and a decomposition of every family into matched, dispersed and unresolved copies. Outputs include whole-run tables, per-cluster folders (sequences, GFF3, BED, tree excerpt, organisation, a card figure) and a gene-cluster annotation layer for genome browsers.</p><p>HOGweave is not an orthology-inference tool: OrthoFinder and GENESPACE provide that infrastructure. It calls the amino-acid multi-k engine of the sister tool KWeave. Every analysis carries NEG- (shuffled) and POS- (planted, known answer) controls. Research code, pre-release snapshot; developed on a haplotype-resolved Clarias F1 hybrid genome.</p>",
+  "access_right": "open",
+  "creators": [
+   {
+    "name": "ANDRES, Quentin Ludovic Stephane",
+    "affiliation": "Kasetsart University",
+    "orcid": "0009-0003-3434-1778"
+   }
+  ],
+  "keywords": [
+   "gene families",
+   "gene clusters",
+   "orthogroups",
+   "hierarchical orthogroups",
+   "microsynteny",
+   "tandem duplication",
+   "comparative genomics",
+   "genome annotation",
+   "Clarias",
+   "catfish",
+   "bioinformatics pipeline"
+  ],
+  "related_identifiers": [
+   {
+    "identifier": "https://github.com/Isoris/HOGweave/tree/2734c8c",
+    "relation": "isDerivedFrom",
+    "resource_type": "software",
+    "scheme": "url"
+   },
+   {
+    "identifier": "https://github.com/Isoris/HOGweave",
+    "relation": "isSupplementTo",
+    "resource_type": "software",
+    "scheme": "url"
+   }
+  ],
+  "version": "0.1.1-pre",
+  "language": "eng",
+  "license": "mit-license",
+  "imprint_publisher": "Zenodo",
+  "upload_type": "software",
+  "prereserve_doi": {
+   "doi": "10.5281/zenodo.24755046",
+   "recid": 24755046
+  }
+ },
+ "title": "HOGweave: evolutionary and genomic characterization of multicopy gene-family clusters",
+ "links": {
+  "self": "https://zenodo.org/api/deposit/depositions/24755046",
+  "html": "https://zenodo.org/deposit/24755046",
+  "badge": "https://zenodo.org/badge/doi/.svg",
+  "files": "https://zenodo.org/api/deposit/depositions/24755046/files",
+  "bucket": "https://zenodo.org/api/files/b38d3faa-d269-4a7a-881a-06e38ff3953f",
+  "latest_draft": "https://zenodo.org/api/deposit/depositions/24755046",
+  "latest_draft_html": "https://zenodo.org/deposit/24755046",
+  "publish": "https://zenodo.org/api/deposit/depositions/24755046/actions/publish",
+  "edit": "https://zenodo.org/api/deposit/depositions/24755046/actions/edit",
+  "discard": "https://zenodo.org/api/deposit/depositions/24755046/actions/discard",
+  "newversion": "https://zenodo.org/api/deposit/depositions/24755046/actions/newversion"
+ },
+ "record_id": 24755046,
+ "owner": 1247019,
+ "files": [],
+ "state": "unsubmitted",
+ "submitted": false
+}

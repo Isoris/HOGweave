@@ -117,13 +117,79 @@ def _version_tuple(v):
         return None
 
 
-def record_gate(run_dir, families, never_prefixes=(), min_gfcgraph=(0, 7, 0)):
+B4_ROOT = os.path.join(WL, "L08_copy_catalogue_hog_graph", "RESULTS", "rebuilt_trees_TRIM_CTL_2026-11-29")      # where the tree lane writes its run folders (read only)
+NAME_KEYS = ("run_name", "run_folder", "run_label", "label")          # fields of B4_run_info that would record the run's own name (none is written by L08 today)
+LABEL_KEYS = ("intended_label", "run_kind")                           # field that would record TEST / CHECK / RECORD (not written by L08 today)
+PROVENANCE_GAP = ("B4_run_info_<FAM>.json records neither the run's own name nor its intended label (TEST / CHECK / RECORD): the RECORD label rests on the folder name, the L08 schema, "
+                  "gfcgraph_version and the copy test below, not on a field of the run {missing provenance field}")
+
+
+def run_identity(run_dir, fam):
+    """What the run folder records about ITSELF (verifier W08): -> dict(folder_name, recorded_run_name ('' = no such field),
+    recorded_label ('' = no such field), gfcgraph_version, run_info_md5, table_md5, readable)."""
+    import json
+    d = dict(folder_name=os.path.basename(os.path.normpath(run_dir)), recorded_run_name="", recorded_name_field="", recorded_label="", gfcgraph_version=None, run_info_md5="", table_md5="", readable=False)
+    pj = os.path.join(run_dir, f"B4_run_info_{fam}.json"); pt = os.path.join(run_dir, f"B4_end_to_end_{fam}.tsv")
+    if os.path.exists(pt):
+        d["table_md5"] = md5(pt)
+    if os.path.exists(pj):
+        d["run_info_md5"] = md5(pj)
+        try:
+            with open(pj, encoding="utf-8") as fh:
+                j = json.load(fh)
+            d["readable"] = isinstance(j, dict)
+        except Exception:
+            j = {}
+        if isinstance(j, dict):
+            d["gfcgraph_version"] = j.get("gfcgraph_version")
+            for k in NAME_KEYS:
+                if j.get(k):
+                    d["recorded_run_name"] = os.path.basename(os.path.normpath(str(j[k]))); d["recorded_name_field"] = k; break
+            for k in LABEL_KEYS:
+                if j.get(k):
+                    d["recorded_label"] = str(j[k]); break
+    return d
+
+
+def copies_of_never_runs(run_dir, fam, never_prefixes, roots=None):
+    """folders with a never-of-record name (test / check run), in the parent of run_dir and in the B4 root of the tree lane,
+    whose B4_run_info_<fam>.json is BYTE-IDENTICAL to the one of run_dir: run_dir is then a (renamed) copy of that run.
+    Two separate runs differ in the run info (it records the seconds of the run), even when their tables are identical."""
+    me = os.path.join(run_dir, f"B4_run_info_{fam}.json")
+    if not os.path.exists(me):
+        return []
+    mine = md5(me); here = os.path.normcase(os.path.abspath(run_dir)); hits = []
+    for root in (roots if roots is not None else [os.path.dirname(os.path.abspath(os.path.normpath(run_dir))), B4_ROOT]):
+        if not os.path.isdir(root):
+            continue
+        for d in sorted(os.listdir(root)):
+            p = os.path.join(root, d); q = os.path.join(p, f"B4_run_info_{fam}.json")
+            if os.path.normcase(os.path.abspath(p)) == here or not any(d.upper().startswith(str(x).upper()) for x in never_prefixes) or not os.path.exists(q):
+                continue
+            if md5(q) == mine and p not in hits:
+                hits.append(p)
+    return hits
+
+
+def record_gate(run_dir, families, never_prefixes=(), min_gfcgraph=(0, 7, 0), twin_roots=None):
     """Reasons why a run folder can NOT be labelled as the run of record ([] = it can). Checked before any output folder is
     made: (1) the folder name starts, in any letter case, with a prefix of the never-of-record list; (2) a table of a family is
     missing (B4_end_to_end, B4_copy_states); (3) a column of the L08 schema of 2026-12-01 (group_kind, assignment_state ...) is
-    absent, i.e. any fallback would be used; (4) the run info is missing or its gfcgraph_version is below 0.7.0."""
+    absent, i.e. any fallback would be used; (4) the run info is missing or its gfcgraph_version is below 0.7.0;
+    (5, fix round 2, verifier W08) what the run records about itself disagrees with the folder: a run name recorded in the run
+    info that differs from the folder name, an intended label other than RECORD, or a run info that is byte-identical to the
+    run info of a test / check folder (= a renamed copy of that run). The run info of L08 has no name / label field today:
+    then only the copy test can refuse, and the gap is stated (PROVENANCE_GAP) in every header of a RECORD output."""
     import json
     name = os.path.basename(os.path.normpath(run_dir)); why = []
+    for fam in families:
+        idn = run_identity(run_dir, fam)
+        if idn["recorded_run_name"] and idn["recorded_run_name"] != name:
+            why.append(f"{fam}: the run info records the run as '{idn['recorded_run_name']}' (field {idn['recorded_name_field']}), the folder is named '{name}': renamed or copied folder")
+        if idn["recorded_label"] and idn["recorded_label"].strip().upper() != "RECORD":
+            why.append(f"{fam}: the run info records the intended label '{idn['recorded_label']}', not RECORD")
+        for twin in copies_of_never_runs(run_dir, fam, never_prefixes, twin_roots):
+            why.append(f"{fam}: B4_run_info_{fam}.json is byte-identical to the run info of the test / check folder '{twin}' (md5 {idn['run_info_md5'][:8]}): this folder is a copy of that run under another name")
     hit = [p for p in never_prefixes if name.upper().startswith(str(p).upper())]
     if hit:
         why.append(f"folder name '{name}' starts with '{hit[0]}' (check / test run or run of earlier code; letter case ignored)")
@@ -237,6 +303,7 @@ def load_run(run_dir, fam, residual_fallback=RESIDUAL_COPIES_FALLBACK, eligibili
             tree_axis=tree_axis(bool(grp), r["tree_state"], excluded),
             microsynteny_vs_group=r.get("microsynteny_vs_group", ""), pangene_partners=r.get("genespace_pangene_partners", ""),
             partner_groups=r.get("partner_groups", ""), locus_class_b4=r.get("locus_class", ""), integrity="unknown"))
+    info["identity"] = run_identity(run_dir, fam)                # what the run records about itself (W08): name / label fields, versions, md5
     pj = os.path.join(run_dir, f"B4_run_info_{fam}.json")
     if os.path.exists(pj):
         import json

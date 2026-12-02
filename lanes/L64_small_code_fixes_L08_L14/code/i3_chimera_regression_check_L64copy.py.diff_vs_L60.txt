@@ -1,0 +1,20 @@
+--- L60 i3_chimera_regression_check.py
++++ L64 copy
+@@ -19,7 +19,7 @@
+ from pathlib import Path
+ 
+ WL = Path(r"F:\data\_WL_GFC_SD_closure_2026-11-29")
+-LAR = WL / r"L08_copy_catalogue_hog_graph\RESULTS\long_alignment_rule_GFC089_2026-12-01"
++import os; LAR = Path(os.environ.get("L64_LAR") or (WL / r"L08_copy_catalogue_hog_graph\RESULTS\long_alignment_rule_GFC089_2026-12-01"))   # L64 copy: folder of the tables from the environment
+ BA = LAR / "LONG_ALIGNMENT_before_after_copies_GFC089_2026-12-01.tsv"
+ SW = LAR / "LONG_ALIGNMENT_setting_sweep_GFC089_2026-12-01.tsv"
+ W35 = Path(r"F:\data\manuscript_ready\_worklines_2026-11-26\W35_population_markers_encodings")
+@@ -116,7 +116,7 @@
+     check("C8c", "SI R-CL.1: '1,874 : 1,978' present, '1,875 : 1,978' absent", ("1,874 : 1,978" in S, "1,875 : 1,978" in S), (True, False))
+     check("C8d", "SI Methods: 30-kb exclusion sentence present", "Spliced alignments spanning more than 30 kb were excluded" in S, True)
+ 
+-out = WL / r"L60_catalogue_checks_WP_A\RESULTS\I3_chimera_regression_check_2026-12-01.tsv"
++out = Path(os.environ["L64_OUT"])   # L64 copy: the result table goes where the caller says, never into L60 RESULTS
+ with open(out, "w", encoding="utf-8", newline="") as f:
+     f.write("# L60 item 3 regression check (PROVISIONAL catalogue). Rerun: python -X utf8 code\\i3_chimera_regression_check.py <docs text dump dir>; exit 1 on any FAIL.\n")
+     f.write("check\tdescription\tobserved\texpected\tresult\n")

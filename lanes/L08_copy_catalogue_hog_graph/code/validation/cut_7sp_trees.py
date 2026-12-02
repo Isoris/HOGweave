@@ -24,7 +24,11 @@ def md5(p):
 
 
 def main():
-    for fam, name in (("family_trim", "TRIM"), ("family_ctl", "CTL")):
+    sys.path.insert(0, CODE); from gfcgraph import families as FAMREG          # 0.7.2 (L58): --family ID[,ID]; default = the default families (TRIM, CTL); candidates table from the folder of the family definition
+    A = FAMREG.script_args("cut_7sp_trees.py", flags=("--overwrite",))        # 0.7.3: strict command line; an existing cut is not rewritten without --overwrite
+    FAMREG.refuse_overwrite([os.path.join(FIX, FAMREG.get(f)["fixture"], "resolved_genetrees_7sp.cut.tsv") for f in A.family_ids], A.overwrite, "the 7-species tree cut of a frozen fixture"); FAMREG.preflight(A.family_ids, "cut_7sp_trees", memory=False)
+    for fam, name in [(FAMREG.get(f)["fixture"], f) for f in A.family_ids]:
+        TI = FAMREG.results_dir(name, "tree_inputs")
         d = os.path.join(FIX, fam); want = set()
         for r in rows(os.path.join(TI, f"{name}_candidates.tsv")):
             if r["seq_id"] and (r["membership_state"] == "supported" or r["leaf_of_existing_trees"]) and not r["seq_id"].startswith("no_protein"):

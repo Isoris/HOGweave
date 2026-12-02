@@ -81,10 +81,26 @@ DEFAULTS = {
 }
 
 
+# ---- optional settings (gfcgraph 0.7.4, lane L64) --------------------------------------------------
+# A setting listed here is NOT in DEFAULTS: a build that does not name it writes exactly the settings block of before (the TRIM /
+# CTL record and every stored manifest stay comparable), and the code reads it with settings.get(name) -> the value below.
+#   canonical_model_anchor (PROPOSAL of lane L64; requested by the coordinator after lanes L59 / L60): False = rules a-f of
+#     copies.py as before. True = rule g: a gene model of the canonical annotation (kind gene_model of the first source of
+#     id_anchor_order) is always a copy row of its own and its anchor; de novo models it covers become alternative models of it;
+#     a kept model longer than long_spliced_alignment_max_span_bp is flagged long_model_over_<n>kb. It CHANGES catalogue rows:
+#     since 0.7.5 the value for a family is the explicit setting of its definition file (block pipeline_settings; absent = off, as
+#     for TRIM and CTL; NLR has it on), never its status (gfcgraph.families.pipeline_settings). The kept copy has the span of the
+#     gene model (0.7.5). Meant to be on for the next catalogue build (config "settings": {"canonical_model_anchor": true}); the
+#     author has not decided it.
+OPTIONAL = {"canonical_model_anchor": False}
+
+
 def make(overrides=None):
     s = copy.deepcopy(DEFAULTS)
     for k, v in (overrides or {}).items():
-        if k not in s:
+        if k not in s and k not in OPTIONAL:
             raise KeyError(f"unknown setting: {k}")
+        if k in OPTIONAL and not isinstance(v, type(OPTIONAL[k])):
+            raise TypeError(f"setting {k} must be {type(OPTIONAL[k]).__name__}, got {v!r}")
         s[k] = v
     return s

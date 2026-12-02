@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
 from fc10 import config as C, data as D
 
-FAMILIES = ("TRIM", "CTL")
-CANDIDATE_LEGACY = {"TRIM": "ubiquitin-protein ligase trim16-like", "CTL": "c-type lectin domain"}   # the two families named by the specification, as labelled in panels A / D
+FAMILIES = C.FAMILIES                      # fc10 0.3.1 (L58): from the L08 family registry; a run without --family = TRIM, CTL as before
+CANDIDATE_LEGACY = C.CANDIDATE_LEGACY      # label of the family in panels A / D (names.candidate_legacy of the family definition)
 
 
 def context(fam, a):
@@ -109,9 +109,22 @@ def write_index(ctx, recs):
     return f
 
 
+def comparison_families(family=None):
+    """families of one `compare` call: the default pair (TRIM, CTL) without --family; the named family alone with --family
+    (lane L64: the option was read and then ignored, the loop always ran over the default pair)"""
+    return (family,) if family else tuple(FAMILIES)
+
+
+def comparison_file_name(families, date=None):
+    """name of the comparison table. The default pair keeps the name of before (no family token); any other family set carries
+    its ids, so a run for another family (e.g. NLR) never overwrites the table of the default pair (lane L64, verifier Y10 of L58)."""
+    fams = tuple(families); tok = "" if fams == tuple(FAMILIES) else "_".join(fams) + "_"
+    return f"CANDIDATE_COMPARISON_main_facet_{tok}{date or C.DATE}.tsv"
+
+
 def cmd_compare(a):
-    rows = []
-    for fam in FAMILIES:
+    rows = []; fams = comparison_families(getattr(a, "family", None))
+    for fam in fams:
         ctx = context(fam, a); p = ctx["p"]; write_pairs(ctx); d = ctx["pairs"]
         # the candidate locus pair of the family = the pair that holds the largest cluster of the family label of panels A / D
         s9 = D.read_tsv(p["legacy_clusters"]).set_index("fam").loc[CANDIDATE_LEGACY[fam]]; lo, hi = D._iv(s9.Gar_new_interval_Mb)
@@ -151,7 +164,7 @@ def cmd_compare(a):
                 "main facet audit warnings": main.get("warnings", ""), "gallery page size mm": f"{gal.get('width_mm')} x {gal.get('height_mm')}", "gallery audit warnings": gal.get("warnings", ""),
                 "main facet file": (main.get("files") or [""])[0], "gallery file": (gal.get("files") or [""])[0]})
     t = pd.DataFrame(rows).set_index("locus pair").T; t.index.name = "criterion"
-    f = os.path.join(C.DEFAULTS["results"] if not getattr(a, "paths", None) else ctx["p"]["results"], f"CANDIDATE_COMPARISON_main_facet_{C.DATE}.tsv")
+    f = os.path.join(C.DEFAULTS["results"] if not getattr(a, "paths", None) else ctx["p"]["results"], comparison_file_name(fams))
     with open(f, "w", encoding="utf-8", newline="") as fh:
         fh.write("# Order F-C10: the candidate examples for the main facet compared on the criteria of the specification (section 5). No example is chosen here: the choice is the author's. PROVISIONAL (catalogue not frozen; assignment run of record pending where stated).\n")
         t.to_csv(fh, sep="\t")
@@ -161,7 +174,7 @@ def cmd_compare(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sub = ap.add_subparsers(dest="cmd")
     for name in ("list", "render", "gallery", "compare"):
-        s = sub.add_parser(name); s.add_argument("--family", choices=FAMILIES); s.add_argument("--paths", help="JSON file replacing input paths of fc10/config.py DEFAULTS")
+        s = sub.add_parser(name); s.add_argument("--family", choices=C.ALL_FAMILIES); s.add_argument("--paths", help="JSON file replacing input paths of fc10/config.py DEFAULTS")
         s.add_argument("--assignment-run", help="folder name of the assignment run of record (default: newest non-test folder)"); s.add_argument("--force", action="store_true", help="redo finished pages")
         s.add_argument("--of-record", action="store_true", help="the run named with --assignment-run is the run of record: group labels H at the Gar-Mac ancestor (default: C)")
         if name == "render":

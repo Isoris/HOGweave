@@ -147,6 +147,7 @@ def assignment_state(state, group_kind="", primary_level_assessable=True):
 # broad eligibility (eligibility.tree_eligibility), subset definition (subsets.select_sequences / export_subsets).
 REASON_CODES = (
     ("rule:long_spliced_alignment", "long_spliced_alignment_rule"),
+    ("excluded by rule long_spliced_alignment", "long_spliced_alignment_rule"),          # 0.7.4 (L64): wording of eligibility.exclusion_reasons for a row excluded by the rule
     ("copy in an excluded assembly interval", "excluded_assembly_interval"),
     ("duplicate record of one physical copy", "duplicate_record_of_one_copy"),
     ("isoform not chosen", "isoform_not_chosen"),

@@ -27,16 +27,17 @@ def rd(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--tag", default="2026-11-30_TEST"); ap.add_argument("--ensemble", default="LA")
+    ap = argparse.ArgumentParser(); ap.add_argument("--tag", default="2026-11-30_TEST"); ap.add_argument("--ensemble", default="LA"); ap.add_argument("--families", default=",".join(L.DEFAULT_FAMILIES))
     a = ap.parse_args(); sfx = "_LA" if a.ensemble == "LA" else ""; ens_name = L.LOSS_AWARE if sfx else L.STRICT
     N = rd(os.path.join(RES, f"L28_duplication_nodes_{a.tag}.tsv")); P = rd(os.path.join(RES, f"L28_profile_rows_{a.tag}.tsv"))
     posc = os.path.join(RES, f"L28_control_POS_cells_{a.tag.replace('_TEST', '')}.tsv")
     pos = [r for r in rd(posc) if r["root_ensemble"] == ens_name and r["kind"] == "POS-"] if os.path.exists(posc) else []
     plt.rcParams.update({"font.size": 11, "font.family": "DejaVu Sans"})
-    fig = plt.figure(figsize=(10, 10.4)); rng = random.Random(1)
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.55, 1.0], hspace=0.5, wspace=0.42, left=0.14, right=0.97, top=0.89, bottom=0.17)
+    _nf = len(a.families.split(","))          # 2026-12-01 fix round: one row per family of the call (two rows and the same canvas for the default TRIM,CTL)
+    fig = plt.figure(figsize=(10, 10.4 if _nf == 2 else max(5.6, 5.2 * _nf))); rng = random.Random(1)
+    gs = fig.add_gridspec(_nf, 2, width_ratios=[1.55, 1.0], hspace=0.5, wspace=0.42, left=0.14, right=0.97, top=0.89, bottom=0.17)
     src = []
-    for fi, fam in enumerate(("TRIM", "CTL")):
+    for fi, fam in enumerate(a.families.split(",")):
         ax = fig.add_subplot(gs[fi, 0])
         X = [r for r in N if r["family"] == fam and (int(r["Gar_leaves"]) > 0 or int(r["Mac_leaves"]) > 0)]
         counts = {l: 0 for l in LANES}

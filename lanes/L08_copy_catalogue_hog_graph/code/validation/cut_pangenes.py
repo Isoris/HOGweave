@@ -14,7 +14,10 @@ PRE = {"fClaHybGar": ("Gar", "fClaHybGar_"), "fClaHybMac": ("Mac", "fClaHybMac_"
 def main():
     with gzip.open(SRC, "rt", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f, delimiter="\t") if r["genome"] in PRE]
-    for fam in ("family_trim", "family_ctl"):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from gfcgraph import families as FAMREG      # 0.7.2 (L58): --family ID[,ID]; default = the default families (TRIM, CTL)
+    A = FAMREG.script_args("cut_pangenes.py", flags=("--overwrite",))         # 0.7.3: strict command line; an existing cut is not rewritten without --overwrite
+    FAMREG.refuse_overwrite([os.path.join(FIX, FAMREG.get(f)["fixture"], "genespace_pangenes_Garref.cut.tsv") for f in A.family_ids], A.overwrite, "the pangene cut of a frozen fixture"); FAMREG.preflight(A.family_ids, "cut_pangenes", memory=False)
+    for fam in [FAMREG.get(f)["fixture"] for f in A.family_ids]:
         with open(os.path.join(FIX, fam, "protein_ids.cut.tsv"), encoding="utf-8", newline="") as f:
             want = {(r["hap"], r["gene_id"].replace(":", "_").replace("/", "_")): r["gene_id"] for r in csv.DictReader(f, delimiter="\t")}
         out = []

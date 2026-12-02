@@ -89,7 +89,7 @@ def organise(ctx, rec, ens):
 
 def run_family(fam, trees_dir, b4_dir, label, st_full, gar_side, mac_side, ks_orth):
     ctx = L.Context(fam, b4_dir, CLUSTER_RULE)
-    lm = ctx.leafmap; subsets = [r["subset_id"] for r in L.read_tsv(os.path.join(L.SUB, f"{fam}_subsets.tsv")) if r["tree_state"] == "tree_input"]
+    lm = ctx.leafmap; subsets = [r["subset_id"] for r in L.read_tsv(os.path.join(L.sub_dir(fam), f"{fam}_subsets.tsv")) if r["tree_state"] == "tree_input"]
     nodes = []; trees = []; spec_n12 = {}; ens_info = {}
     for sid in subsets:
         files = sorted(L.glob.glob(os.path.join(trees_dir, sid + "_17taxa_T1.treefile"))) or sorted(L.glob.glob(os.path.join(trees_dir, sid + "_*.treefile")))
@@ -313,16 +313,27 @@ def describe(vals):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--trees-dir", default=r"D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees")
+    ap = argparse.ArgumentParser(allow_abbrev=False)
+    ap.add_argument("--trees-dir", default=None, help="default: <work folder of the first family>\\b4_trees (TRIM / CTL: D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29\\b4_trees, as before)")
     ap.add_argument("--b4", default="L14_RECORD_T1_17taxa_2026-11-30")
     ap.add_argument("--record", action="store_true"); ap.add_argument("--date", default="2026-11-30")
     ap.add_argument("--B", type=int, default=9999); ap.add_argument("--neg-datasets", type=int, default=200); ap.add_argument("--neg-B", type=int, default=199)
-    ap.add_argument("--out", default=RES); ap.add_argument("--cluster-rule", default="500kb", help="500kb (rule of record) or rank:<delta_r_max> (L19 rank-first calls; PROPOSAL until AD042)"); ap.add_argument("--seed", type=int, default=20261130); ap.add_argument("--families", default="TRIM,CTL")
+    ap.add_argument("--out", default=RES); ap.add_argument("--cluster-rule", default="500kb", help="500kb (rule of record) or rank:<delta_r_max> (L19 rank-first calls; PROPOSAL until AD042)"); ap.add_argument("--seed", type=int, default=20261130); ap.add_argument("--families", default="TRIM,CTL"); ap.add_argument("--overwrite", action="store_true", help="write over existing outputs of the same tag (record runs)")
     a = ap.parse_args()
+    _f0 = a.families.split(",")[0]                                        # 2026-12-01 (L58): folders of the family definition; one call = families that share them (TRIM,CTL or NLR)
+    if len({(L.b4_root(f), L.trees_dir(f)) for f in a.families.split(",")}) != 1:
+        sys.exit(f"STOPPED: the families {a.families} have different run folders: one call per folder set (e.g. --families TRIM,CTL then --families NLR)")
+    a.trees_dir = a.trees_dir or L.trees_dir(_f0)
     label = "RUN OF RECORD" if a.record else "TEST TREES, NOT THE RUN OF RECORD"
     tag = a.date + ("" if a.record else "_TEST")
-    b4_dir = os.path.join(L.B4ROOT, a.b4); st_full = L.species_tree(); gar_side, mac_side = L.side_sets(st_full)
+    # 2026-12-01 fix round (verifier Y10 step 8): the default pair TRIM,CTL keeps its names (the record tables of today are named that way);
+    # every other family list puts its ids into every output name; a PROPOSAL family is never labelled RUN OF RECORD; an existing record
+    # output is never overwritten without --overwrite.
+    label, tag = L.run_label_and_tag(a.families.split(","), a.date, a.record)
+    if a.record:
+        import glob as _glob
+        L.FAMREG.refuse_overwrite(sorted(_glob.glob(os.path.join(a.out, f"L28_*_{tag}.*"))), a.overwrite, f"an L28 output of tag {tag}")
+    b4_dir = os.path.join(L.b4_root(_f0), a.b4); st_full = L.species_tree(); gar_side, mac_side = L.side_sets(st_full)
     orth = [float(r["Ks"]) for r in L.read_tsv(L.ORTH_KS) if r["Ks"] not in ("", "nan")]
     orth = [x for x in orth if not math.isnan(x)]; ks_orth = float(np.median(orth))
     head = (f"{label}. L28 duplication age (simple model: speciation brackets, no clock), {a.date}. Trees: {a.trees_dir}; copy context: L08 B4 folder {a.b4}. "

@@ -27,4 +27,6 @@ from .crosswalk import (CROSSWALK_SETTINGS, declare_node_taxa, node_taxa_from_sp
 from .build import build, build_file, export, copy_record, find_copies, copies_table, evidence_table, schema_text
 
 from .runcheck import assert_run_compatible, run_info, RunIncompatible                          # 0.7.1: reader-side check of a B4 run folder
-from .version import __version__      # 0.7.1 (2026-12-01 fix round): residual scope core_roots_all_configs by default, scheme id carries root set / scope / version, state_with_kind, group_kind in B4_views
+from . import families                                                                           # 0.7.2 (L58): the family is a parameter; registry code/families/<ID>.family.json
+from .families import FamilyDefinitionError
+from .version import __version__      # 0.7.2 (L58, family as a parameter); 0.7.1 (2026-12-01 fix round): residual scope core_roots_all_configs by default, scheme id carries root set / scope / version, state_with_kind, group_kind in B4_views

@@ -22,7 +22,25 @@ D2T = r"F:\data\manuscript_ready\_worklanes_2026-11-10_night\D2_dup_dating\table
 H1 = r"F:\data\manuscript_ready\_gene_functional\_status_2026-10-31\evol_registry_v02_2026-11-10\lanes\H1_recovery\tables\merge_missed_copies.tsv"
 INV = r"F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v1"
 HOGML = r"F:\data\manuscript_ready\_repetitive\analysis_array_catalogue_lifton\out\hog_n8_ml_sh80_c0.5_genes.tsv"
-FAM = {
+# 0.7.2 (L58): the cut of a family is described in its definition file (code/families/<ID>.family.json, section "cut"); FAM below is
+# built from the registry (the literal FAM_BEFORE_L58 is kept for the unit test that compares the two for TRIM / CTL).
+#   python -B validation/cut_family_fixtures.py --family NLR [--l13-table FILE]      a new family (its fixture folder must not exist)
+#   python -B validation/cut_family_fixtures.py --overwrite                            the default families again (rewrites their frozen cuts)
+sys.path.insert(0, os.path.dirname(HERE))
+from gfcgraph import families as FAMREG
+
+
+def fam_from_registry():
+    out = {}
+    for fid in FAMREG.ids():
+        d = FAMREG.get(fid); c = d["cut"]
+        out[d["fixture"]] = dict(unit_prefix=c["unit_prefix"], extra_labels=list(c["extra_labels"]), unit_labels=list(d["unit_labels"]), inv=list(c["inv"]), h1_names=list(c["h1_names"]),
+                                 trees={k: v.replace("{B1}", B1).replace("{B2}", B2) for k, v in c["trees"].items()}, slugs=list(c["slugs"]), inv_root=c["inv_root"], family_id=fid,
+                                 l13_table=d["l13"]["table"])
+    return out
+
+
+FAM_BEFORE_L58 = {
     "family_trim": dict(unit_prefix="TRIM family", extra_labels=["GFC036", "GFC056", "GFC094"], unit_labels=["GFC007", "GFC008", "GFC009"], inv=["A9_TRIM", "A17_TRIM"],
                         h1_names=["ubiquitin-protein ligase trim16-like", "tripartite motif-containing 16-like", "ubiquitin isg15 ligase", "ubiquitin-protein ligase trim39-like",
                                   "ubiquitin-protein ligase trim35-like", "tripartite motif-containing 75-like"],
@@ -37,6 +55,9 @@ FAM = {
                               "b2_GFC005": B2 + r"\cd209_antigen_like\cd209_antigen_like.treefile"},
                        slugs=["c_type_lectin_domain", "cd209_antigen_like"]),
 }
+
+
+FAM = fam_from_registry()
 
 
 def md5(p):
@@ -96,15 +117,32 @@ def fasta(path):
 
 
 def main():
-    all13 = rows(L13); og = rows(OFG); mem = rows(os.path.join(W33, "membership_genome.tsv")); genes_all = rows(os.path.join(W33, "genes_all.tsv"))
+    import argparse, glob
+    ap = argparse.ArgumentParser(allow_abbrev=False); ap.add_argument("--family", help="family id(s), comma-separated; default: " + ", ".join(FAMREG.default_ids())); ap.add_argument("--l13-table", help="candidate table of the family (default: the table named in its definition; newest date when it has {date})")
+    ap.add_argument("--overwrite", action="store_true", help="rewrite an existing frozen cut (a frozen cut is an input of the run of record: without this flag an existing fixture stops the run)"); a = ap.parse_args()
+    fids = FAMREG.parse_ids(a.family); FAMREG.preflight(fids, "cut_family_fixtures", memory=False); todo = {FAMREG.get(f)["fixture"]: FAM[FAMREG.get(f)["fixture"]] for f in fids}
+    for name, F in todo.items():
+        if os.path.exists(os.path.join(FIX, name, "L13_candidates.cut.tsv")) and not a.overwrite:
+            sys.exit(f"STOPPED: fixtures/{name} exists (frozen cut of family {F['family_id']}); nothing was written. Use --overwrite to cut it again, or --family <ID> for another family.")
+        t = a.l13_table or os.path.join(os.path.dirname(L13), F["l13_table"])
+        if "{date}" in t:
+            found = sorted(glob.glob(t.replace("{date}", "*"))); t = found[-1] if found else t
+        if not os.path.exists(t):
+            sys.exit(f"STOPPED: candidate table of family {F['family_id']} not found ({t}): run L13 l13_extend.py --family {F['family_id']} first. Nothing was written.")
+        F["l13_path"] = t
+    l13_rows = {}
+    og = rows(OFG); mem = rows(os.path.join(W33, "membership_genome.tsv")); genes_all = rows(os.path.join(W33, "genes_all.tsv"))
     ga = {(r["hap"], r["gid"]): r for r in genes_all}
     of = {(r["hap"], r["gid"].replace("gene-", "", 1)): r for r in og}
     prot = {"Gar": fasta(os.path.join(PANEL, "Clarias_gariepinus.faa")), "Mac": fasta(os.path.join(PANEL, "Clarias_macrocephalus.faa"))}
     leaves = rows(L12L); rep = rows(L12R); h1 = rows(H1); hogml = rows(HOGML)
-    for name, F in FAM.items():
-        out = os.path.join(FIX, name); os.makedirs(os.path.join(out, "trees"), exist_ok=True); src = []
+    for name, F in todo.items():
+        out = os.path.join(FIX, name); os.makedirs(os.path.join(out, "trees"), exist_ok=True); src = []; INV = F["inv_root"]; L13p = F["l13_path"]
+        if L13p not in l13_rows:
+            l13_rows[L13p] = rows(L13p)
+        all13 = l13_rows[L13p]
         cand = [r for r in all13 if r["unit"].startswith(F["unit_prefix"])]
-        wtsv(os.path.join(out, "L13_candidates.cut.tsv"), cand); src.append((L13, f"{len(cand)} rows of the unit (all columns)"))
+        wtsv(os.path.join(out, "L13_candidates.cut.tsv"), cand); src.append((L13p, f"{len(cand)} rows of the unit (all columns)"))
         genes = {(r["hap"], r["copy_id"]) for r in cand if r["copy_kind"] == "annotated LiftOn gene"}
         # additional catalogue families named by L12 as candidates (W33 genome members), and inversion-chapter tips
         extra = [dict(hap=r["hap"], gene_id=r["gid"], source=f"W33 genome member {r['gfc_id']} ({r['rule']})", label=r["gfc_id"]) for r in mem if r["gfc_id"] in F["extra_labels"]]

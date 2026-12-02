@@ -1,0 +1,7 @@
+err_t1_17	-i counts_17_small.tsv -t tree_t1_17.nwk -e
+err_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk -e
+base_t1_13	-i counts_13_small.tsv -t tree_t1_13.nwk
+gamma2_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk -k 2
+rep2_base_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk
+rep3_base_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk
+err_t2_17	-i counts_17_small.tsv -t tree_t2_17.nwk -e

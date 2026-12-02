@@ -158,7 +158,7 @@ class TestFixRound_0_7_1(unittest.TestCase):
         full = b4.process_tree(T.graph(), "T_rec", T.ST_TXT, ["NX"], roots=b4.DEFAULT_ROOTS, sensitivity_roots=None)["scheme"]; self.assertIn("|every_root_of_the_full_set|", full)
         self.assertEqual((b4.root_set_token(["midpoint"]), b4.root_set_token([{"outgroup": ["x"]}])), ("every_root_of_midpoint", "every_root_of_no_named_root+outgroup"))
         self.assertTrue(all(c["scheme"] == s for c in self.r["core_roots_all_configs"]["copies"])); self.assertEqual(G.set_scheme_of_record(self.g["core_roots_all_configs"], s), [s])
-        self.assertEqual((G.__version__, self.r["any_reading"]["gfcgraph_version"]), ("0.7.1", "0.7.1"))
+        self.assertEqual((G.__version__, self.r["any_reading"]["gfcgraph_version"]), ("0.7.5", "0.7.5"))          # 0.7.5 since the L64 fix round; 0.7.4 since lane L64; 0.7.3 since the L58 fix round; 0.7.2 since lane L58 (family as a parameter); was ("0.7.1", "0.7.1")
 
     def test_assert_run_compatible(self):
         import json, tempfile, shutil

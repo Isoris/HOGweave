@@ -73,10 +73,15 @@ def family_state(g, label):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--label", default="GFC089"); ap.add_argument("--config", default=TEMPLATE); ap.add_argument("--out"); ap.add_argument("--sweep-kb", default="20,30,50"); ap.add_argument("--recut", action="store_true", help="cut the evidence files again even when a cut of the same source file exists")
-    a = ap.parse_args(); t0 = time.time(); label = a.label
+    # 0.7.4 (lane L64): the same before / after comparison with copies.py rule g (settings['canonical_model_anchor']) ON in EVERY build of the run.
+    # 'on' needs --out and --bulk (the tables and exports of the stored run, made with the rule off, are never rewritten). Default: off, as before.
+    ap.add_argument("--canonical-anchor", choices=("on", "off"), default="off"); ap.add_argument("--bulk", help="folder of the cut inputs and the two exports (default: " + BULK + ")"); ap.add_argument("--no-export", action="store_true", help="do not write the two graph exports")
+    a = ap.parse_args(); t0 = time.time(); label = a.label; CANON = {"canonical_model_anchor": True} if a.canonical_anchor == "on" else {}
+    if CANON and not (a.out and a.bulk):
+        sys.exit("STOPPED: --canonical-anchor on is a comparison run: give --out DIR and --bulk DIR (other folders than those of the stored run). Nothing was written.")
     with open(a.config, encoding="utf-8") as f:
         cfg = json.load(f)
-    out = a.out or os.path.join(LANE, "RESULTS", f"long_alignment_rule_{label}_2026-12-01"); bulk = os.path.join(BULK, label); cut = os.path.join(bulk, "cut"); os.makedirs(out, exist_ok=True); os.makedirs(cut, exist_ok=True)
+    out = a.out or os.path.join(LANE, "RESULTS", f"long_alignment_rule_{label}_2026-12-01"); bulk = os.path.join(a.bulk or BULK, label); cut = os.path.join(bulk, "cut"); os.makedirs(out, exist_ok=True); os.makedirs(cut, exist_ok=True)
     mem = [r for m in cfg.get("memberships", []) for r in read_tsv(m["path"]) if r.get(m.get("columns", {}).get("label_id", "label_id")) == label]
     cand_spec = [e for e in cfg["evidence"] if e["loader"] == "candidates_tsv"]; cand = [r for e in cand_spec for r in read_tsv(e["path"]) if label in (r.get("gfc_id"), r.get("label_id"), r.get("label"))]
     chroms = sorted({r["chrom"] for r in mem if r.get("chrom")} | {r["chrom"] for r in cand})
@@ -103,8 +108,8 @@ def main():
                 memberships=cfg.get("memberships", []), views=[])
     author = G.DEFAULTS["long_spliced_alignment_max_span_bp"]; runs = {}; secs = {}
     for name, val in [("before_rule_off", None), ("after_rule_on", author)] + [(f"sweep_{k}kb", int(k) * 1000) for k in a.sweep_kb.split(",") if k and int(k) * 1000 != author]:
-        t = time.time(); g = G.build(dict(base, settings={"long_spliced_alignment_max_span_bp": val}), os.path.dirname(os.path.abspath(a.config))); G.gate(g); secs[name] = round(time.time() - t, 1)
-        if not name.startswith("sweep"):
+        t = time.time(); g = G.build(dict(base, settings=dict({"long_spliced_alignment_max_span_bp": val}, **CANON)), os.path.dirname(os.path.abspath(a.config))); G.gate(g); secs[name] = round(time.time() - t, 1)
+        if not name.startswith("sweep") and not a.no_export:
             G.export(g, os.path.join(bulk, name))
         runs[name] = g; print(f"build {name} (setting {val}): {secs[name]} s; copies {len(g.nodes_of('copy'))}; long rows {sum(1 for c in g.nodes_of('copy') if FLAG in g.nodes[c]['flags'])}")
     states = {k: family_state(g, label) for k, g in runs.items()}; b, c = states["before_rule_off"], states["after_rule_on"]; rows = []
@@ -137,10 +142,11 @@ def main():
                            label_copies_conservative=counts(st, "in_conservative_view"), label_copies_inclusive=counts(st, "in_inclusive_view"),
                            copy_rows_not_excluded_on_the_cut=sum(1 for x in g.nodes_of("copy") if not g.nodes[x]["excluded"]), build_seconds=secs[name])
     write_tsv(os.path.join(out, f"LONG_ALIGNMENT_before_after_copies_{label}_2026-12-01.tsv"), rows, list(rows[0]) if rows else [],
-              LABEL + f"Label {label}. One row per copy of the cut chromosomes that is a member of the label, or is a long row of the rule, or overlaps one, or carries the flag spanned_by_long_alignment, or whose row, flags, sources or coordinates differ between the two builds. before = settings.long_spliced_alignment_max_span_bp None (rule off), after = {author} (author value). Views = gfcgraph.view_presets('R1_label', scope_labels=[label]) (PROPOSAL presets).")
+              LABEL + ("BOTH builds with settings['canonical_model_anchor'] ON (copies.py rule g, lane L64): a comparison run, not the stored run. " if CANON else "") + f"Label {label}. One row per copy of the cut chromosomes that is a member of the label, or is a long row of the rule, or overlaps one, or carries the flag spanned_by_long_alignment, or whose row, flags, sources or coordinates differ between the two builds. before = settings.long_spliced_alignment_max_span_bp None (rule off), after = {author} (author value). Views = gfcgraph.view_presets('R1_label', scope_labels=[label]) (PROPOSAL presets).")
     write_tsv(os.path.join(out, f"LONG_ALIGNMENT_setting_sweep_{label}_2026-12-01.tsv"), [dict(run=k, **{kk: (json.dumps(vv) if isinstance(vv, dict) else vv) for kk, vv in v.items()}) for k, v in sweep.items()], None,
               LABEL + "Setting sweep on the same chromosome cut: rows excluded as long_spliced_alignment and copies of the label in the two views.")
-    info = dict(label=label, chromosomes=chroms, config=os.path.abspath(a.config), genome_version=cfg.get("genome_version", ""), author_value_bp=author, rule=G.DEFAULTS["long_spliced_alignment_rule"], cuts=cuts, seconds_cut=t_cut,
+    info = dict(label=label, canonical_model_anchor=a.canonical_anchor, canonical_gene_models_released_and_kept={k: g.meta.get("canonical_model_anchor", {}).get("canonical_gene_models_released_and_kept", []) for k, g in runs.items()} if CANON else {},
+                chromosomes=chroms, config=os.path.abspath(a.config), genome_version=cfg.get("genome_version", ""), author_value_bp=author, rule=G.DEFAULTS["long_spliced_alignment_rule"], cuts=cuts, seconds_cut=t_cut,
                 seconds_total=round(time.time() - t0, 1), runs=sweep, changes={k: sum(1 for r in rows if r["change"] == k) for k in sorted({r["change"] for r in rows})}, exports=bulk,
                 catalogue_digest={k: G.catalogue_digest(g) for k, g in runs.items() if not k.startswith("sweep")})
     with open(os.path.join(out, f"LONG_ALIGNMENT_run_info_{label}_2026-12-01.json"), "w", encoding="utf-8") as f:

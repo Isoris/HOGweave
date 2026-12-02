@@ -1,0 +1,419 @@
+gfc_id	fam	hap	gid	chrom	start	end	strand	name_hit	og_added	og	rule	cluster_id	in_cluster
+GFC012	nacht lrr pyd	Gar	LOC128525494	C_gar_LG01	33490401	33495039	-	True	False	OG0018256	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128519537	C_gar_LG03	2469208	2481593	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128518494	C_gar_LG03	11686024	11702470	+	True	False	OG0000412	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128518687	C_gar_LG03	11718460	11758852	+	True	False	OG0000412	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128518903	C_gar_LG03	12407172	12473870	-	True	False	OG0000412	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128518904	C_gar_LG03	12484299	12506395	-	True	False	OG0020026	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128520169	C_gar_LG04	584027	604358	+	False	True	OG0000002	name + orthogroup (M046)	GFC012_Gar_C06	True
+GFC012	nacht lrr pyd	Gar	LOC128520166	C_gar_LG04	622486	638099	+	True	False		name + orthogroup (M046)	GFC012_Gar_C06	True
+GFC012	nacht lrr pyd	Gar	LOC128520190	C_gar_LG04	656458	702163	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C06	True
+GFC012	nacht lrr pyd	Gar	LOC128520167	C_gar_LG04	676329	743264	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C06	True
+GFC012	nacht lrr pyd	Gar	LOC128520168	C_gar_LG04	752967	771964	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C06	True
+GFC012	nacht lrr pyd	Gar	LOC128520720	C_gar_LG04	40933488	40997084	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C07	True
+GFC012	nacht lrr pyd	Gar	LOC128520719	C_gar_LG04	41035416	41089655	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C07	True
+GFC012	nacht lrr pyd	Gar	LOC128520724	C_gar_LG04	41228974	41243937	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C07	True
+GFC012	nacht lrr pyd	Gar	LOC128520024	C_gar_LG04	41295130	41296897	+	True	False	OG0021112	name + orthogroup (M046)	GFC012_Gar_C07	True
+GFC012	nacht lrr pyd	Gar	LOC128520493	C_gar_LG04	41507264	41510166	+	True	False		name + orthogroup (M046)	GFC012_Gar_C07	True
+GFC012	nacht lrr pyd	Gar	LOC128520143	C_gar_LG04	42807963	42852269	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128523967	C_gar_LG05	549008	621824	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128527124	C_gar_LG06	1295742	1311716	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128527617	C_gar_LG07	37102251	37106945	+	False	True	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527614	C_gar_LG07	37249788	37253486	-	False	True	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527614_1	C_gar_LG07	37379146	37382728	+	False	True	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527603	C_gar_LG07	37427907	37473689	+	True	False		name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527605	C_gar_LG07	37744341	37761108	+	True	False	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527602	C_gar_LG07	37821577	37889893	+	True	False	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527613	C_gar_LG07	38074940	38078635	+	False	True	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527601	C_gar_LG07	38224349	38237317	+	True	False	OG0000092	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128528137	C_gar_LG07	38272968	38278887	+	True	False	OG0000296	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527608	C_gar_LG07	38384637	38397911	+	True	False	OG0000496	name + orthogroup (M046)	GFC012_Gar_C02	True
+GFC012	nacht lrr pyd	Gar	LOC128527502	C_gar_LG07	39102848	39146352	-	True	False	OG0000296	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128527498	C_gar_LG07	40013549	40037772	+	True	False	OG0000784	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128527508_1	C_gar_LG07	40714406	40716541	-	False	True	OG0000784	name + orthogroup (M046)	GFC012_Gar_C10	True
+GFC012	nacht lrr pyd	Gar	LOC128528109	C_gar_LG07	40842472	41092374	-	False	True	OG0000784	name + orthogroup (M046)	GFC012_Gar_C10	True
+GFC012	nacht lrr pyd	Gar	LOC128527508	C_gar_LG07	40927287	40929462	-	False	True	OG0000784	name + orthogroup (M046)	GFC012_Gar_C10	True
+GFC012	nacht lrr pyd	Gar	LOC128529045	C_gar_LG08	2281638	2389893	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128514775	C_gar_LG08	2510828	2532882	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128530319	C_gar_LG09	4314667	4322455	+	True	False	OG0001910	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128530318	C_gar_LG09	4323438	4333171	+	True	False	OG0001910	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128529944	C_gar_LG09	36306172	36442857	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128529953	C_gar_LG09	36377278	36445027	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128530804	C_gar_LG09	37009766	37026920	-	False	True	OG0000062	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128532918	C_gar_LG11	24389323	24409662	+	True	False	OG0013732	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128534525	C_gar_LG12	3960187	3980236	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534128	C_gar_LG12	4013273	4015242	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534131	C_gar_LG12	4016988	4026861	+	False	True	OG0000062	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534538	C_gar_LG12	4043307	4043480	+	True	False		name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534132	C_gar_LG12	4153480	4209217	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534130	C_gar_LG12	4231543	4231681	+	True	False		name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534523	C_gar_LG12	4333631	4498645	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534524	C_gar_LG12	4585241	4647341	+	True	False	OG0000062	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534126	C_gar_LG12	4650502	4664074	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534553	C_gar_LG12	4669235	4689162	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534535	C_gar_LG12	4765706	4781029	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534536	C_gar_LG12	5218262	5240653	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534532	C_gar_LG12	5256197	5322444	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534529	C_gar_LG12	5345917	5407611	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534530	C_gar_LG12	5425062	5675113	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534527	C_gar_LG12	5684145	5710391	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534125	C_gar_LG12	6049663	6069608	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533833	C_gar_LG12	6159418	6193890	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534122	C_gar_LG12	6344468	6377155	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533813	C_gar_LG12	6402887	6442667	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533811	C_gar_LG12	6473073	6514888	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533807	C_gar_LG12	6531432	6655721	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533839	C_gar_LG12	6734399	6749101	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533809	C_gar_LG12	6770361	6800488	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534213	C_gar_LG12	6838649	6918341	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534118_1	C_gar_LG12	7201544	7203265	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533838_1	C_gar_LG12	7226997	7288550	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534119	C_gar_LG12	7594416	7615819	-	True	False		name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533822	C_gar_LG12	7756130	7758417	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128534118	C_gar_LG12	7837658	7839379	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533821	C_gar_LG12	8143004	8144753	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C01	True
+GFC012	nacht lrr pyd	Gar	LOC128533810	C_gar_LG12	8700693	8704322	-	False	True	OG0020215	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128533838	C_gar_LG12	8734067	8791306	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128533835	C_gar_LG12	9184111	9207311	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128533806	C_gar_LG12	9555610	9567718	-	True	False		name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128533820	C_gar_LG12	9570179	9578006	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128534118_2	C_gar_LG12	9623982	9625703	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128534114	C_gar_LG12	9743518	9781661	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C04	True
+GFC012	nacht lrr pyd	Gar	LOC128533924	C_gar_LG12	31461483	31502597	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128534228	C_gar_LG12	34927397	34930221	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128534233	C_gar_LG12	34931098	34941777	+	True	False	OG0000062	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128542749	C_gar_LG15	4492702	4505483	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C11	True
+GFC012	nacht lrr pyd	Gar	LOC128542857	C_gar_LG15	4623346	4631095	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C11	True
+GFC012	nacht lrr pyd	Gar	LOC128542753	C_gar_LG15	4903449	4930328	+	False	True	OG0000002	name + orthogroup (M046)	GFC012_Gar_C11	True
+GFC012	nacht lrr pyd	Gar	LOC128542750	C_gar_LG15	5791267	5888951	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128506850	C_gar_LG18	3199329	3212224	-	True	False	OG0001200	name + orthogroup (M046)	GFC012_Gar_C12	True
+GFC012	nacht lrr pyd	Gar	LOC128506852	C_gar_LG18	3218953	3220955	-	False	True	OG0001200	name + orthogroup (M046)	GFC012_Gar_C12	True
+GFC012	nacht lrr pyd	Gar	LOC128506851	C_gar_LG18	3235208	3238681	-	False	True	OG0001200	name + orthogroup (M046)	GFC012_Gar_C12	True
+GFC012	nacht lrr pyd	Gar	LOC128506558	C_gar_LG18	7250351	7269128	+	True	False	OG0018484	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128509089	C_gar_LG21	3656025	3667586	-	True	False	OG0016089	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128509921	C_gar_LG22	25475601	25491838	-	True	False	OG0018937	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128510003	C_gar_LG22	29703120	29713014	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128512604	C_gar_LG24	19311934	19323071	-	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C08	True
+GFC012	nacht lrr pyd	Gar	LOC128512068	C_gar_LG24	19361990	19367752	-	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C08	True
+GFC012	nacht lrr pyd	Gar	LOC128512605	C_gar_LG24	19396959	19408177	+	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C08	True
+GFC012	nacht lrr pyd	Gar	LOC128512606	C_gar_LG24	19463743	19482800	-	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C08	True
+GFC012	nacht lrr pyd	Gar	LOC128512076	C_gar_LG24	21537697	21538547	-	True	False	OG0006497	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511926	C_gar_LG24	21551844	21553835	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511928	C_gar_LG24	21563102	21592797	+	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511932	C_gar_LG24	21694008	21701817	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511934	C_gar_LG24	21762739	21790856	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128512074	C_gar_LG24	21850699	21873152	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511935	C_gar_LG24	22021933	22087201	-	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128511937	C_gar_LG24	22123382	22132370	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128512050	C_gar_LG24	22146536	22158659	-	True	False	OG0000116	name + orthogroup (M046)	GFC012_Gar_C03	True
+GFC012	nacht lrr pyd	Gar	LOC128513453	C_gar_LG25	10184841	10243143	+	True	False	OG0019603	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128514127	C_gar_LG26	2695705	2712141	-	True	False	OG0001433	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128514778	C_gar_LG27	22745126	22760673	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128514780	C_gar_LG27	22774876	22795766	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Gar	LOC128514774	C_gar_LG27	23570227	23585687	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C13	True
+GFC012	nacht lrr pyd	Gar	LOC128514777	C_gar_LG27	23587031	23614234	+	False	True	OG0000002	name + orthogroup (M046)	GFC012_Gar_C13	True
+GFC012	nacht lrr pyd	Gar	LOC128514776	C_gar_LG27	23643930	23647952	+	True	False	OG0000002	name + orthogroup (M046)	GFC012_Gar_C13	True
+GFC012	nacht lrr pyd	Gar	LOC128516019	C_gar_LG28	1851076	1870778	-	True	False	OG0021150	name + orthogroup (M046)	GFC012_Gar_C09	True
+GFC012	nacht lrr pyd	Gar	LOC128515949	C_gar_LG28	1881133	1900804	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C09	True
+GFC012	nacht lrr pyd	Gar	LOC128515948	C_gar_LG28	1903862	1954673	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C09	True
+GFC012	nacht lrr pyd	Gar	LOC128515950	C_gar_LG28	1964017	1992080	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C09	True
+GFC012	nacht lrr pyd	Gar	LOC128516105	C_gar_LG28	3723855	3754358	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128515705	C_gar_LG28	3973016	4006186	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128515924	C_gar_LG28	4070947	4092718	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128515923	C_gar_LG28	4293246	4321136	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128515928	C_gar_LG28	4348496	4405643	-	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128515929	C_gar_LG28	4485022	4524503	-	False	True	OG0000412	name + orthogroup (M046)	GFC012_Gar_C05	True
+GFC012	nacht lrr pyd	Gar	LOC128516060	C_gar_LG28	5525700	5534891	+	True	False	OG0021151	name + orthogroup (M046)	GFC012_Gar_C14	True
+GFC012	nacht lrr pyd	Gar	LOC128516061	C_gar_LG28	5703685	5724602	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C14	True
+GFC012	nacht lrr pyd	Gar	LOC128515593	C_gar_LG28	5802035	5844283	+	True	False	OG0000412	name + orthogroup (M046)	GFC012_Gar_C14	True
+GFC012	nacht lrr pyd	Mac	LOC128514776	C_mac_LG01	3234658	3258411	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128514774	C_mac_LG01	3344818	3361663	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128514780	C_mac_LG01	4072429	4086037	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128525494	C_mac_LG02	16598413	16603011	+	True	False	OG0018256	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128524324	C_mac_LG03	27231331	27239191	+	False	True	OG0000116	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128523967	C_mac_LG03	39773393	39813210	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128542753	C_mac_LG04	34375174	34386036	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128527608	C_mac_LG05	34947334	34959755	+	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527602	C_mac_LG05	35313949	35317228	-	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527601	C_mac_LG05	35334913	35352839	-	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527617	C_mac_LG05	35350742	35353485	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527613	C_mac_LG05	35446753	35452354	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128528137	C_mac_LG05	35603693	35610326	-	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527502	C_mac_LG05	35686433	35708442	-	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527508	C_mac_LG05	36044846	36047050	+	False	True	OG0000784	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527603	C_mac_LG05	36292723	36294484	+	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527605	C_mac_LG05	36566771	36568532	-	True	False		name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527614	C_mac_LG05	36660260	36666306	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128528109	C_mac_LG05	36726632	36736604	-	False	True	OG0000062	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128527498	C_mac_LG05	36737847	36761707	-	True	False	OG0000784	name + orthogroup (M046)	GFC012_Mac_C02	True
+GFC012	nacht lrr pyd	Mac	LOC128515949	C_mac_LG06	1595697	1623081	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C08	True
+GFC012	nacht lrr pyd	Mac	LOC128515950	C_mac_LG06	1679203	1725127	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C08	True
+GFC012	nacht lrr pyd	Mac	LOC128515948	C_mac_LG06	1680093	1725127	-	True	False		name + orthogroup (M046)	GFC012_Mac_C08	True
+GFC012	nacht lrr pyd	Mac	LOC128516105	C_mac_LG06	3215769	3226793	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128515705	C_mac_LG06	3434261	3450500	+	True	False		name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128515924	C_mac_LG06	3574295	3594011	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128515593	C_mac_LG06	3578516	3596542	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128516061	C_mac_LG06	3652126	3669533	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128516060	C_mac_LG06	3727479	3746807	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C03	True
+GFC012	nacht lrr pyd	Mac	LOC128518903	C_mac_LG06	31047049	31048814	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C09	True
+GFC012	nacht lrr pyd	Mac	LOC128518687	C_mac_LG06	31138700	31155908	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C09	True
+GFC012	nacht lrr pyd	Mac	LOC128518494	C_mac_LG06	31211461	31227093	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C09	True
+GFC012	nacht lrr pyd	Mac	LOC128534525	C_mac_LG12	4849292	4876346	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534130	C_mac_LG12	4929920	4939156	+	True	False		name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534128	C_mac_LG12	4949484	4954351	+	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534127	C_mac_LG12	4999911	5001689	+	False	True	OG0020500	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534555	C_mac_LG12	5032497	5054940	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534543	C_mac_LG12	5046582	5056358	+	False	True	OG0000062	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534523	C_mac_LG12	5112374	5128892	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534126	C_mac_LG12	5172269	5183430	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534123	C_mac_LG12	5408265	5410046	+	False	True	OG0020215	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534532	C_mac_LG12	5443278	5445068	+	True	False		name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534553	C_mac_LG12	5477694	5484079	+	True	False	OG0020500	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534524	C_mac_LG12	5477991	5479740	+	True	False	OG0020500	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534535	C_mac_LG12	5496562	5514676	+	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533834	C_mac_LG12	5528386	5530161	+	True	False		name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534536	C_mac_LG12	5563332	5579131	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534528	C_mac_LG12	5589812	5591552	+	True	False	OG0020215	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534133	C_mac_LG12	5621616	5623356	+	True	False	OG0020500	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534529	C_mac_LG12	5641866	5678587	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534530	C_mac_LG12	5647798	5680239	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534538	C_mac_LG12	5762444	5764206	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534527	C_mac_LG12	5816282	5834853	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533807	C_mac_LG12	5961805	5963580	+	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533811	C_mac_LG12	5961805	5963580	+	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534533	C_mac_LG12	5985948	5998110	+	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533833	C_mac_LG12	6217991	6270080	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533817	C_mac_LG12	6286608	6325094	-	True	False		name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534122	C_mac_LG12	6351786	6394750	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533839	C_mac_LG12	6458929	6460684	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533835	C_mac_LG12	6519534	6519725	-	True	False		name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533822	C_mac_LG12	6523841	6525924	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533819	C_mac_LG12	6557441	6568918	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534119	C_mac_LG12	6605639	6623191	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533814	C_mac_LG12	6621419	6623191	-	False	True	OG0020500	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128524334	C_mac_LG12	6648229	6650136	-	True	False	OG0006497	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533813	C_mac_LG12	6667232	6811497	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533821	C_mac_LG12	6789366	6799402	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534213	C_mac_LG12	6881759	6946022	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533820	C_mac_LG12	7006098	7021351	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534118	C_mac_LG12	7104558	7106279	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533838	C_mac_LG12	7146371	7233814	-	True	False	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533809	C_mac_LG12	7371167	7373168	-	True	False	OG0020215	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128533810	C_mac_LG12	7409534	7483167	-	False	True	OG0000177	name + orthogroup (M046)	GFC012_Mac_C01	True
+GFC012	nacht lrr pyd	Mac	LOC128534233	C_mac_LG12	31370113	31371399	-	True	False	OG0000062	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128534228	C_mac_LG12	31382769	31385679	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128513453	C_mac_LG13	14396989	14409035	-	True	False	OG0019603	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128519537	C_mac_LG14	21276827	21288847	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128509089	C_mac_LG15	3482602	3494118	-	True	False	OG0016089	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128506852	C_mac_LG16	2221321	2223323	-	False	True	OG0001200	name + orthogroup (M046)	GFC012_Mac_C10	True
+GFC012	nacht lrr pyd	Mac	LOC128506851	C_mac_LG16	2248988	2252487	-	False	True	OG0001200	name + orthogroup (M046)	GFC012_Mac_C10	True
+GFC012	nacht lrr pyd	Mac	LOC128506850	C_mac_LG16	2290710	2293378	-	True	False	OG0001200	name + orthogroup (M046)	GFC012_Mac_C10	True
+GFC012	nacht lrr pyd	Mac	LOC128506558	C_mac_LG16	4877208	4886683	+	True	False	OG0018484	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128512050	C_mac_LG17	3326432	3336516	+	True	False	OG0000116	name + orthogroup (M046)	GFC012_Mac_C11	True
+GFC012	nacht lrr pyd	Mac	LOC128511926	C_mac_LG17	3413519	3416018	+	False	True	OG0000116	name + orthogroup (M046)	GFC012_Mac_C11	True
+GFC012	nacht lrr pyd	Mac	LOC128512076	C_mac_LG17	3471993	3480288	+	True	False	OG0000116	name + orthogroup (M046)	GFC012_Mac_C11	True
+GFC012	nacht lrr pyd	Mac	LOC128511932	C_mac_LG17	4695079	4698172	-	False	True	OG0000116	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128511934	C_mac_LG17	5264371	5265958	-	False	True	OG0000116	name + orthogroup (M046)	GFC012_Mac_C04	True
+GFC012	nacht lrr pyd	Mac	LOC128512605	C_mac_LG17	5595494	5596187	+	True	False	OG0006497	name + orthogroup (M046)	GFC012_Mac_C04	True
+GFC012	nacht lrr pyd	Mac	LOC128512606	C_mac_LG17	5668937	5673818	+	True	False	OG0000116	name + orthogroup (M046)	GFC012_Mac_C04	True
+GFC012	nacht lrr pyd	Mac	LOC128512068	C_mac_LG17	5754134	5756697	+	True	False	OG0000116	name + orthogroup (M046)	GFC012_Mac_C04	True
+GFC012	nacht lrr pyd	Mac	LOC128512604	C_mac_LG17	5763203	5763477	+	True	False	OG0006497	name + orthogroup (M046)	GFC012_Mac_C04	True
+GFC012	nacht lrr pyd	Mac	LOC128514127	C_mac_LG18	22862941	22877936	+	True	False	OG0001433	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128532918	C_mac_LG19	8568114	8582763	-	True	False	OG0013732	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128542750	C_mac_LG20	30112169	30117745	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128542749	C_mac_LG20	30112261	30138865	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128542857	C_mac_LG20	30768787	30828059	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128530319	C_mac_LG22	4071039	4079858	+	True	False	OG0001910	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128530318	C_mac_LG22	4080943	4092330	+	True	False		name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128529953	C_mac_LG22	34222067	34247077	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C12	True
+GFC012	nacht lrr pyd	Mac	LOC128529944	C_mac_LG22	34222185	34245522	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C12	True
+GFC012	nacht lrr pyd	Mac	LOC128530804	C_mac_LG22	34623832	34652467	-	False	True	OG0000062	name + orthogroup (M046)	GFC012_Mac_C12	True
+GFC012	nacht lrr pyd	Mac	LOC128510003	C_mac_LG24	283924	300000	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128530464	C_mac_LG24	1294172	1296393	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128509921	C_mac_LG24	4759767	4774317	+	True	False		name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128520719	C_mac_LG25	1314502	1339636	-	True	False		name + orthogroup (M046)	GFC012_Mac_C06	True
+GFC012	nacht lrr pyd	Mac	LOC128520143	C_mac_LG25	1350867	1370312	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C06	True
+GFC012	nacht lrr pyd	Mac	LOC128520493	C_mac_LG25	1521046	1526849	+	True	False		name + orthogroup (M046)	GFC012_Mac_C06	True
+GFC012	nacht lrr pyd	Mac	LOC128514775	C_mac_LG25	1548150	1549877	+	True	False		name + orthogroup (M046)	GFC012_Mac_C06	True
+GFC012	nacht lrr pyd	Mac	LOC128520720	C_mac_LG25	2320748	2445655	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C07	True
+GFC012	nacht lrr pyd	Mac	LOC128533924	C_mac_LG25	2472582	2477817	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C07	True
+GFC012	nacht lrr pyd	Mac	LOC128520724	C_mac_LG25	2492570	2510906	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C07	True
+GFC012	nacht lrr pyd	Mac	LOC128529045	C_mac_LG25	2712702	2743196	-	True	False		name + orthogroup (M046)	GFC012_Mac_C07	True
+GFC012	nacht lrr pyd	Mac	LOC128520024	C_mac_LG25	5290018	5314436	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC012	nacht lrr pyd	Mac	LOC128520168	C_mac_LG25	39384077	39400049	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C05	True
+GFC012	nacht lrr pyd	Mac	LOC128520167	C_mac_LG25	39414722	39504147	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C05	True
+GFC012	nacht lrr pyd	Mac	LOC128520190	C_mac_LG25	39478844	39532973	-	True	False	OG0000002	name + orthogroup (M046)	GFC012_Mac_C05	True
+GFC012	nacht lrr pyd	Mac	LOC128520166	C_mac_LG25	39572246	39601290	-	True	False		name + orthogroup (M046)	GFC012_Mac_C05	True
+GFC012	nacht lrr pyd	Mac	LOC128520169	C_mac_LG25	39622536	39636201	-	False	True	OG0000002	name + orthogroup (M046)	GFC012_Mac_C05	True
+GFC015	nlr card domain-containing	Gar	LOC128519537	C_gar_LG03	2469208	2481593	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128518494	C_gar_LG03	11686024	11702470	+	False	True	OG0000412	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128518687	C_gar_LG03	11718460	11758852	+	False	True	OG0000412	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128518903	C_gar_LG03	12407172	12473870	-	False	True	OG0000412	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128520169	C_gar_LG04	584027	604358	+	True	False	OG0000002	name + orthogroup (M046)	GFC015_Gar_C05	True
+GFC015	nlr card domain-containing	Gar	LOC128520190	C_gar_LG04	656458	702163	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C05	True
+GFC015	nlr card domain-containing	Gar	LOC128520167	C_gar_LG04	676329	743264	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C05	True
+GFC015	nlr card domain-containing	Gar	LOC128520168	C_gar_LG04	752967	771964	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C05	True
+GFC015	nlr card domain-containing	Gar	LOC128520720	C_gar_LG04	40933488	40997084	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C06	True
+GFC015	nlr card domain-containing	Gar	LOC128520719	C_gar_LG04	41035416	41089655	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C06	True
+GFC015	nlr card domain-containing	Gar	LOC128520724	C_gar_LG04	41228974	41243937	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C06	True
+GFC015	nlr card domain-containing	Gar	LOC128520143	C_gar_LG04	42807963	42852269	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128523967	C_gar_LG05	549008	621824	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128527124	C_gar_LG06	1295742	1311716	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128527617	C_gar_LG07	37102251	37106945	+	False	True	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527614	C_gar_LG07	37249788	37253486	-	True	False	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527614_1	C_gar_LG07	37379146	37382728	+	True	False	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527605	C_gar_LG07	37744341	37761108	+	False	True	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527602	C_gar_LG07	37821577	37889893	+	False	True	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527613	C_gar_LG07	38074940	38078635	+	True	False	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128528137	C_gar_LG07	38272968	38278887	+	False	True	OG0000296	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527611	C_gar_LG07	38327374	38333037	+	True	False	OG0000496	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527609	C_gar_LG07	38350635	38370339	+	True	False	OG0000496	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527608	C_gar_LG07	38384637	38397911	+	False	True	OG0000496	name + orthogroup (M046)	GFC015_Gar_C02	True
+GFC015	nlr card domain-containing	Gar	LOC128527502	C_gar_LG07	39102848	39146352	-	False	True	OG0000296	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128527498	C_gar_LG07	40013549	40037772	+	False	True	OG0000784	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128527508_1	C_gar_LG07	40714406	40716541	-	True	False	OG0000784	name + orthogroup (M046)	GFC015_Gar_C07	True
+GFC015	nlr card domain-containing	Gar	LOC128528109	C_gar_LG07	40842472	41092374	-	False	True	OG0000784	name + orthogroup (M046)	GFC015_Gar_C07	True
+GFC015	nlr card domain-containing	Gar	LOC128527508	C_gar_LG07	40927287	40929462	-	True	False	OG0000784	name + orthogroup (M046)	GFC015_Gar_C07	True
+GFC015	nlr card domain-containing	Gar	LOC128529045	C_gar_LG08	2281638	2389893	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128514775	C_gar_LG08	2510828	2532882	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128529944	C_gar_LG09	36306172	36442857	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128529953	C_gar_LG09	36377278	36445027	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	si:dkey-118k5.3	C_gar_LG11	21783070	21788553	-	True	False	OG0006394	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128534525	C_gar_LG12	3960187	3980236	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534128	C_gar_LG12	4013273	4015242	+	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534132	C_gar_LG12	4153480	4209217	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534523	C_gar_LG12	4333631	4498645	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534127	C_gar_LG12	4552830	4552967	+	True	False		name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534126	C_gar_LG12	4650502	4664074	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534553	C_gar_LG12	4669235	4689162	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534535	C_gar_LG12	4765706	4781029	+	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534536	C_gar_LG12	5218262	5240653	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534532	C_gar_LG12	5256197	5322444	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534529	C_gar_LG12	5345917	5407611	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534530	C_gar_LG12	5425062	5675113	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534527	C_gar_LG12	5684145	5710391	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534125	C_gar_LG12	6049663	6069608	+	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533833	C_gar_LG12	6159418	6193890	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534122	C_gar_LG12	6344468	6377155	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533813	C_gar_LG12	6402887	6442667	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533811	C_gar_LG12	6473073	6514888	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533807	C_gar_LG12	6531432	6655721	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533839	C_gar_LG12	6734399	6749101	+	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533809	C_gar_LG12	6770361	6800488	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534213	C_gar_LG12	6838649	6918341	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534118_1	C_gar_LG12	7201544	7203265	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533838_1	C_gar_LG12	7226997	7288550	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533822	C_gar_LG12	7756130	7758417	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128534118	C_gar_LG12	7837658	7839379	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533821	C_gar_LG12	8143004	8144753	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C01	True
+GFC015	nlr card domain-containing	Gar	LOC128533810	C_gar_LG12	8700693	8704322	-	True	False	OG0020215	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128533838	C_gar_LG12	8734067	8791306	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128533835	C_gar_LG12	9184111	9207311	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128533820	C_gar_LG12	9570179	9578006	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128534118_2	C_gar_LG12	9623982	9625703	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128534114	C_gar_LG12	9743518	9781661	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C03	True
+GFC015	nlr card domain-containing	Gar	LOC128533924	C_gar_LG12	31461483	31502597	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128534228	C_gar_LG12	34927397	34930221	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128541540	C_gar_LG14	27513724	27528228	-	True	False	OG0006570	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128542749	C_gar_LG15	4492702	4505483	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C08	True
+GFC015	nlr card domain-containing	Gar	LOC128542857	C_gar_LG15	4623346	4631095	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C08	True
+GFC015	nlr card domain-containing	Gar	LOC128542753	C_gar_LG15	4903449	4930328	+	True	False	OG0000002	name + orthogroup (M046)	GFC015_Gar_C08	True
+GFC015	nlr card domain-containing	Gar	LOC128542750	C_gar_LG15	5791267	5888951	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128510003	C_gar_LG22	29703120	29713014	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128511928	C_gar_LG24	21563102	21592797	+	True	False	OG0000412	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128514778	C_gar_LG27	22745126	22760673	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128514780	C_gar_LG27	22774876	22795766	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Gar	LOC128514774	C_gar_LG27	23570227	23585687	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C09	True
+GFC015	nlr card domain-containing	Gar	LOC128514777	C_gar_LG27	23587031	23614234	+	True	False	OG0000002	name + orthogroup (M046)	GFC015_Gar_C09	True
+GFC015	nlr card domain-containing	Gar	LOC128514776	C_gar_LG27	23643930	23647952	+	False	True	OG0000002	name + orthogroup (M046)	GFC015_Gar_C09	True
+GFC015	nlr card domain-containing	Gar	LOC128515949	C_gar_LG28	1881133	1900804	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C10	True
+GFC015	nlr card domain-containing	Gar	LOC128515948	C_gar_LG28	1903862	1954673	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C10	True
+GFC015	nlr card domain-containing	Gar	LOC128515950	C_gar_LG28	1964017	1992080	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C10	True
+GFC015	nlr card domain-containing	Gar	LOC128516105	C_gar_LG28	3723855	3754358	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128515705	C_gar_LG28	3973016	4006186	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128515924	C_gar_LG28	4070947	4092718	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128515923	C_gar_LG28	4293246	4321136	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128515928	C_gar_LG28	4348496	4405643	-	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128515929	C_gar_LG28	4485022	4524503	-	True	False	OG0000412	name + orthogroup (M046)	GFC015_Gar_C04	True
+GFC015	nlr card domain-containing	Gar	LOC128516061	C_gar_LG28	5703685	5724602	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C11	True
+GFC015	nlr card domain-containing	Gar	LOC128515593	C_gar_LG28	5802035	5844283	+	False	True	OG0000412	name + orthogroup (M046)	GFC015_Gar_C11	True
+GFC015	nlr card domain-containing	Gar	LOC128515925	C_gar_LG28	5851559	5853029	+	True	False		name + orthogroup (M046)	GFC015_Gar_C11	True
+GFC015	nlr card domain-containing	Mac	LOC128514776	C_mac_LG01	3234658	3258411	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C05	True
+GFC015	nlr card domain-containing	Mac	LOC128514777	C_mac_LG01	3326549	3332678	-	True	False		name + orthogroup (M046)	GFC015_Mac_C05	True
+GFC015	nlr card domain-containing	Mac	LOC128514774	C_mac_LG01	3344818	3361663	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C05	True
+GFC015	nlr card domain-containing	Mac	LOC128514780	C_mac_LG01	4072429	4086037	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128523967	C_mac_LG03	39773393	39813210	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128542753	C_mac_LG04	34375174	34386036	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128527607	C_mac_LG05	34878086	34906889	+	True	False	OG0000496	name + orthogroup (M046)	GFC015_Mac_C03	True
+GFC015	nlr card domain-containing	Mac	LOC128527610	C_mac_LG05	34917128	34919385	+	True	False	OG0000496	name + orthogroup (M046)	GFC015_Mac_C03	True
+GFC015	nlr card domain-containing	Mac	LOC128527609	C_mac_LG05	34927330	34935917	+	True	False	OG0000496	name + orthogroup (M046)	GFC015_Mac_C03	True
+GFC015	nlr card domain-containing	Mac	LOC128527617	C_mac_LG05	35350742	35353485	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C03	True
+GFC015	nlr card domain-containing	Mac	LOC128527613	C_mac_LG05	35446753	35452354	-	True	False	OG0000002	name + orthogroup (M046)	GFC015_Mac_C03	True
+GFC015	nlr card domain-containing	Mac	LOC128527508	C_mac_LG05	36044846	36047050	+	True	False	OG0000784	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128527614	C_mac_LG05	36660260	36666306	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128527498	C_mac_LG05	36737847	36761707	-	False	True	OG0000784	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128515949	C_mac_LG06	1595697	1623081	-	False	True	OG0000177	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128515950	C_mac_LG06	1679203	1725127	-	False	True	OG0000177	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128516105	C_mac_LG06	3215769	3226793	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128515923	C_mac_LG06	3273138	3274997	-	True	False	OG0021976	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128511928	C_mac_LG06	3329044	3331095	+	True	False		name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128515599	C_mac_LG06	3504168	3511248	+	True	False	OG0021976	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128515925	C_mac_LG06	3512227	3513586	+	True	False		name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128515924	C_mac_LG06	3574295	3594011	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128515593	C_mac_LG06	3578516	3596542	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128516061	C_mac_LG06	3652126	3669533	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128516060	C_mac_LG06	3727479	3746807	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C02	True
+GFC015	nlr card domain-containing	Mac	LOC128518903	C_mac_LG06	31047049	31048814	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C06	True
+GFC015	nlr card domain-containing	Mac	LOC128518687	C_mac_LG06	31138700	31155908	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C06	True
+GFC015	nlr card domain-containing	Mac	LOC128518494	C_mac_LG06	31211461	31227093	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C06	True
+GFC015	nlr card domain-containing	Mac	LOC128534525	C_mac_LG12	4849292	4876346	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534128	C_mac_LG12	4949484	4954351	+	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534127	C_mac_LG12	4999911	5001689	+	True	False	OG0020500	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534555	C_mac_LG12	5032497	5054940	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534523	C_mac_LG12	5112374	5128892	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534126	C_mac_LG12	5172269	5183430	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534123	C_mac_LG12	5408265	5410046	+	True	False	OG0020215	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534535	C_mac_LG12	5496562	5514676	+	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534536	C_mac_LG12	5563332	5579131	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534528	C_mac_LG12	5589812	5591552	+	False	True	OG0020215	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534529	C_mac_LG12	5641866	5678587	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534530	C_mac_LG12	5647798	5680239	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534538	C_mac_LG12	5762444	5764206	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534527	C_mac_LG12	5816282	5834853	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533807	C_mac_LG12	5961805	5963580	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533811	C_mac_LG12	5961805	5963580	+	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534533	C_mac_LG12	5985948	5998110	+	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533833	C_mac_LG12	6217991	6270080	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534122	C_mac_LG12	6351786	6394750	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533839	C_mac_LG12	6458929	6460684	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533822	C_mac_LG12	6523841	6525924	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533819	C_mac_LG12	6557441	6568918	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534119	C_mac_LG12	6605639	6623191	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533813	C_mac_LG12	6667232	6811497	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533821	C_mac_LG12	6789366	6799402	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534213	C_mac_LG12	6881759	6946022	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533820	C_mac_LG12	7006098	7021351	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534118	C_mac_LG12	7104558	7106279	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533838	C_mac_LG12	7146371	7233814	-	False	True	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533809	C_mac_LG12	7371167	7373168	-	False	True	OG0020215	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128533810	C_mac_LG12	7409534	7483167	-	True	False	OG0000177	name + orthogroup (M046)	GFC015_Mac_C01	True
+GFC015	nlr card domain-containing	Mac	LOC128534228	C_mac_LG12	31382769	31385679	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128519537	C_mac_LG14	21276827	21288847	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	si:dkey-118k5.3	C_mac_LG19	11136944	11142477	+	True	False	OG0006394	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128542750	C_mac_LG20	30112169	30117745	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128542749	C_mac_LG20	30112261	30138865	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128542857	C_mac_LG20	30768787	30828059	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128529953	C_mac_LG22	34222067	34247077	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128529944	C_mac_LG22	34222185	34245522	-	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128510003	C_mac_LG24	283924	300000	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128530464	C_mac_LG24	1294172	1296393	+	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128520143	C_mac_LG25	1350867	1370312	-	True	False	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128520720	C_mac_LG25	2320748	2445655	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C07	True
+GFC015	nlr card domain-containing	Mac	LOC128533924	C_mac_LG25	2472582	2477817	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C07	True
+GFC015	nlr card domain-containing	Mac	LOC128520724	C_mac_LG25	2492570	2510906	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C07	True
+GFC015	nlr card domain-containing	Mac	LOC128520024	C_mac_LG25	5290018	5314436	+	False	True	OG0000002	name + orthogroup (M046)		False
+GFC015	nlr card domain-containing	Mac	LOC128520168	C_mac_LG25	39384077	39400049	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C04	True
+GFC015	nlr card domain-containing	Mac	LOC128520167	C_mac_LG25	39414722	39504147	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C04	True
+GFC015	nlr card domain-containing	Mac	LOC128520190	C_mac_LG25	39478844	39532973	-	False	True	OG0000002	name + orthogroup (M046)	GFC015_Mac_C04	True
+GFC015	nlr card domain-containing	Mac	LOC128520169	C_mac_LG25	39622536	39636201	-	True	False	OG0000002	name + orthogroup (M046)	GFC015_Mac_C04	True
+GFC015	nlr card domain-containing	Mac	LOC128541540	C_mac_LG27	4300690	4315572	+	True	False	OG0006570	name + orthogroup (M046)		False

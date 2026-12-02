@@ -1,0 +1,203 @@
+{
+ "schema": "gfc_family_definition/1",
+ "id": "CTL",
+ "name": "C-type lectin (W33 unit GFC003: GFC003 + GFC005)",
+ "status": "of_record",
+ "in_default_runs": true,
+ "note": "Values of the code as it ran for the run of record L14_RECORD_*_gfc071_2026-12-01, moved into this file by lane L58 without a change of value. The related labels of the L13 table (l13.other_labels) and of the frozen cut (cut.extra_labels) differ in the earlier code {definition}: both lists are kept as they were.",
+ "fixture": "family_ctl",
+ "catalogue": {
+  "unit_labels": [
+   "GFC003",
+   "GFC005"
+  ],
+  "related_labels": [
+   "GFC029",
+   "GFC041",
+   "GFC048",
+   "GFC060",
+   "GFC098",
+   "GFC114",
+   "GFC130"
+  ],
+  "membership_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\membership_genome.tsv",
+  "genes_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\genes_all.tsv"
+ },
+ "l13": {
+  "unit_name": "C-type lectin (W33 unit GFC003: GFC003 + GFC005)",
+  "other_labels": [
+   "GFC041",
+   "GFC048",
+   "GFC060",
+   "GFC098",
+   "GFC114",
+   "GFC130"
+  ],
+  "trees": [
+   "c_type_lectin_domain",
+   "cd209_antigen_like"
+  ],
+  "pfam_rule": {
+   "text": "Lectin_C PF00059",
+   "all_of": [
+    "PF00059"
+   ],
+   "any_of": []
+  },
+  "table_order": 2,
+  "trim_union_table": false,
+  "table": "TRIM16_CTL_GROUPS_2026-11-29.tsv",
+  "origin_label": "L13 TRIM16_CTL_GROUPS"
+ },
+ "cut": {
+  "unit_prefix": "C-type lectin",
+  "extra_labels": [
+   "GFC029",
+   "GFC048"
+  ],
+  "inv": [],
+  "inv_root": "F:\\data\\manuscript_ready\\_inv_functional_NLR\\figures\\family_trees_v1",
+  "h1_names": [
+   "c-type lectin domain",
+   "cd209 antigen-like",
+   "macrophage mannose receptor",
+   "lactose-binding lectin l-2-like"
+  ],
+  "trees": {
+   "b2_GFC003": "{B2}\\c_type_lectin_domain\\c_type_lectin_domain.treefile",
+   "b1_GFC003": "{B1}\\families\\c_type_lectin_domain\\c_type_lectin_domain.treefile",
+   "b2_GFC005": "{B2}\\cd209_antigen_like\\cd209_antigen_like.treefile"
+  },
+  "slugs": [
+   "c_type_lectin_domain",
+   "cd209_antigen_like"
+  ]
+ },
+ "orthogroups": {
+  "derived_from": "catalogue.unit_labels",
+  "rule": "every orthogroup of the named run that holds a Gar / Mac gene carrying a unit label (membership table x genes table). A snapshot for checks, projections and dry runs: b2 / b5 / b4 read the orthogroups of the member genes from the frozen cut, never from this list.",
+  "run_id": "OrthoFinder 17 species, Galaxy bins, 2026-10-29 (Orthogroups_global17)",
+  "table": "F:\\data\\Siluriformes_comparative_v1.0\\_orthofinder_galaxy_17sp_bins_2026-10-29\\Orthogroups_global17.tsv",
+  "ids": [
+   "OG0000013",
+   "OG0000031",
+   "OG0000038",
+   "OG0000112",
+   "OG0000129",
+   "OG0000405",
+   "OG0000868",
+   "OG0001197",
+   "OG0001373",
+   "OG0001498",
+   "OG0001823",
+   "OG0003635",
+   "OG0003808",
+   "OG0004062",
+   "OG0004449",
+   "OG0005506",
+   "OG0007359",
+   "OG0016168",
+   "OG0016678",
+   "OG0017766",
+   "OG0017899",
+   "OG0019046",
+   "OG0019110",
+   "OG0019745",
+   "OG0019755",
+   "OG0019881",
+   "OG0020001",
+   "OG0020054",
+   "OG0020201",
+   "OG0020424",
+   "OG0020665",
+   "OG0020684",
+   "OG0020729",
+   "OG0020730",
+   "OG0020731",
+   "OG0020809",
+   "OG0020838",
+   "OG0021128",
+   "OG0021174",
+   "OG0021185",
+   "OG0021754",
+   "OG0021779",
+   "OG0021780",
+   "OG0021781",
+   "OG0021857",
+   "OG0021971"
+  ],
+  "table_md5": "34777b4864eb4382b3613656d76b0e5a",
+  "derived_on": "2026-12-01",
+  "member_genes": 253,
+  "member_genes_without_orthogroup": 36,
+  "single_haplotype_ids": {
+   "Gar": [
+    "OG0001373",
+    "OG0016678",
+    "OG0020201",
+    "OG0020665",
+    "OG0020684",
+    "OG0021128",
+    "OG0021174",
+    "OG0021185",
+    "OG0021754",
+    "OG0021779",
+    "OG0021780",
+    "OG0021781"
+   ],
+   "Mac": [
+    "OG0021857",
+    "OG0021971"
+   ]
+  }
+ },
+ "domain_classes": {
+  "default": "record",
+  "options": {
+   "record": [
+    "CTLD"
+   ]
+  },
+  "pfam": {}
+ },
+ "max_sequences": {
+  "default": 600,
+  "options": [
+   600
+  ],
+  "note": "design constraint of L14 COST_AND_DESIGN_2026-11-29.md (4-hour Galaxy budget); met by biological partitioning only, never by a cap"
+ },
+ "flagged_classes": [],
+ "subset_rules": {
+  "joint_rule": "subsets.define_subsets: connected components of revised groups (a subset may hold several orthogroups)",
+  "haplotype_partner": {
+   "enabled": false,
+   "min_members": 2,
+   "note": "off: the run of record was made without this rule"
+  }
+ },
+ "tree_jobs": {
+  "priority": "1",
+  "scope13": "all",
+  "t2": [
+   "CTL_S01"
+  ]
+ },
+ "outputs": {
+  "tag": "TRIM_CTL_2026-11-29",
+  "work_root": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29",
+  "state_tag": "2026-11-29"
+ },
+ "names": {
+  "fc10_long": "C-type lectin family",
+  "fc10_short": "C-type lectin family",
+  "legacy_keywords": [
+   "lectin",
+   "cd209"
+  ],
+  "candidate_legacy": "c-type lectin domain",
+  "l28": "C-type lectin",
+  "hogweave_historical": "c-type lectin",
+  "hogweave_unit": "C-type lectin family (broad network repertoire)"
+ }
+}

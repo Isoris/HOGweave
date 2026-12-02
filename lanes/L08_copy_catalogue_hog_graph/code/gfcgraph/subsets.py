@@ -21,7 +21,7 @@ A lineage that has no Gar / Mac member is never removed by these rules (test: th
 """
 import hashlib, json, os, statistics
 from collections import Counter, defaultdict
-from .eligibility import ELIGIBILITY_RULES, _low_complexity
+from .eligibility import ELIGIBILITY_RULES, _low_complexity, exclusion_reasons
 from .model import write_tsv
 from .ognet import arch_relation
 
@@ -51,7 +51,88 @@ def _group_stats(N, groups):
     return out
 
 
-def define_subsets(N, rev_rows, tierA=lambda r: bool(r.get("catalogue")), S=None):
+def haplotype_partner_pass(N, groups, pairs, find, par, tierA, hp, report=None):
+    """HAPLOTYPE-PARTNER rule (PROPOSAL; a family switches it on in its definition file; 0.7.3 = the rule after the verifier, Y05).
+    The orthogroup inference can split one family by haplotype (NLR of A18: one orthogroup holds Gar genes only, another Mac
+    genes only); the mixing criterion of the joint rule then fails by construction and the two haplotypes would get separate
+    trees, where no Gar-Mac relation can be read.
+    A revised group is haplotype-specific when its tier-A members (Gar / Mac copies) are >= min_members and of ONE haplotype.
+    A pair of groups is ELIGIBLE when (1) their architectures are comparable, (2) each is related to the other above the NEG-
+    floor (criteria i and ii of the joint rule, same thresholds) and (3) they are not parts of one orthogroup split by
+    architecture. Score of an eligible pair = (smaller related share, best similarity).
+    Two haplotype-specific groups of OPPOSITE haplotypes are joined into one subset when
+      (4) each is the other's best eligible partner among ALL groups of the network, mixed groups and same-haplotype groups
+          included (a Gar-only group whose closest partner is a mixed group is not joined to a Mac-only group);
+      (5) neither best partner is tied: two partners with the same score are a tie, the pair is refused and listed, never
+          decided by a name;
+      (6) the union of the two joint-rule components they belong to (a join merges whole components) holds at most
+          max_sequences sequences (the size check of the family, binding here): a larger union is not made and is listed.
+    Every join is listed with its component groups and sizes before and after.
+    CONTROL (same criteria 1-5, same thresholds): pairs of the SAME haplotype that are each other's untied best partner
+    among all groups; the rule can never join them. Denominators are given (possible opposite / same pairs of
+    haplotype-specific groups), so the two rates can be compared.
+    pairs: {(a, b): dict(ok1, ok2, blocked, ra, rb, mx, row)} for every pair of groups related above the floor."""
+    mn = int(hp.get("min_members", 1)); cap = hp.get("max_sequences"); hap = {}
+    for g, ms in groups.items():
+        hs = [N.seqs[s].get("hap") or "" for s in ms if tierA(N.seqs[s])]
+        if len(hs) >= mn and len(set(hs)) == 1 and hs[0]:
+            hap[g] = hs[0]
+    elig = {}                                                    # group -> [(score, partner)] over ALL groups
+    for (a, b), p in pairs.items():
+        if p["ok1"] and p["ok2"] and not p["blocked"]:
+            sc = (round(min(p["ra"], p["rb"]), 9), round(p["mx"], 9)); elig.setdefault(a, []).append((sc, b)); elig.setdefault(b, []).append((sc, a))
+    best = {}; tied = {}
+    for g, lst in elig.items():
+        top = max(sc for sc, _ in lst); who = sorted(y for sc, y in lst if sc == top)
+        if len(who) == 1:
+            best[g] = who[0]
+        else:
+            tied[g] = who
+    def kind(g):
+        return hap.get(g) or ("mixed or below min_members" if any(tierA(N.seqs[s]) for s in groups[g]) else "no Gar / Mac member")
+    hs_groups = sorted(hap); opp = []; same = []; refused = []
+    n_opp_possible = sum(1 for i, a in enumerate(hs_groups) for b in hs_groups[i + 1:] if hap[a] != hap[b]); n_same_possible = sum(1 for i, a in enumerate(hs_groups) for b in hs_groups[i + 1:] if hap[a] == hap[b])
+    n_opp_elig = n_same_elig = 0
+    for (a, b), p in sorted(pairs.items()):
+        if a not in hap or b not in hap or not (p["ok1"] and p["ok2"] and not p["blocked"]):
+            continue
+        is_opp = hap[a] != hap[b]; n_opp_elig += is_opp; n_same_elig += not is_opp
+        if a in tied or b in tied:
+            t = a if a in tied else b
+            if is_opp:
+                refused.append(dict(pair=[a, b], reason=f"tie: {t} is equally related to {', '.join(tied[t])}; not joined (a tie is never decided by a name)"))
+            continue
+        if best.get(a) == b and best.get(b) == a:
+            (opp if is_opp else same).append((a, b))
+        elif is_opp and (best.get(a) != b):
+            refused.append(dict(pair=[a, b], reason=f"the best partner of {a} is {best.get(a)} ({kind(best.get(a))}), not {b}"))
+        elif is_opp:
+            refused.append(dict(pair=[a, b], reason=f"the best partner of {b} is {best.get(b)} ({kind(best.get(b))}), not {a}"))
+    joined = []; already = []; joins = []
+    def comp_of(x):
+        r = find(x); gs = sorted(g for g in groups if find(g) == r); return gs, sum(len(groups[g]) for g in gs)
+    for a, b in opp:
+        p = pairs[(a, b)] if (a, b) in pairs else pairs[(b, a)]; row = p["row"]
+        if row["joint"] or find(a) == find(b):
+            already.append((a, b)); continue
+        ga, na = comp_of(a); gb, nb = comp_of(b)
+        if cap and na + nb > int(cap):
+            refused.append(dict(pair=[a, b], reason=f"size check: the joined subset would hold {na + nb} sequences > {int(cap)} (components {na} + {nb}); not joined", component_a=ga, component_b=gb, sequences_a=na, sequences_b=nb)); continue
+        row["joint"] = True; row["not_joint_because"] = ""
+        row["evidence"] += f"; haplotype-partner rule: {a} holds {hap[a]} copies only and {b} holds {hap[b]} copies only, each is the other's best partner among all groups, no tie (one tree subset; PROPOSAL rule)"
+        par[find(a)] = find(b); joined.append((a, b))
+        joins.append(dict(pair=[a, b], component_a_groups=ga, component_b_groups=gb, sequences_a=na, sequences_b=nb, sequences_after=na + nb, groups_after=len(ga) + len(gb), size_check=cap,
+                          note="" if len(ga) + len(gb) == 2 else "the join merges two joint-rule components: groups without a joint-rule link between them now share a subset"))
+    if report is not None:
+        report.update(rule="haplotype_partner (PROPOSAL; gfcgraph 0.7.3)", enabled=True, min_members=mn, size_check_binding=cap, haplotype_specific_groups={h: sorted(g for g, x in hap.items() if x == h) for h in sorted(set(hap.values()))},
+                      possible_opposite_haplotype_pairs=n_opp_possible, opposite_haplotype_pairs_meeting_criteria_1_to_3=n_opp_elig, reciprocal_best_opposite_pairs=[list(x) for x in opp], joined_by_this_rule=[list(x) for x in joined], joins=joins,
+                      already_joint_by_the_joint_rule=[list(x) for x in already], not_joined=refused, groups_with_a_tied_best_partner={g: v for g, v in sorted(tied.items()) if g in hap},
+                      CONTROL_possible_same_haplotype_pairs=n_same_possible, CONTROL_same_haplotype_pairs_meeting_criteria_1_to_3=n_same_elig, CONTROL_reciprocal_best_same_haplotype_pairs=[list(x) for x in same],
+                      control_reading="same criteria and thresholds as the rule (eligible, each other's untied best partner among all groups); the rule never joins same-haplotype pairs. Compare joined / possible opposite pairs with reciprocal-best / possible same pairs: opposite pairs are a haplotype-split signal only if their rate is higher.")
+    return joined
+
+
+def define_subsets(N, rev_rows, tierA=lambda r: bool(r.get("catalogue")), S=None, haplotype_partner=None, report=None):
     """-> (subsets: list of dict(groups, sequences, links), group table). A subset = connected component of revised groups under the
     JOINT rule: (i) comparable architecture (dominant classes 'same' or 'partial', or not assessable), (ii) related in both
     directions (share of members with a best similarity to the other group above the NEG- floor >= joint_min_frac_related) and
@@ -70,7 +151,7 @@ def define_subsets(N, rev_rows, tierA=lambda r: bool(r.get("catalogue")), S=None
     for e in N.edges_og:
         if e["kind"] == "evolution" and not (e["metric"] == "old_tree_relation" and e["value"] == "separate_clades"):
             evo[(e["og_a"], e["og_b"])].append(f"{e['metric'].replace('groups_shared_', 'shared groups of ')}: {e['value']}" + (f" in {e['detail'].split(':')[0]}" if e["metric"] == "old_tree_relation" else ""))
-    par = {g: g for g in groups}; links = []; near = {}
+    par = {g: g for g in groups}; links = []; near = {}; pairs = {}
     def find(x):
         while par[x] != x:
             par[x] = par[par[x]]; x = par[x]
@@ -97,9 +178,14 @@ def define_subsets(N, rev_rows, tierA=lambda r: bool(r.get("catalogue")), S=None
                                                                                          ("no mixing evidence (sequence or existing trees / groups)", ok3)) if not ok)))
             if joint:
                 par[find(a)] = find(b)
+            pairs[(a, b)] = dict(ok1=ok1, ok2=ok2, blocked=same_og and arel not in ("same",), ra=ra, rb=rb, mx=max(mxa, mxb), row=links[-1])
             for x, y, r in ((a, b, ra), (b, a, rb)):
                 if x not in near or r > near[x][1]:
                     near[x] = (y, r)
+    if haplotype_partner and haplotype_partner.get("enabled"):          # 0.7.2 (L58): off unless the family definition switches it on; with it off nothing above changes
+        haplotype_partner_pass(N, groups, pairs, find, par, tierA, haplotype_partner, report)
+    elif report is not None:
+        report.update(rule="haplotype_partner (PROPOSAL)", enabled=False)
     comp = defaultdict(list)
     for g in gl:
         comp[find(g)].append(g)
@@ -133,7 +219,7 @@ def select_sequences(N, sub, tier_of, projected=(), S=None):
     for s in sub["sequences"]:
         r = N.seqs[s]; why = sequence_checks(r.get("sequence"))
         if r.get("excluded"):
-            why.append("copy in an excluded assembly interval")
+            why += exclusion_reasons(r)                      # 0.7.4 (L64): names the rule when the row carries the exclusion names of the catalogue
         if r.get("duplicate_of"):
             why.append(f"duplicate record of one physical copy (kept: {r['duplicate_of']})")
         if r.get("catalogue") and r.get("membership_state") == "rejected":
@@ -213,19 +299,19 @@ def domain_sequences(N, classes, subset_of=None, state_of=None, S=None):
             rows.append(dict(seq_id=s, copy_id=r.get("copy_id", ""), species=r.get("species", ""), orthogroup=N.og_of.get(s, ""), domain_class=c, ordinal=i + 1, n_in_protein=len(hits),
                              start=st, end=en, length=len(seg), protein_length=len(r["sequence"]), arch_class=a["arch_class"], arch_ordered=a["arch_ordered"],
                              whole_protein_subset=(subset_of or {}).get(s, ""), whole_protein_tree_state=(state_of or {}).get(s, ""), membership_state=r.get("membership_state", ""),
-                             excluded=bool(r.get("excluded")), sequence=seg))
+                             excluded=bool(r.get("excluded")), exclusion_names=r.get("exclusion_names"), sequence=seg))
     med = {c: statistics.median(x["length"] for x in rows if x["domain_class"] == c) for c in {x["domain_class"] for x in rows}}
     for x in rows:
         why = []
         if x["length"] < S["min_domain_length_fraction_of_median"] * med[x["domain_class"]]:
             why.append(f"partial domain: {x['length']} residues < {S['min_domain_length_fraction_of_median']:g} x median {med[x['domain_class']]:g}")
         if x["excluded"]:
-            why.append("copy in an excluded assembly interval")
+            why += exclusion_reasons(x)
         if x["membership_state"] == "rejected":
             why.append("membership rejected")
         if "*" in x["sequence"] or "X" in x["sequence"]:
             why.append("stop or unknown residue inside the domain")
-        x["eligible"] = not why; x["reasons"] = why
+        x["eligible"] = not why; x["reasons"] = why; x.pop("exclusion_names", None)          # the key served the reason only: the domain table keeps its columns
     return rows, med
 
 

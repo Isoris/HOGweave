@@ -1,0 +1,5 @@
+source	cut
+F:\data\fClaHyb_func_annotation_v1.0\fClaHyb_Gar\fClaHyb_Gar_interpro\fClaHyb_Gar.genomewide.proteins.interproscan.tsv	Pfam and Coils rows of the panel proteins of the candidate genes (Gar); size 5611977848 bytes (md5 not computed: 5.6 GB)
+F:\data\fClaHyb_func_annotation_v1.0\fClaHyb_Mac\fClaHyb_Mac_interpro\fClaHyb_Mac.genomewide.proteins.interproscan.tsv	Pfam and Coils rows of the panel proteins of the candidate genes (Mac); size 5027092935 bytes (md5 not computed: 5.6 GB)
+F:\data\Siluriformes_comparative_v1.0\_domain_comparison_2026-10-28\tables\Cfus_ipr559_part*_per_protein.tsv	C. fuscus per-protein Pfam accession sets (InterProScan 5.59; no positions, no order)
+other panel species	no per-protein domain table on disk (L14 l14_07_length_outliers.py searched)

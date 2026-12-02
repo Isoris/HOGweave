@@ -1,0 +1,4 @@
+base_t1_17	-i counts_17_small.tsv -t tree_t1_17.nwk
+base_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk
+base_t2_17	-i counts_17_small.tsv -t tree_t2_17.nwk
+base_t2_12	-i counts_12_small.tsv -t tree_t2_12.nwk

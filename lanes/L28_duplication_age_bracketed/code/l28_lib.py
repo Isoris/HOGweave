@@ -37,6 +37,37 @@ SPLIT = "N12"
 REGION_GAP_BP = 500_000          # family-copy region rule of W32 / L22 (copies at most 500 kb apart); not a new threshold
 FAMS = {"TRIM": "trim", "CTL": "ctl"}
 FAMNAME = {"TRIM": "TRIM16-like", "CTL": "C-type lectin"}
+# 2026-12-01 (lane L58): the family is a parameter. Families of the L08 registry (L08 code\families\<ID>.family.json) that are not in
+# the two literals above are added from it; folders per family through sub_dir / b4_root / trees_dir (TRIM / CTL: SUB, B4ROOT, as before).
+FAMREG = importlib.import_module("gfcgraph.families")
+for _k, _d in FAMREG.registry().items():
+    FAMS.setdefault(_k, _d["fixture"].replace("family_", "", 1)); FAMNAME.setdefault(_k, _d.label("l28", _d["name"]))
+DEFAULT_FAMILIES = tuple(FAMREG.ordered_default_ids())          # ("TRIM", "CTL")
+
+
+def sub_dir(fam):
+    return FAMREG.subsets_dir(fam) if fam in FAMREG.registry() else SUB
+
+
+def b4_root(fam):
+    return FAMREG.results_dir(fam, "rebuilt_trees") if fam in FAMREG.registry() else B4ROOT
+
+
+def trees_dir(fam):
+    return os.path.join(FAMREG.work_root(fam), "b4_trees")
+
+
+def run_label_and_tag(fams, date, record):
+    """label line and file tag of an l28_run call (2026-12-01 fix round, verifier Y10 step 8). The default pair TRIM,CTL keeps the
+    names of before (<date> for a record run, <date>_TEST otherwise). Any other family list puts its ids into the tag, so its
+    files can never take the names of the TRIM / CTL tables. A family that is not of record is never labelled RUN OF RECORD."""
+    fams = list(fams); label = "RUN OF RECORD" if record else "TEST TREES, NOT THE RUN OF RECORD"; tag = date + ("" if record else "_TEST")
+    prop = [f for f in fams if f not in FAMREG.registry() or FAMREG.get(f)["status"] != "of_record"]
+    if fams != list(DEFAULT_FAMILIES):
+        tag = "_".join(fams) + "_" + tag
+    if prop:
+        label = f"PROPOSAL family run ({', '.join(prop)}: definition not decided by the author)" + ("" if record else "; TEST TREES"); tag = tag + ("_PROPOSAL" if record else "")
+    return label, tag
 
 
 def read_tsv(path):
@@ -295,7 +326,7 @@ class Context:
         e2e = read_tsv(os.path.join(b4_dir, f"B4_end_to_end_{fam}.tsv"))
         self.copies = {r["copy_id"]: r for r in e2e}
         self.b4_version = b4_run_version(b4_dir); self.group_kind = stored_group_kinds(b4_dir, fam)      # 2026-12-01: kinds as STORED by the run (None for a run before gfcgraph 0.7.0)
-        lm = read_tsv(os.path.join(SUB, f"{fam}_subset_leaf_map.tsv"))
+        lm = read_tsv(os.path.join(sub_dir(fam), f"{fam}_subset_leaf_map.tsv"))
         self.leafmap = lm
         self.copy_of_label = {f"{r['species']}|{r['leaf_id']}|{r['subset_id']}": r["copy_id"] for r in lm if r["copy_id"]}
         self.genes = {}

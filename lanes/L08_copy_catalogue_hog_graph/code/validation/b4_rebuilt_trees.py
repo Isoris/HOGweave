@@ -121,9 +121,13 @@ def make_test_trees(out_dir):
     return n
 
 
-def run_family(name, trees_dir, out, scratch, model_reports_dir=None):
+def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=None):
+    # 0.7.2 (L58): subset and network tables are read from the folders of the family definition (TRIM / CTL: the module folders SUB / NET, as before)
+    SUB = B2.FAMREG.subsets_dir(name); NET = B2.FAMREG.results_dir(name, "og_network")
     t0 = time.time(); os.makedirs(out, exist_ok=True); os.makedirs(scratch, exist_ok=True); fix = os.path.join(CODE, "fixtures", B2.FAMILIES[name]["fix"])
-    g, el, man = B2.run_family(name, fix, os.path.join(scratch, "b2_" + name), outgroups=False, multik=False); N = g.nodes
+    # 0.7.5 (L64 fix round, F2): the explicit pipeline settings (definition file, or `pipeline` = overrides of the call) go to the b2 step of b4
+    # as they go to b2 and b5; they are written into B4_run_info when one of them differs from the settings of gfcgraph 0.7.3.
+    g, el, man = B2.run_family(name, fix, os.path.join(scratch, "b2_" + name), outgroups=False, multik=False, pipeline=pipeline); N = g.nodes
     with open(os.path.join(fix, "trees", "species_tree_17sp_ASTRAL_collapsed.nwk"), encoding="utf-8") as f:
         st_txt = f.read()
     st = G.SpeciesTree(st_txt); lm = read_tsv(os.path.join(SUB, f"{name}_subset_leaf_map.tsv")); subs = read_tsv(os.path.join(SUB, f"{name}_subsets.tsv"))
@@ -326,20 +330,37 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None):
                 residual_by_scope={x["residual_scope"]: dict(residual_groups=x["residual_groups"], copies_in_residual_groups=x["copies_in_residual_groups"]) for x in tot},
                 groups_one_gar_one_mac_not_residual=sum(int(x["groups_one_gar_one_mac_not_residual"]) for x in sens_rows if x["level_is_primary"] == "yes"), note_one_gar_one_mac_groups=P4.ONE_TO_ONE_NOTE,
                 scheme_id_format="<prefix>|<tree>~<md5>|<root set>|species_overlap|s<support>|residual_<scope>|gfcgraph_<version>")
+    PS = getattr(g, "pipeline_settings", None) or {}
+    if B2.FAMREG.pipeline_differs(PS):               # a run with the settings of 0.7.3 (TRIM / CTL record) keeps the keys its run info had; an absent key = those settings (gfcgraph.runcheck)
+        info["pipeline_settings"] = dict(PS)
     with open(os.path.join(out, f"B4_run_info_{name}.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, indent=1, default=str)
     return info
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--trees-dir"); ap.add_argument("--family", choices=sorted(B2.FAMILIES)); ap.add_argument("--label", default="rebuilt"); ap.add_argument("--make-test-trees")
+    ap = argparse.ArgumentParser(); ap.add_argument("--trees-dir"); ap.add_argument("--family", choices=sorted(B2.FAMILIES), help="default: " + ", ".join(B2.default_families())); ap.add_argument("--label", default="rebuilt"); ap.add_argument("--make-test-trees")
+    ap.add_argument("--out-root", help="0.7.2 (L58): root of the run folders; default RESULTS/rebuilt_trees_<tag of the family definition> (TRIM / CTL: rebuilt_trees_TRIM_CTL_2026-11-29, as before)")
     ap.add_argument("--model-reports-dir", help="optional folder with the IQ-TREE reports <prefix>.iqtree (flat or one folder per prefix), read for the substitution model of the provenance table")
+    ap.add_argument("--canonical-anchor", choices=("on", "off"), help="0.7.5: copy-builder switch for the b2 step of this run (default: the definition file, else off)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="0.7.5: explicit pipeline setting for this run (keys: " + ", ".join(sorted(B2.FAMREG.PIPELINE_DEFAULTS)) + "); "
+                    "a run whose settings differ from the definition file needs --out-root (never the folder of the family)")
     a = ap.parse_args()
+    if (a.canonical_anchor or a.set) and not a.family:
+        sys.exit("STOPPED: a switch is given per family: name it with --family. Nothing was written.")
+    try:
+        OV = B2.FAMREG.pipeline_overrides(a.set, a.canonical_anchor)
+    except B2.FAMREG.FamilyDefinitionError as e:
+        sys.exit(f"STOPPED: {e}. Nothing was written.")
+    if a.family and a.trees_dir:
+        B2.FAMREG.refuse_comparison_run_into_family_folder(B2.FAMILIES[a.family], B2.FAMREG.pipeline_settings(B2.FAMILIES[a.family], OV)[0], a.out_root or B2.FAMREG.results_dir(a.family, "rebuilt_trees"),
+                                                           B2.FAMREG.results_dir(a.family, "rebuilt_trees"), "b4_rebuilt_trees")
     if a.make_test_trees:
         print(json.dumps(make_test_trees(a.make_test_trees)))
     if a.trees_dir:
-        for n in ([a.family] if a.family else sorted(B2.FAMILIES)):
-            i = run_family(n, a.trees_dir, os.path.join(OUT, a.label), os.path.join(SCR, a.label), a.model_reports_dir)
+        B2.FAMREG.preflight([a.family] if a.family else B2.default_families(), "b4_rebuilt_trees", memory=False)          # 0.7.3: orthogroup-run check before the step
+        for n in ([a.family] if a.family else B2.default_families()):
+            i = run_family(n, a.trees_dir, os.path.join(a.out_root or B2.FAMREG.results_dir(n, "rebuilt_trees"), a.label), os.path.join(SCR, a.label), a.model_reports_dir, OV)
             print(n, json.dumps({k: i[k] for k in ("seconds", "subsets_with_a_tree", "end_to_end_by_tree_state", "microsynteny_vs_group", "primary_level_totals", "residual_by_scope", "copies_by_assignment_state")}))
             print(f"   NOTE ({i['groups_one_gar_one_mac_not_residual']} groups of one Gar + one Mac copy, not residual): " + P4.ONE_TO_ONE_NOTE)
             for t in i["trees"]:

@@ -1,0 +1,222 @@
+{
+ "schema": "gfc_family_definition/1",
+ "id": "TRIM",
+ "name": "TRIM family (W33 unit GFC007: GFC007 + GFC008 + GFC009)",
+ "status": "of_record",
+ "in_default_runs": true,
+ "note": "Values of the code as it ran for the run of record L14_RECORD_*_gfc071_2026-12-01 (b2 FAMILIES, b5 DOMAIN_CLASSES / MAX_SEQUENCES, l13_extend UNITS, cut_family_fixtures FAM, l14_20 job rules), moved into this file by lane L58 without a change of value.",
+ "fixture": "family_trim",
+ "catalogue": {
+  "unit_labels": [
+   "GFC007",
+   "GFC008",
+   "GFC009"
+  ],
+  "related_labels": [
+   "GFC036",
+   "GFC056",
+   "GFC094"
+  ],
+  "membership_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\membership_genome.tsv",
+  "genes_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\genes_all.tsv"
+ },
+ "l13": {
+  "unit_name": "TRIM family (W33 unit GFC007: GFC007 + GFC008 + GFC009)",
+  "other_labels": [
+   "GFC036",
+   "GFC056",
+   "GFC094"
+  ],
+  "trees": [
+   "ubiquitin_protein_ligase_trim16_like",
+   "tripartite_motif_containing_16_like",
+   "ubiquitin_isg15_ligase"
+  ],
+  "pfam_rule": {
+   "text": "B-box PF00643 AND RING (PF15227 or PF13445 or PF00097) AND (SPRY PF00622 or PRY PF13765)",
+   "all_of": [
+    "PF00643"
+   ],
+   "any_of": [
+    [
+     "PF15227",
+     "PF13445",
+     "PF00097"
+    ],
+    [
+     "PF00622",
+     "PF13765"
+    ]
+   ]
+  },
+  "table_order": 1,
+  "trim_union_table": true,
+  "table": "TRIM16_CTL_GROUPS_2026-11-29.tsv",
+  "origin_label": "L13 TRIM16_CTL_GROUPS"
+ },
+ "cut": {
+  "unit_prefix": "TRIM family",
+  "extra_labels": [
+   "GFC036",
+   "GFC056",
+   "GFC094"
+  ],
+  "inv": [
+   "A9_TRIM",
+   "A17_TRIM"
+  ],
+  "inv_root": "F:\\data\\manuscript_ready\\_inv_functional_NLR\\figures\\family_trees_v1",
+  "h1_names": [
+   "ubiquitin-protein ligase trim16-like",
+   "tripartite motif-containing 16-like",
+   "ubiquitin isg15 ligase",
+   "ubiquitin-protein ligase trim39-like",
+   "ubiquitin-protein ligase trim35-like",
+   "tripartite motif-containing 75-like"
+  ],
+  "trees": {
+   "b2_GFC007": "{B2}\\ubiquitin_protein_ligase_trim16_like\\ubiquitin_protein_ligase_trim16_like.treefile",
+   "b1_GFC007": "{B1}\\families\\ubiquitin_protein_ligase_trim16_like\\ubiquitin_protein_ligase_trim16_like.treefile",
+   "b1_GFC008": "{B1}\\families\\tripartite_motif_containing_16_like\\tripartite_motif_containing_16_like.treefile",
+   "b2_GFC009": "{B2}\\ubiquitin_isg15_ligase\\ubiquitin_isg15_ligase.treefile"
+  },
+  "slugs": [
+   "ubiquitin_protein_ligase_trim16_like",
+   "tripartite_motif_containing_16_like",
+   "ubiquitin_isg15_ligase"
+  ]
+ },
+ "orthogroups": {
+  "derived_from": "catalogue.unit_labels",
+  "rule": "every orthogroup of the named run that holds a Gar / Mac gene carrying a unit label (membership table x genes table). A snapshot for checks, projections and dry runs: b2 / b5 / b4 read the orthogroups of the member genes from the frozen cut, never from this list.",
+  "run_id": "OrthoFinder 17 species, Galaxy bins, 2026-10-29 (Orthogroups_global17)",
+  "table": "F:\\data\\Siluriformes_comparative_v1.0\\_orthofinder_galaxy_17sp_bins_2026-10-29\\Orthogroups_global17.tsv",
+  "ids": [
+   "OG0000003",
+   "OG0000010",
+   "OG0000020",
+   "OG0000027",
+   "OG0000072",
+   "OG0000076",
+   "OG0000156",
+   "OG0000480",
+   "OG0001362",
+   "OG0001488",
+   "OG0001504",
+   "OG0001672",
+   "OG0003832",
+   "OG0006433",
+   "OG0006543",
+   "OG0008531",
+   "OG0015870",
+   "OG0018189",
+   "OG0018610",
+   "OG0018639",
+   "OG0019037",
+   "OG0019245",
+   "OG0019300",
+   "OG0019749",
+   "OG0019754",
+   "OG0019878",
+   "OG0019900",
+   "OG0020228",
+   "OG0020674",
+   "OG0020675",
+   "OG0020682",
+   "OG0020685",
+   "OG0020773",
+   "OG0020797",
+   "OG0021102",
+   "OG0021191",
+   "OG0021275",
+   "OG0021749",
+   "OG0021750",
+   "OG0021763",
+   "OG0021771",
+   "OG0021778",
+   "OG0021783",
+   "OG0021966",
+   "OG0021970"
+  ],
+  "table_md5": "34777b4864eb4382b3613656d76b0e5a",
+  "derived_on": "2026-12-01",
+  "member_genes": 247,
+  "member_genes_without_orthogroup": 34,
+  "single_haplotype_ids": {
+   "Gar": [
+    "OG0000020",
+    "OG0019300",
+    "OG0020682",
+    "OG0020797",
+    "OG0021102",
+    "OG0021749",
+    "OG0021750",
+    "OG0021763",
+    "OG0021771",
+    "OG0021778",
+    "OG0021783"
+   ],
+   "Mac": [
+    "OG0021275",
+    "OG0021970"
+   ]
+  }
+ },
+ "domain_classes": {
+  "default": "record",
+  "options": {
+   "record": [
+    "RING",
+    "Bbox",
+    "PRY",
+    "SPRY"
+   ]
+  },
+  "pfam": {}
+ },
+ "max_sequences": {
+  "default": 450,
+  "options": [
+   450
+  ],
+  "note": "design constraint of L14 COST_AND_DESIGN_2026-11-29.md (4-hour Galaxy budget); met by biological partitioning only, never by a cap"
+ },
+ "flagged_classes": [],
+ "subset_rules": {
+  "joint_rule": "subsets.define_subsets: connected components of revised groups (a subset may hold several orthogroups)",
+  "haplotype_partner": {
+   "enabled": false,
+   "min_members": 2,
+   "note": "off: the run of record was made without this rule"
+  }
+ },
+ "tree_jobs": {
+  "priority": "1",
+  "scope13": [
+   "TRIM_S01",
+   "TRIM_S02",
+   "TRIM_S03",
+   "TRIM_S04"
+  ],
+  "t2": [
+   "TRIM_S01"
+  ]
+ },
+ "outputs": {
+  "tag": "TRIM_CTL_2026-11-29",
+  "work_root": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29",
+  "state_tag": "2026-11-29"
+ },
+ "names": {
+  "fc10_long": "TRIM (tripartite motif) family",
+  "fc10_short": "TRIM family",
+  "legacy_keywords": [
+   "trim",
+   "tripartite"
+  ],
+  "candidate_legacy": "ubiquitin-protein ligase trim16-like",
+  "l28": "TRIM16-like",
+  "hogweave_historical": "trim16-like",
+  "hogweave_unit": "TRIM family (broad network repertoire)"
+ }
+}

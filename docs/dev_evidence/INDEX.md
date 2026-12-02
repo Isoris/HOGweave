@@ -76,12 +76,17 @@ here upgrades it. Labels CHECK / TEST in file names mean check runs, not runs of
 | copied file | KB |
 |---|---|
 | [`RECEIPT_F-C09_2026-11-30.md`](L21_FC09_cluster_architecture/RECEIPT_F-C09_2026-11-30.md) | 45 |
+| [`RECEIPT_L21_additions_2026-12-01.md`](L21_FC09_cluster_architecture/RECEIPT_L21_additions_2026-12-01.md) | 28 |
+| [`RECEIPT_L21_additions_fix_round_2026-12-01.md`](L21_FC09_cluster_architecture/RECEIPT_L21_additions_fix_round_2026-12-01.md) | 22 |
 | [`RESULTS/REPORT_FC09_cluster_architecture_first_runs_2026-11-30.txt`](L21_FC09_cluster_architecture/RESULTS/REPORT_FC09_cluster_architecture_first_runs_2026-11-30.txt) | 61 |
 | [`RESULTS/controls/architecture_control_results.tsv`](L21_FC09_cluster_architecture/RESULTS/controls/architecture_control_results.tsv) | 21 |
 | [`RESULTS/receipt_item_table.md`](L21_FC09_cluster_architecture/RESULTS/receipt_item_table.md) | 13 |
 
 Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L21_FC09_cluster_architecture\`):
 
+- `RESULTS/FIGURE_by_coordinator/FIGURE_cluster_architecture_record_DRAFT_2026-12-01.pdf` (140 KB)
+- `RESULTS/FIGURE_by_coordinator/FIGURE_cluster_architecture_record_DRAFT_2026-12-01.png` (1268 KB)
+- `RESULTS/FIGURE_by_coordinator/FIGURE_cluster_architecture_record_DRAFT_2026-12-01_preview.png` (380 KB)
 - `RESULTS/run_FC04_rank_gap1/figures/FigS_cluster_architecture_controls_2026-11-30.pdf` (37 KB)
 - `RESULTS/run_FC04_rank_gap1/figures/FigS_cluster_architecture_controls_2026-11-30.png` (924 KB)
 - `RESULTS/run_FC04_rank_gap1/figures/FigS_cluster_architecture_sensitivity_2026-11-30.pdf` (55 KB)
@@ -189,10 +194,12 @@ Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L22_
 | [`RESULTS/CHECK_TEST_SMOKE_L08fix_2026-12-01/NEG_occupancy_label_shuffle_TRIM_CHECK_TEST_SMOKE_L08fix_2026-12-01_2026-12-01.tsv`](L35_HOGweave_cluster_matrices_network/RESULTS/CHECK_TEST_SMOKE_L08fix_2026-12-01/NEG_occupancy_label_shuffle_TRIM_CHECK_TEST_SMOKE_L08fix_2026-12-01_2026-12-01.tsv) | 6 |
 | [`RESULTS/CONTROLS_correspondence_2026-12-01.tsv`](L35_HOGweave_cluster_matrices_network/RESULTS/CONTROLS_correspondence_2026-12-01.tsv) | 8 |
 | [`RESULTS/RECEIPT_L35_2026-12-01.md`](L35_HOGweave_cluster_matrices_network/RESULTS/RECEIPT_L35_2026-12-01.md) | 19 |
-| [`RESULTS/RECEIPT_L35_fixround_2026-12-01.md`](L35_HOGweave_cluster_matrices_network/RESULTS/RECEIPT_L35_fixround_2026-12-01.md) | 15 |
+| [`RESULTS/RECEIPT_L35_fix_round2_2026-12-01.md`](L35_HOGweave_cluster_matrices_network/RESULTS/RECEIPT_L35_fix_round2_2026-12-01.md) | 18 |
+| [`RESULTS/RECEIPT_L35_fixround_2026-12-01.md`](L35_HOGweave_cluster_matrices_network/RESULTS/RECEIPT_L35_fixround_2026-12-01.md) | 17 |
 | [`RESULTS/REGRESSION_TMUDR_vs_W34_ruleB_2026-12-01.tsv`](L35_HOGweave_cluster_matrices_network/RESULTS/REGRESSION_TMUDR_vs_W34_ruleB_2026-12-01.tsv) | 29 |
 | [`RESULTS/REGRESSION_components_vs_L20_2026-12-01.tsv`](L35_HOGweave_cluster_matrices_network/RESULTS/REGRESSION_components_vs_L20_2026-12-01.tsv) | 1 |
 | [`RESULTS/test_output_2026-12-01.txt`](L35_HOGweave_cluster_matrices_network/RESULTS/test_output_2026-12-01.txt) | 4 |
+| [`RESULTS/test_output_fix_round2_2026-12-01.txt`](L35_HOGweave_cluster_matrices_network/RESULTS/test_output_fix_round2_2026-12-01.txt) | 12 |
 | [`RESULTS/test_output_fixround_2026-12-01.txt`](L35_HOGweave_cluster_matrices_network/RESULTS/test_output_fixround_2026-12-01.txt) | 8 |
 | [`VERIFY_L35_2026-12-01/VERIFY_NEG_adjacent_locus_window_2026-12-01.tsv`](L35_HOGweave_cluster_matrices_network/VERIFY_L35_2026-12-01/VERIFY_NEG_adjacent_locus_window_2026-12-01.tsv) | 1 |
 | [`VERIFY_L35_2026-12-01/VERIFY_REPORT_L35_2026-12-01.md`](L35_HOGweave_cluster_matrices_network/VERIFY_L35_2026-12-01/VERIFY_REPORT_L35_2026-12-01.md) | 11 |
@@ -221,14 +228,82 @@ Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L35_
 - `RESULTS/FIGURE_by_coordinator/FIGURE_GFC09_spatial_decomposition_DRAFT_2026-12-01.pdf` (62 KB)
 - `RESULTS/FIGURE_by_coordinator/FIGURE_GFC09_spatial_decomposition_DRAFT_2026-12-01_150dpi.png` (187 KB)
 - `RESULTS/FIGURE_by_coordinator/FIGURE_GFC09_spatial_decomposition_DRAFT_2026-12-01_300dpi.png` (433 KB)
+- `RESULTS/FIGURE_by_coordinator/hires_2026-12-02/FIGURE_GFC09_spatial_decomposition_DRAFT_2026-12-01_400dpi.png` (600 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_network_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (66 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_network_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (411 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_network_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (68 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_network_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (379 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (58 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (264 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (61 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (256 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (55 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (277 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (57 KB)
 - `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (262 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (50 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (141 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (52 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (148 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_small_TRIM_pair_position_vs_group_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (55 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_small_TRIM_pair_position_vs_group_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (270 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_workflow_real_counts_CHECK_L14_CHECK_T1_17taxa_2026-12-01.pdf` (71 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_CHECK_L14_CHECK_T1_17taxa_2026-12-01/FIGURE_workflow_real_counts_CHECK_L14_CHECK_T1_17taxa_2026-12-01.png` (226 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/EXTENDED_DATA_FIG_HOG_composed_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (1542 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/EXTENDED_DATA_FIG_HOG_composed_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (3520 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/EXTENDED_DATA_FIG_HOG_composed_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_preview.png` (730 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (65 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (437 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (65 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (1013 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (67 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (394 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (67 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_network_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (894 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (58 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (268 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (68 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (1299 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (60 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (255 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (69 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_OG_beside_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (1300 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (55 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (276 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (63 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (1065 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (57 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (260 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (64 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_cluster_x_group_matrix_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (1035 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (49 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (145 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (50 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (386 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (51 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (149 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.pdf` (53 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_group_across_clusters_occupancy_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_labelled.png` (395 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (66 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (3034 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_corrected_2026-12-02.pdf` (67 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_corrected_2026-12-02.png` (1940 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (67 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (2417 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_corrected_2026-12-02.pdf` (68 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_layers_orthogroup_to_tree_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01_corrected_2026-12-02.png` (1535 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_small_TRIM_pair_position_vs_group_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (54 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_small_TRIM_pair_position_vs_group_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (1037 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_workflow_real_counts_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.pdf` (70 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/FIGURE_workflow_real_counts_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (874 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_network_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (1013 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_network_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (894 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_x_OG_beside_group_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (625 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_x_OG_beside_group_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (591 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_x_group_matrix_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (640 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_cluster_x_group_matrix_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (604 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_group_across_clusters_occupancy_CTL_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (341 KB)
+- `RESULTS/FIGURE_by_coordinator/matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01/hires_2026-12-02/FIGURE_group_across_clusters_occupancy_TRIM_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01.png` (351 KB)
 
 ## L28: `L28_duplication_age_bracketed`
 
@@ -236,6 +311,7 @@ Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L35_
 |---|---|
 | [`RESULTS/L28_B4_group_assignment_planted_control_2026-11-30.tsv`](L28_duplication_age_bracketed/RESULTS/L28_B4_group_assignment_planted_control_2026-11-30.tsv) | 7 |
 | [`RESULTS/L28_control_NEG_2026-11-30_TEST.tsv`](L28_duplication_age_bracketed/RESULTS/L28_control_NEG_2026-11-30_TEST.tsv) | 13 |
+| [`RESULTS/L28_control_NEG_2026-12-01.tsv`](L28_duplication_age_bracketed/RESULTS/L28_control_NEG_2026-12-01.tsv) | 13 |
 | [`RESULTS/L28_control_POS_cells_2026-11-30.tsv`](L28_duplication_age_bracketed/RESULTS/L28_control_POS_cells_2026-11-30.tsv) | 6 |
 | [`RESULTS/REPORT_duplication_age_bracketed_2026-11-30.txt`](L28_duplication_age_bracketed/RESULTS/REPORT_duplication_age_bracketed_2026-11-30.txt) | 10 |
 
@@ -245,6 +321,8 @@ Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L28_
 - `RESULTS/L28_FIG_duplication_landscape_2026-11-30_TEST_LA.png` (1148 KB)
 - `RESULTS/L28_FIG_duplication_landscape_2026-11-30_TEST_strict.pdf` (311 KB)
 - `RESULTS/L28_FIG_duplication_landscape_2026-11-30_TEST_strict.png` (1119 KB)
+- `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA.pdf` (251 KB)
+- `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA.png` (1131 KB)
 
 ## L18: `L18_hog_network_figures`
 

@@ -1,0 +1,423 @@
+chrom	start	end	strand	gid	desc	ncopy	cds_bp_longest	lifton_mutation	lifton_protein_identity	og	swissprot_name	swissprot_acc	swissprot_conf	hap	pfam
+C_gar_LG18	7250351	7269128	+	LOC128506558	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3609	frameshift	0.985	OG0018484	NACHT, LRR and PYD domains-containing protein 12	P59046	medium	Gar	PF00622;PF02758;PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_gar_LG18	3199329	3212224	-	LOC128506850	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3288	frameshift	0.991	OG0001200	Protein NLRC3	Q5DU56	medium	Gar	PF00622;PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_gar_LG18	3235208	3238681	-	LOC128506851	protein NLRC3-like	False	2097	synonymous	1.000	OG0001200	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG18	3218953	3220955	-	LOC128506852	protein NLRC3-like	False	1758	frameshift	0.995	OG0001200	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG21	3656025	3667586	-	LOC128509089	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2298	frameshift,stop_codon_gain	0.767	OG0016089	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG22	25475601	25491838	-	LOC128509921	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3702	frameshift	0.988	OG0018937	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG22	29703120	29713014	+	LOC128510003	NLR family CARD domain-containing protein 3-like	False	2748	frameshift	0.997	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG24	21551844	21553835	-	LOC128511926	uncharacterized LOC128511926	False	699	frameshift,stop_missing	0.918	OG0000116			none	Gar	PF13553
+C_gar_LG24	21563102	21592797	+	LOC128511928	NLR family CARD domain-containing protein 3-like	False	2664	frameshift	0.946	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG24	21694008	21701817	-	LOC128511932	uncharacterized LOC128511932	False	741	frameshift	0.976	OG0000116			none	Gar	PF13553
+C_gar_LG24	21762739	21790856	-	LOC128511934	uncharacterized LOC128511934	False	825	nonsynonymous	0.978	OG0000116			none	Gar	PF13553
+C_gar_LG24	22021933	22087201	-	LOC128511935	NACHT%2C LRR and PYD domains-containing protein 1b allele 3-like	False	1158	frameshift,stop_codon_gain	0.648	OG0000116	NACHT, LRR and PYD domains-containing protein 1	Q9C000	medium	Gar	PF00619;PF13553
+C_gar_LG24	22123382	22132370	-	LOC128511937	uncharacterized LOC128511937	False	1389	nonsynonymous	0.970	OG0000116			none	Gar	PF13553
+C_gar_LG24	8077881	8091772	-	LOC128511959	zinc finger protein 345-like	False	1374	frameshift	0.974	OG0000001			none	Gar	PF00096;PF16622
+C_gar_LG24	8063521	8069419	-	LOC128511960	zinc finger protein 239-like	False	330	frameshift	0.320	OG0000001			none	Gar	PF00096
+C_gar_LG24	22146536	22158659	-	LOC128512050	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	1659	frameshift	0.976	OG0000116			none	Gar	PF00619;PF13553
+C_gar_LG24	19361990	19367752	-	LOC128512068	NACHT%2C LRR and PYD domains-containing protein 1b allele 5-like	False	1152	frameshift	0.982	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 2	A1Z198	medium	Gar	PF00619;PF13553
+C_gar_LG24	21850699	21873152	-	LOC128512074	uncharacterized LOC128512074	False	1008	frameshift	0.967	OG0000116			none	Gar	PF13553
+C_gar_LG24	21537697	21538547	-	LOC128512076	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	99	frameshift,start_lost,stop_codon_gain	0.093	OG0006497			none	Gar	
+C_gar_LG24	3985818	3986800	-	LOC128512544	gastrula zinc finger protein XlCGF7.1-like	False	891	frameshift	0.980	OG0000001			none	Gar	PF00096;PF13465;PF13912;PF16622
+C_gar_LG24	19311934	19323071	-	LOC128512604	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	1500	inframe_insertion,inframe_deletion	0.959	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 2	A1Z198	medium	Gar	PF00619;PF13553
+C_gar_LG24	19396959	19408177	+	LOC128512605	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	1296	frameshift	0.991	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 3	Q2LKV5	low	Gar	PF00619;PF13553
+C_gar_LG24	19463743	19482800	-	LOC128512606	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	1197	frameshift,stop_codon_gain	0.759	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 2	A1Z198	low	Gar	PF00619;PF13553
+C_gar_LG25	10184841	10243143	+	LOC128513453	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	2763	frameshift,start_lost	0.860	OG0019603	NACHT, LRR and PYD domains-containing protein 1 homolog	A0A386CAB9	medium	Gar	PF05729;PF17776
+C_gar_LG26	2695705	2712141	-	LOC128514127	NACHT%2C LRR and PYD domains-containing protein 3-like	False	4569	frameshift	0.990	OG0001433	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF00643;PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_gar_LG27	23570227	23585687	+	LOC128514774	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2973	frameshift	0.963	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG08	2510828	2532882	-	LOC128514775	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2835	frameshift,start_lost,stop_missing	0.779	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG27	23643930	23647952	+	LOC128514776	NACHT%2C LRR and PYD domains-containing protein 9-like	False	2258	frameshift,stop_missing	0.642	OG0000002	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG27	23587031	23614234	+	LOC128514777	NLR family CARD domain-containing protein 3-like	False	2802	frameshift	0.970	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG27	22745126	22760673	+	LOC128514778	NLR family CARD domain-containing protein 3-like	False	2661	frameshift	0.963	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG27	22774876	22795766	+	LOC128514780	NLR family CARD domain-containing protein 3-like	False	2661	nonsynonymous	0.964	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG28	5802035	5844283	+	LOC128515593	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2655	frameshift,stop_missing	0.805	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	3973016	4006186	+	LOC128515705	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3342	frameshift	0.875	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	4293246	4321136	-	LOC128515923	NLR family CARD domain-containing protein 3-like	False	2892	frameshift,stop_missing	0.873	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	4070947	4092718	-	LOC128515924	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2748	frameshift	0.830	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	5851559	5853029	+	LOC128515925	NLR family CARD domain-containing protein 3-like	False	48	frameshift,start_lost,stop_codon_gain	0.013				none	Gar	
+C_gar_LG28	4348496	4405643	-	LOC128515928	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3366	frameshift	0.887	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	4485022	4524503	-	LOC128515929	NLR family CARD domain-containing protein 3-like	False	3087	frameshift	0.946	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	1903862	1954673	-	LOC128515948	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3588	frameshift	0.925	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	1881133	1900804	-	LOC128515949	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3033	frameshift	0.926	OG0000412	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	1964017	1992080	-	LOC128515950	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2952	frameshift	0.982	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	1998967	2006644	-	LOC128515982	zinc finger protein 239-like	False	942	frameshift	0.909	OG0000001			none	Gar	PF00096;PF16622
+C_gar_LG28	1956566	1960016	+	LOC128515999	zinc finger protein 883-like	False	750	synonymous	1.000	OG0000001			none	Gar	PF00096;PF13894
+C_gar_LG28	599967	600615	+	LOC128516004	gastrula zinc finger protein XlCGF67.1-like	False	585	frameshift,start_lost	0.894	OG0000001			none	Gar	PF00096
+C_gar_LG28	1851076	1870778	-	LOC128516019	NACHT%2C LRR and PYD domains-containing protein 12-like	False	192	frameshift,start_lost,stop_codon_gain	0.024	OG0021150			none	Gar	
+C_gar_LG28	5525700	5534891	+	LOC128516060	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1167	frameshift,stop_codon_gain	0.319	OG0021151	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484
+C_gar_LG28	5703685	5724602	+	LOC128516061	NACHT%2C LRR and PYD domains-containing protein 5-like	False	2658	frameshift	0.807	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	3723855	3754358	-	LOC128516105	NLR family CARD domain-containing protein 3-like	False	2577	frameshift	0.986	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG28	18982962	19175976	+	LOC128516117	zinc finger protein 850-like	False	2721		1.000	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG28	19183398	19190448	-	LOC128516127	zinc finger protein 239-like	False	981	synonymous	1.000	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG01	2403029	2424888	-	LOC128516179	protein NLRC3-like	False	1644	frameshift,stop_missing	0.987	OG0020230	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17779
+C_gar_LG28	3664753	3684742	-	LOC128516202	uncharacterized LOC128516202	False	3098	frameshift,stop_missing	0.788	OG0000487	Protein NLRC5	C6FG12	low	Gar	PF00619;PF05729
+C_gar_LG01	2912821	2915936	+	LOC128518283	zinc finger protein 239-like	False	1164	frameshift	0.987	OG0000001			none	Gar	PF00096
+C_gar_LG01	2804314	2807736	+	LOC128518292	zinc finger protein 135-like	False	1110	synonymous	1.000	OG0000001	Zinc finger protein 184	Q7TSH9	low	Gar	PF00096
+C_gar_LG01	2940721	2947875	-	LOC128518392	zinc finger protein 883-like	False	2085	frameshift	0.986	OG0000001	Zinc finger and BTB domain-containing protein 17	Q13105	low	Gar	PF00096
+C_gar_LG03	11686024	11702470	+	LOC128518494	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3351	frameshift	0.989	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG03	11718460	11758852	+	LOC128518687	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3450	nonsynonymous	0.988	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG03	12407172	12473870	-	LOC128518903	NACHT%2C LRR and PYD domains-containing protein 12-like	False	4776	frameshift	0.987	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG03	12484299	12506395	-	LOC128518904	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2079	frameshift,start_lost,stop_codon_gain	0.504	OG0020026	NLR family CARD domain-containing protein 3	Q7RTR2	low	Gar	PF13516;PF17776
+C_gar_LG03	2469208	2481593	+	LOC128519537	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3384	synonymous	1.000	OG0000002	NACHT, LRR and PYD domains-containing protein 3	Q96P20	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	41295130	41296897	+	LOC128520024	NACHT%2C LRR and PYD domains-containing protein 3-like	False	192	frameshift,start_lost,stop_codon_gain	0.033	OG0021112			none	Gar	
+C_gar_LG04	42807963	42852269	+	LOC128520143	NLR family CARD domain-containing protein 3-like	False	2730	frameshift,stop_missing	0.978	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	622486	638099	+	LOC128520166	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3098	frameshift,stop_codon_gain	0.008		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	
+C_gar_LG04	676329	743264	+	LOC128520167	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3186	frameshift	0.974	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	752967	771964	+	LOC128520168	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2844	frameshift	0.930	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	584027	604358	+	LOC128520169	NLR family CARD domain-containing protein 3-like	False	2655	frameshift	0.983	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	656458	702163	+	LOC128520190	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3633	frameshift	0.986	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	41507264	41510166	+	LOC128520493	NACHT%2C LRR and PYD domains-containing protein 14-like	False	2197	frameshift,start_lost,stop_codon_gain	0.545		Protein NLRC3	Q5DU56	medium	Gar	
+C_gar_LG04	41035416	41089655	+	LOC128520719	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2304	frameshift,stop_codon_gain	0.716	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF17776;PF17779
+C_gar_LG04	40933488	40997084	+	LOC128520720	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3222	frameshift,stop_missing	0.915	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG04	41228974	41243937	+	LOC128520724	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2895	frameshift	0.974	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG01	34422976	34437649	-	LOC128520986	NACHT domain- and WD repeat-containing protein 1	False	4344	frameshift	0.986	OG0016924	NACHT domain- and WD repeat-containing protein 1	Q149M9	medium	Gar	PF05729
+C_gar_LG01	642733	650898	-	LOC128523883	gastrula zinc finger protein XlCGF26.1-like	False	1455	frameshift	0.994	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG05	549008	621824	-	LOC128523967	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2952	frameshift	0.979	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG05	1565750	1570393	+	LOC128524397	zinc finger protein 239-like	False	795	frameshift	0.971	OG0000001			none	Gar	PF00096
+C_gar_LG01	33490401	33495039	-	LOC128525494	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	2592	frameshift	0.994	OG0018256	NACHT, LRR and PYD domains-containing protein 1 homolog	A0A386CAB9	medium	Gar	PF00619;PF05729;PF14484;PF17776
+C_gar_LG06	1213732	1233501	-	LOC128526239	zinc finger protein 501-like	False	1599	frameshift	0.989	OG0000001			none	Gar	PF00096;PF16622
+C_gar_LG06	1233928	1291831	-	LOC128526242	zinc finger protein 239-like	False	3513	frameshift	0.997	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG06	960556	983946	+	LOC128526246	zinc finger protein 850-like	False	1257	frameshift	0.986	OG0000001			none	Gar	PF00096
+C_gar_LG06	1181570	1184451	-	LOC128526252	zinc finger protein 239-like	False	708	frameshift,stop_missing	0.979	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG06	598584	616455	+	LOC128526256	gastrula zinc finger protein XlCGF26.1-like	False	1587	frameshift	0.994	OG0000001			none	Gar	PF00096
+C_gar_LG06	5933457	5946688	+	LOC128526350	zinc finger protein 585A-like	False	1152	frameshift	0.990	OG0000001			none	Gar	PF00096
+C_gar_LG06	5947821	5975024	+	LOC128526351	zinc finger protein 135-like	False	1089	frameshift	0.989	OG0000001			none	Gar	PF00096
+C_gar_LG06	1025786	1062630	+	LOC128526361	zinc finger protein 729-like	False	4197	frameshift	0.994	OG0000001			none	Gar	PF00096;PF16622
+C_gar_LG06	1139179	1181573	-	LOC128526363	zinc finger protein 850-like	False	2799	frameshift	0.997	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG06	6004177	6026511	-	LOC128526392	zinc finger protein 271-like	False	2319	frameshift,stop_codon_gain	0.669	OG0000001			none	Gar	PF00096
+C_gar_LG06	5990806	6000955	-	LOC128527099	zinc finger protein 418-like	False	1305	frameshift	0.998	OG0000001			none	Gar	PF00096
+C_gar_LG06	1295742	1311716	-	LOC128527124	protein NLRC3-like	False	2535	frameshift	0.982	OG0000002	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	40013549	40037772	+	LOC128527498	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3309	frameshift	0.958	OG0000784	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	39102848	39146352	-	LOC128527502	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3033	frameshift	0.948	OG0000296	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	40927287	40929462	-	LOC128527508	NLR family CARD domain-containing protein 3-like	False	1956	nonsynonymous	0.940	OG0000784	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG07	40714406	40716541	-	LOC128527508_1	NLR family CARD domain-containing protein 3-like	True	1956	inframe_deletion	0.934	OG0000784				Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG07	38224349	38237317	+	LOC128527601	NACHT%2C LRR and PYD domains-containing protein 3-like	False	249	frameshift,start_lost,stop_codon_gain	0.027	OG0000092			none	Gar	
+C_gar_LG07	37821577	37889893	+	LOC128527602	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3786	frameshift	0.947	OG0000296	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	37427907	37473689	+	LOC128527603	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3245	frameshift,stop_codon_gain	0.374		NACHT, LRR and PYD domains-containing protein 3	D4A523	medium	Gar	
+C_gar_LG07	37744341	37761108	+	LOC128527605	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2325	frameshift,stop_codon_gain	0.657	OG0000296	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	38384637	38397911	+	LOC128527608	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2373	frameshift,start_lost,stop_codon_gain	0.889	OG0000496	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	38350635	38370339	+	LOC128527609	NLR family CARD domain-containing protein 3-like	False	2340	nonsynonymous	0.985	OG0000496	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	38327374	38333037	+	LOC128527611	NLR family CARD domain-containing protein 3-like	False	2178	frameshift	0.970	OG0000496	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	38074940	38078635	+	LOC128527613	NLR family CARD domain-containing protein 3-like	False	2145	nonsynonymous	0.980	OG0000296	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	37249788	37253486	-	LOC128527614	NLR family CARD domain-containing protein 3-like	False	2145	nonsynonymous	0.957	OG0000296	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	37379146	37382728	+	LOC128527614_1	NLR family CARD domain-containing protein 3-like	True	2142	inframe_deletion,stop_missing	0.964	OG0000296				Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	37102251	37106945	+	LOC128527617	protein NLRC3-like	False	2070	frameshift	0.949	OG0000296	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG07	37679503	37732009	+	LOC128527620	protein NLRC3-like	False	4173	frameshift,stop_codon_gain	0.799		NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	
+C_gar_LG07	10621695	10629479	-	LOC128527967	NACHT and WD repeat domain-containing protein 2	False	4785	frameshift	0.996	OG0016188	NACHT and WD repeat domain-containing protein 2	Q6P5U7	medium	Gar	PF05729
+C_gar_LG07	40842472	41092374	-	LOC128528109	uncharacterized LOC128528109	False	11802	frameshift,stop_missing	0.806	OG0000784	NACHT, LRR and PYD domains-containing protein 12	E9Q5R7	low	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG07	37385385	37406943	+	LOC128528129_1	ribonuclease inhibitor-like	True	1437	frameshift,start_lost,stop_missing	0.727	OG0000635				Gar	PF13516
+C_gar_LG07	38974514	38982010	-	LOC128528130	ribonuclease inhibitor	False	432	frameshift	0.917	OG0000635	NACHT, LRR and PYD domains-containing protein 12	E9Q5R7	high	Gar	PF13516
+C_gar_LG07	38272968	38278887	+	LOC128528137	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2375	frameshift,stop_missing	0.824	OG0000296	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG08	2281638	2389893	-	LOC128529045	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3774	frameshift	0.892	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG09	36306172	36442857	-	LOC128529944	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3072	frameshift	0.989	OG0000002	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG09	36377278	36445027	-	LOC128529953	NLR family CARD domain-containing protein 3-like	False	2796	frameshift	0.866	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG09	4323438	4333171	+	LOC128530318	NACHT%2C LRR and PYD domains-containing protein 9-like	False	2844	frameshift	0.985	OG0001910	NACHT, LRR and PYD domains-containing protein 9	Q7RTR0	low	Gar	PF05729;PF13516
+C_gar_LG09	4314667	4322455	+	LOC128530319	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2799	frameshift	0.984	OG0001910	NACHT, LRR and PYD domains-containing protein 9	Q7RTR0	low	Gar	PF05729
+C_gar_LG12	34753374	34757558	-	LOC128530574	protein NYNRIN-like	False	1728	frameshift	0.986	OG0000092	Gag-Pol polyprotein	O92815	medium	Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG06	9664389	9666116	+	LOC128530574_1	protein NYNRIN-like	True	1728	frameshift	0.991	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG16	17179033	17180760	+	LOC128530574_10	protein NYNRIN-like	True	1728	frameshift	0.983	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG23	24578897	24580624	-	LOC128530574_11	protein NYNRIN-like	True	1728	frameshift	0.983	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG22	11144753	11146480	+	LOC128530574_2	protein NYNRIN-like	True	1728	frameshift	0.990	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG15	29477808	29479535	+	LOC128530574_3	protein NYNRIN-like	True	1728	frameshift	0.988	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG09	11863384	11865111	-	LOC128530574_4	protein NYNRIN-like	True	1728	frameshift	0.988	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG06	40275331	40277058	+	LOC128530574_5	protein NYNRIN-like	True	1728	frameshift	0.984	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG05	1880383	1882110	+	LOC128530574_6	protein NYNRIN-like	True	1728	frameshift	0.986	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG23	18326750	18328477	-	LOC128530574_7	protein NYNRIN-like	True	1728	frameshift	0.984	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG18	7205888	7207615	-	LOC128530574_8	protein NYNRIN-like	True	1728	frameshift	0.983	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG28	4438982	4440709	-	LOC128530574_9	protein NYNRIN-like	True	1728	frameshift	0.984	OG0000092				Gar	PF00075;PF00665;PF17921;PF18697
+C_gar_LG09	37009766	37026920	-	LOC128530804	ribonuclease inhibitor-like	False	1293	frameshift	0.986	OG0000062	Ribonuclease inhibitor	Q91VI7	medium	Gar	PF13516
+C_gar_LG11	24389323	24409662	+	LOC128532918	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3564	nonsynonymous	0.981	OG0013732	NACHT, LRR and PYD domains-containing protein 12	P59046	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG11	31500360	31545859	-	LOC128532963	telomerase protein component 1-like	False	8352	frameshift	0.976	OG0001410	Telomerase protein component 1	Q99973	medium	Gar	PF00400;PF05729;PF05731;PF13271;PF19334
+C_gar_LG11	31192732	31226453	+	LOC128533685	telomerase protein component 1-like	False	7869	inframe_deletion	0.978	OG0001410	Telomerase protein component 1	O08653	medium	Gar	PF00400;PF05729;PF05731;PF13271;PF19334
+C_gar_LG12	9555610	9567718	-	LOC128533806	NACHT%2C LRR and PYD domains-containing protein 12-like	False	693	frameshift,start_lost,stop_codon_gain	0.000				none	Gar	
+C_gar_LG12	6531432	6655721	-	LOC128533807	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3813	frameshift,stop_missing	0.909	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	6770361	6800488	-	LOC128533809	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3024	frameshift	0.977	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	8700693	8704322	-	LOC128533810	NLR family CARD domain-containing protein 3-like	False	96	frameshift,start_lost,stop_codon_gain	0.018	OG0020215			none	Gar	
+C_gar_LG12	6473073	6514888	-	LOC128533811	NLR family CARD domain-containing protein 3-like	False	2721	nonsynonymous	0.996	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	6402887	6442667	-	LOC128533813	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2973	frameshift	0.983	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	9570179	9578006	-	LOC128533820	NLR family CARD domain-containing protein 3-like	False	2130	frameshift	0.973	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	8143004	8144753	-	LOC128533821	NLR family CARD domain-containing protein 3-like	False	1718	frameshift,stop_missing	0.747	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	7756130	7758417	-	LOC128533822	NLR family CARD domain-containing protein 3-like	False	1725	frameshift	0.927	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	6208703	6248480	-	LOC128533827	ribonuclease inhibitor-like	False	1038	frameshift,stop_missing	0.957	OG0002133			none	Gar	PF13516
+C_gar_LG12	6794479	6797051	+	LOC128533829	uncharacterized LOC128533829	False	744	frameshift	0.964	OG0000277			none	Gar	
+C_gar_LG12	8909359	8909931	+	LOC128533832	uncharacterized protein C12orf56-like	False	444		1.000	OG0018759	Uncharacterized protein C12orf56	Q8IXR9	medium	Gar	PF15087
+C_gar_LG12	7717607	7718050	+	LOC128533832_3	uncharacterized protein C12orf56-like	True	444	inframe_deletion	0.993	OG0018759				Gar	PF15087
+C_gar_LG12	7494276	7494719	+	LOC128533832_4	uncharacterized protein C12orf56-like	True	444	inframe_deletion	0.993	OG0018759				Gar	PF15087
+C_gar_LG12	7403781	7404224	+	LOC128533832_5	uncharacterized protein C12orf56-like	True	444	inframe_deletion	0.986	OG0018759				Gar	PF15087
+C_gar_LG12	6159418	6193890	-	LOC128533833	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3222	frameshift	0.959	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	9184111	9207311	-	LOC128533835	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2748	frameshift	0.739	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	8734067	8791306	-	LOC128533838	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2628	inframe_deletion,stop_missing	0.917	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	7226997	7288550	-	LOC128533838_1	NACHT%2C LRR and PYD domains-containing protein 12-like	True	2625	frameshift,stop_missing	0.915	OG0000412				Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	6734399	6749101	+	LOC128533839	NLR family CARD domain-containing protein 3-like	False	2244	frameshift	0.955	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	31461483	31502597	+	LOC128533924	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2901	frameshift	0.977	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	7583730	7586607	+	LOC128534113	uncharacterized protein C12orf56-like	False	390	frameshift,start_lost,stop_codon_gain	0.318	OG0002266	Uncharacterized protein C12orf56	Q8IXR9	medium	Gar	PF15087
+C_gar_LG12	9743518	9781661	-	LOC128534114	NLR family CARD domain-containing protein 3-like	False	2378	frameshift,stop_missing	0.788	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	9389779	9391083	+	LOC128534116	uncharacterized protein C12orf56 homolog	False	315	frameshift	0.990	OG0002266	Uncharacterized protein C12orf56	Q8IXR9	high	Gar	PF15087
+C_gar_LG12	8667621	8668810	+	LOC128534116_1	uncharacterized protein C12orf56 homolog	True	315	frameshift	0.990	OG0002266				Gar	PF15087
+C_gar_LG12	7729127	7730407	+	LOC128534116_2	uncharacterized protein C12orf56 homolog	True	315	frameshift	0.990	OG0002266				Gar	PF15087
+C_gar_LG12	7416500	7417775	+	LOC128534116_3	uncharacterized protein C12orf56 homolog	True	315	frameshift	0.990	OG0002266				Gar	PF15087
+C_gar_LG12	7504007	7505287	+	LOC128534116_4	uncharacterized protein C12orf56 homolog	True	315	frameshift	0.981	OG0002266				Gar	PF15087
+C_gar_LG12	7837658	7839379	-	LOC128534118	NLR family CARD domain-containing protein 3-like	False	1722	frameshift	0.909	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	7201544	7203265	-	LOC128534118_1	NLR family CARD domain-containing protein 3-like	True	1722	nonsynonymous	0.920	OG0000412				Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	9623982	9625703	-	LOC128534118_2	NLR family CARD domain-containing protein 3-like	True	1722	nonsynonymous	0.918	OG0000412				Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	7594416	7615819	-	LOC128534119	NACHT%2C LRR and PYD domains-containing protein 12-like	False	813	frameshift,start_lost,stop_codon_gain	0.000				none	Gar	
+C_gar_LG12	6344468	6377155	-	LOC128534122	NLR family CARD domain-containing protein 3-like	False	2454	frameshift,start_lost,stop_codon_gain	0.903	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	6049663	6069608	+	LOC128534125	NLR family CARD domain-containing protein 3-like	False	2697	frameshift,start_lost	0.886	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4650502	4664074	-	LOC128534126	protein NLRC3-like	False	2592	frameshift,stop_missing	0.963	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4552830	4552967	+	LOC128534127	NLR family CARD domain-containing protein 3-like	False	138	frameshift,start_lost,stop_codon_gain	0.001				none	Gar	
+C_gar_LG12	4013273	4015242	+	LOC128534128	NLR family CARD domain-containing protein 3-like	False	1970	frameshift,start_lost,stop_missing	0.805	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	4231543	4231681	+	LOC128534130	NACHT%2C LRR and PYD domains-containing protein 12-like	False	139	frameshift,start_lost,stop_codon_gain	0.017				none	Gar	
+C_gar_LG12	4016988	4026861	+	LOC128534131	ribonuclease inhibitor-like	False	582	frameshift,start_lost,stop_codon_gain	0.355	OG0000062			none	Gar	PF13516
+C_gar_LG12	4153480	4209217	+	LOC128534132	protein NLRC3-like	False	3812	frameshift,stop_missing	0.844	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	6838649	6918341	-	LOC128534213	NLR family CARD domain-containing protein 3-like	False	2628	frameshift	0.907	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	34927397	34930221	+	LOC128534228	NLR family CARD domain-containing protein 3-like	False	1821	nonsynonymous	0.982	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF14484;PF17776;PF17779
+C_gar_LG12	34931098	34941777	+	LOC128534233	NACHT%2C LRR and PYD domains-containing protein 4E-like	False	225	frameshift	0.911	OG0000062	Ribonuclease inhibitor	P29315	high	Gar	
+C_gar_LG12	4333631	4498645	+	LOC128534523	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3927	frameshift,stop_missing	0.796	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4585241	4647341	+	LOC128534524	NACHT%2C LRR and PYD domains-containing protein 12-like	False	216	frameshift,start_lost,stop_codon_gain	0.054	OG0000062	Ribonuclease inhibitor	P10775	high	Gar	PF13516
+C_gar_LG12	3960187	3980236	+	LOC128534525	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3255	frameshift	0.981	OG0000412	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5684145	5710391	+	LOC128534527	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3249	frameshift	0.973	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5345917	5407611	+	LOC128534529	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3006	frameshift	0.892	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5425062	5675113	+	LOC128534530	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3006	frameshift	0.983	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5256197	5322444	+	LOC128534532	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3009	frameshift	0.994	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5846982	5871198	+	LOC128534533	protein NLRC3-like	False	1290	frameshift,stop_codon_gain	0.441	OG0003177	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4765706	4781029	+	LOC128534535	NLR family CARD domain-containing protein 3-like	False	2763	frameshift	0.961	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	5218262	5240653	+	LOC128534536	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2613	frameshift	0.999	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4043307	4043480	+	LOC128534538	NACHT%2C LRR and PYD domains-containing protein 12-like	False	174	frameshift,start_lost,stop_codon_gain	0.000				none	Gar	
+C_gar_LG12	4721723	4924758	+	LOC128534539	gastrula zinc finger protein XlCGF17.1-like	False	3261	frameshift	0.995	OG0000001			none	Gar	PF00096;PF13894;PF13912
+C_gar_LG12	4060895	4088595	+	LOC128534543	ribonuclease inhibitor-like	False	1635	frameshift	0.982		Ribonuclease inhibitor	Q91VI7	low	Gar	PF13516
+C_gar_LG12	5126870	5135470	+	LOC128534544	zinc finger protein 271-like	False	1331	frameshift,stop_missing	0.889	OG0000001			none	Gar	PF00096
+C_gar_LG12	5051182	5054318	-	LOC128534546	zinc finger protein 271-like	False	1185	frameshift	0.931	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG12	5197636	5201031	+	LOC128534547	zinc finger protein 431-like	False	1233	frameshift	0.976	OG0000001			none	Gar	PF00096;PF13894
+C_gar_LG12	5153952	5168861	+	LOC128534548	zinc finger protein 431-like	False	2082	frameshift	0.997	OG0000001			none	Gar	PF00096;PF13894
+C_gar_LG12	4823554	4835018	+	LOC128534549	gastrula zinc finger protein XlCGF17.1-like	False	909	synonymous	1.000	OG0000001			none	Gar	PF00096;PF13912
+C_gar_LG12	5100595	5108383	+	LOC128534550	gastrula zinc finger protein XlCGF17.1-like	False	906	frameshift	0.993	OG0000001			none	Gar	PF00096;PF13465;PF13894;PF16622
+C_gar_LG12	4669235	4689162	+	LOC128534553	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3177	frameshift	0.982	OG0000412	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG12	4729617	4758143	+	LOC128534556	zinc finger protein 271-like	False	2325	frameshift	0.989	OG0000001			none	Gar	PF00096
+C_gar_LG12	4984067	5006908	+	LOC128534558	zinc finger protein 850-like	False	2109	frameshift	0.989	OG0000001			none	Gar	PF00096
+C_gar_LG01	2735068	2746458	+	LOC128535971	zinc finger protein 850-like	False	1656	frameshift	0.996	OG0000001			none	Gar	PF00096;PF13465
+C_gar_LG01	2882952	2893753	-	LOC128536819	zinc finger protein 850-like	False	1977	frameshift	0.992	OG0000001	Zinc finger protein 202	O95125	low	Gar	PF00096;PF12171;PF13465
+C_gar_LG01	6437712	6442218	+	LOC128541063	uncharacterized protein K02A2.6-like	False	1323	synonymous	1.000	OG0000092	Gag-Pol polyprotein	O92815	medium	Gar	PF00665;PF18697
+C_gar_LG27	13086702	13090688	+	LOC128541063_1	uncharacterized protein K02A2.6-like	True	1323	synonymous	1.000	OG0000092				Gar	PF00665;PF18697
+C_gar_LG20	22212418	22216404	-	LOC128541063_2	uncharacterized protein K02A2.6-like	True	1323	synonymous	1.000	OG0000092				Gar	PF00665;PF18697
+C_gar_LG18	23583271	23587258	-	LOC128541063_3	uncharacterized protein K02A2.6-like	True	1323	synonymous	1.000	OG0000092				Gar	PF00665;PF18697
+C_gar_LG18	2889878	2893859	-	LOC128541063_4	uncharacterized protein K02A2.6-like	True	1323	frameshift	0.998	OG0000092				Gar	PF00665;PF18697
+C_gar_LG14	19861571	19865557	+	LOC128541063_5	uncharacterized protein K02A2.6-like	True	1323	frameshift	0.995	OG0000092				Gar	PF00665;PF18697
+C_gar_LG14	27513724	27528228	-	LOC128541540	NLR family CARD domain-containing protein 3-like	False	3288	frameshift	0.984	OG0006570	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_gar_LG15	4492702	4505483	+	LOC128542749	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2384	frameshift,stop_missing	0.651	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG15	5791267	5888951	+	LOC128542750	NLR family CARD domain-containing protein 3-like	False	2949	frameshift	0.970	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG15	4903449	4930328	+	LOC128542753	NLR family CARD domain-containing protein 3-like	False	2190	frameshift	0.951	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG15	4623346	4631095	+	LOC128542857	NACHT%2C LRR and PYD domains-containing protein 3-like	False	1590	frameshift,start_lost,stop_codon_gain	0.420	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF05729;PF13516;PF17776;PF17779
+C_gar_LG01	26713049	26767726	+	LOC128544404	NACHT and WD repeat domain-containing protein 2	False	5244		1.000	OG0005044	NACHT and WD repeat domain-containing protein 2	Q9ULI1	high	Gar	
+C_gar_LG02	14321992	14329088	+	LOC128544629	zinc finger protein 271-like	False	1539	frameshift	0.988	OG0000001			none	Gar	PF00096
+C_gar_LG02	14314789	14321173	-	LOC128544646	zinc finger protein 239-like	False	744	synonymous	1.000	OG0000001			none	Gar	PF00096;PF13465;PF16622
+C_gar_LG02	5554935	5558671	+	LOC128544993	zinc finger protein 135-like	False	960	frameshift	0.994	OG0000001			none	Gar	PF00096
+C_gar_LG16	31946960	31969978	+	ciita	class II%2C major histocompatibility complex%2C transactivator	False	3459	frameshift	0.996	OG0016284	MHC class II transactivator	P33076	medium	Gar	PF05729;PF13516
+C_gar_LG04	5004949	5021384	+	nlrc3	NLR family%2C CARD domain containing 3	False	3429	frameshift	0.997	OG0005378	NLR family CARD domain-containing protein 3	Q7RTR2	high	Gar	PF05729;PF13516;PF17776;PF17779
+C_gar_LG11	3502003	3508986	-	nlrc3l	NLR family%2C CARD domain containing 3-like	False	2235	frameshift	0.993	OG0013587	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF02758;PF05729;PF17776
+C_gar_LG19	9435688	9444303	-	nlrc3l1	NLR family%2C CARD domain containing 3-like 1	False	2229	frameshift	0.996	OG0017416	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF02758;PF05729;PF14484;PF17776;PF17779
+C_gar_LG07	22320917	22349355	-	nlrc5	NLR family%2C CARD domain containing 5	False	5253	frameshift	0.993	OG0004327	Protein NLRC5	C6FG12	high	Gar	PF05729;PF13516;PF17776
+C_gar_LG22	5084041	5100649	+	nlrp12l	NLR family pyrin domain containing 12-like	False	3408	frameshift	0.990	OG0017337	Protein NLRC3	Q5DU56	medium	Gar	PF05729;PF13516;PF14484;PF17776;PF17779
+C_gar_LG11	8471256	8483906	+	nlrx1	NLR family member X1	False	2925	nonsynonymous	0.993	OG0013662	NLR family member X1	Q3TL44	high	Gar	PF05729;PF13516
+C_gar_LG26	131663	144514	+	nod1	nucleotide-binding oligomerization domain containing 1	False	2850	frameshift	0.999	OG0017514	Nucleotide-binding oligomerization domain-containing protein 1	Q8BHB0	high	Gar	PF00619;PF05729;PF13516;PF17776;PF17779
+C_gar_LG03	43561615	43571850	-	nod2	nucleotide-binding oligomerization domain containing 2	False	2949	frameshift	0.992	OG0012853	Nucleotide-binding oligomerization domain-containing protein 2	G1T469	high	Gar	PF00619;PF05729;PF13516;PF17776;PF17779
+C_gar_LG15	12664260	12682723	+	nwd1	NACHT and WD repeat domain containing 1	False	4863	frameshift	0.992	OG0007541	NACHT domain- and WD repeat-containing protein 1	Q149M9	medium	Gar	PF00400;PF05729;PF13271
+C_gar_LG11	21783070	21788553	-	si:dkey-118k5.3	NLR family CARD domain-containing protein 3	False	2733	frameshift	0.996	OG0006394	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Gar	PF00619;PF05729;PF13516;PF17776;PF17779
+C_mac_LG16	4877208	4886683	+	LOC128506558	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3612	frameshift	0.899	OG0018484	NACHT, LRR and PYD domains-containing protein 12	P59046	medium	Mac	PF00622;PF02758;PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_mac_LG16	2290710	2293378	-	LOC128506850	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2264	frameshift,start_lost,stop_missing	0.579	OG0001200	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG16	2248988	2252487	-	LOC128506851	protein NLRC3-like	False	2097	frameshift,start_lost,stop_codon_gain	0.911	OG0001200	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG16	2221321	2223323	-	LOC128506852	protein NLRC3-like	False	1758	frameshift	0.896	OG0001200	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG08	18053551	18053753	+	LOC128508419	uncharacterized LOC128508419	False	129	frameshift,start_lost,stop_codon_gain	0.090				none	Mac	
+C_mac_LG15	17471205	17493038	+	LOC128508928	zinc finger protein 135	False	1203	frameshift,stop_missing	0.841	OG0000001			none	Mac	PF00096
+C_mac_LG15	3482602	3494118	-	LOC128509089	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2844	frameshift,start_lost,stop_missing	0.860	OG0016089	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF00643;PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG01	2076637	2078105	-	LOC128509370	zinc finger protein 709-like	False	1469	frameshift,start_lost,stop_missing	0.645	OG0000001			none	Mac	PF00096
+C_mac_LG12	5366783	5367987	+	LOC128509373	zinc finger protein 235-like	False	1205	frameshift,start_lost,stop_missing	0.660	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG24	4759767	4774317	+	LOC128509921	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3696	frameshift,stop_codon_gain	0.903		NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG24	283924	300000	-	LOC128510003	NLR family CARD domain-containing protein 3-like	False	2736	frameshift,stop_missing	0.897	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG17	3413519	3416018	+	LOC128511926	uncharacterized LOC128511926	False	696	frameshift,stop_missing	0.850	OG0000116			none	Mac	PF13553
+C_mac_LG06	3329044	3331095	+	LOC128511928	NLR family CARD domain-containing protein 3-like	False	84	frameshift,stop_codon_gain	0.019				none	Mac	
+C_mac_LG17	3443024	3444410	+	LOC128511930	uncharacterized LOC128511930	False	630	frameshift	0.870	OG0020750	Apoptosis-associated speck-like protein containing a CARD	Q9I9N6	medium	Mac	PF00619;PF13553
+C_mac_LG17	4695079	4698172	-	LOC128511932	uncharacterized LOC128511932	False	676	frameshift,stop_missing	0.660	OG0000116			none	Mac	PF13553
+C_mac_LG17	5264371	5265958	-	LOC128511934	uncharacterized LOC128511934	False	696	frameshift,stop_missing	0.651	OG0000116	NACHT, LRR and PYD domains-containing protein 1	Q9C000	medium	Mac	PF13553
+C_mac_LG17	3326432	3336516	+	LOC128512050	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	1641	frameshift	0.819	OG0000116	NACHT, LRR and PYD domains-containing protein 1a allele 1	D9I2F9	low	Mac	PF00619;PF13553
+C_mac_LG17	5754134	5756697	+	LOC128512068	NACHT%2C LRR and PYD domains-containing protein 1b allele 5-like	False	841	frameshift,stop_missing	0.617	OG0000116			none	Mac	PF13553
+C_mac_LG17	3471993	3480288	+	LOC128512076	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	966	frameshift	0.869	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 2	A1Z198	medium	Mac	PF00619;PF13553
+C_mac_LG06	438284	439067	-	LOC128512544	gastrula zinc finger protein XlCGF7.1-like	False	784	frameshift,start_lost,stop_missing	0.566	OG0000001			none	Mac	PF00096
+C_mac_LG17	5763203	5763477	+	LOC128512604	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	264	frameshift,start_lost,stop_codon_gain	0.161	OG0006497	NACHT, LRR and PYD domains-containing protein 1b allele 3	Q2LKV5	medium	Mac	PF00619
+C_mac_LG17	5595494	5596187	+	LOC128512605	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	216	frameshift,start_lost,stop_codon_gain	0.090	OG0006497			none	Mac	PF00619
+C_mac_LG17	5668937	5673818	+	LOC128512606	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	1188	frameshift,start_lost	0.675	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 3	Q2LKV5	low	Mac	PF00619;PF13553
+C_mac_LG13	14396989	14409035	-	LOC128513453	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	1278	frameshift,stop_codon_gain	0.377	OG0019603	NACHT, LRR and PYD domains-containing protein 1 homolog	A0A386CAB9	medium	Mac	PF05729;PF17776
+C_mac_LG18	22862941	22877936	+	LOC128514127	NACHT%2C LRR and PYD domains-containing protein 3-like	False	4590	frameshift	0.912	OG0001433	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF00643;PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_mac_LG01	3344818	3361663	-	LOC128514774	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2967	frameshift,stop_missing	0.829	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	1548150	1549877	+	LOC128514775	NACHT%2C LRR and PYD domains-containing protein 3-like	False	1728	frameshift,start_lost,stop_codon_gain	0.183		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	
+C_mac_LG01	3234658	3258411	-	LOC128514776	NACHT%2C LRR and PYD domains-containing protein 9-like	False	2820	frameshift	0.883	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG01	3326549	3332678	-	LOC128514777	NLR family CARD domain-containing protein 3-like	False	1989	frameshift,stop_codon_gain	0.065				none	Mac	
+C_mac_LG01	4072429	4086037	-	LOC128514780	NLR family CARD domain-containing protein 3-like	False	2682	frameshift	0.885	OG0000002	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG06	1822478	1822849	+	LOC128515584	zinc finger protein 501-like	False	372	frameshift,start_lost,stop_missing	0.235	OG0000001	Transcription factor YY2	Q3TTC2	low	Mac	PF00096
+C_mac_LG06	3578516	3596542	-	LOC128515593	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2763	frameshift,stop_missing	0.840	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	3504168	3511248	+	LOC128515599	NLR family CARD domain-containing protein 3-like	False	114	frameshift,start_lost,stop_codon_gain	0.021	OG0021976			none	Mac	
+C_mac_LG06	3434261	3450500	+	LOC128515705	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2590	frameshift,stop_codon_gain	0.653		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	
+C_mac_LG06	3273138	3274997	-	LOC128515923	NLR family CARD domain-containing protein 3-like	False	114	frameshift,start_lost,stop_codon_gain	0.023	OG0021976			none	Mac	
+C_mac_LG06	3574295	3594011	-	LOC128515924	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2850	frameshift	0.811	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	3512227	3513586	+	LOC128515925	NLR family CARD domain-containing protein 3-like	False	186	frameshift,start_lost,stop_codon_gain	0.032				none	Mac	
+C_mac_LG06	1680093	1725127	-	LOC128515948	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3543	frameshift,stop_codon_gain	0.616		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	1595697	1623081	-	LOC128515949	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3075	frameshift	0.843	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	1679203	1725127	-	LOC128515950	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2943	frameshift,stop_missing	0.875	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	1654414	1656211	+	LOC128515999	zinc finger protein 883-like	False	750	frameshift,stop_missing	0.808	OG0000001	Zinc finger protein 32	P17041	low	Mac	PF00096
+C_mac_LG06	3727479	3746807	-	LOC128516060	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2280	frameshift,stop_codon_gain	0.605	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG06	3652126	3669533	-	LOC128516061	NACHT%2C LRR and PYD domains-containing protein 5-like	False	2652	frameshift,start_lost,stop_codon_gain	0.803	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	3215769	3226793	-	LOC128516105	NLR family CARD domain-containing protein 3-like	False	2580	frameshift	0.920	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG01	2132099	2255211	+	LOC128516117	zinc finger protein 850-like	False	3237	frameshift,stop_codon_gain	0.787	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG02	42379215	42389300	+	LOC128516179	protein NLRC3-like	False	1575	frameshift,stop_missing	0.774	OG0020230	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Mac	PF05729;PF14484;PF17779
+C_mac_LG06	3069825	3196493	-	LOC128516202	uncharacterized LOC128516202	False	3513	frameshift	0.853	OG0000487	Protein NLRC5	C6FG12	low	Mac	PF00619;PF05729
+C_mac_LG02	41926514	41929320	-	LOC128518283	zinc finger protein 239-like	False	1173	frameshift	0.907	OG0000001	Zinc finger X-chromosomal protein (Fragment)	P80944	low	Mac	PF00096
+C_mac_LG02	42023475	42026730	-	LOC128518292	zinc finger protein 135-like	False	1110	frameshift	0.938	OG0000001			none	Mac	PF00096
+C_mac_LG02	41884662	41891641	+	LOC128518392	zinc finger protein 883-like	False	1845	frameshift,stop_codon_gain	0.812	OG0000001			none	Mac	PF00096;PF13894
+C_mac_LG06	31211461	31227093	-	LOC128518494	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3303	frameshift,stop_missing	0.868	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	31138700	31155908	-	LOC128518687	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3285	frameshift	0.853	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG06	31047049	31048814	-	LOC128518903	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1766	frameshift,start_lost,stop_missing	0.303	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG14	21276827	21288847	-	LOC128519537	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3384	frameshift	0.913	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	5290018	5314436	+	LOC128520024	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3015	frameshift	0.912	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	27925055	27925920	-	LOC128520025	uncharacterized LOC128520025	False	441	frameshift,start_lost,stop_codon_gain	0.130	OG0000277			none	Mac	
+C_mac_LG25	1350867	1370312	-	LOC128520143	NLR family CARD domain-containing protein 3-like	False	2730	frameshift,stop_missing	0.890	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	39572246	39601290	-	LOC128520166	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3357	frameshift,start_lost,stop_codon_gain	0.761		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	
+C_mac_LG25	39414722	39504147	-	LOC128520167	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3144	frameshift,start_lost	0.817	OG0000002	NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	39384077	39400049	-	LOC128520168	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2955	frameshift	0.798	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	39622536	39636201	-	LOC128520169	NLR family CARD domain-containing protein 3-like	False	2646	frameshift,stop_missing	0.876	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	39478844	39532973	-	LOC128520190	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3612	frameshift,stop_missing	0.930	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG25	1521046	1526849	+	LOC128520493	NACHT%2C LRR and PYD domains-containing protein 14-like	False	2759	frameshift,start_lost,stop_codon_gain	0.549		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	
+C_mac_LG25	1314502	1339636	-	LOC128520719	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3018	frameshift,start_lost,stop_missing	0.848		Protein NLRC3	Q5DU56	medium	Mac	
+C_mac_LG25	2320748	2445655	-	LOC128520720	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1839	frameshift,stop_codon_gain	0.482	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG25	2492570	2510906	-	LOC128520724	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2886	frameshift	0.894	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG02	15630322	15645641	+	LOC128520986	NACHT domain- and WD repeat-containing protein 1	False	4269	frameshift,stop_missing	0.915	OG0016924	NACHT domain- and WD repeat-containing protein 1	A6H603	low	Mac	PF05729
+C_mac_LG02	44103706	44118793	+	LOC128523450	histone-lysine N-methyltransferase PRDM9-like	False	534	frameshift,stop_codon_gain	0.265	OG0000001			none	Mac	PF00096
+C_mac_LG02	43738188	43745227	+	LOC128523883	gastrula zinc finger protein XlCGF26.1-like	False	1455	frameshift	0.932	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG03	39773393	39813210	+	LOC128523967	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2889	frameshift	0.804	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG02	43428815	43430593	+	LOC128524106	zinc finger protein 883-like	False	582	frameshift,stop_codon_gain	0.277	OG0000001			none	Mac	PF00096
+C_mac_LG03	27231331	27239191	+	LOC128524324	uncharacterized LOC128524324	False	843	frameshift,start_lost,stop_codon_gain	0.191	OG0000116	NACHT, LRR and PYD domains-containing protein 1b allele 2	A1Z198	medium	Mac	PF00619;PF13553
+C_mac_LG12	6648229	6650136	-	LOC128524334	NACHT%2C LRR and PYD domains-containing protein 1b allele 2-like	False	204	frameshift,start_lost,stop_codon_gain	0.094	OG0006497			none	Mac	PF00619
+C_mac_LG03	39216867	39222478	-	LOC128524397	zinc finger protein 239-like	False	507	frameshift,stop_missing	0.592	OG0000001			none	Mac	PF00096
+C_mac_LG02	16598413	16603011	+	LOC128525494	NACHT%2C LRR and PYD domains-containing protein 1 homolog	False	2583	frameshift	0.963	OG0018256	NACHT, LRR and PYD domains-containing protein 1 homolog	A0A386CAB9	medium	Mac	PF00619;PF05729;PF14484;PF17776
+C_mac_LG26	39226365	39269955	-	LOC128526244	zinc finger protein 850-like	False	2169	frameshift,start_lost,stop_missing	0.939	OG0000001	Zinc finger protein 48	Q3US17	low	Mac	PF00096;PF13465
+C_mac_LG26	39188411	39210239	-	LOC128526246	zinc finger protein 850-like	False	1245	frameshift	0.901	OG0000001			none	Mac	PF00096
+C_mac_LG26	38953473	38954946	+	LOC128526248	gastrula zinc finger protein XlCGF7.1-like	False	996	frameshift,stop_missing	0.925	OG0000001			none	Mac	PF00096
+C_mac_LG26	38971707	38973851	+	LOC128526252	zinc finger protein 239-like	False	708	frameshift,stop_missing	0.907	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG26	39609131	39632839	-	LOC128526256	gastrula zinc finger protein XlCGF26.1-like	False	1587	frameshift	0.964	OG0000001			none	Mac	PF00096
+C_mac_LG26	35043675	35050968	+	LOC128526350	zinc finger protein 585A-like	False	72	frameshift,stop_codon_gain	0.052	OG0000001			none	Mac	
+C_mac_LG26	35028067	35043624	+	LOC128526351	zinc finger protein 135-like	False	1264	frameshift,stop_missing	0.738	OG0000001			none	Mac	PF00096
+C_mac_LG26	38820015	38831002	+	LOC128527124	protein NLRC3-like	False	267	frameshift,stop_codon_gain	0.080				none	Mac	
+C_mac_LG05	36737847	36761707	-	LOC128527498	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3186	frameshift,start_lost,stop_missing	0.819	OG0000784	NACHT, LRR and PYD domains-containing protein 12	P59046	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG05	35686433	35708442	-	LOC128527502	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2851	frameshift,start_lost,stop_codon_gain	0.734		NACHT, LRR and PYD domains-containing protein 3	B0FPE9	medium	Mac	
+C_mac_LG05	36044846	36047050	+	LOC128527508	NLR family CARD domain-containing protein 3-like	False	1956	frameshift	0.867	OG0000784	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG05	35334913	35352839	-	LOC128527601	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3000	frameshift,stop_codon_gain	0.417		Protein NLRC3	Q5DU56	medium	Mac	
+C_mac_LG05	35313949	35317228	-	LOC128527602	NACHT%2C LRR and PYD domains-containing protein 3-like	False	867	frameshift,start_lost,stop_codon_gain	0.014				none	Mac	
+C_mac_LG05	36292723	36294484	+	LOC128527603	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1762	frameshift,start_lost,stop_codon_gain	0.008				none	Mac	
+C_mac_LG05	36566771	36568532	-	LOC128527605	NACHT%2C LRR and PYD domains-containing protein 3-like	False	105	frameshift,start_lost,stop_codon_gain	0.022				none	Mac	
+C_mac_LG05	34878086	34906889	+	LOC128527607	NLR family CARD domain-containing protein 3-like	False	2697	frameshift,stop_missing	0.864	OG0000496	NACHT, LRR and PYD domains-containing protein 3	Q8R4B8	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG05	34947334	34959755	+	LOC128527608	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2465	frameshift,stop_codon_gain	0.857		NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	
+C_mac_LG05	34927330	34935917	+	LOC128527609	NLR family CARD domain-containing protein 3-like	False	2325	frameshift,stop_missing	0.854	OG0000496	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG05	34917128	34919385	+	LOC128527610	NLR family CARD domain-containing protein 3-like	False	1916	frameshift,start_lost,stop_missing	0.718	OG0000496	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG05	35446753	35452354	-	LOC128527613	NLR family CARD domain-containing protein 3-like	False	2145	inframe_deletion,stop_missing	0.943	OG0000002	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG05	36660260	36666306	-	LOC128527614	NLR family CARD domain-containing protein 3-like	False	2142	frameshift,stop_missing	0.936	OG0000002	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG05	35350742	35353485	-	LOC128527617	protein NLRC3-like	False	1803	frameshift,start_lost,stop_codon_gain	0.807	OG0000002	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG05	36481747	36507773	-	LOC128527620	protein NLRC3-like	False	587	frameshift,start_lost,stop_codon_gain	0.003				none	Mac	
+C_mac_LG05	10655828	10663763	-	LOC128527967	NACHT and WD repeat domain-containing protein 2	False	4785	frameshift	0.920	OG0016188	NACHT and WD repeat domain-containing protein 2	Q6P5U7	medium	Mac	PF05729
+C_mac_LG05	36726632	36736604	-	LOC128528109	uncharacterized LOC128528109	False	195	frameshift,start_lost,stop_codon_gain	0.013	OG0000062			none	Mac	
+C_mac_LG05	35506216	35598718	-	LOC128528130	ribonuclease inhibitor	False	54	frameshift,start_lost,stop_codon_gain	0.049				none	Mac	
+C_mac_LG05	35603693	35610326	-	LOC128528137	NACHT%2C LRR and PYD domains-containing protein 3-like	False	99	frameshift,start_lost,stop_codon_gain	0.021				none	Mac	
+C_mac_LG04	4898042	4904419	+	LOC128528663	gastrula zinc finger protein XlCGF26.1-like	False	1205	frameshift,stop_codon_gain	0.694	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG25	2712702	2743196	-	LOC128529045	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2007	frameshift,start_lost,stop_codon_gain	0.191		Protein NLRC3	Q5DU56	medium	Mac	
+C_mac_LG12	7351273	7351802	+	LOC128529797	uncharacterized LOC128529797	False	0	no_protein	0.000					Mac	
+C_mac_LG22	34222185	34245522	-	LOC128529944	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2643	frameshift,stop_missing	0.831	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG22	34222067	34247077	-	LOC128529953	NLR family CARD domain-containing protein 3-like	False	2673	frameshift	0.818	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG22	4080943	4092330	+	LOC128530318	NACHT%2C LRR and PYD domains-containing protein 9-like	False	2844	frameshift,start_lost,stop_codon_gain	0.576		NACHT, LRR and PYD domains-containing protein 9	Q7RTR0	low	Mac	
+C_mac_LG22	4071039	4079858	+	LOC128530319	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2697	frameshift	0.902	OG0001910	NACHT, LRR and PYD domains-containing protein 1 homolog	A0A386CAB9	low	Mac	PF05729
+C_mac_LG24	1294172	1296393	+	LOC128530464	NLR family CARD domain-containing protein 3-like	False	1877	frameshift,start_lost,stop_missing	0.589	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG22	34623832	34652467	-	LOC128530804	ribonuclease inhibitor-like	False	1143	frameshift,stop_codon_gain	0.803	OG0000062	Ribonuclease inhibitor	Q91VI7	low	Mac	PF13516
+C_mac_LG19	8568114	8582763	-	LOC128532918	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3438	frameshift,stop_missing	0.846	OG0013732	NACHT, LRR and PYD domains-containing protein 3	Q8R4B8	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG19	1954339	1995735	+	LOC128532963	telomerase protein component 1-like	False	8118	frameshift	0.855	OG0001410	Telomerase protein component 1	Q99973	medium	Mac	PF00400;PF05729;PF05731;PF13271;PF19334
+C_mac_LG12	5961805	5963580	+	LOC128533807	NACHT%2C LRR and PYD domains-containing protein 3-like	False	1721	frameshift,start_lost,stop_codon_gain	0.376	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	7371167	7373168	-	LOC128533809	NACHT%2C LRR and PYD domains-containing protein 12-like	False	96	frameshift,start_lost,stop_codon_gain	0.018	OG0020215			none	Mac	
+C_mac_LG12	7409534	7483167	-	LOC128533810	NLR family CARD domain-containing protein 3-like	False	2619	frameshift,start_lost,stop_codon_gain	0.800	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5961805	5963580	+	LOC128533811	NLR family CARD domain-containing protein 3-like	False	1554	frameshift,start_lost,stop_codon_gain	0.485	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	6667232	6811497	-	LOC128533813	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2973	frameshift	0.887	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	6621419	6623191	-	LOC128533814	protein NLRC3-like	False	78	frameshift,start_lost,stop_codon_gain	0.015	OG0020500			none	Mac	
+C_mac_LG12	6286608	6325094	-	LOC128533817	NACHT%2C LRR and PYD domains-containing protein 12-like	False	93	frameshift,start_lost,stop_codon_gain	0.017				none	Mac	
+C_mac_LG12	6557441	6568918	-	LOC128533819	protein NLRC3-like	False	1461	frameshift,start_lost,stop_codon_gain	0.580	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF17776;PF17779
+C_mac_LG12	7006098	7021351	-	LOC128533820	NLR family CARD domain-containing protein 3-like	False	1908	frameshift,stop_codon_gain	0.804	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	6789366	6799402	-	LOC128533821	NLR family CARD domain-containing protein 3-like	False	1919	frameshift,stop_missing	0.843	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	6523841	6525924	-	LOC128533822	NLR family CARD domain-containing protein 3-like	False	1712	frameshift,stop_missing	0.913	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	7375035	7375137	-	LOC128533827	ribonuclease inhibitor-like	False	68	frameshift,stop_missing	0.043	OG0002133			none	Mac	
+C_mac_LG14	20508275	20510430	-	LOC128533829	uncharacterized LOC128533829	False	701	frameshift,start_lost,stop_codon_gain	0.319				none	Mac	
+C_mac_LG10	29556989	29557696	-	LOC128533829_1	uncharacterized LOC128533829	True	708	frameshift,start_lost,stop_codon_gain	0.337					Mac	
+C_mac_LG06	1110742	1111453	+	LOC128533829_2	uncharacterized LOC128533829	True	712	frameshift,start_lost,stop_missing	0.714	OG0000277				Mac	PF00078
+C_mac_LG07	8318413	8319130	+	LOC128533829_3	uncharacterized LOC128533829	True	718	frameshift,stop_missing	0.722	OG0000277				Mac	
+C_mac_LG10	29176986	29177700	-	LOC128533829_4	uncharacterized LOC128533829	True	715	frameshift,stop_missing	0.722	OG0000277				Mac	
+C_mac_LG26	39690254	39690971	+	LOC128533829_5	uncharacterized LOC128533829	True	718	frameshift,stop_missing	0.710	OG0000277				Mac	
+C_mac_LG02	38733791	38734502	-	LOC128533829_6	uncharacterized LOC128533829	True	712	frameshift,start_lost,stop_missing	0.718	OG0000277				Mac	PF00078
+C_mac_LG12	7501624	7502134	+	LOC128533832	uncharacterized protein C12orf56-like	False	480	frameshift,stop_codon_gain	0.703	OG0018759	Uncharacterized protein C12orf56	Q8IXR9	medium	Mac	PF15087
+C_mac_LG12	6217991	6270080	-	LOC128533833	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3219	frameshift,stop_missing	0.853	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5528386	5530161	+	LOC128533834	NACHT%2C LRR and PYD domains-containing protein 12-like	False	69	frameshift,start_lost,stop_codon_gain	0.015				none	Mac	
+C_mac_LG12	6519534	6519725	-	LOC128533835	NACHT%2C LRR and PYD domains-containing protein 12-like	False	192	start_lost,inframe_deletion,stop_codon_gain	0.000				none	Mac	
+C_mac_LG12	7146371	7233814	-	LOC128533838	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2607	frameshift,stop_missing	0.898	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	6458929	6460684	-	LOC128533839	NLR family CARD domain-containing protein 3-like	False	1718	frameshift,stop_missing	0.689	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG25	2472582	2477817	-	LOC128533924	NACHT%2C LRR and PYD domains-containing protein 3-like	False	2412	frameshift,start_lost	0.807	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	7135146	7144805	+	LOC128534113	uncharacterized protein C12orf56-like	False	411	frameshift,stop_codon_gain	0.214		Uncharacterized protein C12orf56	Q8IXR9	medium	Mac	
+C_mac_LG12	7104558	7106279	-	LOC128534118	NLR family CARD domain-containing protein 3-like	False	1722	nonsynonymous	0.911	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	6605639	6623191	-	LOC128534119	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1889	frameshift,stop_missing	0.413	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	6351786	6394750	-	LOC128534122	NLR family CARD domain-containing protein 3-like	False	2673	frameshift,stop_missing	0.857	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5408265	5410046	+	LOC128534123	NLR family CARD domain-containing protein 3-like	False	96	frameshift,start_lost,stop_codon_gain	0.019	OG0020215			none	Mac	
+C_mac_LG12	5172269	5183430	-	LOC128534126	protein NLRC3-like	False	2478	frameshift,stop_missing	0.853	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	4999911	5001689	+	LOC128534127	NLR family CARD domain-containing protein 3-like	False	78	frameshift,start_lost,stop_codon_gain	0.016	OG0020500			none	Mac	
+C_mac_LG12	4949484	4954351	+	LOC128534128	NLR family CARD domain-containing protein 3-like	False	1914	frameshift,start_lost,stop_missing	0.868	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	4929920	4939156	+	LOC128534130	NACHT%2C LRR and PYD domains-containing protein 12-like	False	313	frameshift,start_lost,stop_codon_gain	0.009				none	Mac	
+C_mac_LG12	4978568	4988814	+	LOC128534132	protein NLRC3-like	False	510	frameshift,start_lost,stop_codon_gain	0.001				none	Mac	
+C_mac_LG12	5621616	5623356	+	LOC128534133	NACHT%2C LRR and PYD domains-containing protein 12-like	False	78	frameshift,start_lost,stop_codon_gain	0.012	OG0020500			none	Mac	
+C_mac_LG12	6881759	6946022	-	LOC128534213	NLR family CARD domain-containing protein 3-like	False	2241	frameshift	0.765	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	31382769	31385679	-	LOC128534228	NLR family CARD domain-containing protein 3-like	False	1722	frameshift,stop_codon_gain	0.830	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	31370113	31371399	-	LOC128534233	NACHT%2C LRR and PYD domains-containing protein 4E-like	False	213	frameshift,stop_missing	0.772	OG0000062	Ribonuclease inhibitor	P29315	high	Mac	
+C_mac_LG12	5112374	5128892	+	LOC128534523	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2085	frameshift,start_lost,stop_codon_gain	0.456	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5477991	5479740	+	LOC128534524	NACHT%2C LRR and PYD domains-containing protein 12-like	False	78	frameshift,start_lost,stop_codon_gain	0.013	OG0020500			none	Mac	
+C_mac_LG12	4849292	4876346	+	LOC128534525	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3108	frameshift,stop_missing	0.849	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5816282	5834853	+	LOC128534527	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3246	frameshift,stop_missing	0.850	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5589812	5591552	+	LOC128534528	NACHT%2C LRR and PYD domains-containing protein 12-like	False	96	frameshift,start_lost,stop_codon_gain	0.017	OG0020215			none	Mac	
+C_mac_LG12	5641866	5678587	+	LOC128534529	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3018	frameshift,stop_missing	0.817	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5647798	5680239	+	LOC128534530	NACHT%2C LRR and PYD domains-containing protein 12-like	False	3018	frameshift,stop_missing	0.839	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5443278	5445068	+	LOC128534532	NACHT%2C LRR and PYD domains-containing protein 12-like	False	180	frameshift,start_lost,stop_codon_gain	0.032				none	Mac	
+C_mac_LG12	5985948	5998110	+	LOC128534533	protein NLRC3-like	False	1770	frameshift,stop_codon_gain	0.555	OG0000177	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	5496562	5514676	+	LOC128534535	NLR family CARD domain-containing protein 3-like	False	2769	frameshift	0.866	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5563332	5579131	+	LOC128534536	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2607	frameshift	0.882	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5762444	5764206	+	LOC128534538	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1712	frameshift,stop_missing	0.463	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF14484;PF17776;PF17779
+C_mac_LG12	5046582	5056358	+	LOC128534543	ribonuclease inhibitor-like	False	534	frameshift,start_lost,stop_codon_gain	0.279	OG0000062			none	Mac	PF13516
+C_mac_LG12	5235593	5237304	+	LOC128534544	zinc finger protein 271-like	False	1020	frameshift,stop_codon_gain	0.578	OG0000001			none	Mac	PF00096
+C_mac_LG12	5262492	5264255	+	LOC128534546_1	zinc finger protein 271-like	True	1260	frameshift,stop_missing	0.761	OG0000001				Mac	PF00096
+C_mac_LG12	5262441	5289716	+	LOC128534547	zinc finger protein 431-like	False	1245	frameshift,start_lost	0.795	OG0000001			none	Mac	PF00096;PF13894
+C_mac_LG12	5216084	5217352	+	LOC128534549	gastrula zinc finger protein XlCGF17.1-like	False	1164	frameshift,stop_codon_gain	0.716	OG0000001			none	Mac	PF00096
+C_mac_LG12	5477694	5484079	+	LOC128534553	NACHT%2C LRR and PYD domains-containing protein 3-like	False	78	frameshift,start_lost,stop_codon_gain	0.016	OG0020500			none	Mac	
+C_mac_LG12	5032497	5054940	+	LOC128534555	NACHT%2C LRR and PYD domains-containing protein 12-like	False	2619	frameshift,start_lost	0.774	OG0000177	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG12	5303791	5309635	+	LOC128534556	zinc finger protein 271-like	False	1515	frameshift,start_lost,stop_codon_gain	0.499	OG0000001			none	Mac	PF00096;PF16622
+C_mac_LG12	5321039	5341044	+	LOC128534558	zinc finger protein 850-like	False	2102	frameshift,stop_missing	0.541	OG0000001			none	Mac	PF00096;PF16622
+C_mac_LG02	42082870	42093819	-	LOC128535971	zinc finger protein 850-like	False	948	frameshift,stop_codon_gain	0.511	OG0000001			none	Mac	PF00096;PF13465
+C_mac_LG02	41951174	41960413	+	LOC128536819	zinc finger protein 850-like	False	1977	frameshift	0.930	OG0000001	Zinc finger protein 202	O95125	low	Mac	PF00096;PF12171
+C_mac_LG08	8392022	8396660	+	LOC128541063	uncharacterized protein K02A2.6-like	False	1389	frameshift	0.884	OG0000092	Gag-Pol polyprotein	O92815	medium	Mac	PF00665;PF18697
+C_mac_LG02	951209	955293	+	LOC128541063_1	uncharacterized protein K02A2.6-like	True	1353	frameshift	0.871	OG0000092				Mac	PF00665;PF18697
+C_mac_LG06	2090243	2094309	-	LOC128541063_2	uncharacterized protein K02A2.6-like	True	1335	frameshift	0.882	OG0000092				Mac	PF00665;PF18697
+C_mac_LG06	2120374	2124470	-	LOC128541063_3	uncharacterized protein K02A2.6-like	True	1365	frameshift	0.884	OG0000092				Mac	PF00665;PF18697
+C_mac_LG06	2150538	2154634	-	LOC128541063_4	uncharacterized protein K02A2.6-like	True	1365	frameshift	0.884	OG0000092				Mac	PF00665;PF18697
+C_mac_LG27	4300690	4315572	+	LOC128541540	NLR family CARD domain-containing protein 3-like	False	3288	frameshift	0.919	OG0006570	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF13765;PF14484;PF17776;PF17779
+C_mac_LG20	30112261	30138865	-	LOC128542749	NACHT%2C LRR and PYD domains-containing protein 12-like	False	1806	frameshift,stop_codon_gain	0.463	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF17776;PF17779
+C_mac_LG20	30112169	30117745	-	LOC128542750	NLR family CARD domain-containing protein 3-like	False	1632	frameshift,start_lost,stop_codon_gain	0.490	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF17776;PF17779
+C_mac_LG04	34375174	34386036	-	LOC128542753	NLR family CARD domain-containing protein 3-like	False	2193	frameshift,start_lost	0.873	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG20	30768787	30828059	+	LOC128542857	NACHT%2C LRR and PYD domains-containing protein 3-like	False	3321	frameshift,start_lost	0.893	OG0000002	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG08	32259948	32268062	+	LOC128544646	zinc finger protein 239-like	False	744	frameshift	0.976	OG0000001			none	Mac	PF00096;PF13465;PF16622
+C_mac_LG08	40870111	40873503	-	LOC128544993	zinc finger protein 135-like	False	960	frameshift	0.891	OG0000001			none	Mac	PF00096;PF13465;PF13912
+C_mac_LG10	1612756	1631045	-	ciita	class II%2C major histocompatibility complex%2C transactivator	False	3453	frameshift	0.943	OG0016284	MHC class II transactivator	P33076	medium	Mac	PF05729;PF13516
+C_mac_LG25	35964226	35981663	-	nlrc3	NLR family%2C CARD domain containing 3	False	3429	frameshift,start_lost	0.962	OG0005378	NLR family CARD domain-containing protein 3	Q7RTR2	high	Mac	PF05729;PF13516;PF17776;PF17779
+C_mac_LG19	27796484	27802648	+	nlrc3l	NLR family%2C CARD domain containing 3-like	False	2229	frameshift	0.850	OG0013587	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF05729;PF17776;PF17779
+C_mac_LG09	8825973	8834003	-	nlrc3l1	NLR family%2C CARD domain containing 3-like 1	False	2211	frameshift	0.891	OG0017416	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF02758;PF05729;PF14484;PF17776;PF17779
+C_mac_LG05	21660997	21688390	-	nlrc5	NLR family%2C CARD domain containing 5	False	5247	frameshift	0.926	OG0004327	Protein NLRC5	C6FG12	high	Mac	PF05729;PF13516;PF17776
+C_mac_LG24	24293717	24309808	-	nlrp12l	NLR family pyrin domain containing 12-like	False	3414	frameshift	0.927	OG0017337	Protein NLRC3	Q5DU56	medium	Mac	PF05729;PF13516;PF14484;PF17776;PF17779
+C_mac_LG19	23127094	23137482	-	nlrx1	NLR family member X1	False	2931	frameshift	0.960	OG0013662	NLR family member X1	Q3TL44	high	Mac	PF05729;PF13516
+C_mac_LG18	25081213	25091679	-	nod1	nucleotide-binding oligomerization domain containing 1	False	2850	frameshift,start_lost	0.951	OG0017514	Nucleotide-binding oligomerization domain-containing protein 1	Q8BHB0	high	Mac	PF00619;PF05729;PF13516;PF17776;PF17779
+C_mac_LG14	3952189	3962836	+	nod2	nucleotide-binding oligomerization domain containing 2	False	2940	frameshift	0.942	OG0012853	Nucleotide-binding oligomerization domain-containing protein 2	G1T469	high	Mac	PF00619;PF05729;PF13516;PF17776;PF17779
+C_mac_LG20	21748787	21761864	-	nwd1	NACHT and WD repeat domain containing 1	False	4845	frameshift	0.946	OG0007541	NACHT domain- and WD repeat-containing protein 1	Q149M9	medium	Mac	PF00400;PF05729;PF13271
+C_mac_LG19	11136944	11142477	+	si:dkey-118k5.3	NLR family CARD domain-containing protein 3	False	2733	frameshift	0.955	OG0006394	NLR family CARD domain-containing protein 3	Q7RTR2	medium	Mac	PF00619;PF05729;PF13516;PF17776;PF17779

@@ -5,4 +5,4 @@ Hierarchical orthogroup-guided characterization of multicopy gene clusters. Code
 label CHECK. Nothing here builds a tree, a group or a copy: groups are read from the B4 tables, copies and loci from the L08
 graph (gfcgraph, read-only import), rank-first loci from L19 (gfcrank), neighbour windows from L22 (fc10).
 """
-VERSION = "hogweave 0.1.0 (2026-12-01)"
+VERSION = "hogweave 0.1.1 (2026-12-01)"          # 0.1.1 = fix round 2 after the second verifier (W03 / W06 / W07 / W08 / W10 / W11 / W12 / W14); see code\CHANGES.md

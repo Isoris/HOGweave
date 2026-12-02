@@ -41,9 +41,11 @@ def decompose(members, units_of, state_of, counted, states, universe, level, fam
     units_of(m) -> [(unit id, unit kind)]; state_of(m) -> the catalogue's own state of the copy; counted(state) -> is the state
     counted in T; states = ordered list of the state values of this universe (columns <hap>_<bucket>_<state>).
     -> one row per unit: Gar / Mac T M U D R O, fractions, per bucket x state counts, records outside T, deltas, checks."""
-    cnt = {}; kinds = {}; seen = {}
+    cnt = {}; kinds = {}; seen = {}; declared = set(states)
     for m in members:
         b = bucket(m); st = state_of(m)
+        if st not in declared:                                   # verifier W11 (latent): such a copy would drop out of T silently
+            raise ValueError(f"copy {m['copy_id']} has state {st!r}, which is not one of the declared states {tuple(states)}: it would drop out of T; declare the state or map the copy")
         for u, kind in units_of(m):
             if (u, m["copy_id"]) in seen:
                 if seen[(u, m["copy_id"])] != b:

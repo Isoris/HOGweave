@@ -1,10 +1,13 @@
 # HOGweave
 
 <!-- SYNC:BEGIN (written by tools/sync_from_lanes.py) -->
-> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-01 07:40 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
-> **L08: snapshot taken while a fix round (or its verification) was running: resync before use (STATUS_verify_L08.md: state STARTED).**
-> **L21: snapshot taken while an additions round was running: resync before use (coordinator message, 2026-12-01).**
+> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-02 17:03 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
+> **L08: snapshot taken while a fix round (or its verification) was running: resync before use (STATUS_verify_L08.md: state STARTED; code changed after the last status file).**
+> **L21: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
+> **L22: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
 > **L35: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
+> **L90: snapshot taken while a re-render round of the orthogroup-layer maps was running: resync before use (2026-12-02).**
+> **L78: snapshot taken while the miniprot part was running: resync before use (2026-12-02).**
 <!-- SYNC:END -->
 
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**

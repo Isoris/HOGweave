@@ -1,0 +1,30 @@
+source	md5	cut
+F:\data\_WL_GFC_SD_closure_2026-11-29\L13_orthogroup_HOG_inputs_inventory\RESULTS\NLR_GROUPS_2026-12-01.tsv	e7e607747d9e393cf37ecee9b79b6319	629 rows of the unit (all columns)
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A18_NLR\work\tree.treefile	95bfcdfd4763633b1d10612a6844d303	57 Gar / Mac tip names
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A40_NLR\work\tree.treefile	83651f338312efc2ecaf706f4c4b22d5	21 Gar / Mac tip names
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A32_NLR\work\tree.treefile	031a28a4d026a6e93abdf78b856d6975	11 Gar / Mac tip names
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A39_NLR\work\tree.treefile	8d7fc52726c95c19a1f588d22ca90b9f	10 Gar / Mac tip names
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A7_NLR\work\tree.treefile	676e139cea94aade71db440de41d6666	13 Gar / Mac tip names
+F:\data\manuscript_ready\_inv_functional_NLR\figures\family_trees_v2_NLR\A23_NLR\work\tree.treefile	c09733cf453adf65fbb78f81da7110cf	6 Gar / Mac tip names
+F:\data\manuscript_ready\_worklines_2026-11-26\W33_family_graph_resolutions\work\membership_genome.tsv	554cdccb64f07e0f7009543c69f9f414	rows of labels GFC012, GFC015
+F:\data\manuscript_ready\_worklines_2026-11-26\W33_family_graph_resolutions\work\genes_all.tsv	0a318482a0ae574e840c60dfa384cc3f	rows of the candidate genes (pfam, og, ncopy, description)
+F:\data\fClaHyb_func_annotation_v1.0\fClaHyb_Gar\fClaHyb_Gar_genes_lifton\biotype_subsets\fClaHyb_Gar.lifton.protein_coding.gff3	1d021c84afcc65c5443df33b564cb823	223 genes: gene / mRNA / CDS lines, attributes reduced to ID, Parent, description, gene_biotype, mutation
+D:\fClaHyb_Gar_braker3_symmetric_2026-11-19\fClaHyb_Gar_LG.braker3.output_gff	ef39a5a7a9f5c314aa09ae404862cafa	159 BRAKER3 genes listed by L13 as overlapping a candidate: gene / mRNA / CDS lines
+F:\data\fClaHyb_func_annotation_v1.0\fClaHyb_Mac\fClaHyb_Mac_genes_lifton\biotype_subsets\fClaHyb_Mac.lifton.protein_coding.gff3	29ce025cb4b7c34b9faf630d092f682c	199 genes: gene / mRNA / CDS lines, attributes reduced to ID, Parent, description, gene_biotype, mutation
+F:\data\fClaHyb_func_annotation_v1.0\fClaHyb_Mac\fClaHyb_Mac_genes_braker3\fClaHyb_Mac_LG.braker3.gff3	1f56118e9c33ff144364472bb1fce6bc	63 BRAKER3 genes listed by L13 as overlapping a candidate: gene / mRNA / CDS lines
+F:\data\Siluriformes_comparative_v1.0\_hemizygous_arrays_2026-10-30\cache\of_genes_all.tsv	cd068ec6c7c24a9136541cc9d6af9443	391 gene -> panel protein id rows
+F:\data\Siluriformes_comparative_v1.0\_panel_annotations_2026-10\orthofinder_inputs_v5_noX\Clarias_gariepinus.faa	4bb255c9da9d2eccd821e287dc287b98	panel proteins of the candidate genes
+F:\data\Siluriformes_comparative_v1.0\_panel_annotations_2026-10\orthofinder_inputs_v5_noX\Clarias_macrocephalus.faa	bf5190cb04e4d571b7124463c441a8c9	panel proteins of the candidate genes
+F:\data\manuscript_ready\_gene_functional\_status_2026-10-31\evol_registry_v02_2026-11-10\lanes\H1_recovery\tables\merge_missed_copies.tsv	6f3c5ff803262c631d32c28775f1ace7	1255 rows of the family names, 12 columns
+F:\data\_WL_GFC_SD_closure_2026-11-29\L12_tree_inputs_inventory\RESULTS\LEAF_RESOLUTION_2026-11-29.tsv	7b6247bb2ac3582ff07bd6a65d41cf7c	leaf rows of the family trees, 9 columns
+F:\data\manuscript_ready\_repetitive\analysis_array_catalogue_lifton\out\hog_n8_ml_sh80_c0.5_genes.tsv	dcaf1d0454048f243ce8618d46f81077	rows of the family slugs
+F:\data\manuscript_ready\_gene_functional\_status_2026-10-31\family_trees_rerun\families\nacht_lrr_pyd\nacht_lrr_pyd.treefile	d877a0edb901306dac5ed20785e71af0	whole file -> trees/b2_GFC012.treefile
+F:\data\gene_trees_loci_2026-10-30\families\nacht_lrr_pyd\nacht_lrr_pyd.treefile	ace7defef8118de4f52e9dd080f54a18	whole file -> trees/b1_GFC012.treefile
+F:\data\manuscript_ready\_gene_functional\_status_2026-10-31\family_trees_rerun\families\nlr_card_domain_containing\nlr_card_domain_containing.treefile	305f96e81ba133479728f099e176e852	whole file -> trees/b2_GFC015.treefile
+F:\data\gene_trees_loci_2026-10-30\families\nlr_card_domain_containing\nlr_card_domain_containing.treefile	9d1dfb52c18c8551721d47807daa4217	whole file -> trees/b1_GFC015.treefile
+F:\data\manuscript_ready\_worklanes_2026-11-10_night\D2_dup_dating\tables\D2b_duplication_events_primary_root.tsv	1c7e577d7073c46f5981aa8405509a5c	342 rows of the family trees
+F:\data\manuscript_ready\_worklanes_2026-11-10_night\D2_dup_dating\tables\D2b_family_tree_reconciliation.tsv	513baef5cede6942eb3fd5b35d460a93	4 rows of the family trees
+F:\data\gene_trees_loci_2026-10-30\reconcile_summary.tsv	bc54ab136a41ba77489a1a2711fd7c75	rows of the family trees
+F:\data\gene_trees_loci_2026-10-30\species_tree\species_tree_17sp_ASTRAL.nwk	362cd42741378f587f5443170909dd82	whole file
+F:\data\gene_trees_loci_2026-10-30\species_tree\species_tree_17sp_ASTRAL_collapsed.nwk	d5de01c94b10284ac506140b34d252fa	whole file
+F:\data\manuscript_ready\_assembly\known_assembly_duplicates_2026-10-31.bed	d8d952b112a02b6f3bfd04c9e6fd531f	whole file

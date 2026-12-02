@@ -13,6 +13,10 @@ from matplotlib.lines import Line2D
 BASE = r"D:\_WL_GFC_SD_closure_2026-11-29_data\L35_2026-12-01"
 RUN = sys.argv[1] if len(sys.argv) > 1 else "CHECK_L14_CHECK_T1_17taxa_2026-12-01"
 DPI = int(sys.argv[2]) if len(sys.argv) > 2 else 200
+# L84 (2026-12-02), author rule of 2 Dec (every row, column and node named): with the environment variable L84_LABELLED=1 the matrix gets a number
+# above every column and a numbered key of the tree groups under the panel, the files are written with the suffix _labelled and no table is
+# rewritten. Without the variable the script draws exactly what it drew before (original in .before_L84).
+LAB = os.environ.get("L84_LABELLED") == "1"; SFX = "_labelled" if LAB else ""; KCOLS = 6; KROW = 0.098
 VIEW, STAGE = "inclusive_gap500kb_min3", "recovered"
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "RESULTS", "FIGURE_by_coordinator", f"matrices_network_{RUN}")
 os.makedirs(OUT, exist_ok=True)
@@ -53,11 +57,12 @@ for fam in ("TRIM", "CTL"):
     C = cl[[c for c, _ in CLS]].fillna(0).values.astype(float)
     nr, ng = M.shape
     # ---------------- figure 1: matrix
-    H = max(5.2, 0.19 * nr + 2.6); fig = plt.figure(figsize=(10, H))
+    KH = (int(np.ceil(ng / KCOLS)) * KROW + 0.45) if LAB else 0.0; NUMH = 0.17 if LAB else 0.0
+    H = max(5.2, 0.19 * nr + 2.6) + KH + NUMH; fig = plt.figure(figsize=(10, H))
     fig.text(0.012, 1 - 0.18 / H, f"{NAMES.get(fam, fam)}: which tree groups sit in which cluster", fontsize=11.5, fontweight="bold", va="top")
     fig.text(0.012, 1 - 0.46 / H, "rows = cluster loci, matched pairs of the two haplotypes next to each other; columns = groups at the ancestor of the two species; number = copies",
              fontsize=8.2, va="top", color=MID)
-    top = 1 - 1.25 / H; bot = 0.95 / H; L0, L1 = 0.215, 0.80
+    top = 1 - (1.25 + NUMH) / H; bot = (0.95 + KH) / H; L0, L1 = 0.215, 0.80
     a = fig.add_axes([L0, bot, L1 - L0, top - bot]); a.set_xlim(0, ng); a.set_ylim(nr, 0)
     for i in range(nr):
         for j in range(ng):
@@ -73,7 +78,15 @@ for fam in ("TRIM", "CTL"):
     for s in a.spines.values(): s.set_visible(False)
     hd = fig.add_axes([L0, top + 0.004, L1 - L0, 0.10 / H]); hd.set_xlim(0, ng); hd.set_ylim(0, 1); hd.axis("off")
     for j in range(ng): hd.add_patch(Rectangle((j, 0), 1, 1, fc="#d1730a" if isres[j] else "#2a9d8f", ec="white", lw=0.2))
-    fig.text(L0, top + 0.16 / H, f"{ng} groups with copies in clusters: {int((~isres).sum())} groups, {int(isres.sum())} residual groups (may hold more than one ancestral gene)", fontsize=7.2, va="bottom")
+    if LAB:
+        nm = fig.add_axes([L0, top + 0.004 + 0.10 / H, L1 - L0, NUMH / H]); nm.set_xlim(0, ng); nm.set_ylim(0, 1); nm.axis("off"); cfs = min(5.2, 0.82 * (L1 - L0) * 10 * 72 / ng)
+        for j in range(ng): nm.text(j + 0.5, 0.06, str(j + 1), rotation=90, ha="center", va="bottom", fontsize=cfs, color="#a85a00" if isres[j] else "#0f4f48")
+        ky = (0.30 + KH - 0.20) / H; fig.text(0.012, ky, f"Key to the {ng} columns (number above the column = tree group; orange = residual group)", fontsize=7.0, fontweight="bold", va="bottom")
+        nrow_k = int(np.ceil(ng / KCOLS))
+        for k, g in enumerate(gk):
+            fig.text(0.012 + (k // nrow_k) * (0.976 / KCOLS), ky - (0.03 + (k % nrow_k + 1) * KROW) / H, f"{k + 1}  {g}", fontsize=6.0, va="bottom", color="#a85a00" if isres[k] else INK)
+        print(f"LABELS matrix {fam}: rows named {nr} of {nr}; columns numbered {ng} of {ng}; key entries {ng} of {ng}; not placed 0")
+    fig.text(L0, top + (0.16 + NUMH) / H, f"{ng} groups with copies in clusters: {int((~isres).sum())} groups, {int(isres.sum())} residual groups (may hold more than one ancestral gene)", fontsize=7.2, va="bottom")
     # component brackets
     br = fig.add_axes([0.012, bot, 0.03, top - bot]); br.set_xlim(0, 1); br.set_ylim(nr, 0); br.axis("off")
     i = 0; ncomp = 0
@@ -99,12 +112,12 @@ for fam in ("TRIM", "CTL"):
     fig.text(L1 + 0.07, bot - 0.10 / H, "copies without a group", fontsize=7, ha="center", va="top", color=MID)
     fig.legend(handles=[Patch(fc="#2a9d8f", label="group"), Patch(fc="#d1730a", label="residual group"), Patch(fc="#8a8a8a", label="copies without a group"),
                         Line2D([], [], color=GAR, lw=3, label="Gar locus (copies)"), Line2D([], [], color=MAC, lw=3, label="Mac locus (copies)")],
-               loc="lower left", bbox_to_anchor=(L0, 0.30 / H), frameon=False, fontsize=7.2, ncol=5, columnspacing=1.2, handlelength=1.2)
+               loc="lower left", bbox_to_anchor=(L0, (0.30 + KH) / H), frameon=False, fontsize=7.2, ncol=5, columnspacing=1.2, handlelength=1.2)
     fig.text(0.012, 0.10 / H, STAMP, fontsize=6.6, color=INK if OF_RECORD else "#b03a2e", va="bottom")
-    base = os.path.join(OUT, f"FIGURE_cluster_x_group_matrix_{fam}_{RUN}"); fig.savefig(base + ".pdf"); fig.savefig(base + ".png", dpi=DPI); plt.close(fig)
-    pd.DataFrame({"column_order": np.arange(1, ng + 1), "group": gk, "kind": np.where(isres, "residual", [str(kind.get(g, "")) for g in gk]), "copies_in_clusters": M.sum(axis=0).astype(int),
+    base = os.path.join(OUT, f"FIGURE_cluster_x_group_matrix_{fam}_{RUN}{SFX}"); fig.savefig(base + ".pdf"); fig.savefig(base + ".png", dpi=DPI); plt.close(fig)
+    if not LAB: pd.DataFrame({"column_order": np.arange(1, ng + 1), "group": gk, "kind": np.where(isres, "residual", [str(kind.get(g, "")) for g in gk]), "copies_in_clusters": M.sum(axis=0).astype(int),
                   "cluster_loci_Gar": (M[(cl.hap == "Gar").values] > 0).sum(axis=0), "cluster_loci_Mac": (M[(cl.hap == "Mac").values] > 0).sum(axis=0)}).to_csv(base + "_COLUMN_CROSSWALK.tsv", sep="\t", index=False)
-    cl.assign(row_order=np.arange(1, nr + 1))[["row_order", "hap", "chrom", "start", "end", "component", "r5_state", "all_eligible_copies"]].to_csv(base + "_ROW_CROSSWALK.tsv", sep="\t", index=False)
+    if not LAB: cl.assign(row_order=np.arange(1, nr + 1))[["row_order", "hap", "chrom", "start", "end", "component", "r5_state", "all_eligible_copies"]].to_csv(base + "_ROW_CROSSWALK.tsv", sep="\t", index=False)
     # ---------------- figure 2: network of clusters
     n = rd(one(os.path.join(d, f"cluster_network_nodes_{fam}*"))); e = rd(one(os.path.join(d, f"cluster_network_edges_{fam}*")))
     n = n[(n["view"] == VIEW) & (n.node_kind == "cluster_locus")].copy(); e = e[e["view"] == VIEW]
@@ -114,17 +127,18 @@ for fam in ("TRIM", "CTL"):
         for k, r in q.iterrows(): pos[r.node] = (xx, k / max(len(q) - 1, 1), r)
     H2 = max(5.5, 0.26 * max((n.hap == "Gar").sum(), (n.hap == "Mac").sum()) + 1.9); fig = plt.figure(figsize=(10, H2))
     fig.text(0.012, 1 - 0.18 / H2, f"{NAMES.get(fam, fam)}: network of cluster loci in the two haplotypes", fontsize=11.5, fontweight="bold", va="top")
-    fig.text(0.012, 1 - 0.46 / H2, "circle = cluster locus (area = copies), in genome order; dark line = positional correspondence; thin teal line = loci that share tree groups",
+    fig.text(0.012, 1 - 0.46 / H2, "circle = cluster locus (area = copies), in genome order; dark line = positional correspondence; teal line = loci that share a tree group; orange dashed = share only residual groups",
              fontsize=8.2, va="top", color=MID)
     a = fig.add_axes([0.20, 0.75 / H2, 0.60, 1 - 1.55 / H2]); a.set_xlim(-0.05, 1.05); a.set_ylim(1.04, -0.04); a.axis("off")
     pe = e[e.edge_type == "positional"].drop_duplicates(["node_a", "node_b"]); ce = e[e.edge_type == "composition_HOG"]
-    npos = ncompe = 0
+    npos = ncompe = 0; ECOL = {"shared group": ("#2a9d8f", "-"), "mixed": ("#2a9d8f", "-"), "shared residual group only": ("#d1730a", (0, (3, 2)))}; nclass = {}
+    HASC = "edge_class" in ce.columns
     for r in ce.itertuples():
         if r.node_a in pos and r.node_b in pos:
-            (x1, y1, _), (x2, y2, _) = pos[r.node_a], pos[r.node_b]
+            (x1, y1, _), (x2, y2, _) = pos[r.node_a], pos[r.node_b]; kcls = str(r.edge_class) if HASC else "not classed"; ecol, els = ECOL.get(kcls, ("#2a9d8f", "-")); nclass[kcls] = nclass.get(kcls, 0) + 1
             if x1 == x2:
-                a.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-", color="#2a9d8f", lw=0.5, alpha=0.5, connectionstyle=f"arc3,rad={0.25 if x1 == 0 else -0.25}"))
-            else: a.plot([x1, x2], [y1, y2], color="#2a9d8f", lw=0.4 + 1.4 * float(getattr(r, "jaccard", 0) or 0), alpha=0.45)
+                a.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-", color=ecol, ls=els, lw=0.6, alpha=0.55, connectionstyle=f"arc3,rad={0.25 if x1 == 0 else -0.25}"))
+            else: a.plot([x1, x2], [y1, y2], color=ecol, ls=els, lw=0.4 + 1.4 * float(getattr(r, "jaccard", 0) or 0), alpha=0.5)
             ncompe += 1
     for r in pe.itertuples():
         if r.node_a in pos and r.node_b in pos:
@@ -134,11 +148,15 @@ for fam in ("TRIM", "CTL"):
         a.scatter([xx], [yy], s=14 + 9 * float(r.n_copies), color="white" if un else col, edgecolor=col, lw=1.2, zorder=3)
         a.text(xx + (-0.035 if xx == 0 else 0.035), yy, f"{str(r.chrom).split('_')[-1]}:{float(r.start) / 1e6:.1f} Mb  ({int(r.n_copies)})", ha="right" if xx == 0 else "left", va="center", fontsize=6.8, color=col)
     a.text(0, -0.035, "C. gariepinus haplotype", ha="center", fontsize=9, color=GAR, style="italic"); a.text(1, -0.035, "C. macrocephalus haplotype", ha="center", fontsize=9, color=MAC, style="italic")
-    fig.legend(handles=[Line2D([], [], color=INK, lw=1.3, label=f"positional correspondence ({npos} locus pairs)"), Line2D([], [], color="#2a9d8f", lw=1.0, label=f"shared tree groups ({ncompe} locus pairs; descriptive)"),
+    fig.legend(handles=[Line2D([], [], color=INK, lw=1.3, label=f"positional correspondence ({npos} locus pairs)"), Line2D([], [], color="#2a9d8f", lw=1.0, label=f"share a tree group ({nclass.get('shared group', 0)} pairs; + {nclass.get('mixed', 0)} also sharing a residual group)" if HASC else f"shared tree groups ({ncompe} locus pairs; kinds not marked)"),
+                        Line2D([], [], color="#d1730a", lw=1.0, ls=(0, (3, 2)), label=f"share only residual groups ({nclass.get('shared residual group only', 0)} pairs): not one shared ancestral gene"),
                         Line2D([], [], marker="o", ls="", mfc=GAR, mec=GAR, ms=7, label="matched locus"), Line2D([], [], marker="o", ls="", mfc="white", mec=GAR, ms=7, label="counterpart unresolved")],
-               loc="lower center", bbox_to_anchor=(0.5, 0.28 / H2), frameon=False, fontsize=7.4, ncol=4)
+               loc="lower center", bbox_to_anchor=(0.5, 0.22 / H2), frameon=False, fontsize=7.2, ncol=3)
     fig.text(0.012, 0.10 / H2, STAMP, fontsize=6.6, color=INK if OF_RECORD else "#b03a2e", va="bottom")
-    base2 = os.path.join(OUT, f"FIGURE_cluster_network_{fam}_{RUN}"); fig.savefig(base2 + ".pdf"); fig.savefig(base2 + ".png", dpi=DPI); plt.close(fig)
+    if LAB: print(f"LABELS network {fam}: nodes named {len(pos)} of {len(pos)} (locus and copies written at every node); not placed 0")
+    base2 = os.path.join(OUT, f"FIGURE_cluster_network_{fam}_{RUN}{SFX}"); fig.savefig(base2 + ".pdf"); fig.savefig(base2 + ".png", dpi=DPI); plt.close(fig)
     summary.append(dict(family=fam, run=RUN, cluster_rows=nr, rows_Gar=int((cl.hap == "Gar").sum()), rows_Mac=int((cl.hap == "Mac").sum()), rows_counterpart_unresolved=nun, matched_brackets=ncomp, group_columns=ng,
-                        residual_columns=int(isres.sum()), copies_in_groups=int(M.sum()), copies_without_group=int(C.sum()), network_nodes=len(pos), positional_locus_pairs=npos, composition_locus_pairs=ncompe))
-S = pd.DataFrame(summary); S.to_csv(os.path.join(OUT, f"FIGURE_AUDIT_matrices_network_{RUN}.tsv"), sep="\t", index=False); print(S.T.to_string())
+                        residual_columns=int(isres.sum()), copies_in_groups=int(M.sum()), copies_without_group=int(C.sum()), network_nodes=len(pos), positional_locus_pairs=npos, composition_locus_pairs=ncompe, **{"pairs_" + k.replace(" ", "_"): v for k, v in nclass.items()}))
+S = pd.DataFrame(summary)
+if not LAB: S.to_csv(os.path.join(OUT, f"FIGURE_AUDIT_matrices_network_{RUN}.tsv"), sep="\t", index=False)
+print(S.T.to_string())

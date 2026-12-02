@@ -13,11 +13,12 @@ GM = ("Clarias_gariepinus", "Clarias_macrocephalus")
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--trees-dir", default=r"D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees"); ap.add_argument("--date", default="2026-11-30")
+    ap = argparse.ArgumentParser(); ap.add_argument("--trees-dir", default=None, help="default: the b4_trees folder of the first family (registry)"); ap.add_argument("--date", default="2026-11-30"); ap.add_argument("--families", default=",".join(L.DEFAULT_FAMILIES))
     a = ap.parse_args(); st_full = L.species_tree(); rows = []; t0 = time.time()
-    for fam in ("TRIM", "CTL"):
-        lm = L.read_tsv(os.path.join(L.SUB, f"{fam}_subset_leaf_map.tsv"))
-        subs = [r["subset_id"] for r in L.read_tsv(os.path.join(L.SUB, f"{fam}_subsets.tsv")) if r["tree_state"] == "tree_input"]
+    a.trees_dir = a.trees_dir or L.trees_dir(a.families.split(",")[0])
+    for fam in a.families.split(","):
+        lm = L.read_tsv(os.path.join(L.sub_dir(fam), f"{fam}_subset_leaf_map.tsv"))
+        subs = [r["subset_id"] for r in L.read_tsv(os.path.join(L.sub_dir(fam), f"{fam}_subsets.tsv")) if r["tree_state"] == "tree_input"]
         for sid in subs:
             f = os.path.join(a.trees_dir, sid + "_17taxa_T1.treefile")
             if not os.path.exists(f):

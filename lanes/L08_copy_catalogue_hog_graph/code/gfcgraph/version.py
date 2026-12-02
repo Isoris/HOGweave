@@ -1,2 +1,8 @@
 """one place for the package version (written into every B4 scheme id and run info since 0.7.1)"""
-__version__ = "0.7.1"
+__version__ = "0.7.5"
+# 0.7.5 (2026-12-01, lane L64, the fix round after its verifier): a kept copy (canonical_model_anchor) has the span of the gene model; explicit pipeline settings per family (families.PIPELINE_DEFAULTS; the status of a family is no longer read) passed b2 -> b5 -> b4 and compared by runcheck; NEG- pool rule pfam_annotated_no_shared_domain and floor = median over 200 draws (coordinator decision H39; gfcgraph.negpool); reference median of the length rule without models under 100 residues (optional rule); stage-2 follow-ups. A definition file without the block pipeline_settings (TRIM, CTL) runs as 0.7.3: no TRIM / CTL value changed.
+# 0.7.4 (2026-12-01, lane L64: three bounded fixes found by lanes L59 / L60): optional setting canonical_model_anchor (copies.py rule g; OFF for the families of record, ON for any other family); the 13-taxon placeholder 'same as 17taxa' read through families.file_13taxa; an excluded row names the rule that excluded it when it carries the catalogue's exclusion names (rows of TRIM / CTL built as before keep the wording of the record). No TRIM / CTL value changed.
+# 0.7.3 (2026-12-01, L58 fix round after the verifier): haplotype-partner rule (best partner among all groups, ties refused, size check binding), runcheck (partial family overlap), loader refusals, one strict command line (families.script_args), preflight. No TRIM / CTL value changed.
+# 0.7.2 (2026-12-01, lane L58): the family is a parameter (gfcgraph.families + code/families/<ID>.family.json); haplotype-partner
+# subset rule (off for TRIM / CTL); no change of any TRIM / CTL value. The version token inside every scheme id changes with the
+# version (rule of 0.7.1), so a 0.7.2 table differs from a 0.7.1 table in that token and in nothing else. See code/CHANGES.md.

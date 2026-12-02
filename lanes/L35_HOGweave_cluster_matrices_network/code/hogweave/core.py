@@ -17,6 +17,12 @@ from .tables import dispersion
 HAPS = ("Gar", "Mac")
 LEVELS = ("OG", "OG_revised", "HOG")
 DELTA = "Mac minus Gar (d > 0 = more Mac copies; d < 0 = more Gar copies; W34 / atlas convention, HOG.FC06.I013); no gain or loss implied"
+# ONE sign convention in every header of the lane (fix round 2, verifier W12c): Gar minus Mac. The d* columns of the O6 tables keep
+# the first-round sign (Mac minus Gar); the Gar minus Mac value is written beside each of them (columns d*_Gar_minus_Mac).
+SIGN_CONVENTION = ("sign convention of this lane: Gar minus Mac (d > 0 = more Gar copies; d < 0 = more Mac copies); raw counts kept; no gain or loss implied. "
+                   "Columns that follow it: every column named *_Gar_minus_Mac, and dT, dM, dU, dD, dR, dO of the GFC09 tables. "
+                   "Columns kept from the first round with the OTHER sign (Mac minus Gar; W34 / atlas convention, HOG.FC06.I013), each with its Gar minus Mac value beside it: "
+                   "dT, dM, dU, dD, dR, dO of the spatial_decomposition tables (beside them: dT_Gar_minus_Mac ... dO_Gar_minus_Mac) and every column named *_Mac_minus_Gar")
 NO_ABSENCE = "counterpart not tested: no callable-absence evidence exists (decision 38b); U = 0 is a consequence of missing evidence, not a result"
 
 
@@ -244,7 +250,7 @@ def occupancy_shuffle_null(members, draws=200, seed=20261201):
             per.setdefault((g, m["hap"]), []).append(m["locus"])
         tested = [v for v in per.values() if len(v) >= 2]
         return sum(1 for v in tested if len(set(v)) > 1), len(tested)
-    obs_l = [(m["hog"], m.get("hog_kind", "")) for m in grouped]; obs = stat(obs_l); rnd = random.Random(seed); strata = {}
+    obs_l = [(m["hog"], m.get("hog_kind") or "unknown") for m in grouped]; obs = stat(obs_l); rnd = random.Random(seed); strata = {}      # an empty kind is unknown (W07)
     for i, m in enumerate(grouped):
         strata.setdefault((m.get("subset_id", ""), m["hap"]), []).append(i)
     null = []
@@ -256,10 +262,58 @@ def occupancy_shuffle_null(members, draws=200, seed=20261201):
                 lab[i] = x
         null.append(stat(lab))
     c = sorted(x[0] for x in null); q = lambda p: c[min(len(c) - 1, int(p * len(c)))] if c else "NA"
+    p_low = round((1 + sum(1 for x in c if x <= obs[0])) / (draws + 1), 4)
     return [dict(control="NEG- label shuffle within subset tree x haplotype", statistic="group x haplotype rows with copies in more than one cluster locus", observed_called=obs[0], observed_tested=obs[1],
                  null_median_called=q(0.5), null_q025=q(0.025), null_q975=q(0.975), null_median_tested=sorted(x[1] for x in null)[len(null) // 2] if null else "NA",
-                 draws=draws, draws_with_called_le_observed=sum(1 for x in c if x <= obs[0]), P_low=round((1 + sum(1 for x in c if x <= obs[0])) / (draws + 1), 4), seed=seed,
-                 n_grouped_copies=len(grouped), n_strata=len(strata), note="residual groups and groups of unknown kind are set apart (not in called / tested); one family = one test; description, not a claim of absence")]
+                 draws=draws, draws_with_called_le_observed=sum(1 for x in c if x <= obs[0]), P_low=p_low, seed=seed,
+                 n_grouped_copies=len(grouped), n_strata=len(strata), note="residual groups and groups of unknown kind are set apart (not in called / tested); one family = one test; description, not a claim of absence",
+                 P_resolution=round(1 / (draws + 1), 4), reading_PROPOSAL=occupancy_reading(obs[0], obs[1], p_low, draws),
+                 statement=occupancy_statement(obs[0], obs[1], q(0.5), q(0.025), q(0.975), p_low, draws))]
+
+
+OCC_ALPHA = 0.05                        # PROPOSAL: descriptive cut-off of the reading below; the P value and its resolution are always printed beside it
+
+
+def occupancy_reading(called, tested, p_low, draws):
+    """reading of the statement 'no group (not residual) occupies more than one cluster locus of one haplotype' against the
+    label shuffle of the SAME run (verifier W14): it differs from the shuffle only when P_low <= OCC_ALPHA."""
+    if not tested:
+        return "not testable (no group with >= 2 copies in cluster loci)"
+    if p_low <= OCC_ALPHA:
+        return "fewer rows than the label shuffle (observation differs from the shuffle in the expected direction)"
+    return "the observation does not differ from the label shuffle: the statement is not informative for this family"
+
+
+def occupancy_statement(called, tested, med, lo, hi, p_low, draws):
+    """one sentence with called / tested, the shuffle distribution, the permutation P and its resolution"""
+    return (f"{called} of {tested} tested group x haplotype rows (groups not residual) have copies in more than one cluster locus; label shuffle: median {med} (2.5-97.5 % {lo}-{hi}); "
+            f"permutation P_low = {p_low} ({draws} draws; resolution 1 / {draws + 1} = {round(1 / (draws + 1), 4)}; no P below it can be reported); " + occupancy_reading(called, tested, p_low, draws))
+
+
+def species_only_tally(rep_rows):
+    """tally of the species-only groups under TWO candidate definitions and at two scopes, side by side (verifier W05):
+    all candidate types (the lane rule: includes copies without an orthogroup and, at a counterpart locus, pending / not-in-a-tree
+    copies of another orthogroup) | same-orthogroup candidates only (the narrower definition). One row per haplotype x group
+    class x candidate scope; never sum over candidate_scope. Also: how many 'with unresolved candidate' groups have ONLY copies
+    without an orthogroup as candidates."""
+    out = []
+    for gclass, kinds in GROUP_CLASSES:
+        for hap in HAPS:
+            rs = [r for r in rep_rows if r["group_kind"] in kinds and r["repertoire_class"] == f"observed_only_{hap}"]
+            if not rs and gclass != GROUP_CLASSES[0][0]:
+                continue
+            for scope, sfx in (("other_haplotype", ""), ("counterpart_loci", "_counterpart_loci")):
+                a = lambda col, v: sum(1 for r in rs if r[col] == v)
+                ca, cn = "species_only_class" + sfx, "species_only_class_same_OG_candidates_only" + sfx
+                out.append(dict(group_class=gclass, observed_only_in=hap, candidate_scope=scope, n_species_only_groups=len(rs),
+                                all_candidate_types_with_unresolved_candidate=a(ca, "observed_only_with_unresolved_candidate"), all_candidate_types_no_candidate=a(ca, "observed_only_no_candidate"),
+                                all_candidate_types_unknown=a(ca, "unknown"),
+                                n_groups_whose_only_candidates_lack_an_orthogroup=sum(1 for r in rs if r["only_candidates_lack_an_orthogroup" + sfx] is True),
+                                same_OG_candidates_only_with_unresolved_candidate=a(cn, "observed_only_with_unresolved_candidate"), same_OG_candidates_only_no_candidate=a(cn, "observed_only_no_candidate"),
+                                same_OG_candidates_only_unknown=a(cn, "unknown"),
+                                note="'no candidate' under all candidate types is nearly excluded by the rule itself: copies without an orthogroup count as candidates and sit at the counterpart loci "
+                                     "of the recovered stage; the same-orthogroup columns give the tally without them. Neither reading is supported absence (not tested)"))
+    return out
 
 
 # ------------------------------------------------------------------ O5 shared / observed-only / elsewhere
@@ -288,9 +342,58 @@ def candidates(pool, ogs, level, with_tree_type=True):
                 out["cand_ungrouped_same_OG"].add(m["copy_id"])
             elif with_tree_type and m.get("residual_class") in ("pending", "tree_ineligible"):
                 out["cand_pending_or_not_in_tree_other_OG"].add(m["copy_id"])
-        elif m.get("hog_kind") in ("residual", "unknown") and mo & ogs:
+        elif (m.get("hog_kind") or "unknown") in ("residual", "unknown") and mo & ogs:      # an EMPTY kind is read as unknown, as in group_keys (verifier W07, plant P6)
             out["cand_residual_or_unknown_kind_group_same_OG"].add(m["copy_id"])
     return out
+
+
+SAME_OG_TYPES = CAND_TYPES[:2]          # the narrower candidate definition: same-orthogroup candidates only (ungrouped, or in a residual / unknown-kind group)
+
+
+def candidate_readings(cand):
+    """-> (n all candidate types, n same-orthogroup candidates only, only_candidates_lack_an_orthogroup: True when there are
+    candidates and every one of them is a copy without an orthogroup)."""
+    allc = set().union(*cand.values()); same = set().union(*[cand[t] for t in SAME_OG_TYPES])
+    return len(allc), len(same), bool(allc) and allc == cand["cand_no_OG"]
+
+
+def shared_edge_class(kinds):
+    """class of a 'shared tree group' network edge from the kinds of the groups its two loci share (verifier W06):
+    'shared group' (no shared group is residual) | 'shared residual group only' (every shared group is residual: a residual
+    group may hold more than one ancestral gene, so the edge is NOT one shared ancestral gene) | 'mixed' |
+    'shared group of unknown kind only' (kind not recorded for the run) | '' (nothing shared).
+    -> (class, n_residual, n_not_residual, n_unknown_kind); n_not_residual counts hog and singleton groups only."""
+    kinds = [k or "unknown" for k in kinds]
+    nr = sum(1 for k in kinds if k == "residual"); nu = sum(1 for k in kinds if k == "unknown"); nn = len(kinds) - nr - nu
+    cls = "" if not kinds else "shared residual group only" if nr == len(kinds) else "shared group" if nn == len(kinds) else "shared group of unknown kind only" if nu == len(kinds) else "mixed"
+    return cls, nr, nn, nu
+
+
+EDGE_STATE = {"shared group": "descriptive: shared composition never builds a component; no shared group is residual",
+              "shared residual group only": "descriptive: shared composition never builds a component; RESTS ONLY ON RESIDUAL GROUPS: a residual group may hold more than one ancestral gene, so this edge is NOT one shared ancestral gene",
+              "mixed": "descriptive: shared composition never builds a component; mixed: some of the shared groups are residual (may hold more than one ancestral gene), see n_shared_residual",
+              "shared group of unknown kind only": "descriptive: shared composition never builds a component; kind of the shared groups not recorded for this run: never read as one shared ancestral gene",
+              "": "descriptive: shared composition never builds a component"}
+
+
+def locus_group_kinds(members, level):
+    """locus id -> {group id: kind} over the member rows (groups only; residual classes are not groups)"""
+    out = {}
+    for m in members:
+        for k, kind in group_keys(m, level):
+            if is_group(kind):
+                out.setdefault(m["locus"], {})[k] = kind
+    return out
+
+
+def shared_edge(kinds_a, kinds_b):
+    """groups shared by two loci ({group: kind} each) -> the marking of a composition edge: shared_groups (residual groups are
+    written 'id (residual)'), n_shared, n_shared_residual, n_shared_not_residual, n_shared_unknown_kind, shared_residual_groups,
+    edge_class, state."""
+    sh = sorted(set(kinds_a) & set(kinds_b)); cls, nr, nn, nu = shared_edge_class([kinds_a[g] for g in sh])
+    tag = lambda g: g + (" (residual)" if kinds_a[g] == "residual" else " (kind unknown)" if (kinds_a[g] or "unknown") == "unknown" else "")
+    return dict(shared_groups=[tag(g) for g in sh], n_shared=len(sh), n_shared_residual=nr, n_shared_not_residual=nn, n_shared_unknown_kind=nu,
+                shared_residual_groups=[g for g in sh if kinds_a[g] == "residual"], edge_class=cls, state=EDGE_STATE[cls])
 
 
 def shared_private(members, level):
@@ -334,7 +437,7 @@ def shared_private(members, level):
         rows.append(dict(level=level, unit=unit, unit_kind="matched_component" if matched else "unmatched_cluster_locus",
                          loci_Gar=sorted(a["locus"] for a in ls if a["hap"] == "Gar"), loci_Mac=sorted(a["locus"] for a in ls if a["hap"] == "Mac"),
                          group=k, group_kind=kinds[k], may_contain_more_than_one_ancestral_gene=may(kinds[k]), n_Gar=g, n_Mac=mc,
-                         delta_Mac_minus_Gar=(mc - g) if matched else "", delta_direction=_delta_dir(mc - g) if matched else "not compared (no matched counterpart locus)",
+                         delta_Mac_minus_Gar=(mc - g) if matched else "", delta_Gar_minus_Mac=(g - mc) if matched else "", delta_direction=_delta_dir(mc - g) if matched else "not compared (no matched counterpart locus)",
                          local_class=cls, dosage="" if cls != "shared_local" else ("equal" if g == mc else "unequal"),
                          counterpart_state="" if cls == "shared_local" else ("callable_absent" if callable_abs else "unresolved"),
                          counterpart_state_reason="" if cls == "shared_local" or callable_abs else NO_ABSENCE,
@@ -382,7 +485,7 @@ def repertoire(members, level):
         cls = "both_haps" if g and mc else "observed_only_Gar" if g else "observed_only_Mac"
         other = "" if cls == "both_haps" else ("Mac" if g else "Gar")
         r = dict(level=level, group=k, group_kind=kinds[k], may_contain_more_than_one_ancestral_gene=may(kinds[k]), original_orthogroups=sorted(og_of[k]),
-                 n_Gar=g, n_Mac=mc, delta_Mac_minus_Gar=mc - g, delta_direction=_delta_dir(mc - g), repertoire_class=cls, dosage="" if other else ("equal" if g == mc else "unequal"))
+                 n_Gar=g, n_Mac=mc, delta_Mac_minus_Gar=mc - g, delta_Gar_minus_Mac=g - mc, delta_direction=_delta_dir(mc - g), repertoire_class=cls, dosage="" if other else ("equal" if g == mc else "unequal"))
         if other:
             ogs = og_of[k] if level == "HOG" else set(); cp = {}
             for cm in comp_of.get(k, ()):
@@ -396,9 +499,18 @@ def repertoire(members, level):
                      n_counterpart_loci=len({m["locus"] for m in cp.values()}), n_candidates_at_counterpart_loci=na, n_candidates_elsewhere_in_other_hap=nb,
                      **{t + "_at_counterpart_loci": len(a[t]) for t in CAND_TYPES}, **{t + "_elsewhere": len(b[t]) for t in CAND_TYPES[:3]},
                      state_other_hap_rule_before_fix="unknown" if old else "observed_only", supported_absent="not tested")
+            # fix round 2 (verifier W05): the class under the NARROWER candidate definition (same-orthogroup candidates only), and whether the
+            # only candidates are copies without an orthogroup (such copies sit at nearly every counterpart of the recovered stage)
+            _, sa, only_a = candidate_readings(a); _, sab, only_ab = candidate_readings({t: a[t] | b[t] for t in CAND_TYPES})
+            cls3 = lambda n: "unknown" if not has_cp else ("observed_only_with_unresolved_candidate" if n else "observed_only_no_candidate")
+            r.update(species_only_class_same_OG_candidates_only=cls3(sab), species_only_class_same_OG_candidates_only_counterpart_loci=cls3(sa),
+                     only_candidates_lack_an_orthogroup=only_ab if has_cp else "", only_candidates_lack_an_orthogroup_counterpart_loci=only_a if has_cp else "",
+                     n_same_OG_candidates_at_counterpart_loci=sa, n_same_OG_candidates_in_other_hap=sab)
         else:
             r.update(species_only_class="", species_only_class_counterpart_loci="", n_counterpart_loci="", n_candidates_at_counterpart_loci="", n_candidates_elsewhere_in_other_hap="",
-                     **{t + "_at_counterpart_loci": "" for t in CAND_TYPES}, **{t + "_elsewhere": "" for t in CAND_TYPES[:3]}, state_other_hap_rule_before_fix="", supported_absent="")
+                     **{t + "_at_counterpart_loci": "" for t in CAND_TYPES}, **{t + "_elsewhere": "" for t in CAND_TYPES[:3]}, state_other_hap_rule_before_fix="", supported_absent="",
+                     species_only_class_same_OG_candidates_only="", species_only_class_same_OG_candidates_only_counterpart_loci="", only_candidates_lack_an_orthogroup="",
+                     only_candidates_lack_an_orthogroup_counterpart_loci="", n_same_OG_candidates_at_counterpart_loci="", n_same_OG_candidates_in_other_hap="")
         r.update(n_cluster_loci_Gar=len(loc.get((k, "Gar"), ())), n_cluster_loci_Mac=len(loc.get((k, "Mac"), ())), n_dispersed_Gar=len(disp.get((k, "Gar"), ())), n_dispersed_Mac=len(disp.get((k, "Mac"), ())),
                  copy_ids_Gar=sorted(by[k].get("Gar", ())), copy_ids_Mac=sorted(by[k].get("Mac", ())))
         rows.append(r)
@@ -485,6 +597,9 @@ def tmudr(members, level, largest=None):
                       f"{h}_R_copies_whose_only_relation_goes_to_a_below_minimum_locus": c["Rrel"], f"{h}_D_with_positional_counterpart_locus": c["Dpos"], f"{h}_M_largest_to_anywhere": c["L2A"], f"{h}_M_largest_to_largest": c["L2L"]})
         for b in ("T", "M", "U", "D", "R", "O"):
             r["d" + b] = r[f"Mac_{b}"] - r[f"Gar_{b}"]
+        for b in ("T", "M", "U", "D", "R", "O"):                 # the convention of the headers (Gar minus Mac), beside the first-round columns
+            r[f"d{b}_Gar_minus_Mac"] = r[f"Gar_{b}"] - r[f"Mac_{b}"]
+        r["sign_of_dT_dM_dU_dD_dR_dO"] = "Mac minus Gar (first-round columns); the columns d*_Gar_minus_Mac carry the convention of the headers"
         r["delta_direction"] = _delta_dir(r["dT"])
         r["check_T"] = "ok" if all(r[f"{h}_T"] == r[f"{h}_M"] + r[f"{h}_U"] + r[f"{h}_D"] + r[f"{h}_R"] and r[f"{h}_O"] == r[f"{h}_T"] - r[f"{h}_M"] for h in HAPS) else "FAIL"
         r["check_dT"] = "ok" if r["dT"] == r["dM"] + r["dU"] + r["dD"] + r["dR"] and r["dO"] == r["dU"] + r["dD"] + r["dR"] else "FAIL"

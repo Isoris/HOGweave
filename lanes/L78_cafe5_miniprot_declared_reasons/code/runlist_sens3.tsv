@@ -1,0 +1,6 @@
+err_t1_17	-i counts_17_small.tsv -t tree_t1_17.nwk -e	ESTONLY
+err_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk -e	ESTONLY
+gamma2_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk -k 2	ESTONLY
+rep2_base_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk	ESTONLY
+rep3_base_t1_12	-i counts_12_small.tsv -t tree_t1_12.nwk	ESTONLY
+base_t1_13	-i counts_13_small.tsv -t tree_t1_13.nwk

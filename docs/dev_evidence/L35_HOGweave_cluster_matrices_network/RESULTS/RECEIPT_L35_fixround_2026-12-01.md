@@ -36,6 +36,8 @@ Each table names its convention in a column or header. One convention for both i
 ## 3. Tests and controls
 `Ran 66 tests in 111.711s  OK` (`RESULTS\test_output_fixround_2026-12-01.txt`): 26 first-round fixtures (3 updated to the new columns), 12 integration, 28 fix-round.
 Acceptance: 323 PASS / 1 INFO / 0 FAIL in each of the four rerun folders (T1, T2, 13-taxa, L08-fix smoke).
+> **CORRECTION (fix round 2, 2026-12-01; second verifier W10).** "323 PASS" is bookkeeping, not validation {definition}: 96 checks hold by construction, 144 compare two counts
+> of the same data, 80 are partition invariants, 3 are external known answers (TRIM only). From hogweave 0.1.1 every check carries its kind and totals are printed per kind.
 Controls (`CONTROLS_correspondence_2026-12-01.tsv`; synthetic or shuffled, not real-data validation): A 7 POS- cells pass (adjacent_pair 48 / 60 = 0.80), NEG- 0 / 233;
 B 4 POS- cells 60 / 60; **B NEG- dense synthetic shuffle 74 / 1,440 = 0.051 (CI 0.041-0.064): still FAILS** (was 0.068 before the guard); D verifier plant: NEG- 0 / 40 in all
 8 cells (was 40 / 40 at 550 and 800 kb, sparse), POS- dense 40 / 40 in 4 cells, sparse strict cell NOT JUDGED (the guard declines to match A), sparse "no merge, B-B'
@@ -50,6 +52,9 @@ Loci, components, T / M / U / D / R: unchanged (no widened window between cluste
 | C-type lectin seen only in Gar (21) | 3 / 18 | 0 / 16 / 5 |
 | C-type lectin seen only in Mac (5) | 2 / 3 | 0 / 4 / 1 |
 Both scopes give the same counts. Residual groups (apart): TRIM Gar 1 with candidate + 3 unknown, Mac 1 with candidate. No species-only group of either family is free of candidates.
+> **CORRECTION (fix round 2, 2026-12-01; second verifier W05).** "No species-only group is free of candidates" and "both scopes give the same counts" are consequences of the
+> candidate rule, not results: copies without an orthogroup count as candidates and sit at the counterpart loci of the recovered stage {definition}. Under the narrower
+> definition (same-orthogroup candidates only) the run of record has 10 species-only groups without a candidate (TRIM Gar 5, Mac 2; C-type lectin Gar 2, Mac 1). See `RECEIPT_L35_fix_round2_2026-12-01.md`.
 Author's case (small TRIM cluster, all of orthogroup OG0000461): H3 = N12.ga61e3589 (0 / 3) and H4 = N12.gbea599c6 (2 / 0) both read
 `observed_only_with_unresolved_candidate`. H3 faces at the Gar locus 3 copies of residual H2 (N12.g35998be2, 3 / 2), 2 copies without an orthogroup and 2 pending /
 not-in-a-tree copies; H4 faces at the Mac locus 2 copies of H2, 1 without an orthogroup, 2 pending / not in a tree. H1 = N12.g1117030c (1 / 0) reads the same.
@@ -61,6 +66,11 @@ not-in-a-tree copies; H4 faces at the Mac locus 2 copies of H2, 1 without an ort
 | CTL Mac (T 351) | 145 | 215 | 145 | 215 | 70 | 38 | 108 | 223 |
 Occupancy: groups in more than one cluster locus of one haplotype = 0 of 11 testable rows (TRIM: Gar 0 / 9, Mac 0 / 2) and 0 of 11 (CTL: 0 / 6, 0 / 5); residual groups apart:
 TRIM 2 / 10 and 0 / 9, CTL 0 / 8 and 1 / 6. Label-shuffle null: TRIM median 5 (95 % 3-7) called, P_low 0.005 (= 1 / 201); CTL median 2 (1-4), P_low 0.015.
+> **CORRECTION (fix round 2, 2026-12-01; second verifier W14).** The numbers of this paragraph are those of the CHECK run (L14_CHECK_T1_17taxa) and do not apply to the run
+> of record {data version: groups of the record}. On the run of record (L14_RECORD_T1_17taxa_gfc071; inclusive, gap 500 kb >= 3, recovered): TRIM 0 of 12 tested rows, shuffle
+> median 5 (2.5-97.5 % 3-7), permutation P_low 0.005 (200 draws; resolution 1 / 201 = 0.005); C-type lectin 0 of 15 tested rows, shuffle median 1 (0-3), P_low 0.21 (0.2139).
+> For C-type lectin the observation does NOT differ from the label shuffle: "no tree group (not residual) occupies more than one cluster locus" is informative for TRIM only.
+> The tables now print this per family (`NEG_occupancy_label_shuffle_<FAM>_*`, columns P_resolution, reading_PROPOSAL, statement). See `RECEIPT_L35_fix_round2_2026-12-01.md`.
 T2 and 13-taxa runs: every group now has kind unknown (residual list does not fit); L08-fix smoke tables: TRIM species-only 25 + 5 unknown (Gar), 8 + 3 (Mac), none without candidates.
 
 ## 5. GFC-09 numbers

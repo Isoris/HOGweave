@@ -2,7 +2,7 @@
 Every path can be replaced through a JSON file (--paths) or the keyword `overrides` of `paths()`."""
 import os, json, glob, hashlib, datetime
 
-VERSION = "fc10 0.3.0 (2026-12-01, fix round)"
+VERSION = "fc10 0.3.1 (2026-12-01, family as a parameter: lane L58)"
 DATE = datetime.date.today().isoformat()
 LANE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WL = os.path.dirname(LANE)
@@ -19,6 +19,33 @@ FAMILY_NAME = {"TRIM": "TRIM (tripartite motif) family", "CTL": "C-type lectin f
 FAMILY_SHORT = {"TRIM": "TRIM family", "CTL": "C-type lectin family", "SYN": "Synthetic family"}
 # family labels of the supplementary cluster table (panels A / D) that belong to each broad family: matched by these words
 LEGACY_KEYWORDS = {"TRIM": ("trim", "tripartite"), "CTL": ("lectin", "cd209"), "SYN": ("syn",)}
+
+
+# fc10 0.3.1 (lane L58): the family is a parameter. Every family registered in the L08 family registry
+# (L08 code\families\<ID>.family.json, read through gfcgraph.families) is accepted without a code edit: its reader names, the
+# keywords of its legacy labels and its input folders come from its definition. The three literals above stay as they were
+# (TRIM, CTL, SYN); a registered family that is not in them is added from the registry.
+def family_registry():
+    import sys
+    code = os.path.join(WL, "L08_copy_catalogue_hog_graph", "code")
+    try:
+        if code not in sys.path:
+            sys.path.insert(0, code)
+        from gfcgraph import families as F
+        return F.registry(), F
+    except Exception as e:                      # the figure code still runs for the literal families when L08 cannot be read
+        print(f"NOTE (fc10.config): family registry of L08 not read ({type(e).__name__}: {e}); only the families named in fc10/config.py are known")
+        return {}, None
+
+
+REGISTRY, _FAMREG = family_registry()
+for _k, _d in REGISTRY.items():
+    FAMILY_NAME.setdefault(_k, _d.label("fc10_long", _d["name"])); FAMILY_SHORT.setdefault(_k, _d.label("fc10_short", _d["name"]))
+    LEGACY_KEYWORDS.setdefault(_k, tuple(_d.label("legacy_keywords", ())))
+FAMILIES = tuple(_FAMREG.ordered_default_ids()) if _FAMREG else ("TRIM", "CTL")          # families of a run without --family (TRIM, CTL)
+ALL_FAMILIES = tuple(sorted(set(FAMILIES) | set(REGISTRY)))                               # ids accepted by --family
+CANDIDATE_LEGACY = {_k: _d.label("candidate_legacy", "") for _k, _d in REGISTRY.items()} or {"TRIM": "ubiquitin-protein ligase trim16-like", "CTL": "c-type lectin domain"}
+LEGACY_TAG = "TRIM_CTL_2026-11-29"; FAMILY_FOLDER_KEYS = ("catalogue", "nodes", "position_edges", "leaf_map", "assignment_root")
 LEVEL_NAME = {"N12": "last common ancestor of C. gariepinus and C. macrocephalus", "N0": "root of the catfish panel",
               "NX": "last common ancestor of the two species"}
 
@@ -165,6 +192,9 @@ LINKS_SHORT = {"one_to_one_supported": "one-to-one pair, supported", "one_to_one
 
 def paths(fam, overrides=None, paths_file=None):
     p = dict(DEFAULTS)
+    tag = REGISTRY[fam]["outputs"]["tag"] if fam in REGISTRY else LEGACY_TAG          # 0.3.1: L08 folders of the family (TRIM / CTL: the tag is LEGACY_TAG, nothing changes)
+    for k in FAMILY_FOLDER_KEYS:
+        p[k] = p[k].replace(LEGACY_TAG, tag)
     if paths_file:
         p.update(json.load(open(paths_file, encoding="utf-8")))
     p.update(overrides or {})

@@ -16,6 +16,7 @@ import gfcgraph as G
 from gfcgraph.evidence import EvidenceRecord as ER
 from gfcgraph.model import read_tsv, write_tsv
 from gfcgraph import eligibility as E
+from gfcgraph import families as FAMREG                 # 0.7.2 (L58): the family is a parameter; one definition file per family
 
 LANE = os.path.dirname(CODE)
 OUT = os.path.join(LANE, "RESULTS", "tree_inputs_TRIM_CTL_2026-11-29")
@@ -90,7 +91,25 @@ def mask_check(rows, cut_bed):
 
 def in_source_interval(chrom, start, end):
     return [n for c, s, e, n in SOURCE_INTERVALS if c == chrom and int(start) <= e and int(end) >= s]
-FAMILIES = {"TRIM": dict(fix="family_trim", unit_labels=["GFC007", "GFC008", "GFC009"]), "CTL": dict(fix="family_ctl", unit_labels=["GFC003", "GFC005"])}
+# 0.7.2 (L58): FAMILIES is the live family registry (code/families/<ID>.family.json), no longer a literal of two names. Each value
+# still answers ["fix"] and ["unit_labels"] (readers: L35 hogweave, b4, b5). A command without --family loops over default_families()
+# (in_default_runs: true = TRIM, CTL); a PROPOSAL family such as NLR runs only when named.
+FAMILIES = FAMREG.registry()
+
+
+def default_families():
+    return FAMREG.default_ids()
+
+
+def out_dir(name):
+    """RESULTS/tree_inputs_<tag of the family definition> (TRIM / CTL: the folder OUT above, as before)"""
+    return FAMREG.results_dir(name, "tree_inputs")
+
+
+def flagged_of(sources):
+    """ids of the flagged classes named in an L13 'sources' text, and whether EVERY token of it is such a token"""
+    toks = [t.strip() for t in sources.split(" | ") if t.strip()]; fl = [t[len("flagged class "):].split(" ")[0] for t in toks if t.startswith("flagged class ")]
+    return sorted(set(fl)), bool(toks) and len(fl) == len(toks)
 
 
 def _md5(path):
@@ -113,7 +132,9 @@ def layers_of(sources, unit_labels):
     """evidence layers from the L13 'sources' text (one token per source, separated by ' | ')"""
     L = set(); only_window = True
     for tok in [t.strip() for t in sources.split(" | ") if t.strip()]:
-        if tok.startswith(("W33 crosswalk", "W33 genome member", "W33 TRIM union")):
+        if tok.startswith("flagged class "):                # 0.7.2 (L58): a flagged class of the family definition (e.g. NLR immune_catalogue_only): a layer of its own, never 'label'
+            L.add("flagged_class"); only_window = False
+        elif tok.startswith(("W33 crosswalk", "W33 genome member", "W33 TRIM union")):
             lab = re.findall(r"GFC\d+", tok); L.add("label" if (not lab or set(lab) & set(unit_labels)) else "related_label"); only_window = False
         elif tok.startswith("run-1 orthogroup"):
             L.add("orthogroup_17sp"); only_window = False
@@ -136,22 +157,39 @@ def layers_of(sources, unit_labels):
     return L, (only_window and bool(L))
 
 
-def build_family(name, fixture_dir):
-    """-> (graph, candidate records). Every candidate record of every source becomes evidence; nothing is dropped."""
-    F = FAMILIES[name]; p = lambda n: os.path.join(fixture_dir, n)
+def build_family(name, fixture_dir, flagged=None, canonical_anchor=None, pipeline=None):
+    """-> (graph, candidate records). Every candidate record of every source becomes evidence; nothing is dropped.
+    0.7.5 (L64 fix round, F2): `pipeline` = overrides of the explicit pipeline settings (FAMREG.PIPELINE_DEFAULTS < block
+    pipeline_settings of the definition file < this dict); `canonical_anchor` ('on' / 'off' / bool) is the same override for the one
+    switch settings['canonical_model_anchor'] of the copy builder (copies.py rule g). None = the definition file; a definition
+    without the block (TRIM, CTL) builds exactly as gfcgraph 0.7.3. The status of the family is not read.
+    0.7.2 (L58): `flagged` = setting of the flagged classes of the family definition (None = its defaults; 'in' / 'out' / {class: 'in' | 'out'}).
+    A candidate row whose ONLY sources are flagged-class tokens of classes set 'out' is left out and counted (graph meta
+    'flagged_classes'); every other row is kept and carries its classes. A family without flagged classes is not affected."""
+    F = FAMILIES[name]; p = lambda n: os.path.join(fixture_dir, n); ORIGIN = F["l13"]["origin_label"]
+    SW = FAMREG.resolve_switches(F, flagged=flagged, canonical_anchor=canonical_anchor, pipeline=pipeline); left_out = {}
     cand = read_tsv(p("L13_candidates.cut.tsv")); extra = read_tsv(p("additional_candidates.cut.tsv")); h1 = read_tsv(p("WL06_H1_missed_copies.cut.tsv"))
     recs = []
     for h in ("Gar", "Mac"):
         recs += G.load_gff_models(p(f"{h}.lifton.cut.gff3"), h, "lifton", "gene_model")
         recs += G.load_gff_models(p(f"{h}.braker3.cut.gff3"), h, "braker3", "de_novo_model")
     crec = []            # candidate records (one per source row) with their own id
+    if SW["flagged"]:
+        cand_all = cand; cand = []
+        for r in cand_all:
+            fl, only = flagged_of(r["sources"])
+            if only and all(SW["flagged"].get(k) == "out" for k in fl):
+                for k in fl:
+                    left_out.setdefault(k, []).append(f"{r['hap']}:{r['copy_id']}")
+                continue
+            cand.append(r)
     for i, r in enumerate(cand):
         rid = f"L13|{r['hap']}|{r['copy_id']}"
         if r["copy_kind"] != "annotated LiftOn gene":
             kind = "pseudogene_record" if r["copy_kind"] == "pseudogene record" else "candidate"
             recs.append(ER("lifton_pseudogene" if kind == "pseudogene_record" else "candidate", rid, r["hap"], r["chrom"], int(r["start"]), int(r["end"]), ".", kind,
                            attrs={"copy_class": r["copy_kind"]}))
-        crec.append(dict(record=rid, hap=r["hap"], gene_id=r["copy_id"] if r["copy_kind"] == "annotated LiftOn gene" else "", sources=r["sources"], row=r, origin="L13 TRIM16_CTL_GROUPS"))
+        crec.append(dict(record=rid, hap=r["hap"], gene_id=r["copy_id"] if r["copy_kind"] == "annotated LiftOn gene" else "", sources=r["sources"], row=r, origin=ORIGIN))
     genes_gff = {(x.hap, x.parent) for x in recs if x.source == "lifton"}
     for r in extra:
         crec.append(dict(record=f"ADD|{r['hap']}|{r['gene_id']}|{r['label']}", hap=r["hap"], gene_id=r["gene_id"] if (r["hap"], r["gene_id"]) in genes_gff else "",
@@ -167,8 +205,10 @@ def build_family(name, fixture_dir):
                        attrs={"copy_class": "unannotated candidate", "integrity": r["ORF_STATUS"]}))
         crec.append(dict(record=rid, hap=r["genome"], gene_id="", sources=f"WL06 H1 missed copy {r['CLASS']} (identity {r['identity']}, qcov {r['qcov']}, methods {r['N_METHODS']})",
                          row=dict(copy_kind="unannotated candidate"), origin="WL06 H1 merge_missed_copies"))
-    S = G.make_settings({"id_anchor_order": ["lifton", "lifton_pseudogene", "braker3", "wl06_h1", "candidate"]})
+    S = G.make_settings(dict({"id_anchor_order": ["lifton", "lifton_pseudogene", "braker3", "wl06_h1", "candidate"]}, **({"canonical_model_anchor": True} if SW["canonical_anchor"] else {})))       # the key is named only when ON: the settings block of an OFF build is the one of before
     g = G.Graph(S, dict(name=f"{name}_candidate_repertoire", status="PROVISIONAL", genome_version=GENOME_VERSION, schema=G.SCHEMA_VERSION))
+    if SW["flagged"]:
+        g.meta["flagged_classes"] = dict(setting=SW["flagged"], rows_left_out={k: sorted(v) for k, v in left_out.items()}, note=FAMREG.PROPOSAL_NOTE)
     bed = G.load_bed(p("exclusion.bed")); g.meta["exclusion_bed"] = {"path": p("exclusion.bed"), "intervals": len(bed)}
     G.build_copies(g, recs, bed)
     mem = read_tsv(p("membership_genome.cut.tsv"))
@@ -178,20 +218,27 @@ def build_family(name, fixture_dir):
     G.add_orthogroups(g, "genespace", [(r["hap"], r["copy_id"], r["OG_run2_GENESPACE"]) for r in cand if r["copy_kind"] == "annotated LiftOn gene" and r["OG_run2_GENESPACE"]], "GENESPACE OrthoFinder (L13 table)")
     ann = [r for r in cand if r["copy_kind"] == "annotated LiftOn gene"]
     G.add_hogs(g, "OF7_N2", [dict(hap=r["hap"], id=r["copy_id"], hog=r["HOG_N2_OrthoFinder_7sp_DendroBLAST"]) for r in ann if r["HOG_N2_OrthoFinder_7sp_DendroBLAST"]],
-               meta={"method": "OrthoFinder N-level HOG, 7-species DendroBLAST run, N2 = Clarias ancestor (independent comparison)", "level": "N2"}, source="L13 TRIM16_CTL_GROUPS")
+               meta={"method": "OrthoFinder N-level HOG, 7-species DendroBLAST run, N2 = Clarias ancestor (independent comparison)", "level": "N2"}, source=ORIGIN)
     G.add_hogs(g, "DB17_N8_derived", [dict(hap=r["hap"], id=r["copy_id"], hog=r["group_DendroBLAST_N8_derived"]) for r in ann if r["group_DendroBLAST_N8_derived"]],
-               meta={"method": "17-species DendroBLAST duplications cut at N8 by script 15 (historical comparison; NOT an OrthoFinder N-level HOG)", "level": "N8"}, source="L13 TRIM16_CTL_GROUPS")
+               meta={"method": "17-species DendroBLAST duplications cut at N8 by script 15 (historical comparison; NOT an OrthoFinder N-level HOG)", "level": "N8"}, source=ORIGIN)
     ml = {}
     for r in ann:
         for tok in [t for t in r["group_ML_build1_N12"].split(";") if ":" in t]:
             slug, grp = tok.split(":", 1); ml.setdefault(slug, []).append(dict(hap=r["hap"], id=r["copy_id"], hog=grp))
     for slug in sorted(ml):
-        G.add_hogs(g, f"ML_b1_script25:{slug}", ml[slug], meta={"method": "build-1 ML tree, scripts 21 + 25 (sh80 c0.5), cut at N12 (historical comparison)", "level": "N12", "tree_id": slug}, source="L13 TRIM16_CTL_GROUPS")
+        G.add_hogs(g, f"ML_b1_script25:{slug}", ml[slug], meta={"method": "build-1 ML tree, scripts 21 + 25 (sh80 c0.5), cut at N12 (historical comparison)", "level": "N12", "tree_id": slug}, source=ORIGIN)
     return g, crec, ga
 
 
-def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
-    F = FAMILIES[name]; g, crec, ga = build_family(name, fixture_dir); N = g.nodes; p = lambda n: os.path.join(fixture_dir, n)
+def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True, flagged=None, canonical_anchor=None, pipeline=None):
+    F = FAMILIES[name]; g, crec, ga = build_family(name, fixture_dir, flagged, canonical_anchor, pipeline); N = g.nodes; p = lambda n: os.path.join(fixture_dir, n)
+    HAS_FLAGGED = bool(F.get("flagged_classes")); CANON = bool(g.settings.get("canonical_model_anchor"))
+    SWP = FAMREG.resolve_switches(F, flagged=flagged, canonical_anchor=canonical_anchor, pipeline=pipeline); PS = SWP["pipeline"]; NONLEGACY = FAMREG.pipeline_differs(PS)          # 0.7.5 (F2): explicit settings; {} = the settings of 0.7.3
+    g.pipeline_settings = dict(PS)                                             # read by b5 / b4 (attribute, not graph meta: the manifests of a default run keep their keys)
+    # 0.7.4 (L64, FIX 3): rows carry the exclusion names of the catalogue (BED interval names, 'rule:long_spliced_alignment (...)') when the
+    # family is not of record or the canonical anchor is on; eligibility / subsets then NAME the rule that excluded a row. Rows of a family of
+    # record built as before do not carry them and keep the wording of the record ('copy in an excluded assembly interval' for every excluded row).
+    NAMED = PS["exclusion_reason_rule"] == "named_per_rule"          # 0.7.5 (F2): an explicit setting (0.7.4: status != of_record or the switch on)
     fam_dom = sorted(set(re.findall(r"PF\d{5}", " ".join(c["sources"] for c in crec if "Pfam screen" in c["sources"]))))
     pid = {(r["hap"], r["gene_id"]): r for r in read_tsv(p("protein_ids.cut.tsv"))}; prot = fasta(p("proteins.cut.faa"))
     leaf = {}
@@ -250,6 +297,10 @@ def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
                          leaf_of_existing_trees=sorted(leaf.get((a["hap"], gene), [])), og_genespace=r13.get("OG_run2_GENESPACE", ""), hog_7sp_N2=r13.get("HOG_N2_OrthoFinder_7sp_DendroBLAST", ""),
                          group_DB17_N8=r13.get("group_DendroBLAST_N8_derived", ""), group_ML_build1=r13.get("group_ML_build1_N12", ""),
                          braker3_overlapping=r13.get("BRAKER3_genes_overlapping", ""), braker3_spans_2plus_copies=r13.get("BRAKER3_model_spanning_2plus_copies", "")))
+        if NAMED:
+            rows[-1]["exclusion_names"] = list(a["exclusion_names"])
+        if HAS_FLAGGED:                           # 0.7.2 (L58): column only for a family whose definition has flagged classes (TRIM / CTL tables unchanged)
+            rows[-1]["flagged_class"] = ";".join(sorted({k for x in c["records"] for k in flagged_of(x["sources"])[0]}))
     # candidate records that did not become a copy of their own: kept as rows with the reason
     seen_rec = set()
     for c in crec:
@@ -267,6 +318,8 @@ def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
             rows.append(dict(seq_id=c["record"], copy_id=c["copy_id"], species=SPECIES_OF_HAP[c["hap"]], catalogue=True, hap=c["hap"], sequence="", source=c["origin"], excluded=N[c["copy_id"]]["excluded"],
                              copy_class="candidate record merged into an annotated copy", flags=[], domains=None, membership_state=copies[c["copy_id"]]["state"], membership_reason="same physical copy",
                              layers=[], location="", orthogroup="", duplicate_of=N[c["copy_id"]]["gene_ids"][0], isoform_of=""))
+            if NAMED:
+                rows[-1]["exclusion_names"] = list(N[c["copy_id"]]["exclusion_names"])
     # ---- outgroup-taxon sequences: panel proteins of the orthogroups that hold a supported candidate
     n_og = 0
     if outgroups:
@@ -292,6 +345,8 @@ def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
                                 pos_ = dict(copy_id=g.resolve(hap_, gid_) or "", gene_id=gid_, chrom=pg["chrom"], start=int(pg["start"]), end=int(pg["end"]), strand=pg["strand"], description=pg.get("desc", ""),
                                             position_check="gene and coordinates from of_genes_all.tsv; exclusion BED checked: " + ("inside " + ";".join(hit) if hit else "outside every excluded interval"))
                                 excl_ = bool(hit) or bool(pos_["copy_id"] and N[pos_["copy_id"]]["excluded"])
+                                if NAMED:
+                                    pos_["exclusion_names"] = sorted(set(hit) | set(N[pos_["copy_id"]]["exclusion_names"] if pos_["copy_id"] else []))
                             else:
                                 pos_ = dict(position_check="NOT CHECKED: no gene / coordinates found for this panel protein"); excl_ = True       # not a tree input until its position is known
                         rows.append(dict(dict(seq_id=x, copy_id="", species=sp, catalogue=cat, hap=hap_, sequence=seqs[sp].get(x, ""),
@@ -318,14 +373,20 @@ def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
                     N[r["copy_id"]]["flags"] = sorted(set(N[r["copy_id"]]["flags"]) | {"homologous_source_ambiguous"})
                     g.ledger("homologous_source_ambiguity").append(dict(copy_id=r["copy_id"], chrom=r["chrom"], start=r["start"], end=r["end"], source_interval=r["source_interval"],
                                                                         note="the excluded interval is a copy of this one: sequence-based evidence for this copy cannot be told from its excluded twin"))
-    el, med, rules = E.tree_eligibility(rows, fam_dom)
+    # 0.7.5 (F4, F1): optional eligibility rules, named only when a setting asks for them (the rules block of a default run is the one of before)
+    xr = {}
+    if PS["length_reference_min_aa"]:
+        xr["reference_min_length_aa"] = PS["length_reference_min_aa"]
+    if PS["long_model_tree_input"] == "exclude":
+        xr["exclude_flag_prefixes"] = ["long_model_over_"]
+    el, med, rules = E.tree_eligibility(rows, fam_dom, xr or None)
     scopes = {"17taxa": {r["species"] for r in el}, "13taxa": {r["species"] for r in el} - set(PROJECTED)}
     os.makedirs(out_dir, exist_ok=True)
     man = E.export_tree_inputs(el, out_dir, name, scopes, leaf_prefix="L")
     cat = [r for r in el if r.get("catalogue") and r.get("copy_id") and not r["seq_id"].startswith(("L13|", "H1|", "ADD|"))]
     ccols = ["copy_id", "hap", "chrom", "start", "end", "strand", "gene_id", "description", "copy_class", "agreement_class", "sources_of_copy", "linked_sources", "n_sources", "flags", "excluded",
              "extra_copy", "membership_state", "membership_reason", "layers", "domains", "orthogroup", "og_genespace", "hog_7sp_N2", "group_DB17_N8", "group_ML_build1", "leaf_of_existing_trees",
-             "braker3_overlapping", "braker3_spans_2plus_copies", "multik_max_set_J4_to_supported", "location", "n_candidate_records", "candidate_origins", "seq_id", "length", "eligible", "tree_state", "reasons", "leaf_id", "source_interval"]
+             "braker3_overlapping", "braker3_spans_2plus_copies", "multik_max_set_J4_to_supported", "location", "n_candidate_records", "candidate_origins", "seq_id", "length", "eligible", "tree_state", "reasons", "leaf_id", "source_interval"] + (["flagged_class"] if HAS_FLAGGED else [])
     write_tsv(os.path.join(out_dir, f"{name}_candidates.tsv"), cat, ccols,
               f"{name} broad candidate repertoire, one row per PHYSICAL COPY (Gar / Mac). PROVISIONAL method-validation table on an unfrozen catalogue: not family counts.\n"
               "membership_state = supported / candidate / rejected from the evidence layers; eligible = tree-input decision; nothing is deleted.")
@@ -349,15 +410,50 @@ def run_family(name, fixture_dir, out_dir, outgroups=True, multik=True):
                  graph=dict(copies=len(g.nodes_of("copy")), evidence=len(g.nodes_of("evidence")), digest=g.digest(), catalogue_digest=G.catalogue_digest(g)),
                  inputs={n: _md5(p(n)) for n in sorted(os.listdir(fixture_dir)) if os.path.isfile(p(n))},
                  outgroup_sources=dict(orthogroups=OG17, proteins=PANEL) if outgroups else "not read (catalogue haplotypes only)")
+    if F["status"] != "of_record" or HAS_FLAGGED or CANON or NONLEGACY:   # 0.7.2 (L58): a PROPOSAL family carries its definition and switch values in the manifest (the manifests of TRIM / CTL keep their keys)
+        extra["family_definition"] = dict(id=F["id"], status=F["status"], file=F["definition_file"], md5=F["definition_md5"], unit_labels=F["unit_labels"], orthogroup_run=F["orthogroups"]["run_id"],
+                                          flagged_classes=g.meta.get("flagged_classes", {}), switches=SWP["report"], note=FAMREG.PROPOSAL_NOTE)
+        extra["copy_builder"] = dict(canonical_model_anchor="on" if CANON else "off", detail=g.meta.get("canonical_model_anchor", {}),          # 0.7.4 (L64)
+                                     copies_flagged_canonical_model_kept=sorted(r["copy_id"] for r in cat if "canonical_model_kept" in r["flags"]),
+                                     copies_flagged_long_model=sorted(r["copy_id"] for r in cat if any(str(x).startswith("long_model_over_") for x in r["flags"])),
+                                     exclusion_reasons="named per rule (rows carry the exclusion names of the catalogue)" if NAMED else "wording of the record")
+        m0, n0, s0 = E.reference_median(rows, 0); m1, n1, s1 = E.reference_median(rows, PS["length_reference_min_aa"])          # 0.7.5 (F4): both values of the reference, once
+        long_rows = [r for r in cat if any(str(x).startswith("long_model_over_") for x in r["flags"])]
+        extra["pipeline_settings"] = dict(values=PS, source=SWP["pipeline_source"], differ_from_the_settings_of_gfcgraph_0_7_3={k: list(v) for k, v in sorted(NONLEGACY.items())},
+                                          note="explicit settings (gfcgraph.families.PIPELINE_DEFAULTS < block pipeline_settings of the definition file < the call); the status of the family is not read")
+        extra["length_reference"] = dict(setting_length_reference_min_aa=PS["length_reference_min_aa"], median_used=m1, supported_models_used=n1, supported_models_left_out_as_shorter=s1,
+                                         median_over_every_supported_model=m0, supported_models_all=n0)
+        extra["long_model_rows"] = dict(setting_long_model_tree_input=PS["long_model_tree_input"],
+                                        rule="keep: the flag long_model_over_<n>kb is reported and does NOT take a row out of the tree input; exclude: such a row is not a tree input",
+                                        rows=[dict(copy_id=r["copy_id"], span_bp=int(r["end"]) - int(r["start"]) + 1, membership_state=r["membership_state"], tree_input=bool(r["eligible"])) for r in long_rows])
     E.write_manifest(man, out_dir, rules, extra)
     return g, el, man
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=OUT); ap.add_argument("--no-outgroups", action="store_true"); ap.add_argument("--family", choices=sorted(FAMILIES))
+    ap = argparse.ArgumentParser(allow_abbrev=False); ap.add_argument("--min-free-mb", type=float, default=1000, help="memory stop: no start under this free memory (MB)"); ap.add_argument("--out", default=None, help="default: RESULTS/tree_inputs_<tag of the family definition> (TRIM / CTL: tree_inputs_TRIM_CTL_2026-11-29, as before)")
+    ap.add_argument("--no-outgroups", action="store_true"); ap.add_argument("--family", choices=sorted(FAMILIES), help="default: " + ", ".join(default_families()))
+    ap.add_argument("--flagged", choices=("in", "out"), help="flagged classes of the family definition in or out (default: the definition)")
+    ap.add_argument("--canonical-anchor", choices=("on", "off"), help="copy-builder switch canonical_model_anchor (copies.py rule g; default: the definition file, else off)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="explicit pipeline setting for this run (keys: " + ", ".join(sorted(FAMREG.PIPELINE_DEFAULTS)) + "). "
+                    "A run whose settings differ from the definition file is a comparison run and needs --out DIR (never the folder of the family)")
     a = ap.parse_args()
-    for name in ([a.family] if a.family else sorted(FAMILIES)):
-        g, el, man = run_family(name, os.path.join(CODE, "fixtures", FAMILIES[name]["fix"]), a.out, outgroups=not a.no_outgroups)
+    if (a.flagged or a.canonical_anchor or a.set) and not a.family:
+        sys.exit("STOPPED: a switch is given per family: name it with --family. Nothing was written.")
+    try:
+        OV = FAMREG.pipeline_overrides(a.set, a.canonical_anchor)
+    except FAMREG.FamilyDefinitionError as e:
+        sys.exit(f"STOPPED: {e}. Nothing was written.")
+    if a.family:                                 # 0.7.5 (F2): independent of the status of the family
+        FAMREG.refuse_comparison_run_into_family_folder(FAMILIES[a.family], FAMREG.pipeline_settings(FAMILIES[a.family], OV)[0], a.out or out_dir(a.family), out_dir(a.family), "b2_family_repertoire")
+    FAMREG.preflight([a.family] if a.family else default_families(), "b2_family_repertoire", a.min_free_mb)          # 0.7.3: orthogroup-run check, Pfam accession check, memory stop
+    for name in ([a.family] if a.family else default_families()):
+        fix = os.path.join(CODE, "fixtures", FAMILIES[name]["fix"])
+        if not os.path.isfile(os.path.join(fix, "L13_candidates.cut.tsv")):
+            sys.exit(f"STOPPED: no frozen cut for family {name} ({fix}: L13_candidates.cut.tsv not found). Run first: L13 l13_extend.py --family {name}, then validation/cut_family_fixtures.py --family {name} "
+                     f"(and cut_domains.py / cut_pangenes.py --family {name}; cut_7sp_trees.py after b2). Nothing was written.")
+        FAMREG.note_in_use(FAMILIES[name], FAMREG.resolve_switches(FAMILIES[name], flagged=a.flagged, pipeline=OV), "b2_family_repertoire")
+        g, el, man = run_family(name, fix, a.out or out_dir(name), outgroups=not a.no_outgroups, flagged=a.flagged, pipeline=OV)
         print(name, json.dumps({k: man[k] for k in ("catalogue_copies", "catalogue_copies_by_state", "catalogue_copies_eligible", "eligible_copies_not_in_any_existing_tree", "orthogroups_of_supported_candidates")}))
         for s, v in man["scopes"].items():
             print("  ", s, v["file"], v["sequences"], "sequences", v["md5"], v["by_membership_state"])

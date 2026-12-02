@@ -240,7 +240,7 @@ class Network:
     pass
 
 
-def build_network(seqs, sim, domains=None, domain_sets=None, old_trees=None, positions=None, synteny=None, group_schemes=(), S=None):
+def build_network(seqs, sim, domains=None, domain_sets=None, old_trees=None, positions=None, synteny=None, group_schemes=(), S=None, floor=None):
     """seqs: list of dict(seq_id, species, catalogue (bool), hap, copy_id, sequence ('' for a candidate without a protein),
        orthogroup ('' = unassigned), membership_state, excluded, groups {scheme: group id}).
     sim: Similarity over the sequences that have a protein (+ NEG-). domains: {seq_id: [(start, end, accession)]};
@@ -249,7 +249,10 @@ def build_network(seqs, sim, domains=None, domain_sets=None, old_trees=None, pos
     Returns a Network with node and typed edge tables (lists of dict). Nothing is decided here."""
     import numpy as np
     S = S or OGNET_SETTINGS; N = Network(); N.S = S; N.sim = sim; N.seqs = {r["seq_id"]: r for r in seqs}; N.group_schemes = tuple(group_schemes)
-    N.floor = null_floors(sim, S); pk = S["primary_k"]; domains = domains or {}; domain_sets = domain_sets or {}; positions = positions or {}
+    # 0.7.5 (L64 fix round, decision H39): `floor` = {k: value} given by the caller (b5: the median of the floors of many NEG- draws) replaces
+    # the floor of the one NEG- draw held by `sim`; that floor is kept beside it (N.floor_of_the_draw). None = as before.
+    N.floor_of_the_draw = null_floors(sim, S); N.floor = {k: float(floor[k]) for k in sim.ks} if floor else dict(N.floor_of_the_draw)
+    pk = S["primary_k"]; domains = domains or {}; domain_sets = domain_sets or {}; positions = positions or {}
     real = [s for s in sim.ids if s not in sim.neg and s in N.seqs]; ri = np.array([sim.ix[s] for s in real], int); N.real = real; pos = {s: i for i, s in enumerate(real)}
     og_of = {s: N.seqs[s]["orthogroup"] for s in N.seqs}; N.og_of = og_of
     members = defaultdict(list)

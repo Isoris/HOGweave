@@ -19,6 +19,26 @@ Rules (thresholds in settings.py, all proposals or inherited baselines):
     own row of the copy table: excluded = True, flag long_spliced_alignment, exclusion_names "rule:long_spliced_alignment
     (span <n> bp > <setting>)", one row in the exclusion ledger (with the copies it covers) and in the merge ledger. Gene
     models, de novo models and pseudogene records are never touched by this rule. Setting None / 0 = rule off.
+ g. (2026-12-01, gfcgraph 0.7.4, lane L64; SWITCH settings['canonical_model_anchor'], an optional setting: absent / False = rules a-f
+    exactly as before, which is the state of the TRIM / CTL record.) With the switch ON a gene model of the canonical annotation
+    (kind gene_model of the first source of id_anchor_order: LiftOn) is ALWAYS a copy row of its own and the anchor of that row.
+    Without the switch, rule d dissolves a provisional copy that covers >= 2 disjoint copies, also when it holds a canonical gene
+    model (a long gene over two short de novo models; a gene with alignment windows in its introns; a gene chained through
+    overlapping candidate windows into one long component): the gene then has no row and cannot be a tree input. With the switch:
+      g1 such a provisional copy is rebuilt as the canonical gene model + the loci that overlap IT reciprocally >= the merge
+         threshold AND lie inside its span (0.7.5: the kept copy has the coordinates of the gene model; in 0.7.4 a fused de novo
+         model made Gar LOC128534118, 1,722 bp, a row of 263,285 bp); the other loci of the component are released and grouped
+         among themselves (rule b), then rules d-e run again. A released group that overlaps the model >= the threshold but
+         reaches beyond it is linked to the kept copy afterwards (alternative_model for a de novo model, extends_beyond_model
+         for an alignment / candidate window) unless rule d already made it the alternative model of the copies it spans;
+      g2 the kept copy is never dissolved (flag canonical_model_kept). A copy it covers (rule d test) stays a row when it holds a
+         gene model or a pseudogene record of its own; a de novo-only copy becomes linked evidence of the kept copy with the role
+         alternative_model (listed in merge_alt_ids); an alignment / candidate-only copy becomes contained_fragment when it touches
+         the coding blocks of the kept model, and stays a row of its own (flag overlaps_other_copy) when it lies in an intron;
+      g3 a kept copy row longer than long_spliced_alignment_max_span_bp carries the flag long_model_over_<n>kb
+         ("long model: > 30 kb"): a gene model is never excluded by rule f, and with the switch it no longer disappears by rule d.
+         The flag does NOT take the row out of the tree input; eligibility rule exclude_flag_prefixes can (default: rows stay).
+    Rule f is not changed: a long alignment or candidate record (the chimera case) is excluded before any of this.
 """
 from .model import norm_id
 
@@ -192,6 +212,13 @@ class _Prov:
         st = sorted({l.strand for l in self.loci if l.strand != "."}); self.strand = st[0] if len(st) == 1 else ("." if not st else "?")
         bl = [b for l in self.loci for b in l.blocks]; self.blocks = merge_iv(bl) if bl else []
         self.flags = set().union(*[l.flags for l in self.loci]); self.linked = []; self.alive = True; self.merge_alt = []
+        self.own_flags = set(); self.keep = False        # rule g: flags of the provisional copy itself (kept over a new round); keep = canonical model kept
+
+    def reset(self):
+        """state before rules d-e (rule g runs them again after releasing a canonical gene model)"""
+        self.flags = set().union(*[l.flags for l in self.loci]) | set(self.own_flags); self.linked = []; self.alive = True; self.merge_alt = []
+        if hasattr(self, "_into"):
+            del self._into
 
     def sortkey(self):
         return (self.hap, self.chrom, self.start, self.end, self.loci[0].key)
@@ -229,9 +256,79 @@ def build_copies(graph, records, exclusion=None):
         for p in parts:
             P = _Prov(sorted(p), loci)
             if was_split:
-                P.flags.add("merge_split_ambiguous")
+                P.flags.add("merge_split_ambiguous"); P.own_flags.add("merge_split_ambiguous")
             prov.append(P)
     prov.sort(key=_Prov.sortkey)
+    canon = bool(S.get("canonical_model_anchor")); canon_src = (S.get("id_anchor_order") or [None])[0]; rounds = 0; kept_loci = []
+    is_canon = lambda l: l.kind == "gene_model" and l.source == canon_src
+    while True:
+        rounds += 1
+        lost = _resolve_overlaps(prov, S, excl, theta, canon, is_canon, long_max)
+        if not canon or not lost:
+            break                                       # switch off: ONE pass, the rules a-f as before
+        if rounds > len(loci) + 2:
+            raise RuntimeError("canonical_model_anchor: the release of canonical gene models did not converge")
+        prov = _release_canonical(prov, lost, loci, recip, theta, excl, is_canon); kept_loci += [l.key for P in lost for l in P.loci if is_canon(l)]
+        for P in prov:
+            P.reset()
+        prov.sort(key=_Prov.sortkey)
+    if canon:
+        graph.meta["canonical_model_anchor"] = dict(switch="on", canonical_source=canon_src, rounds=rounds, canonical_gene_models_released_and_kept=sorted(kept_loci),
+                                                    rule="copies.py rule g (gfcgraph 0.7.4): a gene model of the canonical annotation is always a copy row of its own and its anchor")
+    _finalize(graph, prov, exclusion or [], _long_alignment_rows(long_recs, long_max, theta))
+    return graph
+
+
+def _release_canonical(prov, lost, loci, recip, theta, excl, is_canon):
+    """rule g1. lost: provisional copies that rule d dissolved although they hold a canonical gene model. Each is replaced by
+    (i) one kept copy per canonical gene model = the model + the loci of the component that overlap it reciprocally >= theta
+    (a locus goes to the model it overlaps most), and (ii) the other loci, grouped among themselves by rule b."""
+    gone = {id(P) for P in lost}; out = [P for P in prov if id(P) not in gone]
+    for X in lost:
+        cs = [i for i in X.idx if is_canon(loci[i])]; groups = {c: [c] for c in cs}; rest = []; beyond = {}; kept = {}
+        for i in X.idx:
+            if i in groups:
+                continue
+            best = max(((recip.get((min(i, c), max(i, c)), 0.0), -c) for c in cs), default=(0.0, 0)); c = -best[1]
+            # 0.7.5 (fix round after the verifier, F1): a locus is CORE evidence of the kept copy only when it lies inside the span of
+            # the gene model. A locus that overlaps the model reciprocally >= theta but reaches beyond it (a de novo model fused over
+            # neighbouring genes; a window longer than the gene) is released with the others and remembered (`beyond`): rules d-e
+            # then treat it as any other copy (a model over >= 2 copies becomes their alternative model), and when it is still a
+            # copy afterwards it is linked to the kept copy, never merged into it. The kept copy has the coordinates of the model.
+            if best[0] >= theta and loci[c].start <= loci[i].start and loci[i].end <= loci[c].end:
+                groups[c].append(i)
+            else:
+                rest.append(i)
+                if best[0] >= theta:
+                    beyond[i] = c
+        uf = {i: i for i in rest}
+        def find(x):
+            while uf[x] != x:
+                uf[x] = uf[uf[x]]; x = uf[x]
+            return x
+        for a_ in rest:
+            for b_ in rest:
+                if a_ < b_ and recip.get((a_, b_), 0.0) >= theta and not (loci[a_].source == loci[b_].source and loci[a_].kind in excl and loci[b_].kind in excl):
+                    ra, rb = find(a_), find(b_)
+                    if ra != rb:
+                        uf[max(ra, rb)] = min(ra, rb)
+        parts = {}
+        for i in rest:
+            parts.setdefault(find(i), []).append(i)
+        for c in cs:
+            K = _Prov(sorted(groups[c]), loci); K.keep = True; K.canon_span = loci[c].end - loci[c].start + 1; K.own_flags = set(X.own_flags) | {"canonical_model_kept"}; out.append(K); kept[c] = K
+        for root in sorted(parts):
+            R = _Prov(sorted(parts[root]), loci); R.own_flags = set(X.own_flags); out.append(R)
+            b = sorted(beyond[i] for i in parts[root] if i in beyond)
+            if b:
+                R.beyond_of = kept[b[0]]             # the kept copy this group reaches beyond (the first one when it overlaps several models)
+    return out
+
+
+def _resolve_overlaps(prov, S, excl, theta, canon=False, is_canon=None, long_max=None):
+    """rules d-e on the provisional copies (sorted). -> the provisional copies dissolved by rule d that hold a canonical gene
+    model (always [] of interest when the switch canonical_model_anchor is off: the caller then stops after this one pass)."""
+    lost = []
     pairs = list(_overlapping_pairs(prov))
     has_excl = [any(l.kind in excl for l in P.loci) for P in prov]
     # pass 1: fragment-only copies mostly inside a modelled copy -> linked evidence
@@ -268,27 +365,62 @@ def build_copies(graph, records, exclusion=None):
                 n += 1; last = prov[y].end
         if n >= 2:
             bridging.add(x)
+    if canon:                                        # rule g2 / g3: a kept canonical model is never dissolved; what it covers is linked to it or stays a row
+        for x in sorted(x for x in bridging if prov[x].keep):
+            X = prov[x]
+            for y, f in sorted(cover[x]):
+                Y = prov[y]
+                if y in bridging or not Y.alive or {l.kind for l in Y.loci} & {"gene_model", "pseudogene_record"}:
+                    continue                             # an annotated copy inside the model keeps its row (both are rows, flag overlaps_other_copy)
+                if has_excl[y]:
+                    role = "alternative_model"
+                else:
+                    role = "contained_fragment" if (not X.blocks or iv_ov(Y.blocks or [(Y.start, Y.end)], X.blocks) > 0) else None
+                if role:
+                    Y.alive = False; X.linked.append((Y, role, f)); X.linked.extend(Y.linked); Y.linked = []
+                    if role == "alternative_model":
+                        X.merge_alt.append(Y.loci[0].key)
+            bridging.discard(x)
+        for P in prov:                               # 0.7.5 (F1): the flag is computed on the span of the copy ROW (= the span of the model since 0.7.5)
+            if P.keep and long_max and P.end - P.start + 1 > long_max:
+                P.flags.add(long_model_flag(long_max))
     for x in sorted(bridging):
-        targets = [(y, f) for y, f in cover[x] if y not in bridging]
+        targets = [(y, f) for y, f in cover[x] if y not in bridging and (not canon or prov[y].alive)]
         if len(targets) < 2:
             prov[x].flags.add("bridging_unresolved"); continue
         X = prov[x]; X.alive = False
+        if canon and any(is_canon(l) for l in X.loci):
+            lost.append(X)
         is_model = has_excl[x]       # a gene model over two copies = possible split / fusion; an alignment or candidate row = long (chimeric) hit
         for y, f in targets:
             prov[y].linked.append((X, "alternative_model" if is_model else "spanning_alignment", f))
             prov[y].flags.add("merge_split_ambiguous" if is_model else "spanned_by_long_alignment")
             if is_model:
                 prov[y].merge_alt.append(X.loci[0].key)
+    if canon:                                        # 0.7.5 (F1): evidence that reaches beyond a kept model and is still a copy of its own here
+        for R in prov:                               # becomes linked evidence of the kept copy (never core): a de novo model = alternative_model,
+            K = getattr(R, "beyond_of", None)        # an alignment / candidate window = extends_beyond_model. An annotated copy keeps its row.
+            if K is None or not R.alive or not K.alive or {l.kind for l in R.loci} & {"gene_model", "pseudogene_record"}:
+                continue
+            model = any(l.kind in excl for l in R.loci); o, fr, fk, basis = overlap(R, K)
+            R.alive = False; K.linked.append((R, "alternative_model" if model else "extends_beyond_model", round(fk, 4))); K.linked.extend(R.linked); R.linked = []
+            if model:
+                K.merge_alt.append(R.loci[0].key)
     for i, j in pairs:
         A, B = prov[i], prov[j]
         if A.alive and B.alive:
             fl = "overlaps_other_copy" if strands_ok(A.strand, B.strand) else "antisense_overlap"
             A.flags.add(fl); B.flags.add(fl)
-    _finalize(graph, prov, exclusion or [], _long_alignment_rows(long_recs, long_max, theta))
-    return graph
+    return lost
 
 
 LONG_FLAG = "long_spliced_alignment"         # flag of a row excluded by rule f: excluded by a RULE, not by an assembly interval
+KEPT_FLAG = "canonical_model_kept"           # rule g: canonical gene model that rule d would have dissolved; kept as a copy row of its own
+
+
+def long_model_flag(long_max):
+    """rule g3: flag of a kept canonical model longer than the long-alignment limit ('long model: > 30 kb' -> long_model_over_30kb)"""
+    return f"long_model_over_{int(long_max) // 1000}kb" if int(long_max) % 1000 == 0 else f"long_model_over_{int(long_max)}bp"
 
 
 def is_long_spliced_alignment(record, settings):

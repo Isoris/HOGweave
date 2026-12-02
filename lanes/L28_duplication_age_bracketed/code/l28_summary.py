@@ -24,10 +24,10 @@ def q(v):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--tag", default="2026-11-30_TEST"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--tag", default="2026-11-30_TEST"); ap.add_argument("--families", default=",".join(L.DEFAULT_FAMILIES)); a = ap.parse_args()
     N = rd(os.path.join(RES, f"L28_duplication_nodes_{a.tag}.tsv")); label = N[0]["label"] if N else ""
     rows = []; key = {}
-    for fam in ("TRIM", "CTL"):
+    for fam in a.families.split(","):
         for sfx, ens in (("", L.STRICT), ("_LA", L.LOSS_AWARE)):
             X = [r for r in N if r["family"] == fam and (int(r["Gar_leaves"]) or int(r["Mac_leaves"]))]
             def add(measure, value, note=""):

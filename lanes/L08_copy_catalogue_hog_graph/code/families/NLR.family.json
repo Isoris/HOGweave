@@ -1,0 +1,262 @@
+{
+ "schema": "gfc_family_definition/1",
+ "id": "NLR",
+ "name": "NLR family (W33 labels GFC012 nacht lrr pyd + GFC015 nlr card domain-containing)",
+ "status": "PROPOSAL",
+ "in_default_runs": false,
+ "note": "PROPOSAL of lane L58 (2026-12-01) after author decision A10 ('you add NLR in addition to what we have') and the L47 case study. NOT decided by the author: the unit (question Q1 of L47: the two labels alone, or with the 13 immune-catalogue-only genes), the domain classes and the subset size check (Q2), where the largest subset runs (Q4). Each is a switch below; the value used is written into every manifest. No NLR tree, fixture or table exists yet.",
+ "fixture": "family_nlr",
+ "catalogue": {
+  "unit_labels": [
+   "GFC012",
+   "GFC015"
+  ],
+  "related_labels": [],
+  "membership_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\membership_genome.tsv",
+  "genes_table": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\genes_all.tsv"
+ },
+ "l13": {
+  "unit_name": "NLR (W33 labels GFC012 + GFC015)",
+  "other_labels": [],
+  "trees": [
+   "nacht_lrr_pyd",
+   "nlr_card_domain_containing"
+  ],
+  "pfam_rule": {
+   "text": "NACHT PF05729",
+   "all_of": [
+    "PF05729"
+   ],
+   "any_of": []
+  },
+  "table_order": 1,
+  "trim_union_table": false,
+  "table": "NLR_GROUPS_{date}.tsv",
+  "origin_label": "L13 NLR_GROUPS"
+ },
+ "cut": {
+  "unit_prefix": "NLR (W33 labels GFC012 + GFC015)",
+  "extra_labels": [],
+  "inv": [
+   "A18_NLR",
+   "A40_NLR",
+   "A32_NLR",
+   "A39_NLR",
+   "A7_NLR",
+   "A23_NLR"
+  ],
+  "inv_root": "F:\\data\\manuscript_ready\\_inv_functional_NLR\\figures\\family_trees_v2_NLR",
+  "h1_names": [
+   "nacht lrr pyd",
+   "nlr card domain-containing"
+  ],
+  "trees": {
+   "b2_GFC012": "{B2}\\nacht_lrr_pyd\\nacht_lrr_pyd.treefile",
+   "b1_GFC012": "{B1}\\families\\nacht_lrr_pyd\\nacht_lrr_pyd.treefile",
+   "b2_GFC015": "{B2}\\nlr_card_domain_containing\\nlr_card_domain_containing.treefile",
+   "b1_GFC015": "{B1}\\families\\nlr_card_domain_containing\\nlr_card_domain_containing.treefile"
+  },
+  "slugs": [
+   "nacht_lrr_pyd",
+   "nlr_card_domain_containing"
+  ]
+ },
+ "orthogroups": {
+  "derived_from": "catalogue.unit_labels",
+  "rule": "every orthogroup of the named run that holds a Gar / Mac gene carrying a unit label (membership table x genes table). A snapshot for checks, projections and dry runs: b2 / b5 / b4 read the orthogroups of the member genes from the frozen cut, never from this list. The author will rerun OrthoFinder (version 3): orthogroup ids will change; rebuild this section then (validation/family_def.py rebuild-orthogroups).",
+  "run_id": "OrthoFinder 17 species, Galaxy bins, 2026-10-29 (Orthogroups_global17)",
+  "table": "F:\\data\\Siluriformes_comparative_v1.0\\_orthofinder_galaxy_17sp_bins_2026-10-29\\Orthogroups_global17.tsv",
+  "ids": [
+   "OG0000002",
+   "OG0000062",
+   "OG0000092",
+   "OG0000116",
+   "OG0000177",
+   "OG0000296",
+   "OG0000412",
+   "OG0000496",
+   "OG0000784",
+   "OG0001200",
+   "OG0001433",
+   "OG0001910",
+   "OG0006394",
+   "OG0006497",
+   "OG0006570",
+   "OG0013732",
+   "OG0016089",
+   "OG0018256",
+   "OG0018484",
+   "OG0018937",
+   "OG0019603",
+   "OG0020026",
+   "OG0020215",
+   "OG0020500",
+   "OG0021112",
+   "OG0021150",
+   "OG0021151",
+   "OG0021976"
+  ],
+  "table_md5": "34777b4864eb4382b3613656d76b0e5a",
+  "derived_on": "2026-12-01",
+  "member_genes": 262,
+  "member_genes_without_orthogroup": 33,
+  "single_haplotype_ids": {
+   "Gar": [
+    "OG0000092",
+    "OG0000296",
+    "OG0000412",
+    "OG0018937",
+    "OG0020026",
+    "OG0021112",
+    "OG0021150",
+    "OG0021151"
+   ],
+   "Mac": [
+    "OG0000177",
+    "OG0020500",
+    "OG0021976"
+   ]
+  }
+ },
+ "domain_classes": {
+  "default": "L47_proposal",
+  "options": {
+   "L47_proposal": [
+    "NACHT",
+    "FISNA",
+    "LRR",
+    "PYD",
+    "CARD"
+   ],
+   "NACHT_FISNA_only": [
+    "NACHT",
+    "FISNA"
+   ],
+   "L47_proposal_plus_NACHT_associated": [
+    "NACHT",
+    "FISNA",
+    "LRR",
+    "PYD",
+    "CARD",
+    "NACHT-associated"
+   ]
+  },
+  "pfam": {
+   "NACHT": [
+    "PF05729"
+   ],
+   "FISNA": [
+    "PF14484"
+   ],
+   "LRR": [
+    "PF13516"
+   ],
+   "PYD": [
+    "PF02758"
+   ],
+   "CARD": [
+    "PF00619"
+   ],
+   "NACHT-associated": [
+    "PF17776",
+    "PF17779"
+   ]
+  },
+  "note": "PROPOSAL (L47 question Q2). Accessions checked by the L58 verifier against W33 genes_all (InterProScan 5.78-109.0 Pfam): genes with a unit label carrying each class, Gar / Mac: NACHT 103 / 82 (PF05729); FISNA 97 / 76 (PF14484); LRR 86 / 57, ALL through PF13516 (LRR_6); PYD 1 / 1 (PF02758); CARD 8 / 9 (PF00619). LRR class = PF13516 only: PF00560, PF12799 and PF13855 hit 0 labelled genes (29, 24 and 452 genes genome-wide) and were dropped from the class (kept under unused_accessions). Class 'NACHT-associated' = PF17776 (NLRC4 helical domain HD2; 182 labelled genes) + PF17779 (NOD2 winged helix; 177): NLR-typical, in no class of the default option; it is OFF by default and enters only with the option L47_proposal_plus_NACHT_associated (author decision). The classes are used twice by b5: as family-defining classes (a subset without a supported candidate is a family tree input only if a Gar / Mac member has one of them) and as the classes of the domain-level FASTA. LRR occurs in proteins that are not NLRs: with the default option a subset can qualify through an LRR hit alone; option NACHT_FISNA_only removes that.",
+  "unused_accessions": {
+   "LRR": [
+    "PF00560",
+    "PF12799",
+    "PF13855"
+   ]
+  },
+  "allow_empty_class": false
+ },
+ "max_sequences": {
+  "default": 450,
+  "options": [
+   450,
+   600
+  ],
+  "note": "PROPOSAL (L47: the TRIM value). A size CHECK written in the subset table (size_check), never a cut. The tree runner does not start a subset above it unless --allow-over-cap is given (author decision Q4: Galaxy or split)."
+ },
+ "flagged_classes": [
+  {
+   "id": "immune_catalogue_only",
+   "description": "genes named NLR by the immune catalogue (v11 description rule) that carry neither GFC012 nor GFC015 (L47: 13 Gar records, e.g. LOC128534533)",
+   "source": {
+    "table": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L47_NLR_case_study\\RESULTS\\NLR_INVENTORY_2026-12-01.tsv",
+    "where": {
+     "in_immune_catalogue": "True",
+     "in_GFC012": "False",
+     "in_GFC015": "False"
+    },
+    "hap_column": "hap",
+    "gene_column": "gene_id",
+    "expected_rows": 13
+   },
+   "default": "out",
+   "note": "PROPOSAL default 'out' = the unit is the two catalogue labels (L47 proposal). The class is carried in every setting: its genes are rows of the L13 table with the source token 'flagged class immune_catalogue_only'; 'in' makes them candidates of the repertoire (never 'supported': they carry no unit label), 'out' leaves out the rows that have no other source and counts them in the manifest. They never seed the orthogroup expansion."
+  }
+ ],
+ "subset_rules": {
+  "joint_rule": "subsets.define_subsets: connected components of revised groups (a subset may hold several orthogroups)",
+  "haplotype_partner": {
+   "enabled": true,
+   "min_members": 2,
+   "note": "PROPOSAL. OrthoFinder splits the A18 NLRs by haplotype (OG0000412 Gar only, OG0000177 Mac only). Rule: two revised groups whose Gar / Mac members come from ONE haplotype each, of opposite haplotypes, with comparable architecture and related above the NEG- floor in both directions (the first two criteria of the joint rule), that are each other's best such partner, go into ONE tree subset; the mixing criterion of the joint rule is not required for them (within-haplotype expansions are closer to each other than to the other haplotype by construction). Control written with every run: the number of SAME-haplotype pairs that meet the same criteria (the rule can never join those)."
+  }
+ },
+ "pipeline_settings": {
+  "canonical_model_anchor": true,
+  "exclusion_reason_rule": "named_per_rule",
+  "neg_pool_rule": "pfam_annotated_no_shared_domain",
+  "neg_floor": "median_over_seeds",
+  "neg_floor_seeds": 200,
+  "length_reference_min_aa": 100,
+  "long_model_tree_input": "keep",
+  "note": "Explicit settings of this family (gfcgraph 0.7.5, lane L64 fix round; they do NOT depend on the status field: a promotion to of_record keeps them). canonical_model_anchor: PROPOSAL of lane L64 (copies.py rule g: a LiftOn gene model always has a copy row of its own, with the span of the model). exclusion_reason_rule: an excluded row names the rule that excluded it. neg_pool_rule + neg_floor: COORDINATOR DECISION H39 of 2026-12-01 (NEG- pool = Pfam-annotated C. gariepinus proteins sharing no Pfam accession with a network node; floor = median over 200 draws). length_reference_min_aa: reference median of the length rule without models under 100 residues (verifier of L64, F4). long_model_tree_input keep: the flag long_model_over_30kb is reported and does not take a row out of the tree input. A definition file without this block (TRIM, CTL) runs with the settings of gfcgraph 0.7.3. Command line of b2 / b5 / b4: --set key=value (a comparison run, never into the folders of the family)."
+ },
+ "tree_jobs": {
+  "priority": "1",
+  "scope13": "all",
+  "t2": [],
+  "hold_over_cap": true,
+  "min_free_mb": 1000,
+  "max_step_hours": 4,
+  "local_max_min": 20,
+  "note": "PROPOSAL. plan places a job 'local' when its projected local time (cost fit) is under local_max_min, else 'galaxy' (rule of the TRIM / CTL runs); run-local runs local jobs only; submit needs --galaxy."
+ },
+ "outputs": {
+  "tag": "NLR_2026-12-01",
+  "work_root": "D:\\_WL_tree_rebuild_NLR_2026-12-01",
+  "state_tag": "NLR_2026-12-01"
+ },
+ "locus_pairs": {
+  "note": "for the L22 glyph page: the A18 locus and its Mac counterpart (L47); L22 builds its locus pairs from the catalogue once the B4 tables exist",
+  "A18": {
+   "Gar": [
+    "C_gar_LG12",
+    3960187,
+    9781661
+   ],
+   "Mac": [
+    "C_mac_LG12",
+    4849292,
+    7483167
+   ]
+  }
+ },
+ "names": {
+  "fc10_long": "NLR (NACHT and leucine-rich repeat) family",
+  "fc10_short": "NLR family",
+  "legacy_keywords": [
+   "nacht",
+   "nlr card"
+  ],
+  "candidate_legacy": "nacht lrr pyd",
+  "l28": "NLR",
+  "hogweave_historical": "nacht lrr pyd",
+  "hogweave_unit": "NLR family (broad network repertoire)"
+ }
+}

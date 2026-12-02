@@ -44,6 +44,41 @@ def _low_complexity(seq, R):
     return top > R["low_complexity_max_single_residue_share"] or len(set(seq)) < R["low_complexity_min_distinct_residues"]
 
 
+EXCLUDED_INTERVAL = "copy in an excluded assembly interval"          # a row inside a masked interval of the exclusion BED (and the wording of every excluded row of the TRIM / CTL record)
+EXCLUDED_BY_RULE = "excluded by rule "                               # + the rule name and its own reason, e.g. 'long_spliced_alignment (span 49447 bp > 30000): a long spliced alignment is not a copy'
+RULE_TEXT = {"long_spliced_alignment": "a long spliced alignment is not a copy (gfcgraph.copies rule f)"}
+
+
+def exclusion_reasons(row):
+    """reasons of an excluded row, naming what excluded it (0.7.4, lane L64). The catalogue records per copy the names of the
+    BED intervals it overlaps and, for a row excluded by a rule, 'rule:<name> (<detail>)' (node attribute exclusion_names).
+    A row that carries `exclusion_names` gets EXCLUDED_INTERVAL when an interval is named (or nothing is named) and one
+    'excluded by rule <name> (<detail>): <text>' per rule. A row WITHOUT the key (rows of a family of record built as before)
+    gets EXCLUDED_INTERVAL alone, the wording stored in the TRIM / CTL record."""
+    names = row.get("exclusion_names")
+    if names is None:
+        return [EXCLUDED_INTERVAL]
+    names = [str(n) for n in names]; rules = [n[len("rule:"):] for n in names if n.startswith("rule:")]; out = []
+    if len(rules) < len(names) or not names:
+        out.append(EXCLUDED_INTERVAL)
+    for r in rules:
+        out.append(EXCLUDED_BY_RULE + r + ": " + RULE_TEXT.get(r.split(" ")[0], "excluded by a rule of the catalogue step"))
+    return out
+
+
+def reference_median(rows, min_length_aa=0):
+    """reference of the length rule (fragment / length outlier): the median protein length of the supported catalogue models
+    (not excluded, not flagged merge_split_ambiguous, without an internal stop). -> (median or None, n models used, n supported
+    models left out because they are shorter than min_length_aa).
+    min_length_aa = 0 (rules of <= 0.7.4 and of the TRIM / CTL record): every such model counts. 0.7.5 (fix round after the
+    verifier, F4): OPTIONAL rule reference_min_length_aa = n leaves out models under n residues, so that the reference does not move
+    when 15- to 71-residue models become 'supported' (NLR: 857 -> 803 with them; about 879 -> 875 without them)."""
+    ref = [len(r["sequence"]) for r in rows if r.get("catalogue") and r.get("sequence") and r.get("membership_state") == "supported"
+           and not r.get("excluded") and "merge_split_ambiguous" not in (r.get("flags") or []) and "*" not in r["sequence"].rstrip("*")]
+    use = [x for x in ref if x >= (min_length_aa or 0)]
+    return (statistics.median(use) if use else None), len(use), len(ref) - len(use)
+
+
 def tree_eligibility(rows, family_domains=(), rules=None):
     """rows: dicts with seq_id, species, catalogue (bool: a copy of the catalogue haplotypes), copy_id, sequence ('' if none),
     excluded (bool), copy_class, flags (list), domains (list, or None when no annotation exists), membership_state,
@@ -51,13 +86,15 @@ def tree_eligibility(rows, family_domains=(), rules=None):
     Returns the same rows with eligible (bool), reasons (list), length, and the reference median length. Order of the checks is
     fixed; all reasons that apply are listed."""
     R = dict(ELIGIBILITY_RULES); R.update(rules or {})
-    ref = [len(r["sequence"]) for r in rows if r.get("catalogue") and r.get("sequence") and r.get("membership_state") == "supported"
-           and not r.get("excluded") and "merge_split_ambiguous" not in (r.get("flags") or []) and "*" not in r["sequence"].rstrip("*")]
-    med = statistics.median(ref) if ref else None; out = []
+    med = reference_median(rows, R.get("reference_min_length_aa", 0))[0]; out = []; drop = tuple(R.get("exclude_flag_prefixes") or ())
     for r in rows:
         why = []; seq = (r.get("sequence") or "").rstrip("*"); r = dict(r); r["length"] = len(seq)
         if r.get("excluded"):
-            why.append("copy in an excluded assembly interval")
+            why += exclusion_reasons(r)
+        if drop:                                    # 0.7.5 (F1): OPTIONAL rule; without it a flag such as long_model_over_30kb is reported and does not touch the tree input
+            hit = sorted(f for f in (r.get("flags") or []) if str(f).startswith(drop))
+            if hit:
+                why.append("flag excluded from the tree input by setting (" + ", ".join(hit) + ")")
         if r.get("duplicate_of"):
             why.append(f"duplicate record of one physical copy (kept: {r['duplicate_of']})")
         if r.get("isoform_of"):

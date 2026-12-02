@@ -20,13 +20,36 @@ def rows(p):
         return list(csv.DictReader((l for l in f if not l.startswith("#")), delimiter="\t"))
 
 
+def missing_inputs(family_ids, fixtures, fix_root=None, raw=None):
+    """-> None when every input exists, else the message the script stops with (0.7.4, L64). fixtures: fixture folder name per
+    family id; raw: the raw tables read by the cut (default: the two InterProScan tables and the panel ID map)."""
+    fix_root = fix_root or FIX
+    missing = [f"{fid}: {os.path.join(fix_root, fx, 'protein_ids.cut.tsv')}" for fid, fx in zip(family_ids, fixtures) if not os.path.isfile(os.path.join(fix_root, fx, "protein_ids.cut.tsv"))]
+    if missing:
+        return ("STOPPED: cut_domains needs the frozen cut of the family first (protein_ids.cut.tsv not found: " + "; ".join(missing) + "). Run before it: L13 l13_extend.py --family <ID>, "
+                "then validation/cut_family_fixtures.py --family <ID>. Nothing was read or written.")
+    gone = [p for p in (raw if raw is not None else list(IPR.values()) + [os.path.join(PANEL, "ID_MAP.tsv")]) if not os.path.isfile(p)]
+    if gone:
+        return "STOPPED: cut_domains cannot find its raw input table(s): " + "; ".join(gone) + ". Nothing was written."
+    return None
+
+
 def main():
     want = {}                                   # (hap, transcript) -> [(family, gene, panel id)]
-    for fam in ("family_trim", "family_ctl"):
+    sys.path.insert(0, os.path.dirname(HERE)); from gfcgraph import families as FAMREG          # 0.7.2 (L58): --family ID[,ID]; default = the default families (TRIM, CTL)
+    A = FAMREG.script_args("cut_domains.py", flags=("--overwrite",))          # 0.7.3: strict command line; an existing cut is not rewritten without --overwrite
+    FIXS = [FAMREG.get(f)["fixture"] for f in A.family_ids]
+    FAMREG.refuse_overwrite([os.path.join(FIX, f, "domains.cut.tsv") for f in FIXS], A.overwrite, "the domain cut of a frozen fixture"); FAMREG.preflight(A.family_ids, "cut_domains", memory=False)
+    # 0.7.4 (L64): inputs are checked before anything is read: a family whose cut does not exist yet, or a missing raw table, stops the
+    # script with a message (it stopped with a Python traceback: FileNotFoundError on protein_ids.cut.tsv)
+    stop = missing_inputs(A.family_ids, FIXS)
+    if stop:
+        sys.exit(stop)
+    for fam in FIXS:
         for r in rows(os.path.join(FIX, fam, "protein_ids.cut.tsv")):
             t = r["default_id"].replace("rna-", "", 1)
             want.setdefault((r["hap"], t), []).append((fam, r["gene_id"], r["panel_protein_id"]))
-    out = {"family_trim": [], "family_ctl": []}; seen = {"family_trim": set(), "family_ctl": set()}
+    out = {f: [] for f in FIXS}; seen = {f: set() for f in FIXS}
     for hap, path in IPR.items():
         wt = {t for h, t in want if h == hap}; n = 0
         with open(path, encoding="utf-8", errors="replace") as f:

@@ -1,0 +1,4 @@
+#chrom	start0	end	cluster_id	n_copies	strand	family_id	component_id	counted_once	counterpart_state
+C_gar_LG01	5000	20300	FAMA-G01	3	.	FAMA	FAMA-K01	yes	matched to FAMA-M01
+C_gar_LG01	35000	45300	FAMB-G01	3	.	FAMB	FAMB-K01	yes	counterpart not placed (no matched cluster in the pair table; locus map not rendered)
+C_mac_LG01	7000	22300	FAMA-M01	3	.	FAMA	FAMA-K01	yes	matched to FAMA-G01

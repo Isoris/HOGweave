@@ -1,0 +1,4 @@
+#chrom	start0	end	copy_id	score	strand	orthogroup	tree_group	group_kind	counted	state
+C_mac_LG01	7000	7300	Mac:mA1	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class
+C_mac_LG01	13000	13300	Mac:mA2	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class
+C_mac_LG01	22000	22300	Mac:mA3	0	-	OG0000002	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class

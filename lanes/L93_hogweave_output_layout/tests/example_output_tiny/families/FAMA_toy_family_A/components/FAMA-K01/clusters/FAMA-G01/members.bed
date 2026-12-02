@@ -1,0 +1,4 @@
+#chrom	start0	end	copy_id	score	strand	orthogroup	tree_group	group_kind	counted	state
+C_gar_LG01	5000	5300	Gar:gA1	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class
+C_gar_LG01	12000	12300	Gar:gA2	0	-	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class
+C_gar_LG01	20000	20300	Gar:gA3	0	+	OG0000002	none: no tree group of record for this class	none: no tree group of record for this class	yes	no tree group of record for this class

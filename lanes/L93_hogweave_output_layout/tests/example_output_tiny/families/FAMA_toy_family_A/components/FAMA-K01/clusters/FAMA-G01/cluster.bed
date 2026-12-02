@@ -1,0 +1,3 @@
+#chrom	start0	end	name
+C_gar_LG01	5000	20300	FAMA-G01
+C_gar_LG01	0	30300	FAMA-G01_with_flank_10000bp

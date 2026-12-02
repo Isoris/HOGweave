@@ -1,0 +1,39 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# rule OUTPUTS FOLLOW INPUTS: one row per output that could not be made, with the missing input; an output absent from the tree and absent from this table is an error of the exporter
+output	unit	missing_input	note
+tables/tree_groups.tsv, tree_group_membership.tsv, group_presence_absence.* (tree-group rows)	whole run	tree-group tables (gfcgraph B4)	classes without them get orthogroup rows and the state 'no tree group of record for this class'
+T = M + U + D + R per component	whole run	hogweave tables (locus_membership)	state 'not assessed: no hogweave tables for this class'
+tables/orthogroup_x_species_counts.tsv	whole run	species count table (CAFE input)	or counted from Orthogroups.tsv when the count table is not given
+copy_annotation: InterPro / Pfam columns	whole run	functional annotation table	none
+families/<family>/trees/ (tree files, tip tables, tree pages), tree_tips.tsv, tree_excerpt.nwk, groups/<group>.faa	whole run	gene trees; tree-group tables (gfcgraph B4)	none
+locus_map pages per component	whole run	locus-map pages (fc10 renderer)	state 'locus map not rendered'
+tables/genespace_positional_pairs.tsv; counterpart windows	whole run	one-to-one neighbour pairs	none
+families/<family>/population/	whole run	per-fish layers	optional; only the TRIM16-like locus has one today (not exported by this version)
+tables/organisation_*.tsv, organisation.tsv per cluster, organisation strip on the cards	whole run	organisation tables of gfcarch (cluster_gene_path, cluster_path_statements, ...)	none
+tables/cluster_x_sd.tsv, SD columns of clusters.tsv, SD arcs on the cards, segmental_duplication features	whole run	SD intervals (--sd-intervals: sd_pairs.tsv / sd_features.all.gff3 of the SD output set, or a BED)	none
+tables/orthogroup_x_species_counts.tsv	whole run	species count table (CAFE input)	none
+families/FAMA_toy_family_A/components/FAMA-K01/locus_map	FAMA-K01	locus-map page (fc10 renderer) that shows a cluster of this component	none
+families/FAMB_toy_family_B/components/FAMB-K01/locus_map	FAMB-K01	locus-map page (fc10 renderer) that shows a cluster of this component	none
+tables/genespace_positional_pairs.tsv	whole run	one-to-one neighbour pairs table	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-G01/tree_excerpt.nwk	FAMA-G01	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-G01/organisation.tsv	FAMA-G01	organisation tables not given for this run	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-G01/members.genomic_loci.fna	FAMA-G01	no copy without a gene model in this cluster (nothing to write)	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01/tree_excerpt.nwk	FAMA-M01	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01/organisation.tsv	FAMA-M01	organisation tables not given for this run	none
+families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01/members.genomic_loci.fna	FAMA-M01	no copy without a gene model in this cluster (nothing to write)	none
+families/FAMB_toy_family_B/components/FAMB-K01/clusters/FAMB-G01/tree_excerpt.nwk	FAMB-G01	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMB_toy_family_B/components/FAMB-K01/clusters/FAMB-G01/organisation.tsv	FAMB-G01	organisation tables not given for this run	none
+families/FAMB_toy_family_B/components/FAMB-K01/clusters/FAMB-G01/members.genomic_loci.fna	FAMB-G01	no copy without a gene model in this cluster (nothing to write)	none
+families/FAMA_toy_family_A/trees	FAMA	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMA_toy_family_A/groups	FAMA	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMA_toy_family_A/matrices	FAMA	no hogweave run for this class: no cluster x group matrix figure	none
+families/FAMA_toy_family_A/network/network_figure	FAMA	a network figure per label family is not required and is not drawn; the edge table is network/cluster_edges.tsv where the family has edges	none
+families/FAMA_toy_family_A/population	FAMA	per-fish layers: optional input, not read by this version (only the TRIM16-like locus has one today)	none
+families/FAMB_toy_family_B/trees	FAMB	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMB_toy_family_B/groups	FAMB	gene trees and tree-group tables of this class: no tree group of record for this class	none
+families/FAMB_toy_family_B/matrices	FAMB	no hogweave run for this class: no cluster x group matrix figure	none
+families/FAMB_toy_family_B/network/network_figure	FAMB	a network figure per label family is not required and is not drawn; the edge table is network/cluster_edges.tsv where the family has edges	none
+families/FAMB_toy_family_B/network	FAMB	no edge of the cluster network in this family (one cluster, or clusters without a pair): no edge table	none
+families/FAMB_toy_family_B/population	FAMB	per-fish layers: optional input, not read by this version (only the TRIM16-like locus has one today)	none

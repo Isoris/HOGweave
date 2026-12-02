@@ -1,0 +1,43 @@
+components.tsv
+==============
+
+One row per component = a matched set of clusters across the two haplotypes (what one locus-map page shows); a cluster without a matched partner is a component of one. For a family unit one more row holds the counted copies outside clusters, so that the columns add up to the family totals.
+
+One row = one component = a matched set of clusters across the two haplotypes (what one locus-map page shows); a cluster without a matched partner is a component of one.
+
+Columns
+-------
+component_id	<family>-K<nn>; K00_outside_clusters = counted copies of the unit outside every cluster
+family_id	family
+clusters	clusters in it
+n_clusters_Gar	clusters on the C. gariepinus haplotype
+n_clusters_Mac	clusters on the C. macrocephalus haplotype
+haplotypes	haplotypes present
+state	matched / one cluster; counterpart not placed / ...
+source_component_id	component id of the hogweave tables, or words
+Gar_T	counted copies of the C. gariepinus haplotype in the component (all counted copies = stage 'recovered' of hogweave); 'not assessed' for classes without a hogweave run
+Gar_M	of Gar_T, copies of class M: in a cluster with a matched cluster on the other haplotype
+Gar_U	of Gar_T, copies of class U: in a cluster without a matched cluster
+Gar_D	of Gar_T, copies of class D: dispersed, not in a cluster
+Gar_R	of Gar_T, copies of class R: relocated, or in a cluster whose only relation goes to a locus below the minimum
+Mac_T	counted copies of the C. macrocephalus haplotype in the component (stage recovered); 'not assessed' for classes without a hogweave run
+Mac_M	of Mac_T, copies of class M: in a cluster with a matched cluster on the other haplotype
+Mac_U	of Mac_T, copies of class U: in a cluster without a matched cluster
+Mac_D	of Mac_T, copies of class D: dispersed, not in a cluster
+Mac_R	of Mac_T, copies of class R: relocated, or in a cluster whose only relation goes to a locus below the minimum
+Gar_T_annotated	counted copies of the C. gariepinus haplotype in the component, annotated gene models only (stage 'annotated')
+Gar_M_annotated	of Gar_T_annotated, copies of class M: in a cluster with a matched cluster on the other haplotype
+Gar_U_annotated	of Gar_T_annotated, copies of class U: in a cluster without a matched cluster
+Gar_D_annotated	of Gar_T_annotated, copies of class D: dispersed, not in a cluster
+Gar_R_annotated	of Gar_T_annotated, copies of class R: relocated, or in a cluster whose only relation goes to a locus below the minimum
+Mac_T_annotated	counted copies of the C. macrocephalus haplotype in the component, annotated gene models only
+Mac_M_annotated	of Mac_T_annotated, copies of class M: in a cluster with a matched cluster on the other haplotype
+Mac_U_annotated	of Mac_T_annotated, copies of class U: in a cluster without a matched cluster
+Mac_D_annotated	of Mac_T_annotated, copies of class D: dispersed, not in a cluster
+Mac_R_annotated	of Mac_T_annotated, copies of class R: relocated, or in a cluster whose only relation goes to a locus below the minimum
+T_equals_M_U_D_R	yes / no / not assessed
+locus_map_pages	pages that show its clusters, or words
+folder	component folder
+
+Rows in this export: 2
+Written by hogweave_export 0.1.1 (2026-12-03)

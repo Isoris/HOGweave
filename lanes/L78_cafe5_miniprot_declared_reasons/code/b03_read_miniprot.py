@@ -128,6 +128,8 @@ for d in sorted(glob.glob(os.path.join(MP, "*"))):
                          own_members_whose_best_hit_failed_rule=own_lost,
                          new_loci=len(new), new_loci_intact=int(new.intact.sum()) if len(new) else 0,
                          annotated_loci_matched=len(match),
+                         loci_best_identity_ge070=int((L.best_identity >= 0.70).sum()) if len(L) else 0,
+                         loci_best_identity_lt070=int((L.best_identity < 0.70).sum()) if len(L) else 0,
                          loci_without_own_protein_ge98=int((~L.own_protein_ge98).sum()) if len(L) else 0,
                          loci_without_own_protein_ge98_intact=int(((~L.own_protein_ge98) & L.intact).sum()) if len(L) else 0,
                          new_loci_overlapping_other_annotated_gene=(int(((new.n_genes_overlapped > 0)).sum()) if (AG is not None and len(new)) else ""),

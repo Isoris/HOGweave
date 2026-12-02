@@ -1,0 +1,213 @@
+{
+ "_note": "Paths file of hogweave_export (lane L93). The code holds no project path: everything it reads is named here. {WL} = work-lane root, {DATA} = bulk data root. A value with * is a glob: the newest match is taken and printed. Override any key with --paths <file.json> or point --run to another run entry.",
+ "WL": "F:\\data\\_WL_GFC_SD_closure_2026-11-29",
+ "DATA": "D:\\_WL_GFC_SD_closure_2026-11-29_data",
+ "out_root": "{DATA}\\L93_2026-12-02\\HOGweave_out",
+ "cache_dir": "{DATA}\\L93_2026-12-02\\HOGweave_out\\_cache",
+ "default_run": "RECORD_L14_T1_17taxa_gfc071_2026-12-01",
+ "genomes": {
+  "assembly": "fClaHyb v1.0.2",
+  "Gar": {
+   "species": "Clarias gariepinus",
+   "fasta": "D:\\fClaHyb_v1.0.2_2026-11-29\\fClaHyb_v1.0.2_Gar_LG.fa",
+   "gff3": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Gar\\fClaHyb_Gar_genes_lifton\\fClaHyb_Gar.lifton.gff3",
+   "functional": "F:\\data\\fClaHyb_func_annotation_v1.0\\IPR_from_E_2026-10-31\\gene_level_Gar.tsv",
+   "release_proteins": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Gar\\fClaHyb_Gar_gene_records_v01\\fasta_protein\\fClaHyb_Gar.genomewide.proteins.faa",
+   "orthofinder_column": "Clarias_gariepinus"
+  },
+  "Mac": {
+   "species": "Clarias macrocephalus",
+   "fasta": "D:\\fClaHyb_v1.0.2_2026-11-29\\fClaHyb_v1.0.2_Mac_LG.fa",
+   "gff3": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_genes_lifton\\fClaHyb_Mac.lifton.gff3",
+   "functional": "F:\\data\\fClaHyb_func_annotation_v1.0\\IPR_from_E_2026-10-31\\gene_level_Mac.tsv",
+   "release_proteins": "F:\\data\\fClaHyb_func_annotation_v1.0\\fClaHyb_Mac\\fClaHyb_Mac_gene_records_v01\\fasta_protein\\fClaHyb_Mac.genomewide.proteins.faa",
+   "orthofinder_column": "Clarias_macrocephalus"
+  },
+  "masks_bed": "D:\\fClaHyb_v1.0.2_2026-11-29\\MASK_INTERVALS_v1.0.2.bed"
+ },
+ "orthofinder": {
+  "orthogroups": "F:\\data\\Siluriformes_comparative_v1.0\\_orthofinder_galaxy_17sp_bins_2026-10-29\\Orthogroups_global17.tsv",
+  "id_map": "F:\\data\\Siluriformes_comparative_v1.0\\_panel_annotations_2026-10\\orthofinder_inputs_v5_noX\\ID_MAP.tsv",
+  "id_map_columns": ["id_v4", "default_id"],
+  "note": "17-species OrthoFinder run of the catalogue; GENESPACE ran on orthogroups (not HOGs)"
+ },
+ "positional_pairs": "{WL}\\L07_multik_protein_matcher\\RESULTS\\otosynteny_2026-11-29\\OTO_pairs_microsynteny_2026-11-29.tsv.gz",
+ "cafe_family_table": "{WL}\\L78_cafe5_miniprot_declared_reasons\\RESULTS\\CAFE_family_table_*.tsv",
+ "runs": {
+  "RECORD_L14_T1_17taxa_gfc071_2026-12-01": {
+   "kind": "run of record",
+   "sd_expected": {"_note": "clusters counted once with a pair, separate ends, Gar / Mac: numbers of the final verifier (3 Dec 2026); provisional, SD pairs not frozen", "label_both_sep": "33 / 37", "label_cont_sep": "30 / 36", "label_hold": "12 / 18", "unit_both_sep": "2 / 8", "unit_cont_sep": "2 / 7", "unit_hold": "0 / 2"},
+   "rules": {
+    "cluster_rule": "gap 500 kb, minimum 3 members",
+    "support_rule": "SH-aLRT >= 80 and UFBoot >= 95 (s80+95)",
+    "level_of_tree_groups": "N12 = ancestor of the C. gariepinus and C. macrocephalus haplotypes",
+    "view": "inclusive_gap500kb_min3",
+    "masks": "LG15 intervals masked in assembly v1.0.2 are outside every count"
+   },
+   "units": [
+    {
+     "id": "TRIM",
+     "name": "TRIM (tripartite motif) family",
+     "labels": [
+      "GFC007",
+      "GFC008",
+      "GFC009"
+     ],
+     "b4_dir": "{WL}\\L08_copy_catalogue_hog_graph\\RESULTS\\rebuilt_trees_TRIM_CTL_2026-11-29\\L14_RECORD_T1_17taxa_gfc071_2026-12-01",
+     "hogweave_dir": "{DATA}\\L35_2026-12-01\\RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01\\TRIM",
+     "short_ids": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\CLUSTER_SHORT_IDS_TRIM_record_*.tsv",
+     "locus_index": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\INDEX_locus_maps_TRIM_record_*.tsv",
+     "tree_index": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_TRIM_INDEX_2026-*_b.tsv",
+     "tree_tips": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_TRIM_VALUES_SHOWN_tips_2026-*_b.tsv",
+     "tree_pdf": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_TRIM_2026-*_b.pdf",
+     "tree_pages_dir": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_TRIM_pages_*_b_final",
+     "tree_files_dir": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29\\b4_trees",
+     "tree_work_dir": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29\\stage2",
+     "tree_inputs_dir": "{WL}\\L08_copy_catalogue_hog_graph\\RESULTS\\tree_inputs_TRIM_CTL_2026-11-29",
+     "figure_dir": "{WL}\\L35_HOGweave_cluster_matrices_network\\RESULTS\\FIGURE_by_coordinator\\matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01",
+     "named_loci": [
+      {
+       "name": "TRIM16-like locus",
+       "labels": [
+        "GFC007",
+        "GFC008",
+        "GFC009"
+       ],
+       "Gar": [
+        "C_gar_LG02",
+        3769897,
+        5570000
+       ],
+       "Mac": [
+        "C_mac_LG08",
+        40859076,
+        42048471
+       ],
+       "expected": {
+        "Gar": 44,
+        "Mac": 40
+       }
+      }
+     ],
+     "expected": {
+      "clusters": 38,
+      "copies_in_tree_groups": 284,
+      "copies_in_residual_groups": 150
+     }
+    },
+    {
+     "id": "CTL",
+     "name": "C-type lectin family",
+     "labels": [
+      "GFC003",
+      "GFC005"
+     ],
+     "b4_dir": "{WL}\\L08_copy_catalogue_hog_graph\\RESULTS\\rebuilt_trees_TRIM_CTL_2026-11-29\\L14_RECORD_T1_17taxa_gfc071_2026-12-01",
+     "hogweave_dir": "{DATA}\\L35_2026-12-01\\RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01\\CTL",
+     "short_ids": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\CLUSTER_SHORT_IDS_CTL_record_*.tsv",
+     "locus_index": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\INDEX_locus_maps_CTL_record_*.tsv",
+     "tree_index": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_CTL_INDEX_2026-*_b.tsv",
+     "tree_tips": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_CTL_VALUES_SHOWN_tips_2026-*_b.tsv",
+     "tree_pdf": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_CTL_2026-*_b.pdf",
+     "tree_pages_dir": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_CTL_pages_*_b_final",
+     "tree_files_dir": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29\\b4_trees",
+     "tree_work_dir": "D:\\_WL_tree_rebuild_TRIM_CTL_2026-11-29\\stage2",
+     "tree_inputs_dir": "{WL}\\L08_copy_catalogue_hog_graph\\RESULTS\\tree_inputs_TRIM_CTL_2026-11-29",
+     "figure_dir": "{WL}\\L35_HOGweave_cluster_matrices_network\\RESULTS\\FIGURE_by_coordinator\\matrices_network_RECORD_L14_RECORD_T1_17taxa_gfc071_2026-12-01",
+     "expected": {
+      "clusters": 43,
+      "copies_in_tree_groups": 222,
+      "copies_in_residual_groups": 97
+     }
+    }
+   ],
+   "catalogue": {
+    "cluster_table": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\inputs_derived\\clusters_bp_gap_500kb_v1.0.2_*.tsv",
+    "cluster_qc": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\run_L24_gap500kb_record\\cluster_architecture_qc_clusters.tsv",
+    "cluster_flags": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\additions_fix_2026-12-01\\run_L24_gap500kb_record\\cluster_pattern_flags.tsv",
+    "cluster_pairs": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\inputs_derived\\pairs_carried_to_L24_gap500kb_record.tsv",
+    "membership": "F:\\data\\manuscript_ready\\_worklines_2026-11-26\\W33_family_graph_resolutions\\work\\membership_genome.tsv",
+    "families_state": "{WL}\\L88_family_trees_for_SI\\RESULTS\\CLUSTERS_pending_*_b.tsv",
+    "locus_index": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\INDEX_locus_maps_orthogroup_layer_only_*.tsv",
+    "expected": {
+     "clusters_counted_once": {
+      "Gar": 312,
+      "Mac": 274
+     },
+     "family_labels_with_a_counted_cluster": 135
+    },
+    "organisation_run_dir": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\run_L24_gap500kb_record",
+    "organisation_additions_dir": "{WL}\\L21_FC09_cluster_architecture\\RESULTS\\additions_fix_2026-12-01\\run_L24_gap500kb_record",
+    "organisation_definitions": "{WL}\\L55_GFC_text_rows_and_checks\\RESULTS\\DEFINITIONS_of_gene_organization_FINAL_DRAFT_*.md",
+    "organisation_display_cutoff": "0.7"
+   }
+  },
+  "CHECK_L90_MYG_T1_17taxa_gfc073_2026-12-02": {
+   "kind": "check run, not of record",
+   "top_folder": "check_runs_not_of_record",
+   "rules": {
+    "cluster_rule": "gap 500 kb, minimum 3 members",
+    "view": "inclusive_gap500kb_min3",
+    "note": "myoglobin-like, lane L90, lane copy of gfcgraph 0.7.3"
+   },
+   "units": [
+    {
+     "id": "MYG",
+     "name": "myoglobin-like (check run)",
+     "labels": [
+      "GFC053"
+     ],
+     "b4_dir": "{DATA}\\L90_2026-12-02\\MIRROR_gfc073\\L08_copy_catalogue_hog_graph\\RESULTS\\rebuilt_trees_MYG_L90check_2026-12-02\\L90_CHECK_MYG_T1_17taxa_gfc073_2026-12-02",
+     "hogweave_dir": "{DATA}\\L90_2026-12-02\\MIRROR_gfc073\\data\\L35_hogweave_out\\CHECK_L90_CHECK_MYG_T1_17taxa_gfc073_2026-12-02\\MYG",
+     "short_ids": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\CLUSTER_SHORT_IDS_MYG_checkrun_*.tsv",
+     "locus_index": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\INDEX_locus_maps_MYG_checkrun_*_b.tsv"
+    }
+   ]
+  },
+  "CHECK_L90_CYS_T1_17taxa_gfc073_2026-12-02": {
+   "kind": "check run, not of record",
+   "top_folder": "check_runs_not_of_record",
+   "rules": {
+    "cluster_rule": "gap 500 kb, minimum 3 members",
+    "view": "inclusive_gap500kb_min3",
+    "note": "cystatin-like, lane L90, lane copy of gfcgraph 0.7.3"
+   },
+   "units": [
+    {
+     "id": "CYS",
+     "name": "cystatin-like (check run)",
+     "labels": [],
+     "b4_dir": "{DATA}\\L90_2026-12-02\\MIRROR_gfc073\\L08_copy_catalogue_hog_graph\\RESULTS\\rebuilt_trees_CYS_L90check_2026-12-02\\L90_CHECK_CYS_T1_17taxa_gfc073_2026-12-02",
+     "hogweave_dir": "{DATA}\\L90_2026-12-02\\MIRROR_gfc073\\data\\L35_hogweave_out\\CHECK_L90_CHECK_CYS_T1_17taxa_gfc073_2026-12-02\\CYS",
+     "short_ids": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\CLUSTER_SHORT_IDS_CYS_checkrun_*.tsv",
+     "locus_index": "{WL}\\L90_locus_maps_and_hogweave_more_families\\RESULTS\\INDEX_locus_maps_CYS_checkrun_*_b.tsv"
+    }
+   ]
+  },
+  "CHECK_NLR_T1_17taxa_gfc075_2026-12-02": {
+   "kind": "check run, not of record",
+   "top_folder": "check_runs_not_of_record",
+   "rules": {
+    "note": "NLR, gfcgraph 0.7.5 check run; no hogweave tables exist for it: tree groups and tree pages only"
+   },
+   "units": [
+    {
+     "id": "NLR",
+     "name": "NLR family (check run)",
+     "labels": [],
+     "b4_dir": "{WL}\\L08_copy_catalogue_hog_graph\\RESULTS\\rebuilt_trees_NLR_2026-12-01\\NLR_CHECK_T1_17taxa_gfc075_2026-12-02_not_of_record",
+     "tree_index": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_NLR_checkrun_INDEX_2026-*_b.tsv",
+     "tree_tips": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_NLR_checkrun_VALUES_SHOWN_tips_2026-*_b.tsv",
+     "tree_pdf": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_NLR_checkrun_2026-*_b.pdf",
+     "tree_pages_dir": "{WL}\\L88_family_trees_for_SI\\RESULTS\\SuppFig_tree_NLR_checkrun_pages_*_b_final"
+    }
+   ]
+  }
+ },
+ "flow": {"pinned_code": "{DATA}\\L93_2026-12-02\\PIN_gfc073", "pinned_note": "lane L93 pin (make_pin.py; RESULTS\\MANIFEST_pin_gfc073_L93_2026-12-02.tsv) = copy of the lane copy of gfcgraph 0.7.3 + hogweave + fc10 made by lane L90 (manifest: L90 RESULTS\\MANIFEST_mirror_gfc073_2026-12-02.tsv; family as a parameter; the four-line hogweave patch applied in the copy). The 0.7.5 code line (348 tests, T1 regression 28 of 28) is not pinned yet: a second mirror has to be cut from the lanes with the same manifest approach."},
+ "sd_output_set": "{DATA}\\L95_2026-12-02\\SD_out",
+ "organisation_units": "{DATA}\\L104_2026-12-02\\for_L93_exporter_keyed_by_source_cluster_id",
+ "organisation_units_results": "{WL}\\L104_organisation_unit_clusters\\RESULTS",
+ "organisation_units_modules_q": "{WL}\\L104_organisation_unit_clusters\\RESULTS\\organisation_modules_UNITS_*.tsv",
+ "species_table": "F:\\data\\Siluriformes_comparative_v1.0\\_panel_annotations_2026-10\\orthofinder_inputs_v5_noX\\SPECIES.tsv"
+}

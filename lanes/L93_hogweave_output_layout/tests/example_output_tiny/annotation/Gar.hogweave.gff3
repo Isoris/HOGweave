@@ -1,0 +1,31 @@
+##gff-version 3
+##sequence-region C_gar_LG01 1 60000
+# annotation of record (toy_Gar.gff3) with HOGweave attributes on the genes and transcripts that are copies of run TOY_RUN: hogweave_member, hogweave_copy_id, orthogroup, tree_group, hogweave_cluster; hogweave_export 0.1.1 (2026-12-03)
+C_gar_LG01	toy	gene	5001	5300	.	+	.	ID=gene-gA1;Name=gA1;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	mRNA	5001	5300	.	+	.	ID=rna-gA1.1;Parent=gene-gA1;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	exon	5001	5300	.	+	.	ID=exon-gA1.1;Parent=rna-gA1.1
+C_gar_LG01	toy	CDS	5001	5300	.	+	0	ID=cds-gA1.1;Parent=rna-gA1.1
+C_gar_LG01	toy	gene	12001	12300	.	-	.	ID=gene-gA2;Name=gA2;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	mRNA	12001	12300	.	-	.	ID=rna-gA2.1;Parent=gene-gA2;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	exon	12001	12300	.	-	.	ID=exon-gA2.1;Parent=rna-gA2.1
+C_gar_LG01	toy	CDS	12001	12300	.	-	0	ID=cds-gA2.1;Parent=rna-gA2.1
+C_gar_LG01	toy	gene	15001	15300	.	+	.	ID=gene-gX1;Name=gX1;description=toy protein other;gene_biotype=protein_coding
+C_gar_LG01	toy	mRNA	15001	15300	.	+	.	ID=rna-gX1.1;Parent=gene-gX1;product=toy protein other
+C_gar_LG01	toy	exon	15001	15300	.	+	.	ID=exon-gX1.1;Parent=rna-gX1.1
+C_gar_LG01	toy	CDS	15001	15300	.	+	0	ID=cds-gX1.1;Parent=rna-gX1.1
+C_gar_LG01	toy	gene	20001	20300	.	+	.	ID=gene-gA3;Name=gA3;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	mRNA	20001	20300	.	+	.	ID=rna-gA3.1;Parent=gene-gA3;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMA-G01
+C_gar_LG01	toy	exon	20001	20300	.	+	.	ID=exon-gA3.1;Parent=rna-gA3.1
+C_gar_LG01	toy	CDS	20001	20300	.	+	0	ID=cds-gA3.1;Parent=rna-gA3.1
+C_gar_LG01	toy	gene	35001	35300	.	+	.	ID=gene-gB1;Name=gB1;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB1;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	mRNA	35001	35300	.	+	.	ID=rna-gB1.1;Parent=gene-gB1;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB1;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	exon	35001	35300	.	+	.	ID=exon-gB1.1;Parent=rna-gB1.1
+C_gar_LG01	toy	CDS	35001	35300	.	+	0	ID=cds-gB1.1;Parent=rna-gB1.1
+C_gar_LG01	toy	gene	40001	40300	.	+	.	ID=gene-gB2;Name=gB2;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB2;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	mRNA	40001	40300	.	+	.	ID=rna-gB2.1;Parent=gene-gB2;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB2;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	exon	40001	40300	.	+	.	ID=exon-gB2.1;Parent=rna-gB2.1
+C_gar_LG01	toy	CDS	40001	40300	.	+	0	ID=cds-gB2.1;Parent=rna-gB2.1
+C_gar_LG01	toy	gene	45001	45300	.	-	.	ID=gene-gB3;Name=gB3;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB3;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	mRNA	45001	45300	.	-	.	ID=rna-gB3.1;Parent=gene-gB3;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB3;orthogroup=OG0000003;tree_group=none: no tree group of record for this class;hogweave_cluster=FAMB-G01
+C_gar_LG01	toy	exon	45001	45300	.	-	.	ID=exon-gB3.1;Parent=rna-gB3.1
+C_gar_LG01	toy	CDS	45001	45300	.	-	0	ID=cds-gB3.1;Parent=rna-gB3.1

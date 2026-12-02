@@ -1,0 +1,10 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# which grouping layers the run stores, and which one is the tree group of record
+layer	source	role	stored_in
+orthogroup (OG)	OrthoFinder, 17 species	container of the families; GENESPACE ran on orthogroups (not HOGs); catalogue labels are built from names + orthogroups	copies.tsv: orthogroup; orthogroups.tsv
+revised orthogroup	gfcgraph (subset step)	orthogroup after the split / merge revision used to cut subset trees	copies of the family units (B4_end_to_end: revised_group; not a column of copies.tsv)
+N12 = ancestor of the two haplotypes	gfcgraph reconciliation of the subset trees (run of record 0.7.1)	THE TREE GROUP OF RECORD	copies.tsv: tree_group; tree_groups.tsv
+N0 = root level of the copy set	gfcgraph	stored beside N12, not used for the counts	tree_groups.tsv: group_N0
+HOG of the 7-species OrthoFinder run (N2) and group of the 17-species database run (N8)	OrthoFinder N-level tables read by gfcgraph	comparison columns of the record only	B4_end_to_end columns hog_7sp_N2, group_DB17_N8 (not exported as columns)

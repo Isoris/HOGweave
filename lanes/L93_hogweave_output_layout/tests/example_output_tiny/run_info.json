@@ -1,0 +1,249 @@
+{
+ "tool": "hogweave_export 0.1.1 (2026-12-03)",
+ "run_id": "TOY_RUN",
+ "kind": "check run, not of record",
+ "written": "2026-12-03T00:38:13",
+ "rules": {
+  "cluster_rule": "gap 500 kb, minimum 3 members"
+ },
+ "paths_file": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_paths.json",
+ "command": "python.exe -m unittest test_export.Fixture test_export.Units test_fix_rules",
+ "partial_export_families": "all",
+ "inputs_found": {
+  "cluster table": {
+   "found": true,
+   "what": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\clusters.tsv"
+  },
+  "positional pairs between clusters": {
+   "found": true,
+   "what": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\cluster_pairs.tsv"
+  },
+  "tree-group tables (gfcgraph B4)": {
+   "found": false,
+   "what": ""
+  },
+  "hogweave tables (locus_membership)": {
+   "found": false,
+   "what": ""
+  },
+  "OrthoFinder Orthogroups.tsv": {
+   "found": true,
+   "what": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\Orthogroups.tsv"
+  },
+  "species count table (CAFE input)": {
+   "found": false,
+   "what": ""
+  },
+  "annotation GFF3": {
+   "found": true,
+   "what": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Gar.gff3; F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Mac.gff3"
+  },
+  "genome FASTA": {
+   "found": true,
+   "what": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Gar.fa; F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Mac.fa"
+  },
+  "functional annotation table": {
+   "found": false,
+   "what": "; "
+  },
+  "gene trees": {
+   "found": false,
+   "what": ""
+  },
+  "locus-map pages (fc10 renderer)": {
+   "found": false,
+   "what": ""
+  },
+  "one-to-one neighbour pairs": {
+   "found": false,
+   "what": ""
+  },
+  "per-fish layers": {
+   "found": false,
+   "what": "not an input of this version"
+  }
+ },
+ "outputs_plan": [
+  {
+   "output": "tables/copies.tsv, clusters.tsv, components.tsv, families.tsv",
+   "needs": "cluster table",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "the cluster calls and their member genes"
+  },
+  {
+   "output": "tables/cluster_edges.tsv; components",
+   "needs": "cluster table; positional pairs between clusters",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "without pairs every cluster is a component of one, state 'positional pairs not given'"
+  },
+  {
+   "output": "tables/tree_groups.tsv, tree_group_membership.tsv, group_presence_absence.* (tree-group rows)",
+   "needs": "tree-group tables (gfcgraph B4)",
+   "produced": "no",
+   "missing_input": "tree-group tables (gfcgraph B4)",
+   "note": "classes without them get orthogroup rows and the state 'no tree group of record for this class'"
+  },
+  {
+   "output": "T = M + U + D + R per component",
+   "needs": "hogweave tables (locus_membership)",
+   "produced": "no",
+   "missing_input": "hogweave tables (locus_membership)",
+   "note": "state 'not assessed: no hogweave tables for this class'"
+  },
+  {
+   "output": "tables/orthogroups.tsv, orthogroup_membership.tsv, orthogroup_x_haplotype_counts.tsv",
+   "needs": "OrthoFinder Orthogroups.tsv",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "none"
+  },
+  {
+   "output": "tables/orthogroup_x_species_counts.tsv",
+   "needs": "species count table (CAFE input)",
+   "produced": "no",
+   "missing_input": "species count table (CAFE input)",
+   "note": "or counted from Orthogroups.tsv when the count table is not given"
+  },
+  {
+   "output": "orthogroup_clusters_all/ (clusters of every orthogroup)",
+   "needs": "OrthoFinder Orthogroups.tsv; annotation GFF3",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "command from-orthofinder"
+  },
+  {
+   "output": "tables/hogweave_features.*.gff3, hogweave_clusters.bed, clusters.bed, copies.bed",
+   "needs": "cluster table",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "no genome FASTA needed (sequence-region lines need the genome index or the GFF3)"
+  },
+  {
+   "output": "cluster.gff3, annotation/<haplotype>.hogweave.gff3, members.bed",
+   "needs": "annotation GFF3",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "none"
+  },
+  {
+   "output": "cluster_region.fna, members.genomic_loci.fna, sequences/clusters.regions.fna",
+   "needs": "genome FASTA",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "none"
+  },
+  {
+   "output": "members.protein.faa, members.cds.fna, sequences/all_copies.*",
+   "needs": "annotation GFF3; genome FASTA",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "CDS cut from the genome by the GFF3 and translated; a supplied protein / CDS FASTA is not read by this version"
+  },
+  {
+   "output": "tables/copy_annotation.tsv, cluster_annotation.tsv",
+   "needs": "annotation GFF3",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "domain columns need the functional annotation table"
+  },
+  {
+   "output": "copy_annotation: InterPro / Pfam columns",
+   "needs": "functional annotation table",
+   "produced": "no",
+   "missing_input": "functional annotation table",
+   "note": "none"
+  },
+  {
+   "output": "families/<family>/trees/ (tree files, tip tables, tree pages), tree_tips.tsv, tree_excerpt.nwk, groups/<group>.faa",
+   "needs": "gene trees; tree-group tables (gfcgraph B4)",
+   "produced": "no",
+   "missing_input": "gene trees; tree-group tables (gfcgraph B4)",
+   "note": "none"
+  },
+  {
+   "output": "locus_map pages per component",
+   "needs": "locus-map pages (fc10 renderer)",
+   "produced": "no",
+   "missing_input": "locus-map pages (fc10 renderer)",
+   "note": "state 'locus map not rendered'"
+  },
+  {
+   "output": "tables/genespace_positional_pairs.tsv; counterpart windows",
+   "needs": "one-to-one neighbour pairs",
+   "produced": "no",
+   "missing_input": "one-to-one neighbour pairs",
+   "note": "none"
+  },
+  {
+   "output": "cluster card figure per cluster",
+   "needs": "cluster table",
+   "produced": "yes",
+   "missing_input": "none",
+   "note": "always made"
+  },
+  {
+   "output": "families/<family>/population/",
+   "needs": "per-fish layers",
+   "produced": "no",
+   "missing_input": "per-fish layers",
+   "note": "optional; only the TRIM16-like locus has one today (not exported by this version)"
+  }
+ ],
+ "stages": {},
+ "inputs": [
+  {
+   "role": "cluster table of record",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\clusters.tsv",
+   "bytes": 329,
+   "md5": "97f2bd922f8a1b60d84b3e9505c24791"
+  },
+  {
+   "role": "catalogue membership (W33)",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\membership.tsv",
+   "bytes": 808,
+   "md5": "80294cbf77174c3506358177be8164db"
+  },
+  {
+   "role": "cluster pairs carried from W32",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\cluster_pairs.tsv",
+   "bytes": 122,
+   "md5": "ffa5cda9ffaeaba8ac4d4d8065f4af20"
+  },
+  {
+   "role": "OrthoFinder Orthogroups.tsv (17 species)",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\Orthogroups.tsv",
+   "bytes": 238,
+   "md5": "53bad87cf7cbfc102f66130215bc95cd"
+  },
+  {
+   "role": "annotation of record, haplotype Gar (LiftOn gene models, GFF3)",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Gar.gff3",
+   "bytes": 2418,
+   "md5": "f1098384a1d7114bc08ab2a2373812e2"
+  },
+  {
+   "role": "genome FASTA, haplotype Gar",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Gar.fa",
+   "bytes": 60762,
+   "md5": "983770dd047f203e6a40054471f5ca00"
+  },
+  {
+   "role": "annotation of record, haplotype Mac (LiftOn gene models, GFF3)",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Mac.gff3",
+   "bytes": 2406,
+   "md5": "d3c2ae50ac4b74b49ede3445b0222318"
+  },
+  {
+   "role": "genome FASTA, haplotype Mac",
+   "path": "F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L93_hogweave_output_layout\\tests\\fixture_tiny\\toy_Mac.fa",
+   "bytes": 81024,
+   "md5": "befdfc8717130bd9dfd9604c84de4952"
+  }
+ ],
+ "tool_versions": {
+  "exporter": "hogweave_export 0.1.1 (2026-12-03)",
+  "assembly": "toy assembly (synthetic)"
+ }
+}

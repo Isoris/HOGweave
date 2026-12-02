@@ -323,6 +323,8 @@ Figures (not copied; lane path under `F:\data\_WL_GFC_SD_closure_2026-11-29\L28_
 - `RESULTS/L28_FIG_duplication_landscape_2026-11-30_TEST_strict.png` (1119 KB)
 - `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA.pdf` (251 KB)
 - `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA.png` (1131 KB)
+- `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA_v2fix_2026-12-02.pdf` (250 KB)
+- `RESULTS/L28_FIG_duplication_landscape_2026-12-01_LA_v2fix_2026-12-02.png` (3270 KB)
 
 ## L18: `L18_hog_network_figures`
 

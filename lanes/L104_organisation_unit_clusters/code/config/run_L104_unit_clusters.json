@@ -1,0 +1,75 @@
+{
+ "cluster_table": {
+  "path": "F:/data/_WL_GFC_SD_closure_2026-11-29/L104_organisation_unit_clusters/RESULTS/inputs_derived/unit_clusters_for_gfcarch_L104_2026-12-02.tsv",
+  "version_label": "unit clusters of the HOGweave run of record RECORD_L14_T1_17taxa_gfc071_2026-12-01 (export of lane L93, 2026-12-02): TRIM 38, C-type lectin 43; members = the units' own counted copies, candidate copies without a gene model included",
+  "rule_label": "cluster rule: gap 500 kb, >= 3 members (hogweave view inclusive_gap500kb_min3)",
+  "layout": "wide",
+  "coordinate_base": 1,
+  "member_separator": ";",
+  "min_members": 3,
+  "column_map": {
+   "cluster_id": "cluster_id",
+   "family_id": "family_id",
+   "family_name": "family_name",
+   "hap": "hap",
+   "chrom": "chrom",
+   "start": "start",
+   "end": "end",
+   "members": "members"
+  }
+ },
+ "genes": {
+  "Gar": {
+   "gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/biotype_subsets/fClaHyb_Gar.lifton.protein_coding.sorted.gff3.gz"
+   ],
+   "pseudogene_gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/biotype_subsets/fClaHyb_Gar.lifton.pseudogene.sorted.gff3.gz",
+    "F:/data/_WL_GFC_SD_closure_2026-11-29/L104_organisation_unit_clusters/RESULTS/inputs_derived/unit_members_by_copies_tsv_interval.Gar.gff3"
+   ],
+   "protein_fasta": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/sequences/fClaHyb_Gar.lifton.protein.faa"
+  },
+  "Mac": {
+   "gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/biotype_subsets/fClaHyb_Mac.lifton.protein_coding.sorted.gff3.gz"
+   ],
+   "pseudogene_gff": [
+    "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/biotype_subsets/fClaHyb_Mac.lifton.pseudogene.sorted.gff3.gz",
+    "F:/data/_WL_GFC_SD_closure_2026-11-29/L104_organisation_unit_clusters/RESULTS/inputs_derived/unit_members_by_copies_tsv_interval.Mac.gff3"
+   ],
+   "protein_fasta": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/sequences/fClaHyb_Mac.lifton.protein.faa"
+  }
+ },
+ "gaps_bed": {
+  "Gar": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genome/fClaHyb_Gar_LG.gaps.fromFASTA.bed",
+  "Mac": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genome/fClaHyb_Mac_LG.gaps.fromFASTA.bed"
+ },
+ "excluded_bed": "D:/fClaHyb_v1.0.2_2026-11-29/MASK_INTERVALS_v1.0.2.bed",
+ "correspondence_table": {
+  "path": "F:/data/_WL_GFC_SD_closure_2026-11-29/L104_organisation_unit_clusters/RESULTS/inputs_derived/pairs_unit_clusters_from_components_L104.tsv",
+  "label": "component table of the HOGweave run of record (components.tsv of the export): Gar x Mac unit clusters of one component",
+  "column_map": {
+   "pair_id": "pair_id",
+   "cluster_a": "cluster_a",
+   "cluster_b": "cluster_b",
+   "class": "klass",
+   "support": "support"
+  }
+ },
+ "external": {
+  "sd_intervals": {
+   "path": "F:/data/_WL_GFC_SD_closure_2026-11-29/L104_organisation_unit_clusters/RESULTS/inputs_derived/sd_copies_L95_0based_L104.tsv",
+   "chrom_col": "chrom",
+   "start_col": "start",
+   "end_col": "end",
+   "id_col": "copy_id",
+   "label": "SD copies of the SD output set of lane L95 (2 Dec 2026): provisional, SD pairs not frozen"
+  },
+  "family_names": {
+   "TRIM": "TRIM (tripartite motif) family",
+   "CTL": "C-type lectin family"
+  }
+ },
+ "cache_dir": "D:/_WL_GFC_SD_closure_2026-11-29_data/L104_2026-12-02/cache/run",
+ "similarity_cache_dir": "D:/_WL_GFC_SD_closure_2026-11-29_data/L104_2026-12-02/cache/similarity_store"
+}

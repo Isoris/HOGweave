@@ -1,0 +1,21 @@
+group_presence_absence.tsv / .Rtab / group_copy_number.Rtab
+
+The Roary-style table. Rows = groups with at least one copy in a cluster: tree groups for the family units, orthogroups for the catalogue labels (tree groups without a clustered copy are listed in group_presence_absence.rows.tsv); copies of a family unit without a tree group are rows 'no tree group | <orthogroup>' so that every clustered copy is in exactly one row of its family. Annotation columns, then ONE COLUMN PER CLUSTER with the copy ids in the cell (', ' between them). Empty cell = no copy of the group in that cluster of the same family (a count of zero: the only table where an empty cell is a value); 'na' = the cluster belongs to another family.
+
+Rows = groups with at least one copy in a cluster: . Tree groups without a clustered copy are not rows; they are listed in group_presence_absence.rows.tsv (in_the_table = no), which also gives row_kind and residual_group for every row of the .Rtab files.
+
+Columns
+row_id	<family>|<group or orthogroup>
+family_id	family
+group	tree group id or orthogroup id
+row_kind	tree group / residual group (may hold more than one ancestral gene) / single copy at this level / orthogroup (class without tree groups of record) / orthogroup of copies without a tree group
+n_clusters	clusters with at least one copy
+n_copies_in_clusters	copies in clusters
+n_copies_Gar	of them on the C. gariepinus haplotype
+n_copies_Mac	on the C. macrocephalus haplotype
+<cluster id> ...	one column per cluster of the run
+
+group_presence_absence.Rtab: same rows and cluster columns, 1 = at least one copy, 0 = none (also 0 for clusters of another family: use the family_id of the .tsv to restrict).
+group_copy_number.Rtab: same, number of copies.
+Rows: 3; cluster columns: 3
+Roary correspondence: gene_presence_absence.csv / .Rtab (isolate columns -> cluster columns; gene ids -> copy ids).

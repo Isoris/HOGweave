@@ -1,0 +1,7 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# One row per family: the two family units with tree groups, then every catalogue label. A copy is counted in EVERY family row that lists it (a gene with two labels; a unit and its labels): column sums are not run totals (see summary_statistics.txt).
+family_id	family_name	family_kind	unit_of_record	clusters_Gar	clusters_Mac	clusters_Gar_counted_once	clusters_Mac_counted_once	components	copies	copies_counted	copies_in_clusters	tree_layer	matrix_figure	architecture_entry	population_layer	in_text	missing	locus_map_pages	cluster_cards	folder
+FAMA	toy family A	catalogue label	none	1	1	1	1	1	6	6	6	none (no tree group of record for this class)	no	not in the inventory of lane L88	not in the inventory of lane L88	not in the inventory of lane L88	not in the inventory of lane L88	0	2	families/FAMA_toy_family_A
+FAMB	toy family B	catalogue label	none	1	0	1	0	1	6	6	3	none (no tree group of record for this class)	no	not in the inventory of lane L88	not in the inventory of lane L88	not in the inventory of lane L88	not in the inventory of lane L88	0	1	families/FAMB_toy_family_B

@@ -1,0 +1,47 @@
+{
+"stamp": {
+"version": "hogweave_export 0.1.1 (2026-12-03)",
+"card_layout": 9,
+"units": 0,
+"units_dir": "",
+"organisation": false,
+"sd": "",
+"run": "TOY_RUN",
+"clusters": 2,
+"pages": [],
+"cards": true
+},
+"figs": [
+{
+"unit_type": "family",
+"unit_id": "FAMA",
+"family_id": "FAMA",
+"kind": "cluster cards (all clusters of the family, PDF)",
+"path": "families/FAMA_toy_family_A/cluster_cards_FAMA.pdf",
+"source_lane": "L93 hogweave_export",
+"source_file": "drawn by the exporter",
+"state": "DRAFT, not placed"
+},
+{
+"unit_type": "cluster",
+"unit_id": "FAMA-G01",
+"family_id": "FAMA",
+"kind": "cluster card",
+"path": "families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-G01/cluster_card.png",
+"source_lane": "L93 hogweave_export",
+"source_file": "drawn by the exporter",
+"state": "DRAFT, not placed"
+},
+{
+"unit_type": "cluster",
+"unit_id": "FAMA-M01",
+"family_id": "FAMA",
+"kind": "cluster card",
+"path": "families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01/cluster_card.png",
+"source_lane": "L93 hogweave_export",
+"source_file": "drawn by the exporter",
+"state": "DRAFT, not placed"
+}
+],
+"msrc": {}
+}

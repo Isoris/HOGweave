@@ -1,0 +1,33 @@
+families.tsv
+============
+
+One row per family: the two family units with tree groups, then every catalogue label. A copy is counted in EVERY family row that lists it (a gene with two labels; a unit and its labels): column sums are not run totals (see summary_statistics.txt).
+
+One row = one family: the two family units with tree groups, then every catalogue label.
+
+Columns
+-------
+family_id	id of the family: unit (with tree groups) or catalogue label
+family_name	name of the family
+family_kind	family unit with tree groups / catalogue label / catalogue label (part of a family unit)
+unit_of_record	family unit whose tree groups cover the label, or 'none'
+clusters_Gar	clusters listed on the C. gariepinus haplotype
+clusters_Mac	clusters listed on the C. macrocephalus haplotype
+clusters_Gar_counted_once	of clusters_Gar, counted once
+clusters_Mac_counted_once	of clusters_Mac, counted once
+components	components of the family
+copies	copies of the family in copies.tsv
+copies_counted	of copies, counted
+copies_in_clusters	of copies, with a primary cluster (of this or another family)
+tree_layer	tree of record / check run / none, in words
+matrix_figure	yes / no in words
+architecture_entry	architecture entry of the family in the inventory of lane L88, in words
+population_layer	per-fish layer of the family in the inventory of lane L88, in words
+in_text	place of the family in the manuscript text (inventory of lane L88), in words
+missing	what does not exist for the family (inventory of lane L88)
+locus_map_pages	number of locus-map pages exported
+cluster_cards	number of cluster card figures
+folder	folder of the family inside the output
+
+Rows in this export: 2
+Written by hogweave_export 0.1.1 (2026-12-03)

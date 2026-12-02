@@ -1,0 +1,14 @@
+# toy catalogue membership (synthetic)
+gfc_id	fam	hap	gid	chrom	start	end	strand	og
+FAMA	toy family A	Gar	gA1	C_gar_LG01	5001	5300	+	OG0000001
+FAMA	toy family A	Gar	gA2	C_gar_LG01	12001	12300	-	OG0000001
+FAMA	toy family A	Gar	gA3	C_gar_LG01	20001	20300	+	OG0000002
+FAMB	toy family B	Gar	gB1	C_gar_LG01	35001	35300	+	OG0000003
+FAMB	toy family B	Gar	gB2	C_gar_LG01	40001	40300	+	OG0000003
+FAMB	toy family B	Gar	gB3	C_gar_LG01	45001	45300	-	OG0000003
+FAMA	toy family A	Mac	mA1	C_mac_LG01	7001	7300	+	OG0000001
+FAMA	toy family A	Mac	mA2	C_mac_LG01	13001	13300	+	OG0000001
+FAMA	toy family A	Mac	mA3	C_mac_LG01	22001	22300	-	OG0000002
+FAMB	toy family B	Mac	mB1	C_mac_LG01	41001	41300	+	OG0000003
+FAMB	toy family B	Mac	mB2	C_mac_LG02	2001	2501	+	OG0000003
+FAMB	toy family B	Mac	mB3	C_mac_LG02	8001	8501	-	OG0000003

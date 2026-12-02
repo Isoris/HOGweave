@@ -87,7 +87,7 @@ def clade_name(tips):
 
 
 runs = [os.path.basename(d) for d in sorted(glob.glob(os.path.join(CAFE, "*"))) if os.path.exists(os.path.join(d, ".done"))
-        and not os.path.basename(d).startswith("test")]
+        and not os.path.basename(d).startswith("test") and not os.path.exists(os.path.join(d, ".estimation_only"))]
 BR = []; TREE = []; FAM = {}
 for rid in runs:
     d = os.path.join(CAFE, rid)
@@ -174,7 +174,7 @@ FT = FT.join(J)
 mp = os.path.join(RES, "B_miniprot", "B2_counts_per_genome_orthogroup_2026-12-02.tsv")
 if os.path.exists(mp):
     C = pd.read_csv(mp, sep="\t")
-    for v in ("annotated_members", "loci", "loci_intact", "new_loci"):
+    for v in ("annotated_members", "loci", "loci_intact", "annotated_loci_matched", "loci_without_own_protein_ge98"):
         piv = C.pivot_table(index="orthogroup", columns="genome", values=v, aggfunc="first")
         piv.columns = [f"miniprot_{v}_{g}" for g in piv.columns]
         FT = FT.join(piv)

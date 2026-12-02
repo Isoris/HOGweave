@@ -1,0 +1,3 @@
+#chrom	start0	end	name
+C_gar_LG01	35000	45300	FAMB-G01
+C_gar_LG01	25000	55300	FAMB-G01_with_flank_10000bp

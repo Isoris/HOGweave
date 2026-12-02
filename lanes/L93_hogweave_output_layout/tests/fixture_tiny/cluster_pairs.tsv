@@ -1,0 +1,2 @@
+pair_id	cluster_a	cluster_b	klass	support	source_pair
+P1	FAMA_Gar_C01	FAMA_Mac_C01	concordant counterpart	True	toy pair 1

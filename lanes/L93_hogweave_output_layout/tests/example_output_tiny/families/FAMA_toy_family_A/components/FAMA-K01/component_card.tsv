@@ -1,0 +1,36 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# the row of tables/components.tsv of this component, one field per line
+field	value
+component_id	FAMA-K01
+family_id	FAMA
+clusters	FAMA-G01, FAMA-M01
+n_clusters_Gar	1
+n_clusters_Mac	1
+haplotypes	Gar + Mac
+state	matched: clusters on both haplotypes
+source_component_id	none (built from the position pairs of the cluster table)
+Gar_T	not assessed: no hogweave run for this class
+Gar_M	not assessed: no hogweave run for this class
+Gar_U	not assessed: no hogweave run for this class
+Gar_D	not assessed: no hogweave run for this class
+Gar_R	not assessed: no hogweave run for this class
+Mac_T	not assessed: no hogweave run for this class
+Mac_M	not assessed: no hogweave run for this class
+Mac_U	not assessed: no hogweave run for this class
+Mac_D	not assessed: no hogweave run for this class
+Mac_R	not assessed: no hogweave run for this class
+Gar_T_annotated	not assessed: no hogweave run for this class
+Gar_M_annotated	not assessed: no hogweave run for this class
+Gar_U_annotated	not assessed: no hogweave run for this class
+Gar_D_annotated	not assessed: no hogweave run for this class
+Gar_R_annotated	not assessed: no hogweave run for this class
+Mac_T_annotated	not assessed: no hogweave run for this class
+Mac_M_annotated	not assessed: no hogweave run for this class
+Mac_U_annotated	not assessed: no hogweave run for this class
+Mac_D_annotated	not assessed: no hogweave run for this class
+Mac_R_annotated	not assessed: no hogweave run for this class
+T_equals_M_U_D_R	not assessed
+locus_map_pages	locus map not rendered
+folder	families/FAMA_toy_family_A/components/FAMA-K01

@@ -1,0 +1,5 @@
+# toy cluster table: gap 500 kb, >= 3 members (synthetic)
+cluster_id	gfc_id	family	hap	chrom	start	end	copies	gids
+FAMA_Gar_C01	FAMA	toy family A	Gar	C_gar_LG01	5001	20300	3	gA1;gA2;gA3
+FAMA_Mac_C01	FAMA	toy family A	Mac	C_mac_LG01	7001	22300	3	mA1;mA2;mA3
+FAMB_Gar_C01	FAMB	toy family B	Gar	C_gar_LG01	35001	45300	3	gB1;gB2;gB3

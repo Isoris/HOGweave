@@ -1,0 +1,8 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# functional annotation of the copies of cluster FAMB-G01 (subset of tables/copy_annotation.tsv)
+copy_id	gene_id	haplotype	feature_type	product	gene_description	gene_biotype	dbxref	gene_model_source	transcript_id	release_protein_id	identical_to_release_protein	n_transcripts	n_exons	cds_length_bp	protein_length_aa	internal_stop_codons	cds_length_multiple_of_3	protein_identity_to_reference	dna_identity_to_reference	model_label	liftover_status	partial
+Gar:gB1	gB1	Gar	gene	toy protein FAMB	toy protein FAMB	protein_coding	none	not in the GFF3	rna-gB1.1	release protein file not given	not compared: release protein file not given	1	1	300	99	0	yes	not recorded	not recorded	not recorded	not recorded	no
+Gar:gB2	gB2	Gar	gene	toy protein FAMB	toy protein FAMB	protein_coding	none	not in the GFF3	rna-gB2.1	release protein file not given	not compared: release protein file not given	1	1	300	99	0	yes	not recorded	not recorded	not recorded	not recorded	no
+Gar:gB3	gB3	Gar	gene	toy protein FAMB	toy protein FAMB	protein_coding	none	not in the GFF3	rna-gB3.1	release protein file not given	not compared: release protein file not given	1	1	300	99	0	yes	not recorded	not recorded	not recorded	not recorded	no

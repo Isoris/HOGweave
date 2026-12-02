@@ -1,0 +1,24 @@
+cluster_edges.tsv
+=================
+
+The network of clusters as a table: one row per edge.
+
+One row = The network of clusters as a table: one row per edge.
+
+Columns
+-------
+family_id	family
+cluster_a	cluster (or 'not a cluster: <locus>' for a dispersed locus of the hogweave network)
+cluster_b	same
+edge_class	position / shared orthogroup / shared tree group / position, uncertain (a dispersed locus)
+edge_detail	class detail of the source (e.g. shared residual group only; concordant counterpart)
+evidence_type	evidence behind a position edge
+support	support value of the source
+orientation	same / reversed / not recorded
+n_shared	groups shared (composition edges)
+shared_groups	their ids
+source	source table / method version
+both_ends_clusters	yes / no
+
+Rows in this export: 1
+Written by hogweave_export 0.1.1 (2026-12-03)

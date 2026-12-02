@@ -1,0 +1,5 @@
+Orthogroup	Toy_gar	Toy_mac	Toy_out
+OG0000001	rna-gA1.1, rna-gA2.1	rna-mA1.1, rna-mA2.1	out_1
+OG0000002	rna-gA3.1	rna-mA3.1	
+OG0000003	rna-gB1.1, rna-gB2.1, rna-gB3.1	rna-mB1.1, rna-mB2.1, rna-mB3.1	out_2, out_3
+OG0000009	rna-gX1.1		out_4

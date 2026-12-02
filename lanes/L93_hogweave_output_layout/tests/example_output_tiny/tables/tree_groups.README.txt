@@ -1,0 +1,28 @@
+tree_groups.tsv
+===============
+
+One row per tree group of a family unit (group at the ancestor of the two haplotypes, read from the reconciled subset tree; layer 'N12' of the record).
+
+One row = one tree group of a family unit (group at the ancestor of the two haplotypes, read from the reconciled subset tree; layer 'N12' of the record).
+
+Columns
+-------
+tree_group	group id as stored
+family_id	family unit
+subset_tree	subset tree of the group
+kind	tree group / residual group (may hold more than one ancestral gene) / single copy at this level
+copies_Gar	copies on the C. gariepinus haplotype
+copies_Mac	copies on the C. macrocephalus haplotype
+copies_total	all copies of the group
+copies_in_clusters	of them inside a cluster
+n_clusters	clusters that hold a copy of the group
+clusters	their ids
+support_SH_aLRT	SH-aLRT of the branch above the group (tip table of the tree figures), or words
+support_UFBoot	UFBoot of that branch, or words
+group_flags	flags of the record (low support inside, unresolved node inside, residual under which root scope)
+stability	stability of the group over the stored root set
+group_N0	group at the root level N0 stored for the copy set, or words
+tree_pages	pages of the family tree PDF that show its copies, or words
+
+Rows in this export: 0
+Written by hogweave_export 0.1.1 (2026-12-03)

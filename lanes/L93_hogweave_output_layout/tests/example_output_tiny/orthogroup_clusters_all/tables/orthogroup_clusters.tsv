@@ -1,0 +1,7 @@
+# hogweave_export 0.1.1 (2026-12-03); command from-orthofinder; written 2026-12-03; CHECK-RUN LEVEL, NOT OF RECORD
+# input: F:\data\_WL_GFC_SD_closure_2026-11-29\L93_hogweave_output_layout\tests\fixture_tiny\Orthogroups.tsv; GFF3: F:\data\_WL_GFC_SD_closure_2026-11-29\L93_hogweave_output_layout\tests\fixture_tiny\toy_Gar.gff3; F:\data\_WL_GFC_SD_closure_2026-11-29\L93_hogweave_output_layout\tests\fixture_tiny\toy_Mac.gff3
+# rule: one group (orthogroup), one genome, one chromosome; a new cluster starts when start - (running maximum end) - 1 > 500000 bp; kept with >= 3 members; genes inside masked intervals left out
+# universe: annotated genes that are members of an orthogroup (one transcript per gene in the OrthoFinder input); recovered copies without a gene model are NOT in this universe
+# one row per cluster; group = orthogroup
+cluster_id	group	haplotype	chromosome	start	end	span_bp	n_members	member_ids
+OG0000003-G01	OG0000003	Gar	C_gar_LG01	35001	45300	10300	3	Gar:gB1, Gar:gB2, Gar:gB3

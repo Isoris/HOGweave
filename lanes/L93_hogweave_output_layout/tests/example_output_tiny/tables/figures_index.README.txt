@@ -1,0 +1,20 @@
+figures_index.tsv
+=================
+
+One row per figure file in the output tree.
+
+One row = one figure file in the output tree.
+
+Columns
+-------
+unit_type	run / family / component / cluster
+unit_id	id of the run, family, component or cluster
+family_id	family of the unit
+kind	cluster card / locus map / tree pages / matrix / network / organisation overview / ...
+path	path inside the output
+source_lane	lane or package that drew it
+source_file	file it was copied from, or 'drawn by the exporter'
+state	DRAFT, not placed / verified
+
+Rows in this export: 5
+Written by hogweave_export 0.1.1 (2026-12-03)

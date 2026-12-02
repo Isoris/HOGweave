@@ -172,7 +172,17 @@ def render(p, ann, oto, pg, name, force=False, v2=False):
             return M.render_pair(tabs, title_family=tf, strict=strict, detail="diagnostic", **kw)
         fr = pd.DataFrame([dict(haplotype=pg["lead"], chromosome=pg[f"{pg['lead']}_chrom"], start=pg[f"{pg['lead']}_start"], end=pg[f"{pg['lead']}_end"])])
         return M.render_fragments(tabs, fr, title_parts=[tf + ":", f"{nG if pg['lead'] == 'Gar' else nM} member genes on " + (M.CG if pg["lead"] == "Gar" else M.CM) + f" LG{pg[pg['lead'] + '_chrom'][-2:]};", "counterpart not placed"], strict=strict, pad_frac=0.0, **kw)
-    keep = (M.plan_glyphs, M.draw_glyphs); STYLE["v2"] = bool(v2); na_n = None
+    keep = (M.plan_glyphs, M.draw_glyphs); STYLE["v2"] = bool(v2); na_n = None; ci0 = M.choose_inset; OM = []
+    def ci(seg, cp_, WD, xlo, xhi):
+        s_ = ci0(seg, cp_, WD, xlo, xhi)
+        if s_ is not None and v2:
+            x_ = cp_[(cp_.end > s_["lo"]) & (cp_.start < s_["hi"])]
+            if ((x_.start < s_["lo"]) | (x_.end > s_["hi"])).any():
+                if seg["hap"] not in OM:
+                    OM.append(seg["hap"])
+                return None
+        return s_
+    M.choose_inset = ci
     if v2:
         M.plan_glyphs, M.draw_glyphs = plan_none, draw_none
     try:
@@ -186,8 +196,15 @@ def render(p, ann, oto, pg, name, force=False, v2=False):
                 fails = list(rows[rows.status == "FAIL"].check); other = [c_ for c_ in fails if c_ not in NA_CHECKS]; na_n = len(fails) - len(other)
                 note = (f"{na_n} audit check(s) not applicable to a page without per-copy marks and without a family candidate table ({', '.join(c_ for c_ in fails if c_ in NA_CHECKS)})"
                         + ("; all other audit checks pass" if not other else "; OTHER FAILING CHECKS: " + "; ".join(f"{r_.check}: {str(r_.detail)[:160]}" for r_ in rows[rows.status == "FAIL"].itertuples() if r_.check in other)))
+        if OM:          # second pass with the note on the page (the inset is omitted in both passes)
+            plt.close(info["fig"]); om_txt = "inset omitted on the " + " and the ".join("Cgar" if h_ == "Gar" else "Cmac" for h_ in OM) + " track: gene models longer than the inset window"
+            flags.append(om_txt); kw["subtitle"] = sub + [om_txt]
+            try:
+                rows, info = call(True)
+            except R.AuditError:
+                rows, info = call(False)
     finally:
-        M.plan_glyphs, M.draw_glyphs = keep; STYLE["v2"] = False
+        M.plan_glyphs, M.draw_glyphs = keep; STYLE["v2"] = False; M.choose_inset = ci0
     fig = info["fig"]; L.save_page(fig, base); plt.close(fig)
     L.values_table(tabs, info, pg, pd.DataFrame(columns=["copy_id"]), base + "_VALUES_SHOWN.tsv", f"Lane L90, {L.DATE}. Genes drawn on locus map {pid} ({name}, label {lab}). {NOTE}. DRAFT, not placed.")
     rec = dict(page=pg["page"], page_id=pid, label=lab, class_name=name, lead_haplotype=pg["lead"], lead_cluster=pg["lead_cluster"], clusters_on_page="; ".join(x["short"] for x in cl),
@@ -199,6 +216,7 @@ def render(p, ann, oto, pg, name, force=False, v2=False):
                png=base + ".png", pdf=base + ".pdf", values_shown=base + "_VALUES_SHOWN.tsv", seconds=round(time.time() - t, 1), layer="orthogroup layer only", style="v2: no per-copy mark" if v2 else "v1: grey mark per member gene")
     if na_n is not None:
         rec["audit_na"] = na_n
+    rec["inset_omitted"] = ";".join(OM)
     json.dump(rec, open(done, "w", encoding="utf-8"), indent=1)
     return rec
 

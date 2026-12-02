@@ -1,0 +1,9 @@
+>Gar:gB1 gene=gB1 | Gar | C_gar_LG01:35001-35300(+) | OG0000003 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gB1.1
+MESGKTETVGLEGASEEESGLAKAETEKLELVAVAGTVGLKVGVTGSSLTSATAALTKTV
+ETELKAVKGSLTLVSVLTAVTEKKVEKGTSLVKGKTLSL
+>Gar:gB2 gene=gB2 | Gar | C_gar_LG01:40001-40300(+) | OG0000003 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gB2.1
+MLVALLSTLAEAGALKTTTSGTLALGVVSALLVATEALTAGAKTAETASVKTLAEELLLG
+SSEAEKAKVSLEAGSLEVKTLGSGKKVKKLEGSEEVKLK
+>Gar:gB3 gene=gB3 | Gar | C_gar_LG01:45001-45300(-) | OG0000003 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gB3.1
+MSSEGVVSKASAEEELVVGSKKLGESLTSTKASATGTLLETVSLEAKAEALTEATALGLV
+VGAVLGAEAVAGEKEEEVKLGEKEGGLGKTLLSEGSSAS

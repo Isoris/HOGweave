@@ -1,0 +1,13 @@
+#chrom	start0	end	copy_id	score	strand	orthogroup	tree_group	group_kind	counted	cluster_id	state
+C_gar_LG01	5000	5300	Gar:gA1	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-G01	no tree group of record for this class
+C_gar_LG01	12000	12300	Gar:gA2	0	-	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-G01	no tree group of record for this class
+C_gar_LG01	20000	20300	Gar:gA3	0	+	OG0000002	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-G01	no tree group of record for this class
+C_gar_LG01	35000	35300	Gar:gB1	0	+	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMB-G01	no tree group of record for this class
+C_gar_LG01	40000	40300	Gar:gB2	0	+	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMB-G01	no tree group of record for this class
+C_gar_LG01	45000	45300	Gar:gB3	0	-	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMB-G01	no tree group of record for this class
+C_mac_LG01	7000	7300	Mac:mA1	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-M01	no tree group of record for this class
+C_mac_LG01	13000	13300	Mac:mA2	0	+	OG0000001	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-M01	no tree group of record for this class
+C_mac_LG01	22000	22300	Mac:mA3	0	-	OG0000002	none: no tree group of record for this class	none: no tree group of record for this class	yes	FAMA-M01	no tree group of record for this class
+C_mac_LG01	41000	41300	Mac:mB1	0	+	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	not in a cluster	no tree group of record for this class
+C_mac_LG02	2000	2501	Mac:mB2	0	+	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	not in a cluster	no tree group of record for this class
+C_mac_LG02	8000	8501	Mac:mB3	0	-	OG0000003	none: no tree group of record for this class	none: no tree group of record for this class	yes	not in a cluster	no tree group of record for this class

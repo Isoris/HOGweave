@@ -1,0 +1,15 @@
+##gff-version 3.2.1
+##sequence-region C_mac_LG01 1 60000
+# cluster FAMA-M01 (toy family A): every feature of the annotation of record whose gene overlaps C_mac_LG01:1-32300 (cluster interval + 10000 bp flank); source toy_Mac.gff3; attribute hogweave_member on genes and transcripts
+C_mac_LG01	toy	gene	7001	7300	.	+	.	ID=gene-mA1;Name=mA1;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Mac:mA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	mRNA	7001	7300	.	+	.	ID=rna-mA1.1;Parent=gene-mA1;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Mac:mA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	exon	7001	7300	.	+	.	ID=exon-mA1.1;Parent=rna-mA1.1
+C_mac_LG01	toy	CDS	7001	7300	.	+	0	ID=cds-mA1.1;Parent=rna-mA1.1
+C_mac_LG01	toy	gene	13001	13300	.	+	.	ID=gene-mA2;Name=mA2;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Mac:mA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	mRNA	13001	13300	.	+	.	ID=rna-mA2.1;Parent=gene-mA2;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Mac:mA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	exon	13001	13300	.	+	.	ID=exon-mA2.1;Parent=rna-mA2.1
+C_mac_LG01	toy	CDS	13001	13300	.	+	0	ID=cds-mA2.1;Parent=rna-mA2.1
+C_mac_LG01	toy	gene	22001	22300	.	-	.	ID=gene-mA3;Name=mA3;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Mac:mA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	mRNA	22001	22300	.	-	.	ID=rna-mA3.1;Parent=gene-mA3;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Mac:mA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class
+C_mac_LG01	toy	exon	22001	22300	.	-	.	ID=exon-mA3.1;Parent=rna-mA3.1
+C_mac_LG01	toy	CDS	22001	22300	.	-	0	ID=cds-mA3.1;Parent=rna-mA3.1

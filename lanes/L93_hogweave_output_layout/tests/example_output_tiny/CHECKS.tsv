@@ -1,0 +1,55 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# self-validation of the export
+check	expected	observed	result	note
+every copy has one primary cluster or the words 'not in a cluster'	0	0	pass	9 copies in a cluster, 3 not in a cluster; 0 copies are listed by more than one cluster (two family labels or unit + label): all_cluster_ids
+copy ids unique	12	12	pass	none
+primary cluster of every copy is a row of clusters.tsv	0	0	pass	none
+clusters of the catalogue labels counted once (Gar / Mac)	2 / 1	2 / 1	pass	none
+family labels with a cluster counted once	2	2	pass	none
+one counterpart class of three per cluster; component state and text agree with it	0	0	pass	counterpart_cluster 2; counterpart_region_placed_no_cluster_of_the_family 0; counterpart_not_placed 1; without a partner in the component 1
+every cluster has a folder with cluster_card.tsv and copies.tsv	3	3	pass	none
+every cluster has a cluster card figure	3	3	pass	none
+every component has a folder with component_card	2	2	pass	none
+every row of figures_index.tsv points to an existing file	5	5	pass	none
+no empty cell in copies.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in clusters.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in components.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in families.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in tree_groups.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in cluster_edges.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in figures_index.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in tree_group_membership.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in copy_annotation.tsv	0 empty cells	0 empty cells	pass	none
+no empty cell in orthogroup_x_haplotype_counts.tsv	0 empty cells	0 empty cells	pass	none
+group_copy_number.Rtab: column sum of every cluster = copies of the cluster	0	0	pass	none
+member order of every cluster (card strip, copies.tsv of the cluster) follows the coordinates	0	0	pass	none
+GFF3 valid (hogweave_features.Gar.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid	valid	pass	none
+GFF3 valid (hogweave_features.Mac.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid	valid	pass	none
+GFF3 valid (hogweave_features.all.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid	valid	pass	none
+hogweave_features.all.gff3: gene_cluster features = rows of clusters.tsv	3	3	pass	none
+hogweave_features.all.gff3: gene_cluster coordinates equal clusters.tsv for every cluster	0	0	pass	none
+hogweave_features.all.gff3: every cluster_member with a Parent lies inside its gene_cluster (9 members)	0	0	pass	none
+cluster_members.tsv: the column same_interval_as_the_copy_record agrees with copies.tsv in every row	0	0	pass	0 of 9 member rows have another interval than the copy record
+hogweave_features.all.gff3: cluster_member features = cluster memberships + copies not in a cluster	12	12	pass	none
+hogweave_features.all.gff3: every copy of copies.tsv is a cluster_member feature at least once	12	12	pass	none
+BED intervals inside the chromosome lengths (clusters.bed, 3 rows)	0	0	pass	none
+BED intervals inside the chromosome lengths (copies.bed, 12 rows)	0	0	pass	none
+BED intervals inside the chromosome lengths (hogweave_clusters.bed, 3 rows)	0	0	pass	none
+FASTA records of members.protein.faa = copies of the cluster with a protein, in every cluster	0	0	pass	none
+sum of members.bed rows over clusters = cluster memberships of the run	9	9	pass	a copy listed by two clusters (two family labels, or unit + label) has a row in each; copies.tsv keeps one primary cluster per copy
+members.bed of every cluster: interval of every row = cluster_members.tsv, inside the cluster	0	0	pass	none
+sequences/all_copies.protein.faa: every copy with a protein exactly once	12	12	pass	none
+every clustered copy with a protein is in the members.protein.faa of its primary cluster	0	0	pass	it is ALSO in the file of every other cluster that lists it (all_cluster_ids): 'exactly one file' holds for the primary cluster only, by design
+every copy without a protein has a reason (all_copies.NO_SEQUENCE.tsv)	0	0	pass	none
+every cluster.gff3 validates (parents resolve, coordinates inside sequence-region; 3 files)	0	0	pass	none
+annotation/Gar.hogweave.gff3 validates	valid	valid	pass	6 top-level features carry hogweave_member=yes
+annotation/Mac.hogweave.gff3 validates	valid	valid	pass	6 top-level features carry hogweave_member=yes
+booleans are written yes / no (no True / False cell in any table)	0	0	pass	none
+no all-X protein and no all-N CDS is written (copies inside masked intervals go to NO_SEQUENCE)	0	0	pass	0 copies inside masked intervals have a NO_SEQUENCE reason
+stored alignments exported with the same sequence set as their tree	0	0	pass	none
+outputs follow inputs: every promised file or folder exists or has a row in outputs_not_produced.tsv	0	0	pass	59 promised outputs; 22 listed as not produced
+layout: every file of the layout table (second list, independent of the promise list of the writers) exists or is named in outputs_not_produced.tsv	0	0	pass	107 entries
+outputs_not_produced.tsv lists no output that exists	0	0	pass	none
+outputs_not_produced.tsv: every row names the missing input	34	34	pass	34 outputs not produced

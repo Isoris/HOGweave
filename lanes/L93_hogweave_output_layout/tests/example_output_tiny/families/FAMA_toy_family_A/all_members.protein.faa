@@ -1,0 +1,18 @@
+>Gar:gA1 gene=gA1 | Gar | C_gar_LG01:5001-5300(+) | OG0000001 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gA1.1
+MVVVLGLVKTEAVVEVTSLATSGSLELVEELVALVSEAGLKVKGTLSSVGASGLSVSKLS
+EVLGSEASTGTLVAVVTEGVAAGGLLGSSLELASSTVGE
+>Gar:gA2 gene=gA2 | Gar | C_gar_LG01:12001-12300(-) | OG0000001 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gA2.1
+MVKSLAAGGSKEATVSGLGKGTSGVAAGVTVLAKLASLLGLAVEELAEVTLTSAVLSKGT
+LSGKKKVKEAVSGVAETETLLEVAEKTAVLSTLLLGKTS
+>Gar:gA3 gene=gA3 | Gar | C_gar_LG01:20001-20300(+) | OG0000002 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-gA3.1
+MASVVTSEGKVKAEGGKLEAEASLEEEESSTTGKTESSSEVEVGKLSLTELVSSATLSLA
+GLEVKGKTTSGATLKSTAAKATSGTSEASLVETVTATGK
+>Mac:mA1 gene=mA1 | Mac | C_mac_LG01:7001-7300(+) | OG0000001 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-mA1.1
+MELGAKAGKTAGAVSGLAEELLGTTVLKVGESGLATGLVGAEAEVAKTAKASKSGGVTVG
+ATKTLTSTEGEAEVTSKATKGKVTETGAGSEEAETTGKG
+>Mac:mA2 gene=mA2 | Mac | C_mac_LG01:13001-13300(+) | OG0000001 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-mA2.1
+MESKLLSVKTGSLALKKLGTVASGTSLAALGAVGSVSETKEGTVAVLSTVTAESSGKSSE
+ASKGTGELAKVTAKVELTASGTASEAGSKGGVTEKLKGS
+>Mac:mA3 gene=mA3 | Mac | C_mac_LG01:22001-22300(-) | OG0000002 | tree_group=none: no tree group of record for this class | counted=yes | state=no tree group of record for this class | transcript=rna-mA3.1
+MEAEEETAAGAESGTGSSTVVVLVKGSVTTTTGLTALTTKSGKEAEVSLTTGGVKVTKEG
+LLTATVLETGSVTSAVTTSKESGLLEAGELGSKATKALS

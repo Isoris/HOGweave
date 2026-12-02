@@ -1,0 +1,6 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# rows of the tree tip table for the copies of cluster FAMA-G01 (page = page of the family tree PDF in families/<family unit>/trees)
+# NO ROW: no tree group of record for this class
+copy_id	pdf_page	part	subset_tree	row_on_page	drawn_as	leaf_label	tree_group	group_kind	assignment_state	group_branch_SH_aLRT	group_branch_UFBoot	group_branch_meets_80_95	run

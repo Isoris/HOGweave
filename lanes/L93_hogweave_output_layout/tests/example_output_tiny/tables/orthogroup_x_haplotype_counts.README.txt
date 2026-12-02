@@ -1,0 +1,24 @@
+orthogroup_x_haplotype_counts.tsv
+=================================
+
+One row per orthogroup that holds a copy of the run: copies per haplotype, split by state.
+
+One row = one orthogroup that holds a copy of the run: copies per haplotype, split by state.
+
+Columns
+-------
+orthogroup	orthogroup id or 'no orthogroup'
+family_ids	families whose copies fall in it
+Gar_copies	copies of the run on the C. gariepinus haplotype
+Gar_annotated	of them annotated gene models
+Gar_counted	of them counted
+Gar_in_clusters	of them in a cluster
+Mac_copies	copies of the run on the C. macrocephalus haplotype
+Mac_annotated	of Mac_copies, annotated gene models
+Mac_counted	of Mac_copies, counted
+Mac_in_clusters	of Mac_copies, in a cluster
+Gar_genes_in_OrthoFinder	genes of the orthogroup in the OrthoFinder table for that haplotype's proteome, or words
+Mac_genes_in_OrthoFinder	genes of the orthogroup in the OrthoFinder table for the proteome of the C. macrocephalus haplotype, or words
+
+Rows in this export: 3
+Written by hogweave_export 0.1.1 (2026-12-03)

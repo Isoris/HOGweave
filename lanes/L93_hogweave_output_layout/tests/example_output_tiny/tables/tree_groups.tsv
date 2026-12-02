@@ -1,0 +1,6 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# One row per tree group of a family unit (group at the ancestor of the two haplotypes, read from the reconciled subset tree; layer 'N12' of the record).
+# the tree group of record = the group at the ancestor of the two haplotypes (level N12 of the stored scheme); other stored level: N0 (column group_N0). GENESPACE ran on orthogroups, not on hierarchical orthogroups.
+tree_group	family_id	subset_tree	kind	copies_Gar	copies_Mac	copies_total	copies_in_clusters	n_clusters	clusters	support_SH_aLRT	support_UFBoot	group_flags	stability	group_N0	tree_pages

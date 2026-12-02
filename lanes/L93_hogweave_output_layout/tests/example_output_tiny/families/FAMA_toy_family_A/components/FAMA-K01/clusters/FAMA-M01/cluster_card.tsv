@@ -1,0 +1,36 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# the row of tables/clusters.tsv of this cluster, one field per line; its copies are in copies.tsv beside this file
+field	value
+cluster_id	FAMA-M01
+source_cluster_id	FAMA_Mac_C01
+cluster_set	cluster table of the catalogue labels (500-kb rule, 3 or more members of one label)
+family_id	FAMA
+family_name	toy family A
+haplotype	Mac
+chromosome	C_mac_LG01
+start	7001
+end	22300
+span_bp	15300
+counted_once	yes
+counted_once_why	one physical locus, counted under this label
+n_copies	3
+n_copies_counted	3
+n_copies_annotated	3
+n_orthogroups	2
+n_tree_groups	no tree group of record for this class
+n_residual_groups	no tree group of record for this class
+n_copies_in_residual_groups	no tree group of record for this class
+n_copies_without_tree_group	no tree group of record for this class
+component_id	FAMA-K01
+partner_clusters	FAMA-G01
+counterpart_class	counterpart_cluster
+counterpart_state	matched to FAMA-G01
+LG15_mask	no
+organisation	not_computed: no organisation tables (gfcarch) given for this run
+catalogue_cluster_ids_overlapping	is a catalogue cluster
+locus_map_pages	locus map not rendered
+tree_pages	no tree group of record for this class
+figures	cluster card
+folder	families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01

@@ -1,0 +1,46 @@
+{
+ "_note": "paths file of the tiny synthetic fixture; {HERE} = folder of this file",
+ "WL": "{HERE}",
+ "DATA": "{HERE}",
+ "out_root": "{HERE}\\out",
+ "default_run": "TOY_RUN",
+ "genomes": {
+  "assembly": "toy assembly (synthetic)",
+  "Gar": {
+   "species": "toy haplotype 1",
+   "fasta": "{HERE}\\toy_Gar.fa",
+   "gff3": "{HERE}\\toy_Gar.gff3",
+   "orthofinder_column": "Toy_gar"
+  },
+  "Mac": {
+   "species": "toy haplotype 2",
+   "fasta": "{HERE}\\toy_Mac.fa",
+   "gff3": "{HERE}\\toy_Mac.gff3",
+   "orthofinder_column": "Toy_mac"
+  }
+ },
+ "orthofinder": {
+  "orthogroups": "{HERE}\\Orthogroups.tsv"
+ },
+ "runs": {
+  "TOY_RUN": {
+   "kind": "check run, not of record",
+   "rules": {
+    "cluster_rule": "gap 500 kb, minimum 3 members"
+   },
+   "units": [],
+   "catalogue": {
+    "cluster_table": "{HERE}\\clusters.tsv",
+    "cluster_pairs": "{HERE}\\cluster_pairs.tsv",
+    "membership": "{HERE}\\membership.tsv",
+    "expected": {
+     "clusters_counted_once": {
+      "Gar": 2,
+      "Mac": 1
+     },
+     "family_labels_with_a_counted_cluster": 2
+    }
+   }
+  }
+ }
+}

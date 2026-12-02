@@ -1,0 +1,43 @@
+clusters.tsv
+============
+
+One row per cluster (three or more members within 500 kb on one chromosome of one haplotype). Two cluster sets are kept apart by the column cluster_set.
+
+One row = one cluster (three or more members within 500 kb on one chromosome of one haplotype).
+
+Columns
+-------
+cluster_id	short stable id, the one printed on the locus maps (<family>-G<nn> on the C. gariepinus haplotype, -M<nn> on the C. macrocephalus haplotype)
+source_cluster_id	id of the cluster in the source table
+cluster_set	which cluster call: clusters of a family unit (hogweave view) or the cluster table of the catalogue labels
+family_id	family
+family_name	family name
+haplotype	Gar / Mac
+chromosome	sequence
+start	1-based start
+end	end
+span_bp	end - start + 1
+counted_once	yes / no: the cluster enters the cluster counts of the run
+counted_once_why	the reason in words (a second family label of one physical locus is listed, not counted)
+n_copies	copies listed in the cluster
+n_copies_counted	of them counted
+n_copies_annotated	of them with an annotated protein-coding gene model
+n_orthogroups	orthogroups among the copies
+n_tree_groups	tree groups among the copies (all kinds), or words when the class has none
+n_residual_groups	residual groups among them, or words
+n_copies_in_residual_groups	copies in residual groups, or words
+n_copies_without_tree_group	copies without a tree group, or words
+component_id	component that holds the cluster
+partner_clusters	clusters of the other haplotype in the same component, or 'none' (read counterpart_class: a counterpart can be shown on the locus map without a pair)
+counterpart_class	one of three: counterpart_cluster (a cluster of the family on the other haplotype: same component, or shown in the placed region of the locus map although the cluster pair table holds no pair; then partner_clusters = none) / counterpart_region_placed_no_cluster_of_the_family (not evidence of absence) / counterpart_not_placed
+counterpart_state	the same in words, with the evidence (component, locus-map page, number of one-to-one pairs, state of the hogweave view)
+LG15_mask	'no' or the masked interval that overlaps the cluster
+organisation	internal organisation (gfcarch): flags that are set, or 'not_computed: <reason>'
+catalogue_cluster_ids_overlapping	catalogue clusters named by the hogweave node (unit clusters), or words
+locus_map_pages	locus-map pages that show the cluster, or 'locus map not rendered'
+tree_pages	tree pages that hold its copies, or words
+figures	which figures exist in its folder
+folder	path of the cluster folder inside the output
+
+Rows in this export: 3
+Written by hogweave_export 0.1.1 (2026-12-03)

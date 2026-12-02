@@ -66,6 +66,15 @@ TABLE = [
          note="snapshot taken while the miniprot part was running: resync before use (2026-12-02)"),
     dict(lane="L91", src=WL + r"\L91_cafe_figures\code", dst="lanes/L91_cafe_figures/code",
          package="l91 CAFE figures", version=None, exclude=[], status=[]),
+    # ---- added 2026-12-03 (third sync): output layer (export, annotation release) and unit-cluster organisation
+    dict(lane="L93", src=WL + r"\L93_hogweave_output_layout\code", dst="lanes/L93_hogweave_output_layout/code",
+         package="hogweave_export 0.1.1", version=None,
+         exclude=["code_before_fix_*", "code_before_fix_*/*", "*_before_bracefix", "RESULTS/*", "VERIFIER/*"], status=[],
+         note="fix round of 3 Dec 2026 finished (106 checks pass); independent verification running: resync after it"),
+    dict(lane="L93t", src=WL + r"\L93_hogweave_output_layout\tests", dst="lanes/L93_hogweave_output_layout/tests",
+         package="hogweave_export tests", version=None, exclude=[], status=[]),
+    dict(lane="L104", src=WL + r"\L104_organisation_unit_clusters\code", dst="lanes/L104_organisation_unit_clusters/code",
+         package="l104 organisation of the family-unit clusters (gfcarch run)", version=None, exclude=[], status=[]),
 ]
 MAX_BYTES = 5 * 1024 * 1024
 SECRET_PATTERNS = [r"api[_-]?key\s*[=:]", r"passw(or)?d\s*[=:]", r"\bsecret\s*[=:]", r"\btoken\s*[=:]\s*['\"][A-Za-z0-9]",

@@ -1,0 +1,14 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# long form: one row per copy x cluster that lists it, in genomic order inside the cluster (a copy with two family labels, or of a unit and a label, has a row in each cluster)
+cluster_id	rank_in_cluster	copy_id	primary_cluster_of_the_copy	member_start	member_end	same_interval_as_the_copy_record
+FAMA-G01	1	Gar:gA1	yes	5001	5300	yes
+FAMA-G01	2	Gar:gA2	yes	12001	12300	yes
+FAMA-G01	3	Gar:gA3	yes	20001	20300	yes
+FAMA-M01	1	Mac:mA1	yes	7001	7300	yes
+FAMA-M01	2	Mac:mA2	yes	13001	13300	yes
+FAMA-M01	3	Mac:mA3	yes	22001	22300	yes
+FAMB-G01	1	Gar:gB1	yes	35001	35300	yes
+FAMB-G01	2	Gar:gB2	yes	40001	40300	yes
+FAMB-G01	3	Gar:gB3	yes	45001	45300	yes

@@ -1,0 +1,83 @@
+HOGweave summary statistics · run TOY_RUN (check run, not of record)
+hogweave_export 0.1.1 (2026-12-03) · written 2026-12-03
+
+Whole run
+---------
+Families	2	(0 family units with tree groups; 2 catalogue labels, of them 2 with at least one cluster)
+Components	2
+Clusters, all rows	3
+Clusters of the catalogue labels counted once, C. gariepinus haplotype	2
+Clusters of the catalogue labels counted once, C. macrocephalus haplotype	1
+Clusters of the catalogue labels listed, not counted (second label of a locus)	0
+Family labels with a cluster counted once	2
+Copies	12
+Copies counted	12
+Copies in a cluster	9
+Copies with an annotated gene model	12
+Copies inside a masked interval	0
+Tree groups	0
+Edges of the cluster network	1
+Figure files	5
+
+
+How to read the counts (they are not all additive)
+--------------------------------------------------
+tables/families.tsv counts a copy in EVERY family row that lists it (a gene with two family labels; a unit and its labels): the column sums are 12 copies and 9 copies in clusters, against 12 and 9 in the run. Run totals: this file and tables/copies.tsv (one row per copy).
+'Counted once' is the definition of the cluster table of the catalogue labels (lane L24 / gfcarch: one physical-locus representative per set of label clusters that the source table declares the same locus): 2 Gar / 1 Mac clusters, 0 second labels. It counts CLUSTERS once, not copies: 0 copies sit in counted-once clusters of two labels.
+Other rules give other numbers {definition}: clusters with the same member-gene set as another label cluster: 0 (instead of 0 second labels); loci after merging every overlapping label-cluster span: 2 Gar / 1 Mac (instead of 2 / 1).
+Primary cluster of a copy: unit cluster, else a counted-once label cluster, else the second-label cluster that is the only one listing it (0 copies; copies.tsv column primary_cluster_counted_once).
+
+Per family (catalogue labels and units): tables/families.tsv
+
+CHECKS
+------
+pass	every copy has one primary cluster or the words 'not in a cluster'	0
+pass	copy ids unique	12
+pass	primary cluster of every copy is a row of clusters.tsv	0
+pass	clusters of the catalogue labels counted once (Gar / Mac)	2 / 1
+pass	family labels with a cluster counted once	2
+pass	one counterpart class of three per cluster; component state and text agree with it	0
+pass	every cluster has a folder with cluster_card.tsv and copies.tsv	3
+pass	every cluster has a cluster card figure	3
+pass	every component has a folder with component_card	2
+pass	every row of figures_index.tsv points to an existing file	5
+pass	no empty cell in copies.tsv	0 empty cells
+pass	no empty cell in clusters.tsv	0 empty cells
+pass	no empty cell in components.tsv	0 empty cells
+pass	no empty cell in families.tsv	0 empty cells
+pass	no empty cell in tree_groups.tsv	0 empty cells
+pass	no empty cell in cluster_edges.tsv	0 empty cells
+pass	no empty cell in figures_index.tsv	0 empty cells
+pass	no empty cell in tree_group_membership.tsv	0 empty cells
+pass	no empty cell in copy_annotation.tsv	0 empty cells
+pass	no empty cell in orthogroup_x_haplotype_counts.tsv	0 empty cells
+pass	group_copy_number.Rtab: column sum of every cluster = copies of the cluster	0
+pass	member order of every cluster (card strip, copies.tsv of the cluster) follows the coordinates	0
+pass	GFF3 valid (hogweave_features.Gar.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid
+pass	GFF3 valid (hogweave_features.Mac.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid
+pass	GFF3 valid (hogweave_features.all.gff3): parents resolve before children, coordinates inside sequence-region, sorted	valid
+pass	hogweave_features.all.gff3: gene_cluster features = rows of clusters.tsv	3
+pass	hogweave_features.all.gff3: gene_cluster coordinates equal clusters.tsv for every cluster	0
+pass	hogweave_features.all.gff3: every cluster_member with a Parent lies inside its gene_cluster (9 members)	0
+pass	cluster_members.tsv: the column same_interval_as_the_copy_record agrees with copies.tsv in every row	0
+pass	hogweave_features.all.gff3: cluster_member features = cluster memberships + copies not in a cluster	12
+pass	hogweave_features.all.gff3: every copy of copies.tsv is a cluster_member feature at least once	12
+pass	BED intervals inside the chromosome lengths (clusters.bed, 3 rows)	0
+pass	BED intervals inside the chromosome lengths (copies.bed, 12 rows)	0
+pass	BED intervals inside the chromosome lengths (hogweave_clusters.bed, 3 rows)	0
+pass	FASTA records of members.protein.faa = copies of the cluster with a protein, in every cluster	0
+pass	sum of members.bed rows over clusters = cluster memberships of the run	9
+pass	members.bed of every cluster: interval of every row = cluster_members.tsv, inside the cluster	0
+pass	sequences/all_copies.protein.faa: every copy with a protein exactly once	12
+pass	every clustered copy with a protein is in the members.protein.faa of its primary cluster	0
+pass	every copy without a protein has a reason (all_copies.NO_SEQUENCE.tsv)	0
+pass	every cluster.gff3 validates (parents resolve, coordinates inside sequence-region; 3 files)	0
+pass	annotation/Gar.hogweave.gff3 validates	valid
+pass	annotation/Mac.hogweave.gff3 validates	valid
+pass	booleans are written yes / no (no True / False cell in any table)	0
+pass	no all-X protein and no all-N CDS is written (copies inside masked intervals go to NO_SEQUENCE)	0
+pass	stored alignments exported with the same sequence set as their tree	0
+pass	outputs follow inputs: every promised file or folder exists or has a row in outputs_not_produced.tsv	0
+pass	layout: every file of the layout table (second list, independent of the promise list of the writers) exists or is named in outputs_not_produced.tsv	0
+pass	outputs_not_produced.tsv lists no output that exists	0
+pass	outputs_not_produced.tsv: every row names the missing input	34

@@ -1,0 +1,20 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# long form of tables/orthogroups.tsv: one row per gene of an orthogroup; gene and copy ids for the two haplotypes of the F1 assembly
+orthogroup	species	haplotype	orthofinder_id	transcript_id	gene_id	copy_id
+OG0000001	Toy_gar	Gar	rna-gA1.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000001	Toy_gar	Gar	rna-gA2.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000001	Toy_mac	Mac	rna-mA1.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000001	Toy_mac	Mac	rna-mA2.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000001	Toy_out	not a haplotype of the F1 assembly	out_1	not mapped (no id map for this species)	not applicable	not applicable
+OG0000002	Toy_gar	Gar	rna-gA3.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000002	Toy_mac	Mac	rna-mA3.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_gar	Gar	rna-gB1.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_gar	Gar	rna-gB2.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_gar	Gar	rna-gB3.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_mac	Mac	rna-mB1.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_mac	Mac	rna-mB2.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_mac	Mac	rna-mB3.1	not in the id map	not resolved: annotation GFF3 not read or transcript not in it	not applicable
+OG0000003	Toy_out	not a haplotype of the F1 assembly	out_2	not mapped (no id map for this species)	not applicable	not applicable
+OG0000003	Toy_out	not a haplotype of the F1 assembly	out_3	not mapped (no id map for this species)	not applicable	not applicable

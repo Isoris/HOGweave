@@ -1,0 +1,8 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# One row per orthogroup that holds a copy of the run: copies per haplotype, split by state.
+orthogroup	family_ids	Gar_copies	Gar_annotated	Gar_counted	Gar_in_clusters	Mac_copies	Mac_annotated	Mac_counted	Mac_in_clusters	Gar_genes_in_OrthoFinder	Mac_genes_in_OrthoFinder
+OG0000001	FAMA	2	2	2	2	2	2	2	2	2	2
+OG0000002	FAMA	1	1	1	1	1	1	1	1	1	1
+OG0000003	FAMB	3	3	3	3	3	3	3	0	3	3

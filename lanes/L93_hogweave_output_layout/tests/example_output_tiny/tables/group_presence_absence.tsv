@@ -1,0 +1,8 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# The Roary-style table. Rows = groups with at least one copy in a cluster: tree groups for the family units, orthogroups for the catalogue labels (tree groups without a clustered copy are listed in group_presence_absence.rows.tsv); copies of a family unit without a tree group are rows 'no tree group | <orthogroup>' so that every clustered copy is in exactly one row of its family. Annotation columns, then ONE COLUMN PER CLUSTER with the copy ids in the cell (', ' between them). Empty cell = no copy of the group in that cluster of the same family (a count of zero: the only table where an empty cell is a value); 'na' = the cluster belongs to another family.
+row_id	family_id	group	row_kind	n_clusters	n_copies_in_clusters	n_copies_Gar	n_copies_Mac	FAMA-G01	FAMA-M01	FAMB-G01
+FAMA|OG0000001	FAMA	OG0000001	orthogroup (class without tree groups of record)	2	4	2	2	Gar:gA1, Gar:gA2	Mac:mA1, Mac:mA2	na
+FAMA|OG0000002	FAMA	OG0000002	orthogroup (class without tree groups of record)	2	2	1	1	Gar:gA3	Mac:mA3	na
+FAMB|OG0000003	FAMB	OG0000003	orthogroup (class without tree groups of record)	1	3	3	0	na	na	Gar:gB1, Gar:gB2, Gar:gB3

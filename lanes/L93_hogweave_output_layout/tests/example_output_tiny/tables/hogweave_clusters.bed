@@ -1,0 +1,4 @@
+track name="HOGweave clusters TOY_RUN" description="gene clusters; blocks = member copies, overlapping or nested copies merged into one block (check run, not of record)" itemRgb="On"
+C_gar_LG01	5000	20300	FAMA-G01	30	.	5000	20300	37,125,224	3	300,300,300	0,7000,15000
+C_gar_LG01	35000	45300	FAMB-G01	30	.	35000	45300	244,114,48	3	300,300,300	0,5000,10000
+C_mac_LG01	7000	22300	FAMA-M01	30	.	7000	22300	37,125,224	3	300,300,300	0,6000,15000

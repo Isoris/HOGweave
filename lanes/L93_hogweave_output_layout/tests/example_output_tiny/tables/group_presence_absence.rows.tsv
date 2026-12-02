@@ -1,0 +1,8 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# companion of group_presence_absence.tsv / .Rtab / group_copy_number.Rtab: the kind of every row (the .Rtab files carry no annotation column), and the tree groups that are NOT rows because none of their copies is in a cluster
+row_id	family_id	group	row_kind	residual_group	in_the_table	copies_in_clusters
+FAMA|OG0000001	FAMA	OG0000001	orthogroup (class without tree groups of record)	no	yes	4
+FAMA|OG0000002	FAMA	OG0000002	orthogroup (class without tree groups of record)	no	yes	2
+FAMB|OG0000003	FAMB	OG0000003	orthogroup (class without tree groups of record)	no	yes	3

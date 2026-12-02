@@ -1,0 +1,3 @@
+#chrom	start0	end	name
+C_mac_LG01	7000	22300	FAMA-M01
+C_mac_LG01	0	32300	FAMA-M01_with_flank_10000bp

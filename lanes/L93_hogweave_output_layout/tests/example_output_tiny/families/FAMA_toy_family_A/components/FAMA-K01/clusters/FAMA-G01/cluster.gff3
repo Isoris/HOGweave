@@ -1,0 +1,19 @@
+##gff-version 3.2.1
+##sequence-region C_gar_LG01 1 60000
+# cluster FAMA-G01 (toy family A): every feature of the annotation of record whose gene overlaps C_gar_LG01:1-30300 (cluster interval + 10000 bp flank); source toy_Gar.gff3; attribute hogweave_member on genes and transcripts
+C_gar_LG01	toy	gene	5001	5300	.	+	.	ID=gene-gA1;Name=gA1;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	5001	5300	.	+	.	ID=rna-gA1.1;Parent=gene-gA1;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA1;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	5001	5300	.	+	.	ID=exon-gA1.1;Parent=rna-gA1.1
+C_gar_LG01	toy	CDS	5001	5300	.	+	0	ID=cds-gA1.1;Parent=rna-gA1.1
+C_gar_LG01	toy	gene	12001	12300	.	-	.	ID=gene-gA2;Name=gA2;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	12001	12300	.	-	.	ID=rna-gA2.1;Parent=gene-gA2;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA2;orthogroup=OG0000001;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	12001	12300	.	-	.	ID=exon-gA2.1;Parent=rna-gA2.1
+C_gar_LG01	toy	CDS	12001	12300	.	-	0	ID=cds-gA2.1;Parent=rna-gA2.1
+C_gar_LG01	toy	gene	15001	15300	.	+	.	ID=gene-gX1;Name=gX1;description=toy protein other;gene_biotype=protein_coding;hogweave_member=no
+C_gar_LG01	toy	mRNA	15001	15300	.	+	.	ID=rna-gX1.1;Parent=gene-gX1;product=toy protein other;hogweave_member=no
+C_gar_LG01	toy	exon	15001	15300	.	+	.	ID=exon-gX1.1;Parent=rna-gX1.1
+C_gar_LG01	toy	CDS	15001	15300	.	+	0	ID=cds-gX1.1;Parent=rna-gX1.1
+C_gar_LG01	toy	gene	20001	20300	.	+	.	ID=gene-gA3;Name=gA3;description=toy protein FAMA;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	20001	20300	.	+	.	ID=rna-gA3.1;Parent=gene-gA3;product=toy protein FAMA;hogweave_member=yes;hogweave_copy_id=Gar:gA3;orthogroup=OG0000002;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	20001	20300	.	+	.	ID=exon-gA3.1;Parent=rna-gA3.1
+C_gar_LG01	toy	CDS	20001	20300	.	+	0	ID=cds-gA3.1;Parent=rna-gA3.1

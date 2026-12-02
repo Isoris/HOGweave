@@ -1,0 +1,29 @@
+##gff-version 3
+C_mac_LG01	toy	gene	7001	7300	.	+	.	ID=gene-mA1;Name=mA1;description=toy protein FAMA;gene_biotype=protein_coding
+C_mac_LG01	toy	mRNA	7001	7300	.	+	.	ID=rna-mA1.1;Parent=gene-mA1;product=toy protein FAMA
+C_mac_LG01	toy	exon	7001	7300	.	+	.	ID=exon-mA1.1;Parent=rna-mA1.1
+C_mac_LG01	toy	CDS	7001	7300	.	+	0	ID=cds-mA1.1;Parent=rna-mA1.1
+C_mac_LG01	toy	gene	13001	13300	.	+	.	ID=gene-mA2;Name=mA2;description=toy protein FAMA;gene_biotype=protein_coding
+C_mac_LG01	toy	mRNA	13001	13300	.	+	.	ID=rna-mA2.1;Parent=gene-mA2;product=toy protein FAMA
+C_mac_LG01	toy	exon	13001	13300	.	+	.	ID=exon-mA2.1;Parent=rna-mA2.1
+C_mac_LG01	toy	CDS	13001	13300	.	+	0	ID=cds-mA2.1;Parent=rna-mA2.1
+C_mac_LG01	toy	gene	22001	22300	.	-	.	ID=gene-mA3;Name=mA3;description=toy protein FAMA;gene_biotype=protein_coding
+C_mac_LG01	toy	mRNA	22001	22300	.	-	.	ID=rna-mA3.1;Parent=gene-mA3;product=toy protein FAMA
+C_mac_LG01	toy	exon	22001	22300	.	-	.	ID=exon-mA3.1;Parent=rna-mA3.1
+C_mac_LG01	toy	CDS	22001	22300	.	-	0	ID=cds-mA3.1;Parent=rna-mA3.1
+C_mac_LG01	toy	gene	41001	41300	.	+	.	ID=gene-mB1;Name=mB1;description=toy protein FAMB;gene_biotype=protein_coding
+C_mac_LG01	toy	mRNA	41001	41300	.	+	.	ID=rna-mB1.1;Parent=gene-mB1;product=toy protein FAMB
+C_mac_LG01	toy	exon	41001	41300	.	+	.	ID=exon-mB1.1;Parent=rna-mB1.1
+C_mac_LG01	toy	CDS	41001	41300	.	+	0	ID=cds-mB1.1;Parent=rna-mB1.1
+C_mac_LG02	toy	gene	2001	2501	.	+	.	ID=gene-mB2;Name=mB2;description=toy protein FAMB, 5'-partial;gene_biotype=protein_coding
+C_mac_LG02	toy	mRNA	2001	2501	.	+	.	ID=rna-mB2.1;Parent=gene-mB2;product=toy protein FAMB, 5'-partial;partial=true
+C_mac_LG02	toy	exon	2001	2100	.	+	.	ID=exon-mB2.2001;Parent=rna-mB2.1
+C_mac_LG02	toy	CDS	2001	2100	.	+	1	ID=cds-mB2.1;Parent=rna-mB2.1
+C_mac_LG02	toy	exon	2301	2501	.	+	.	ID=exon-mB2.2301;Parent=rna-mB2.1
+C_mac_LG02	toy	CDS	2301	2501	.	+	0	ID=cds-mB2.1;Parent=rna-mB2.1
+C_mac_LG02	toy	gene	8001	8501	.	-	.	ID=gene-mB3;Name=mB3;description=toy protein FAMB, 5'-partial;gene_biotype=protein_coding
+C_mac_LG02	toy	mRNA	8001	8501	.	-	.	ID=rna-mB3.1;Parent=gene-mB3;product=toy protein FAMB, 5'-partial;partial=true
+C_mac_LG02	toy	exon	8001	8201	.	-	.	ID=exon-mB3.8001;Parent=rna-mB3.1
+C_mac_LG02	toy	CDS	8001	8201	.	-	0	ID=cds-mB3.1;Parent=rna-mB3.1
+C_mac_LG02	toy	exon	8401	8501	.	-	.	ID=exon-mB3.8401;Parent=rna-mB3.1
+C_mac_LG02	toy	CDS	8401	8501	.	-	2	ID=cds-mB3.1;Parent=rna-mB3.1

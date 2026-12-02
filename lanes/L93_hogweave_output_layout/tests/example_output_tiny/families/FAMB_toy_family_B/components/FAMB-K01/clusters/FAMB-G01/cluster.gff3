@@ -1,0 +1,15 @@
+##gff-version 3.2.1
+##sequence-region C_gar_LG01 1 60000
+# cluster FAMB-G01 (toy family B): every feature of the annotation of record whose gene overlaps C_gar_LG01:25001-55300 (cluster interval + 10000 bp flank); source toy_Gar.gff3; attribute hogweave_member on genes and transcripts
+C_gar_LG01	toy	gene	35001	35300	.	+	.	ID=gene-gB1;Name=gB1;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB1;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	35001	35300	.	+	.	ID=rna-gB1.1;Parent=gene-gB1;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB1;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	35001	35300	.	+	.	ID=exon-gB1.1;Parent=rna-gB1.1
+C_gar_LG01	toy	CDS	35001	35300	.	+	0	ID=cds-gB1.1;Parent=rna-gB1.1
+C_gar_LG01	toy	gene	40001	40300	.	+	.	ID=gene-gB2;Name=gB2;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB2;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	40001	40300	.	+	.	ID=rna-gB2.1;Parent=gene-gB2;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB2;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	40001	40300	.	+	.	ID=exon-gB2.1;Parent=rna-gB2.1
+C_gar_LG01	toy	CDS	40001	40300	.	+	0	ID=cds-gB2.1;Parent=rna-gB2.1
+C_gar_LG01	toy	gene	45001	45300	.	-	.	ID=gene-gB3;Name=gB3;description=toy protein FAMB;gene_biotype=protein_coding;hogweave_member=yes;hogweave_copy_id=Gar:gB3;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	mRNA	45001	45300	.	-	.	ID=rna-gB3.1;Parent=gene-gB3;product=toy protein FAMB;hogweave_member=yes;hogweave_copy_id=Gar:gB3;orthogroup=OG0000003;tree_group=none: no tree group of record for this class
+C_gar_LG01	toy	exon	45001	45300	.	-	.	ID=exon-gB3.1;Parent=rna-gB3.1
+C_gar_LG01	toy	CDS	45001	45300	.	-	0	ID=cds-gB3.1;Parent=rna-gB3.1

@@ -1,0 +1,5 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# members of the cluster without a protein / CDS record, with the reason (a copy without a gene model has its locus in members.genomic_loci.fna when the genome FASTA is given)
+copy_id	gene_id	haplotype	chromosome	start	end	sequence_kind	reason

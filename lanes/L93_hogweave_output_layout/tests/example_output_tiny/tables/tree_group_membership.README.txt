@@ -1,0 +1,21 @@
+tree_group_membership.tsv
+=========================
+
+Long form: one row per copy in a tree group.
+
+One row = one copy in a tree group.
+
+Columns
+-------
+tree_group	group id
+kind	kind of the group
+family_id	family unit
+copy_id	copy
+haplotype	Gar / Mac
+subset_tree	subset tree
+support_SH_aLRT	support of the branch above the group, or words
+support_UFBoot	same
+cluster_id	primary cluster of the copy or 'not in a cluster'
+
+Rows in this export: 0
+Written by hogweave_export 0.1.1 (2026-12-03)

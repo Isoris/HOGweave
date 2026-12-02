@@ -1,0 +1,10 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# One row per figure file in the output tree.
+unit_type	unit_id	family_id	kind	path	source_lane	source_file	state
+family	FAMA	FAMA	cluster cards (all clusters of the family, PDF)	families/FAMA_toy_family_A/cluster_cards_FAMA.pdf	L93 hogweave_export	drawn by the exporter	DRAFT, not placed
+cluster	FAMA-G01	FAMA	cluster card	families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-G01/cluster_card.png	L93 hogweave_export	drawn by the exporter	DRAFT, not placed
+cluster	FAMA-M01	FAMA	cluster card	families/FAMA_toy_family_A/components/FAMA-K01/clusters/FAMA-M01/cluster_card.png	L93 hogweave_export	drawn by the exporter	DRAFT, not placed
+family	FAMB	FAMB	cluster cards (all clusters of the family, PDF)	families/FAMB_toy_family_B/cluster_cards_FAMB.pdf	L93 hogweave_export	drawn by the exporter	DRAFT, not placed
+cluster	FAMB-G01	FAMB	cluster card	families/FAMB_toy_family_B/components/FAMB-K01/clusters/FAMB-G01/cluster_card.png	L93 hogweave_export	drawn by the exporter	DRAFT, not placed

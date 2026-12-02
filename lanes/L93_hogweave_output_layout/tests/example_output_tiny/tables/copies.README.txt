@@ -1,0 +1,38 @@
+copies.tsv
+==========
+
+One row per copy (a physical gene copy on one haplotype of the F1 assembly: an annotated gene, or a candidate locus without a gene model). Every copy of the run is here, counted or not.
+
+One row = one copy (a physical gene copy on one haplotype of the F1 assembly: an annotated gene, or a candidate locus without a gene model).
+
+Columns
+-------
+copy_id	stable id: <haplotype>:<gene id> for annotated genes, the catalogue's own id for candidate loci
+gene_id	gene id of the annotation of record; words when the copy has no gene model
+haplotype	Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly
+chromosome	sequence name in the assembly
+start	1-based start
+end	1-based end, closed
+strand	+ / - / . (not recorded)
+family_unit	family unit with tree groups that holds this copy (TRIM, CTL), or words
+family_labels	catalogue family labels of the gene (GFC ids, '; ' between them) or words when it carries none
+orthogroup	orthogroup of the 17-species OrthoFinder run, or 'no orthogroup'
+tree_group	tree group at the ancestor of the two haplotypes (id as stored), or 'none: <reason in words>'
+group_kind	tree group / residual group (may hold more than one ancestral gene) / single copy at this level / none: <reason>
+subset_tree	subset tree that holds the copy as a leaf, or words
+cluster_id	primary cluster of the copy (short id). Rule, in this order: (1) the cluster of its family unit if it has one; (2) else the catalogue-label cluster COUNTED ONCE with the smallest id; (3) else the cluster that lists it even though that cluster is a second family label of a locus and is not counted (column primary_cluster_counted_once = no); 'not in a cluster' otherwise
+primary_cluster_counted_once	yes / no: is the primary cluster a cluster that enters the cluster counts; 'not in a cluster' otherwise
+all_cluster_ids	every cluster that lists the copy ('; ' between them); a gene with two family labels can sit in clusters of both labels
+component_id	component of the primary cluster, or 'not in a cluster'
+counted	yes / no / not assessed: does the copy enter the counts of the run
+counted_why	the reason, in words
+annotated	yes = annotated protein-coding gene model; no (<class of the record>) otherwise
+has_gene_model	yes / no: a gene id of the annotation of record exists for the copy
+discovery_route	how the copy was found (evidence sources of the catalogue)
+assignment_state	state of the tree-group assignment, in words
+position_class	M / U / D / R class of the copy in the hogweave view (with its meaning), or 'not assessed: ...'
+mask_state	'no', or the masked interval of the assembly that holds the copy (LG15 intervals of v1.0.2)
+source_table	table of the run the row was read from
+
+Rows in this export: 12
+Written by hogweave_export 0.1.1 (2026-12-03)

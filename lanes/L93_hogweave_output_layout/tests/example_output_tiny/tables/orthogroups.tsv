@@ -1,0 +1,10 @@
+# hogweave_export 0.1.1 (2026-12-03); run TOY_RUN (check run, not of record); written 2026-12-03
+# haplotypes: Gar = C. gariepinus haplotype, Mac = C. macrocephalus haplotype of the F1 assembly toy assembly (synthetic); coordinates 1-based, closed
+# CHECK RUN, NOT OF RECORD: no number of this table is a result of record
+# one row per orthogroup of the 17-species OrthoFinder run that holds a copy of this run: number of genes and gene ids per species, as in OrthoFinder's Orthogroups.tsv (ids of the OrthoFinder input)
+# full file: F:\data\_WL_GFC_SD_closure_2026-11-29\L93_hogweave_output_layout\tests\fixture_tiny\Orthogroups.tsv
+# GENESPACE ran on these orthogroups (not on hierarchical orthogroups); the tree group of record is read from reconciled gene trees (tables/tree_groups.tsv)
+orthogroup	families_of_the_run	n_genes_total	n_Toy_gar	n_Toy_mac	n_Toy_out	Toy_gar	Toy_mac	Toy_out
+OG0000001	FAMA	5	2	2	1	rna-gA1.1, rna-gA2.1	rna-mA1.1, rna-mA2.1	out_1
+OG0000002	FAMA	2	1	1	0	rna-gA3.1	rna-mA3.1	none
+OG0000003	FAMB	8	3	3	2	rna-gB1.1, rna-gB2.1, rna-gB3.1	rna-mB1.1, rna-mB2.1, rna-mB3.1	out_2, out_3

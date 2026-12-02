@@ -10,6 +10,10 @@
 > **L78: snapshot taken while the miniprot part was running: resync before use (2026-12-02).**
 <!-- SYNC:END -->
 
+<!-- DOI:BEGIN -->
+**Citation and archive.** Zenodo DOI reserved for this pre-release: `10.5281/zenodo.24755046` (draft record 24755046, not published yet; the DOI resolves once the record is published). Citation metadata: `CITATION.cff`; Zenodo metadata: `.zenodo.json` and `docs/zenodo/`.
+<!-- DOI:END -->
+
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**
 
 It integrates sequence similarity, orthogroups (OGs), hierarchical orthogroups (HOGs) and microsynteny to recover overlooked

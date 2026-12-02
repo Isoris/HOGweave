@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "HOGweave: evolutionary and genomic characterization of multicopy gene-family clusters"
+version: "0.1.1-pre"
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/Isoris/HOGweave"
+doi: "10.5281/zenodo.24755046"
+authors:
+  - family-names: "ANDRES"
+    given-names: "Quentin Ludovic Stephane"
+    affiliation: "Kasetsart University"
+    orcid: "https://orcid.org/0009-0003-3434-1778"
+keywords:
+  - "gene families"
+  - "gene clusters"
+  - "orthogroups"
+  - "hierarchical orthogroups"
+  - "microsynteny"
+  - "tandem duplication"
+  - "comparative genomics"
+  - "genome annotation"
+  - "Clarias"
+  - "catfish"
+  - "bioinformatics pipeline"
+# The DOI above is RESERVED on Zenodo (draft 24755046, not published on 2026-12-02); it resolves once the record is published.

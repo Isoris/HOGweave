@@ -422,6 +422,8 @@ def summary_and_readme(E, checks):
     cc_ = defaultdict(int)
     for c in cl:
         cc_[(c["counterpart_class"], bool(c["partner_clusters"]))] += 1
+    rem = sum(str(r["state"]).startswith("not a component") for r in E.component_rows)
+    R += [f"tables/components.tsv: {len(E.component_rows)} rows = {len(E.component_rows) - rem} components + {rem} remainder rows (state 'not a component: remainder row ...', one per family unit: its counted copies outside every cluster).", ""]
     R += [f"Counterpart state of the {len(cl)} clusters: counterpart_cluster {cc_[('counterpart_cluster', True)] + cc_[('counterpart_cluster', False)]} (same component {cc_[('counterpart_cluster', True)]}; shown in the placed region of the locus map, no pair in the cluster pair table, components not joined {cc_[('counterpart_cluster', False)]}); "
           f"counterpart_region_placed_no_cluster_of_the_family {cc_[('counterpart_region_placed_no_cluster_of_the_family', False)]}; counterpart_not_placed {cc_[('counterpart_not_placed', False)]}.", ""]
     from .orgsd import SD_DEF

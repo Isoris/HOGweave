@@ -17,6 +17,22 @@ WHY = {"counterpart_state": "change 4", "counterpart_class": "change 4", "state"
        "unit_of": "change 7", "description": "change 7", "allowed_values": "change 7", "type": "change 7", "missing_input": "change 10"}
 
 
+BYFILE = {          # reasons that depend on the file (a column name means another thing in another table)
+    ("organisation_modules", "reason"): "change 3 (words: 'none' instead of 'not given' when a called block has no reason)",
+    ("organisation_modules", "order_p"): "change 3 (words: 'not tested' instead of 'not given')",
+    ("organisation_modules", "module_P_nominal"): "change 3 (words: 'not tested' instead of 'not given')",
+    ("organisation_modules", "module_q_BH"): "change 3 (words: 'not computed for this run' instead of 'not given')",
+    ("relationships", "relationship_class"): "change 2 (wording: an SD pair whose two ends both overlap one cluster is 'both ends overlap the same cluster'; an end may reach beyond the span, 'in' said contained)",
+    ("COVERAGE_of_the_annotation_layer", "where_in_the_release"): "change 4 (counterpart_class named among the columns)",
+    ("COVERAGE_of_the_annotation_layer", "complete_for"): "changes 2, 4, 5 (SD clusters with an end in the span; counts of the three counterpart classes; coverage of release_protein_id)",
+    ("COVERAGE_of_the_annotation_layer", "missing_and_why"): "change 5 (release_protein_id: the release protein file gives no protein id for most transcripts)",
+    ("COVERAGE_of_the_annotation_layer", "state"): "change 5 (coverage statement corrected: partial for release_protein_id)",
+    ("DATA_DICTIONARY", "unit"): "change 7 (explicit unit table)",
+}
+SD_SOURCE = "change 2 (the source text names the third table read, sd_x_gene_clusters.tsv)"
+TREES = "same 70 entries; 68 byte-identical; the 2 TREES_MANIFEST.tsv entries differ in their first comment line only (tool version and date of the export: 0.1.0 / 2026-12-02 -> 0.1.1 / 2026-12-03)"
+
+
 def stem(p):
     b = os.path.basename(p)
     for x in ("fClaHyb_v1.0.2.geneclusters.", "fClaHyb_v1.0.2."):
@@ -36,7 +52,7 @@ def main():
             if not n.endswith((".tsv", ".tsv.gz")):
                 if n.endswith((".pdf", ".tar.gz", ".faa.gz")):
                     if U.filehash(a) != U.filehash(b):
-                        out.append(dict(base, column="(file)", change="bytes differ", cells="", example_before="", example_after="", why=""))
+                        out.append(dict(base, column="(file)", change="bytes differ", cells="", example_before="", example_after="", why=TREES if "trees.tar" in n else "drawn again (version stamp in the footer)"))
                     continue
                 la, lb = ([l for l in U.lines(p) if not l.startswith("#")] for p in (a, b))
                 ca, cb = Counter(la), Counter(lb); x, y = list((ca - cb).elements()), list((cb - ca).elements())
@@ -77,7 +93,10 @@ def main():
             for c in com:
                 d = [(x[c], y[c]) for x, y in pairs if x[c] != y[c]]
                 if d:
-                    out.append(dict(base, column=c, change="cells changed", cells=len(d), example_before=d[0][0][:160], example_after=d[0][1][:160], why="change 8" if c.startswith("sd_org__") else WHY.get(c, "change 7" if "DICT" in n and c == "unit" else "")))
+                    out.append(dict(base, column=c, change="cells changed", cells=len(d), example_before=d[0][0][:160], example_after=d[0][1][:160], why=BYFILE.get((stem(n), c)) or ("change 8" if c.startswith("sd_org__") else SD_SOURCE if c == "sd_source" else WHY.get(c, "change 7" if "DICT" in n and c == "unit" else ""))))
+    for o in out:
+        if not o["why"]:
+            o["why"] = "NO REASON FOUND"
     U.write_tsv(os.path.join(RES, "COMPARISON_export_before_after_fix_2026-12-03.tsv"), out, ["file", "column", "change", "cells", "example_before", "example_after", "why"], ["lane L93, fix round of 3 Dec 2026: export of record before (previous_before_fix_2026-12-03) and after; comment lines and MANIFEST not compared"])
     m = lambda d: {r["copy_id"]: r for f in ("members", "copies_outside_clusters") for r in U.read_tsv(os.path.join(d, "annotation_release", f"fClaHyb_v1.0.2.geneclusters.{f}.tsv.gz"))}
     a, b = m(OLD), m(NEW); ann = {r["copy_id"]: r for r in U.read_tsv(os.path.join(NEW, "tables", "copy_annotation.tsv"))}

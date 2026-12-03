@@ -48,7 +48,8 @@ class Exporter:
         for c, d in cols:
             txt.append(f"{c}\t{d}")
         txt += [f"{c}\t{S.EXTRA_COLS.get(c, 'not defined')}" for c in (extra_cols or [])]
-        txt += ["", f"Rows in this export: {len(rows)}", "Written by " + VERSION]
+        rem = sum(str(r.get("state", "")).startswith("not a component") for r in rows) if name == "components.tsv" else 0
+        txt += ["", f"Rows in this export: {len(rows)}" + (f" = {len(rows) - rem} components + {rem} remainder row{'s' if rem != 1 else ''} (state 'not a component: remainder row ...', one per family unit: its counted copies outside every cluster)" if rem else ""), "Written by " + VERSION]
         U.write_text(os.path.join(self.out, "tables", name.rsplit(".", 1)[0] + ".README.txt"), "\n".join(txt) + "\n")
         return p
 

@@ -93,6 +93,23 @@ def sd_recount(pairs_file, clu, mem):
     return out
 
 
+def duplicate_headers(root, skip=("check_runs_not_of_record",)):
+    """(tables read, [table: column]) for every .tsv / .tsv.gz / .Rtab / .bed / .bedpe written under root whose header line names a column twice"""
+    n = 0; bad = []
+    for d, dirs, fs in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in skip]
+        for f in fs:
+            if f.endswith((".tsv", ".tsv.gz", ".Rtab", ".bed", ".bedpe")):
+                n += 1
+                for l in U.lines(os.path.join(d, f)):
+                    if l.startswith("#") and not l.startswith(("#chrom", "#chrom1")):
+                        continue
+                    h = l.rstrip("\n").lstrip("#").split("\t")
+                    bad += [os.path.relpath(os.path.join(d, f), root) + ": " + c for c in sorted({c for c in h if h.count(c) > 1})]
+                    break
+    return n, bad
+
+
 def run_checks(E):
     M = E.M; R = []
     partial = E.only is not None
@@ -357,6 +374,8 @@ def run_checks(E):
     add("layout: every file of the layout table (second list, independent of the promise list of the writers) exists or is named in outputs_not_produced.tsv", 0, len(sil), note=f"{n_lay} entries" + ("; SILENT: " + ", ".join(sil[:6]) if sil else ""))
     add("outputs_not_produced.tsv lists no output that exists", 0, len(stale), note=", ".join(stale[:5]) or "none")
     add("outputs_not_produced.tsv: every row names the missing input", len(np_), sum(bool(r["missing_input"]) for r in np_), note=f"{len(np_)} outputs not produced")
+    nt, dup = duplicate_headers(E.out)
+    add("no duplicate column name in the header of any written table (tables/, annotation_release/, every folder; check runs apart)", 0, len(dup), note=f"{nt} tables read" + ("; " + ", ".join(dup[:6]) if dup else ""))
     if getattr(E, "release", None):
         from . import release as RL
         RL.checks(E.out, E.release, add)

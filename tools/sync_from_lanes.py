@@ -74,7 +74,8 @@ TABLE = [
     dict(lane="L93t", src=WL + r"\L93_hogweave_output_layout\tests", dst="lanes/L93_hogweave_output_layout/tests",
          package="hogweave_export tests", version=None, exclude=[], status=[]),
     dict(lane="L104", src=WL + r"\L104_organisation_unit_clusters\code", dst="lanes/L104_organisation_unit_clusters/code",
-         package="l104 organisation of the family-unit clusters (gfcarch run)", version=None, exclude=[], status=[]),
+         package="l104 organisation of the family-unit clusters (gfcarch run)", version=None,
+         exclude=["code_before_fix*", "code_before_fix*/*"], status=[]),
 ]
 MAX_BYTES = 5 * 1024 * 1024
 SECRET_PATTERNS = [r"api[_-]?key\s*[=:]", r"passw(or)?d\s*[=:]", r"\bsecret\s*[=:]", r"\btoken\s*[=:]\s*['\"][A-Za-z0-9]",

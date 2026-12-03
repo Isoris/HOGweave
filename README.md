@@ -1,7 +1,7 @@
 # HOGweave
 
 <!-- SYNC:BEGIN (written by tools/sync_from_lanes.py) -->
-> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-03 07:28 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
+> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-03 07:33 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
 > **L08: snapshot taken while a fix round (or its verification) was running: resync before use (STATUS_verify_L08.md: state STARTED; code changed after the last status file).**
 > **L21: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
 > **L22: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**

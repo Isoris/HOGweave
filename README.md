@@ -28,9 +28,11 @@
 | IgH module (segment-aware grouping of a complex locus; regression on the numbers of the first manuscript) | `hogweave_modules/igh.py`, `complexlocus.py`, `config/igh_*.json` | `INTERFACE.md` section 7 |
 | multispecies module (lane WL68) | `lanes/WL68_multispecies_correspondence/code`, `docs/multispecies/` | |
 | object graph (lane WL58) | `lanes/WL58_hogweave_graph_object_layer` | |
-| root rule by name in gfcgraph (author's rule selectable; default unchanged) | `lanes/L08_copy_catalogue_hog_graph/code/gfcgraph/b4.py` | `REVIEW.md` F3 |
+| gfcgraph 0.7.6: the author's root rule (every fewest-duplication root, ties kept) is the default of a B4 run; the earlier loss-aware scheme stays selectable by name | `lanes/L08_copy_catalogue_hog_graph/code/gfcgraph/b4.py`, `validation/b4_rebuilt_trees.py --root-rule` | `REVIEW.md` section 0.1 |
+| B4 run of this branch on the lane data; comparison of two B4 run folders | `tools/run_b4_on_lane_data.py`, `tools/compare_b4_runs.py` | `MANUAL.md` section 3.1 |
+| reissue of candidate copy ids with embedded coordinates (prepared; old ids as crosswalk aliases) | `hogweave_modules/reissue.py` | `INTERFACE.md` section 1 |
 
-Tests of this branch: `python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root`. On this branch the rule "nothing in `lanes/` is edited in this repository" has three exceptions, each named in `CHANGES.md`: `gfcgraph/b4.py`, `hogweave/hoglayer.py` and `hogweave/__init__.py` of the 0.2.x copy.
+Tests of this branch: `python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root`. On this branch the rule "nothing in `lanes/` is edited in this repository" has exceptions, each named in `CHANGES.md` and protected from the sync by `keep_repo` in `tools/sync_from_lanes.py`: gfcgraph 0.7.6 (`gfcgraph/b4.py`, `gfcgraph/version.py`, two validation scripts, five test files), `hogweave/hoglayer.py` and `hogweave/__init__.py` of the 0.2.x copy (0.2.2), and `hogweave_graph/__init__.py` (version label 0.2.0). B4 tables made before 8 Dec 2026 hold the loss-aware root scheme and are labelled [METHOD NOT YET CORRECT]; the rerun under the author's rule is on `E:\_WL88_HOGweave_rootrule_2026-12-08\`.
 <!-- REVIEW:END -->
 
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**

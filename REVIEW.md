@@ -6,6 +6,52 @@ Nothing was pushed, tagged or sent to Zenodo. No tree was built and no WSL step 
 Maturity labels used below (author rule of 8 Dec): [TESTED], [EXPERIMENTAL], [METHOD NOT YET CORRECT]. The full table is printed by
 `python hogweave_cli.py maturity`.
 
+## 0. Follow-up round of 8 Dec 2026 (resolutions of receipt RECEIPT_WL88_WL89_2026-12-08)
+
+This section is newer than sections 1 to 7 and replaces what they say about the root-rule default, the version labels, the candidate ids and the sync tool.
+
+**0.1 Root rule switched (resolution WL88-Q2; author decision ROOTRULE.SWITCH.TIMING).** gfcgraph is now 0.7.6: the stored scheme of a B4 run is the author's rule (every fewest-duplication root, ties kept; `b4.CORE_ROOTS = b4.AUTHOR_ROOTS`; scheme id token `every_fewest_duplication_root`). The loss-aware roots are part of the sensitivity set and stay selectable (`--root-rule H19_loss_aware_2026-12-01`). Every B4 table made before 8 Dec 2026 holds the earlier scheme and is labelled [METHOD NOT YET CORRECT]; the rerun is labelled [TESTED] (planted cells; not yet seen by an independent verifier).
+
+Planted cells under the author's rule (seed 20261130, 20 replicates per cell, 11 cells):
+- no cell has a wrong group written stable (0 of 220 replicates);
+- duplication before the Gar-Mac split: the right partition comes back in 0.95 (B4-1), 1.0 (B4-5), 0.85 (B4-10), 0.70 (B4-6, one copy lost in Mac) of the replicates;
+- duplication AFTER the split (cells B4-2, B4-3, B4-4, B4-8): the copies are reported unresolved by root in 20 of 20 replicates. The loss-aware roots returned the right group in 20 of 20. This is the stated consequence of the rule: a lineage-specific duplication is not resolved by the fewest-duplication roots alone, and it is not written as a group;
+- cell B4-9 (planted node under the support rule): unresolved in 20 of 20 (the loss-aware scheme returned it as residual).
+
+Rerun of TRIM16-like and C-type lectin (Windows, existing T1 17-taxon trees of `D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees`, no tree inference; code of this branch on the lane data through `tools/run_b4_on_lane_data.py`; outputs `E:\_WL88_HOGweave_rootrule_2026-12-08\B4\AUTHOR_RULE_T1_17taxa_gfc076_2026-12-08`). A = stored scheme (run `L14_RECORD_T1_17taxa_gfc071_2026-12-01`, loss-aware roots), B = rerun. Counts are counts of the family tables (primary level, Gar-Mac ancestor), not family sizes:
+
+| quantity | TRIM16-like A | B | B - A | C-type lectin A | B | B - A |
+|---|---|---|---|---|---|---|
+| copies in the table | 861 | 861 | 0 | 1,850 | 1,850 | 0 |
+| copies with a group | 284 | 269 | -15 | 222 | 180 | -42 |
+| copies unresolved by root | 7 | 22 | +15 | 23 | 65 | +42 |
+| groups (member sets) | 99 | 95 | -4 | 90 | 79 | -11 |
+| groups of kind hog | 46 | 44 | -2 | 42 | 38 | -4 |
+| groups of kind singleton | 31 | 28 | -3 | 22 | 21 | -1 |
+| residual groups | 22 | 23 | +1 | 26 | 20 | -6 |
+| copies in residual groups | 150 | 145 | -5 | 97 | 68 | -29 |
+| copies in root-stable groups (not residual) | 134 | 124 | -10 | 125 | 112 | -13 |
+| groups not residual with Gar and Mac copies | 38 | 37 | -1 | 36 | 34 | -2 |
+| groups not residual, Gar only / Mac only | 28 / 11 | 26 / 9 | -2 / -2 | 22 / 6 | 21 / 4 | -1 / -2 |
+| groups of one Gar + one Mac copy, not residual | 34 | 34 | 0 | 29 | 28 | -1 |
+| copies whose state, member set or kind changed | | 20 | | | 44 | |
+
+- Every group of the rerun is a group of the stored scheme (95 of 95 and 79 of 79 member sets; no new member set). 4 and 11 stored member sets are not groups under the author's rule.
+- Copy transitions, TRIM16-like: residual group -> unresolved 10; root-stable group -> unresolved 5; root-stable group -> residual group 5. C-type lectin: residual group -> unresolved 31; root-stable group -> unresolved 11; root-stable group -> residual group 2.
+- Control {execution version}: the loss-aware rule run with the same code (0.7.6) gives the stored tables back copy by copy (TRIM16-like and C-type lectin: 0 copies changed; folder `...\B4\H19_CONTROL_T1_17taxa_gfc076_2026-12-08`). So the differences above come from the root rule {definition}, not from the code version.
+- Tables: `E:\_WL88_HOGweave_rootrule_2026-12-08\compare\stored_vs_author\B4_compare_<FAM>_{counts,transitions,copies_changed,groups}.tsv`.
+- Not done: the downstream tables (hogweave matrices, levels, hogweave_export, figures, manuscript numbers) were NOT rebuilt from the rerun. They still rest on the stored scheme.
+
+Tests: 9 new gfcgraph tests pass; the complete L08 suite on a scratch copy has the same 26 failing items with 0.7.6 as with master (real-data fixtures and lane paths that the scratch copy does not hold), none new. The suites that pin the outcomes of the earlier scheme (test_b4, test_b4_residual_rootset, test_group_provenance, test_families) select that scheme by name.
+
+**0.2 Version labels (resolution WL88-Q1).** Levels step 0.2.2 (lane copy), object graph `hogweave_graph` 0.2.0, portable layer 0.3.0.dev0, gfcgraph 0.7.6. The published name is unchanged until a release.
+
+**0.3 Candidate ids (resolution WL88-Q6): reissue prepared, stored tables not rewritten.** Cause {definition}, read in `gfcgraph.copies._copy_id`: a candidate copy gets its id from the interval of its anchor evidence record, while the row holds the merged interval of all evidence records of the copy. On the copy table of the stored run: 923 ids that end with a strand, 115 of them differ from their row (the counts of the integration lane), plus 2 ids of pseudogene records without a strand (pattern not covered by that count): 117 ids to reissue (106 with the row interval containing the id interval, 11 with one end 1 bp off; sources wl06_h1 97, braker3 18, lifton_pseudogene 2). `hogweave export reissue-ids` writes the plan and the alias rows; `hogweave export annotate --id-aliases <plan>` writes the new ids with the stored ids as crosswalk aliases. Plan: `D:\_WL_TOOLS_SUITE_2026-12-08\WL88\RESULTS\reissue_candidate_ids_2026-12-08\`.
+
+**0.4 Sync tool.** `tools/sync_from_lanes.py` has rows for WL65, WL65s (run helpers), WL58 and WL68, a `keep_repo` list per lane (files edited or written in this repository are neither overwritten nor removed) and replaces the manifest rows of the lanes named with `--lane`. `SYNC_MANIFEST.tsv` now lists the three new lane folders and the edited L08 files. The multispecies module was resynced from its lane (six files had changed since the first copy); its 38 tests pass.
+
+**0.5 Still open for the author:** Q3 (one model-transcript rule), Q4 (IgH), Q5 (NLR family definition), Q7 (per-segment IgH presence per fish); section 7.
+
 ## 1. What was read
 
 | source | what it holds | used for |
@@ -135,6 +181,8 @@ Evidence folder: `D:\_WL_TOOLS_SUITE_2026-12-08\WL88\RESULTS\`.
 - An independent verifier has not tried to defeat the new code.
 
 ## 7. Open questions for the author
+
+State on 8 Dec 2026 after the receipt: Q1 (versions), Q2 (root rule) and Q6 (candidate ids) are resolved and carried out or prepared (section 0). Q3, Q4, Q5 and Q7 are open.
 
 - **Q1. Version labels.** Which label does the levels step keep (0.2.x is in use), which label does the object graph get (0.2.0 was approved for it), and is 0.3.0 acceptable for the portable layer with the IgH and multispecies modules?
 - **Q2. Root rule.** May the default of gfcgraph be switched to the author's rule now, and may TRIM16-like and C-type lectin be run again under it? Until then the stored scheme is labelled [METHOD NOT YET CORRECT] and the exports apply the conservative reading.

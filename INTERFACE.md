@@ -9,6 +9,10 @@ HOGweave says **what a feature is and what it belongs to**: copy, gene, protein 
 
 **`copy_id` = `<Hap>:<gene id>` is the copy key of the whole suite** (`Gar:LOC128523883`). A candidate copy without a gene model has an id that is a name (`Gar:wl06_h1:C_gar_LG01:5628294-5630347:+`): no tool may read a coordinate out of it; the coordinates are columns.
 
+**Reissue of candidate ids (prepared for the next version; the stored tables are not rewritten).** The id of a candidate copy is built from the interval of its anchor evidence record, the row from the merged interval of all its evidence records {definition}. In the copy table of the stored run 117 candidate ids differ from their row (115 ids that end with a strand, the count of the integration lane, and 2 ids of pseudogene records without a strand). `hogweave export reissue-ids` writes `copy_id_reissue_plan.tsv` (old id, new id `<Hap>:<source>:<contig>:<row start>-<row end>:<strand>`, both intervals, difference class, cause) and `crosswalk_aliases.tsv` (contract id of the new id <-> the old id as an alias). `hogweave export annotate --id-aliases <plan>` writes the new ids as feature ids; the column `copy_id` keeps the stored id, so the row still joins to the stored tables, and `crosswalk.tsv` holds the stored id as an alias. Until a tool is given the plan, it sees the stored ids.
+
+**Root rule of the tree groups.** Tables of gfcgraph 0.7.6 (8 Dec 2026) hold the author's rule (scheme id token `every_fewest_duplication_root`): a tree group is a group identical under every fewest-duplication root. Tables made before hold the loss-aware scheme (token `every_loss_aware_root`) and are labelled [METHOD NOT YET CORRECT]; the export reads the two kinds as section 6, rule 4, says.
+
 ## 2. Commands
 
 ```text
@@ -20,6 +24,7 @@ python hogweave_cli.py export map-domains --features <features.tsv> --gff Gar=<g
 python hogweave_cli.py export sets       --variants <vcf | tsv> --features <features.tsv> --links <links.tsv> --out <dir>
 python hogweave_cli.py export aggregate  --values <values.tsv> --links <links.tsv> --out <values of the groups>
 python hogweave_cli.py export members    --links <links.tsv> --feature <id> [--level copy]
+python hogweave_cli.py export reissue-ids --copies <copies.tsv> --out <dir>        (plan + alias rows; then: export annotate --id-aliases <plan>)
 python hogweave_cli.py transcripts model --gff <gff3> --haplotype Gar --out <dir>
 python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out <dir>
 python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
@@ -101,7 +106,7 @@ Rules of the exports:
 1. **A missing value is never 0.** `aggregate` gives a group a number only when every member copy has state `VALUE` for that fish; otherwise `NOT_ASSESSED` with the count of members per state, and the partial number in `raw_value`. A member without a row counts as "no row".
 2. **Dosage is not copy number.** The value type and the estimator of the children are carried; the statistic (sum or mean) is named in `estimator`.
 3. **A group gets variants only through its member intervals.** A variant inside no feature is in no set.
-4. **A tree group is linked only when it is stable under the full root set**; a group that exists under the loss-aware roots only is `unresolved_root_dependent` and keeps its locus columns.
+4. **Tree groups follow the author's root rule.** A B4 table of gfcgraph 0.7.6 is read as stored: its groups are identical under every fewest-duplication root, and a copy without such a group is `unresolved_root_dependent` with its locus columns. For a table of 0.7.0 - 0.7.5 (loss-aware scheme) a group is linked only when it is also stable under the full root set; a group that exists under the loss-aware roots only is `unresolved_root_dependent`.
 5. **Residual groups** (may hold more than one ancestral gene) are linked with `member_of_residual_group`. A burden test over such a group is a test over a mixed set: read the relation.
 6. **Families, pedigree components and CC** are fish dimensions (contract table `fish.tsv`, BroodLink). HOGweave does not write them; its `values.tsv` rows carry `fish_id` = the SRA sample name, unchanged, so they join.
 7. Variant names in the tool files are `<contig>:<pos>:<ref>:<alt>`; positions in those files are 1-based (the tools' own form).
@@ -145,7 +150,9 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | `igh build`: arrangement comparison; per-fish deletion genotypes per segment | [EXPERIMENTAL] |
 | IgH D segments | [METHOD NOT YET CORRECT] |
 | gfcgraph catalogue, views, B4 tree groups (planted cells) | [TESTED] |
-| gfcgraph stored scheme with loss-aware roots as the primary root set; loss count | [METHOD NOT YET CORRECT] |
+| gfcgraph 0.7.6: stored scheme under the author's root rule; rerun of TRIM16-like and C-type lectin of 8 Dec 2026 | [TESTED] |
+| gfcgraph 0.7.0 - 0.7.5: stored scheme with loss-aware roots as the primary root set (every B4 table made before 8 Dec 2026); loss count | [METHOD NOT YET CORRECT] |
+| `export reissue-ids` (plan and aliases; prepared only) | [TESTED] |
 | hogweave 0.1.1 matrices and network; `U = 0` | [TESTED]; [METHOD NOT YET CORRECT] |
 | hogweave 0.2.x levels: orthogroup, HOG7, crosswalks | [TESTED] |
 | hogweave 0.2.x: HOG17r; network communities; follow-up scripts | [EXPERIMENTAL] |
@@ -166,7 +173,7 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | CR-ALL-7 provenance block | done (inputs as paths; md5 of inputs not written) |
 | CR-ALL-8 maturity | done |
 | CR-88-1 interface and common-spec section | done |
-| CR-88-2 candidate ids | text only (section 1); ids not reissued |
+| CR-88-2 candidate ids | cause named (section 1); reissue prepared (`export reissue-ids`, 117 ids, old ids as crosswalk aliases); the stored tables keep their ids until the next version |
 | CR-88-3 `interval_source` | done as a column of the annotation table (needs `--b4`) |
 | CR-88-4 `domains.tsv` | partly: domain features + `map-domains`; no table over every copy |
 | CR-88-5 HOG column of its own | done (`hog`, `hog_source`, `hog_node`; `hog_other_source`) |

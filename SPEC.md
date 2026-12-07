@@ -26,7 +26,7 @@ Levels are complementary classifications of the same copies, not one nested hier
 | orthogroup | orthogroup of the 17-species OrthoFinder run | OrthoFinder | [TESTED] |
 | HOG | hierarchical orthogroup at a named species-tree node: HOG17r (reconstructed from the duplication table of the 17-species run) and HOG7 (N-level files of the 7-species run); two sources, never merged | hoglayer | HOG7 [TESTED]; HOG17r [EXPERIMENTAL] |
 | phylogenetic subset | the sequences of one ML tree | gfcgraph subsets | [TESTED] |
-| tree group | group of a reconciled ML tree at the ancestor of the two haplotypes; kind `hog`, `singleton` or `residual` (may hold more than one ancestral gene) | gfcgraph B4 | [TESTED] for the planted cells; the primary root set of the stored scheme is [METHOD NOT YET CORRECT] |
+| tree group | group of a reconciled ML tree at the ancestor of the two haplotypes, identical under every fewest-duplication root; kind `hog`, `singleton` or `residual` (may hold more than one ancestral gene) | gfcgraph B4 | 0.7.6 [TESTED] (planted cells; rerun of 8 Dec 2026); tables made before 0.7.6 (loss-aware roots as the primary set) [METHOD NOT YET CORRECT] |
 | cluster | physical locus of at least three copies of a family within 500 kb on one haplotype | hogweave views | [TESTED] |
 | component | matched clusters across haplotypes (positional evidence) | hogweave graph layer | [TESTED] |
 | family | catalogue label of the gene family | catalogue | [TESTED] |
@@ -37,7 +37,7 @@ Every level value of a copy is a group id or a state text ("not assessed: ...", 
 
 ## 3. Rules
 
-1. **Root rule.** Author's rule: every fewest-duplication root, ties kept, is primary; loss-aware, midpoint and outgroup roots are sensitivity comparisons; no tied root is picked. Code state: gfcgraph stores the loss-aware scheme by default; the author's rule is selectable (`gfcgraph.b4.root_rule("author_2026-11-29")`). Exports apply the reading of `hogweave_modules/rootrule.py`: a group that exists only under the loss-aware roots is `unresolved_root_dependent`.
+1. **Root rule.** Author's rule: every fewest-duplication root, ties kept, is primary; loss-aware, midpoint and outgroup roots are sensitivity comparisons; no tied root is picked. Code state: since gfcgraph 0.7.6 (8 Dec 2026) this rule is the default of a B4 run; the earlier loss-aware scheme stays selectable for comparisons (`--root-rule H19_loss_aware_2026-12-01`). Consequence, measured on planted trees: no wrong group is written stable; a duplication before the split of the two haplotype species comes back; a duplication after the split leaves its copies unresolved by root (the loss-aware roots grouped them). Rerun of 8 Dec 2026 against the stored scheme: TRIM16-like 99 -> 95 groups, 15 more copies unresolved by root (7 -> 22); C-type lectin 90 -> 79 groups, 42 more copies unresolved by root (23 -> 65); every group of the rerun is a group of the stored scheme. Tables made before 0.7.6 hold the loss-aware scheme [METHOD NOT YET CORRECT]; for them the exports apply the reading of `hogweave_modules/rootrule.py`: a group that exists only under the loss-aware roots is `unresolved_root_dependent`.
 2. **Evidence layers of a group:** gene-tree topology; species-tree reconciliation; microsynteny; genomic sequence evidence (found, not found, degenerated). Root choice uses the first two only. Conserved flanks alone do not establish copy-level orthology; syntenic copies are never forced into one group.
 3. **Residual groups** are a class of their own, never counted as one ancestral gene.
 4. **One copy is counted once**, whatever its number of transcripts.
@@ -93,9 +93,11 @@ See INTERFACE.md, sections 5 and 6: contract tables (`features`, `links`, `cross
 |---|---|
 | IgH module | 33 numbers of MS1 reproduced; pair alignments rerun (85 of 85); NEG- permutations; planted locus pair |
 | exports | planted levels table with hand-written answers; NLR check run: 1,240 copies, 7 checks pass |
-| root-rule reading | planted cases; NLR check run: 48 copies become unresolved root-dependent |
+| root rule (gfcgraph 0.7.6) | planted cells: 0 wrong stable groups in 11 cells x 20 replicates; rerun of TRIM16-like and C-type lectin from the existing trees; control: the earlier rule with the same code gives the stored tables back (0 copies changed in both families) |
+| root-rule reading of older tables | planted cases; NLR check run: 48 copies become unresolved root-dependent |
+| id reissue plan | planted table; the counts of the integration lane come back (923 ids with a strand, 115 differing) |
 | levels (0.2.x) | 39 tests; external check of the HOG17r rule: 2.2 % of genes in another member set |
-| multispecies | 37 tests on a planted fixture; the real build was running in lane WL68 on 8 Dec |
+| multispecies | 38 tests on a planted fixture (resynced 8 Dec); the real build was running in lane WL68 on 8 Dec |
 | not validated here | set files in the target tools; domain blocks on real data; any family run of record |
 
 ## 8. Maturity table
@@ -104,7 +106,8 @@ See INTERFACE.md, sections 5 and 6: contract tables (`features`, `links`, `cross
 
 ## 9. Limits
 
-- No family has a run that the manuscripts cite from this branch; the NLR tables used here are a check run with a family definition that is a proposal.
+- The rerun of TRIM16-like and C-type lectin under the author's root rule stops at the B4 tables: the matrices, levels, standard output tree, figures and manuscript numbers were not rebuilt from it and still rest on the stored scheme.
+- The NLR tables used here are a check run (loss-aware scheme) with a family definition that is a proposal.
 - The family run reads lane folders by absolute path.
 - The object graph (`hogweave_graph`) is not yet fed by a family run and lacks the levels `hog` at a node, `copy_slot` and `segment`.
 - One assembly per haplotype: every count is an assembly-level count.

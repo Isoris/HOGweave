@@ -32,7 +32,18 @@ python -B -X utf8 gate.py 1200 30 <log prefix> . run_hogweave.py --run-dir <B4 r
 - `--no-levels` skips the levels step; `--og-pairs OGa:OGb` names orthogroup pairs for the pair tests; `--scratch` names the scratch folder.
 - Outputs (prefix `levels_`): `per_copy` (the lookup table: copy id, gene id, coordinates, every level), `focal_node_verification`, `network_nodes`, `network_components_by_k`, `network_community_runs`, `crosswalk_long`, `crosswalk_summary`, `orthogroup_pair_tests`, `orthogroup_species_composition`, `HOG17r_rule_external_check`, `checks`. A failure of the levels step leaves the base tables and writes `levels_NOT_PRODUCED.txt`.
 - Paths of the OrthoFinder runs and the species tree: environment variables `HOGWEAVE_OF17`, `HOGWEAVE_OF7`, `HOGWEAVE_ASTRAL17`; gene cache: `HOGWEAVE_GENE_CACHE`.
-- The author's root rule for a B4 run: `gfcgraph.b4.process_tree(..., **gfcgraph.b4.root_rule("author_2026-11-29"))`. The default is the loss-aware scheme; a run under the author's rule needs the author's go.
+- Root rule of a B4 run (gfcgraph 0.7.6): the default is the author's rule (every fewest-duplication root, ties kept). `validation/b4_rebuilt_trees.py --root-rule H19_loss_aware_2026-12-01` runs the earlier loss-aware scheme for a comparison. A run folder names its rule in `B4_run_info_<FAM>.json` (`root_rule`, `root_set`) and in every scheme id.
+
+### 3.1 B4 run of this repository on the lane data
+
+The family cuts and subset tables are in the lane folder, not in the repository. `tools/run_b4_on_lane_data.py` runs the gfcgraph of this branch on them without editing the lane copy: it first checks, file by file, that the lane copy and the repository copy differ only in the files of the 0.7.6 change, then imports the package from the lane folder with those files taken from the repository.
+
+```text
+python -B -X utf8 tools/run_b4_on_lane_data.py --scratch E:/<run>/scratch -- --trees-dir "D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees" --family TRIM --label <label> --out-root E:/<run>/B4 --root-rule author_2026-11-29
+python -B tools/compare_b4_runs.py --a <stored run folder> --b E:/<run>/B4/<label> --family TRIM --label-a "stored scheme" --label-b "rerun" --out E:/<run>/compare
+```
+
+About 7 to 13 min per family (one python process, existing trees, no tree inference). `--out-root` is required, so nothing is written into the lane folder. `compare_b4_runs.py` compares groups as member sets and writes counts, state transitions, the changed copies and the groups of each run.
 
 ## 4. Exports
 
@@ -70,7 +81,16 @@ python -B hogweave_cli.py export aggregate --values <values.tsv> --links <links.
 
 A group gets a number only when every member copy has one for that fish. Otherwise the state is `NOT_ASSESSED`, the reason counts the members per state, and the partial number is in `raw_value`.
 
-### 4.5 Up and down
+### 4.5 Reissue of candidate ids (prepared)
+
+```text
+python -B -X utf8 hogweave_cli.py export reissue-ids --copies <tables/copies.tsv> --out <dir> [--expect-candidates 923 --expect-differing 115]
+python -B -X utf8 hogweave_cli.py export annotate --levels ... --id-aliases <dir>/copy_id_reissue_plan.tsv --out <dir2>
+```
+
+The first command changes no table: it lists the candidate ids whose embedded coordinates differ from their row, the new id of each, and the alias rows for the crosswalk. The second writes an export with the new ids; `copy_id` keeps the stored id.
+
+### 4.6 Up and down
 
 ```text
 python -B hogweave_cli.py export members --links <links.tsv> --feature orthogroup:OG0000412 --level copy
@@ -110,7 +130,7 @@ About 2 min. Reads the germline scan tables named in the configuration; writes t
 ## 9. Tests
 
 ```text
-python -B -X utf8 -W ignore -m unittest tests.test_modules                 # 39 tests, about 1 min
+python -B -X utf8 -W ignore -m unittest tests.test_modules                 # 43 tests, about 1 min
 python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root        # the suites of this branch, one at a time
 ```
 

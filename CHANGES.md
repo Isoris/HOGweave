@@ -3,6 +3,25 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-08, follow-up round on `review-2026-12-08` (resolutions of receipt RECEIPT_WL88_WL89_2026-12-08)
+
+- **gfcgraph 0.7.6: the author's root rule is the default of a B4 run** (every fewest-duplication root, ties kept; `b4.CORE_ROOTS = b4.AUTHOR_ROOTS`,
+  `b4.ROOT_RULE_DEFAULT`, scheme id token `every_fewest_duplication_root`). The loss-aware roots (`b4.LOSS_AWARE_ROOTS`) are sensitivity only and stay
+  selectable (`root_rule("H19_loss_aware_2026-12-01")`, `validation/b4_rebuilt_trees.py --root-rule`). `process_tree` reads the default roots at call time.
+  `validation/b4_planted_cells.py` takes `root_rule`. A B4 run folder of 0.7.5 or earlier holds the loss-aware scheme and is not comparable with a 0.7.6 folder.
+  Tests: `tests/test_root_rule_review.py` (9 tests); `test_b4`, `test_b4_residual_rootset`, `test_group_provenance`, `test_families` select the earlier scheme
+  by name (they pin its outcomes); three version pins raised to 0.7.6.
+- Rerun of TRIM16-like and C-type lectin under the author's rule from the existing trees, and a loss-aware control with the same code: outputs on
+  `E:\_WL88_HOGweave_rootrule_2026-12-08\` (not in the repository); counts in `REVIEW.md` section 0.1. New tools: `tools/run_b4_on_lane_data.py`,
+  `tools/compare_b4_runs.py`.
+- `hogweave_modules/rootrule.py`: a B4 table of 0.7.6 is read as stored. `hogweave_modules/reissue.py`: `hogweave export reissue-ids` (plan of the reissue
+  of candidate copy ids, old ids as crosswalk aliases; prepared only) and `export annotate --id-aliases`. `tests/test_modules.py`: 43 tests.
+- Version labels: `hogweave_graph` 0.2.0 (was "0.2.0.dev0+phaseA (proposed, not assigned)"); levels 0.2.2; portable layer 0.3.0.dev0.
+- `tools/sync_from_lanes.py`: rows WL65, WL65s, WL58, WL68; `keep_repo` (files edited or written in this repository are neither overwritten nor removed);
+  `include_extra`; a partial sync (`--lane`) replaces the manifest rows of the named lanes. `SYNC_MANIFEST.tsv`: rows of WL65, WL65s, WL58, WL68 added and
+  rows of L08 refreshed (rows now: L08 137, WL65 32, WL65s 6, WL58 2, WL68 16). The multispecies module was resynced from its lane (six files changed
+  since the first copy; 38 tests).
+
 ## 2026-12-08: review branch `review-2026-12-08` (lane WL88; not a sync, not released)
 
 - Copied unchanged: hogweave 0.2.1 of the NLR lane (`lanes/WL65_hogweave_levels_0.2.1/code`: levels, HOG17r / HOG7, seqnet, crosswalks, four kinds of checks,

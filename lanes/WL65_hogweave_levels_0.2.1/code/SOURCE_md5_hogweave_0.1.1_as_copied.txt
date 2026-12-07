@@ -1,0 +1,8 @@
+cf3aeff3c0743359b4431e8fbe6dbd58 *hogweave/__init__.py
+2eb29703f17469a8e3cf2936db3d6e03 *hogweave/core.py
+315a0017fd37f64461cafc52b535b25c *hogweave/gfc09.py
+4c9f46632f9cf55cdf3f311120e7860f *hogweave/graphlayer.py
+e304e66ddbc4286cc83285c8eba2ede7 *hogweave/selfcheck.py
+2a3d78c2a94b4d36b94805b1cf6094c7 *hogweave/tables.py
+f95c8662eaf3df33c6465ed836203f3d *hogweave/universe.py
+70837a57e8954918876d99ffdb53f303 *run_hogweave.py

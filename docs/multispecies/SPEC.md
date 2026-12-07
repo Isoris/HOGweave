@@ -104,3 +104,75 @@ Results of the run of 8 Dec 2026 are in section 8.
 | hatching enzyme | catalogue label GFC089 |
 | aerolysin-like | catalogue label GFC139 |
 | miR-430 | windows `C_gar_LG14:1000000-2600000` and `C_mac_LG27:28200000-29400000`; the miR-430 genes have no gene model, so the locus is read through its flanking protein-coding genes |
+
+## 8. Results of the run of 8 Dec 2026 (fClaHyb v1.0.2; label CHECK, not a run of record)
+
+Output folder: `E:\_WL68_work\out_fclahyb_17sp\`; log: `E:\_WL68_work\logs\build_fclahyb_17sp_2026-12-08.log`. All numbers are COMPUTED by this run.
+
+### 8.1 Layers
+
+- Focus node: N6 = MRCA of *C. gariepinus* and *C. macrocephalus* = *Channallabes apus*, *C. dussumieri*, *C. fuscus*, *C. gariepinus*, *C. macrocephalus*. HOGs at N6: 24,103.
+- GENESPACE id crosswalk: Gar 24,313 ids accepted, 0 refused; Mac 23,647 accepted, 0 refused. Of these, 1,029 Gar ids and 1,016 Mac ids are accepted through the character normalisation (`:` and `/` written as `_` by GENESPACE; example `si:ch73-174h16.4`, `il17a/f1`), each with one annotation id and agreeing coordinates {definition}.
+
+### 8.2 States of the copies of the two haplotypes
+
+| haplotype | copies (rows) | with a protein in the HOG run | ASSIGNED | AMBIGUOUS | NOT_FOUND | NOT_TESTABLE (with a protein) | NOT_TESTABLE (no protein) |
+|---|---|---|---|---|---|---|---|
+| Gar | 32,750 | 24,074 | 22,104 (91.8 %) | 1,767 (7.3 %) | 177 (0.7 %) | 26 (0.1 %) | 8,676 |
+| Mac | 31,708 | 22,997 | 21,446 (93.3 %) | 1,125 (4.9 %) | 408 (1.8 %) | 18 (0.1 %) | 8,711 |
+
+Percentages are of the copies with a protein in the HOG run (the testable denominator).
+
+- `AMBIGUOUS`: several copies of the haplotype share the slot (Gar 1,682; Mac 1,081) or the copy has several pangene entries (Gar 85; Mac 44). No copy is ambiguous through a disagreement of the two reference frames in this run.
+- `NOT_FOUND`: no HOG at N6 holds the copy (all cases).
+- `NOT_TESTABLE` with a protein: the gene is not in the GENESPACE tables.
+- `NOT_TESTABLE` without a protein: tRNA (Gar 4,797; Mac 4,414), lncRNA (1,398; 1,185), candidate loci of the catalogue without a gene model (627; 1,062), pseudogenes (556; 407), snRNA, snoRNA, rRNA, other ncRNA, IgH V segments (195; 191) and C regions (41; 31), and protein-coding genes without a protein in the HOG run (287; 773).
+- Rows of the other genomes (`copy_correspondence_other_genomes.tsv`): 345,956 copies of the other 15 species (HOG columns only) and the gene models known to GENESPACE only.
+
+### 8.3 Controls
+
+| control | kind | n units | n in one slot | share | expected |
+|---|---|---|---|---|---|
+| single-copy pairs (root HOG with one protein in each of the 17 species) share one slot | POS- | 9,175 | 9,170 | 0.9995 | high |
+| pangene entries permuted among Gar copies | NEG- | 9,175 | 0 | 0 | near 0 |
+| HOG labels permuted among Mac copies | NEG- | 9,175 | 0 | 0 | near 0 |
+| position taken 1 gene further on the Gar contig | NEG- | 9,175 | 4 | 0.0004 | near 0 |
+| position taken 5 genes further | NEG- | 9,175 | 0 | 0 | near 0 |
+| position taken 50 genes further | NEG- | 9,175 | 0 | 0 | near 0 |
+| crosswalk on Gar gene coordinates moved by 1 Mb | NEG- | 24,313 ids | 0 accepted | 0 | 0 |
+| crosswalk on Mac gene coordinates moved by 1 Mb | NEG- | 23,647 ids | 0 accepted | 0 | 0 |
+| 20 windows of the miR-430 window size elsewhere in Gar: partners in the Mac miR-430 window | NEG- | 751 one-to-one slots | 0 | 0 | near 0 |
+| the same from Mac | NEG- | 512 one-to-one slots | 0 | 0 | near 0 |
+
+- The 18,350 copies of the POS- pairs: 18,348 `ASSIGNED`, 2 `AMBIGUOUS`.
+- The six invariants of `CHECKS.tsv` pass.
+- Dependence, stated: the POS- pairs are defined by the HOG tables, and GENESPACE used the gene order of the same two annotations; the control shows that the two layers meet on conserved single-copy genes. It is not an independent truth set for multicopy families.
+
+### 8.4 Validation loci
+
+| locus | haplotype | copies | ASSIGNED | AMBIGUOUS | NOT_FOUND | NOT_TESTABLE | HOGs at N6 | slots | slots with one copy on each haplotype |
+|---|---|---|---|---|---|---|---|---|---|
+| miR-430 window (flanking genes) | Gar | 38 | 31 | 2 | 0 | 5 | 32 | 32 | 29 |
+| miR-430 window (flanking genes) | Mac | 41 | 33 | 2 | 1 | 5 | 34 | 34 | 29 |
+| hatching enzyme (GFC089) | Gar | 11 | 2 | 9 | 0 | 0 | 4 | 4 | 2 |
+| hatching enzyme (GFC089) | Mac | 14 | 2 | 12 | 0 | 0 | 4 | 4 | 2 |
+| aerolysin-like (GFC139) | Gar | 7 | 3 | 4 | 0 | 0 | 5 | 5 | 1 |
+| aerolysin-like (GFC139) | Mac | 12 | 2 | 10 | 0 | 0 | 3 | 3 | 1 |
+| TRIM16-like (GFC007 + GFC008) | Gar | 104 | 53 | 43 | 2 | 6 | 63 | 67 | 15 |
+| TRIM16-like (GFC007 + GFC008) | Mac | 81 | 41 | 14 | 12 | 14 | 47 | 47 | 15 |
+
+**miR-430.** The miR-430 genes have no gene model in the annotation (no miRNA biotype in the GFF3), so the array itself is not testable by this module. The window is read through its flanking protein-coding genes. All 29 one-to-one slots of the Gar window `C_gar_LG14:1000000-2600000` have their Mac copy inside `C_mac_LG27:28200000-29400000`, and the reverse; no partner lies on another chromosome. The gene order is reversed between the two haplotypes (Spearman rho = -1.00 on 29 pairs), as the earlier SUNK analysis reported. The 5 `NOT_TESTABLE` copies per haplotype are lncRNA genes, a pseudogene, protein-coding genes without a protein in the HOG run and one candidate locus.
+
+**Hatching enzyme.** The copies fall in 4 HOGs at N6 and 4 slots on each haplotype. One slot (`N6.HOG0001302|Gar.pg2312`) holds 7 Gar copies and 10 Mac copies (one HOG, one syntenic position): these copies are `AMBIGUOUS` inside a known slot. Copies of the 4 HOGs per clariid proteome: *C. gariepinus* 11, *C. macrocephalus* 14, *C. fuscus* 10; *C. apus* 11 and *C. dussumieri* 11 are projections of the *C. gariepinus* proteome and cannot be read as counts.
+
+**Aerolysin-like.** 7 Gar copies in 5 slots and 12 Mac copies in 3 slots. One slot (`N6.HOG0002021|Gar.pg193`) holds 2 Gar copies and 10 Mac copies. One slot has one copy on each haplotype (Gar LG16, Mac LG10). Copies of the 5 HOGs: *C. gariepinus* 7, *C. macrocephalus* 12, *C. fuscus* 10; the two projected proteomes 7 each (not readable as counts).
+
+**TRIM16-like.** 104 Gar and 81 Mac copies in 74 HOGs at N6. 15 slots have one copy on each haplotype; their partners lie on 8 chromosome pairs (6 on Gar LG02 / Mac LG08, 3 on Gar LG16 / Mac LG10). For Mac, 26 of 81 copies (32 %) have no slot: 14 genes have no protein in the HOG run and 12 copies are in no HOG at N6. This is above the 30 % line of the UNEXPLAINED-30 rule; both causes are named per copy, and neither was investigated further in this lane (recovery route: targeted protein search, plan phase P6).
+
+The family loci are selected by catalogue label over the whole haplotype, not by one physical cluster. Cluster ids are in the column `cluster_ids` for narrower selections.
+
+### 8.5 What is not concluded
+
+- No statement on gain, loss or direction for any family.
+- A slot with copies on one haplotype only means that no copy of the other haplotype was found in that slot by these two layers.
+- The numbers of *C. apus*, *C. dussumieri*, *P. lineatus* and *T. rosablanca* follow their source proteomes.

@@ -29,10 +29,8 @@ def cmd_build(a):
     from . import maturity as MT
     MT.announce("build", _log)
     U.memory_gate(a.min_free_gb, _log)
-    b = Build(cfg, _log).run()
-    counts = b.write(out)
-    _log("copies %d; slots %d; HOGs at %s %d" % (counts["copies"], counts["slots"], b.focus, counts["hogs_at_focus"]))
-    _log("states: " + "; ".join("%s %d" % kv for kv in sorted(counts["states"].items())))
+    b = Build(cfg, _log).run(spool_dir=out)
+    os.makedirs(out, exist_ok=True)
     head = ["%s %s (%s); focus node %s" % (NAME, VERSION, DATE, b.focus)]
     ok = True
     inv = K.invariants(b)
@@ -69,7 +67,15 @@ def cmd_build(a):
                 _log("  locus %s %s: copies %s; ASSIGNED %s, AMBIGUOUS %s, NOT_FOUND %s, NOT_TESTABLE %s; slots %s (one copy in each genome %s); partners: %s"
                      % (r["locus"], r["genome"], r["n_copies"], r["n_ASSIGNED"], r["n_AMBIGUOUS"], r["n_NOT_FOUND"], r["n_NOT_TESTABLE"], r["n_slots"],
                         r["n_slots_one_copy_in_each_genome"], r["partner_contigs"]))
+    # the large tables last: the checks and the validation tables above need only the copies of the configured genomes
+    counts = b.write(out)
+    _log("copies %d; slots %d; HOGs at %s %d" % (counts["copies"], counts["slots"], b.focus, counts["hogs_at_focus"]))
+    _log("states: " + "; ".join("%s %d" % kv for kv in sorted(counts["states"].items())))
+    for g, st in sorted(counts["states_by_genome"].items()):
+        if g in cfg["genomes"]:
+            _log("  %s: " % g + "; ".join("%s %d" % kv for kv in sorted(st.items())))
     U.write_manifest(out, head[0])
+    _log("done")
     return 0 if ok else 1
 
 

@@ -3,6 +3,7 @@
 Each file: HOG, OG, Gene Tree Parent Clade, then one column per species (genes separated by ', ').
 A gene is in at most one HOG of a node; a gene in no HOG of a node is 'not found' at that node (never 'absent')."""
 import os
+import sys
 from array import array
 
 
@@ -70,7 +71,7 @@ class HogSet:
                 if len(f) < 3 or not f[0]:
                     continue
                 h = len(ids)
-                ids.append(f[0]); ogs.append(f[1])
+                ids.append(f[0]); ogs.append(sys.intern(f[1]))
                 mem = []
                 for sp, cellv in zip(species, f[3:]):
                     if not cellv.strip():

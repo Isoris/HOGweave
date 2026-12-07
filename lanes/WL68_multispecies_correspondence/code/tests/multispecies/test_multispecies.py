@@ -42,6 +42,8 @@ class Base(unittest.TestCase):
         cls.counts = cls.b.write(cls.out)
         cls.db = os.path.join(cls.out, "correspondence.sqlite")
         cls.rows = {r["copy_id"]: r for r in U.read_tsv(os.path.join(cls.out, "copy_correspondence.tsv"))}
+        cls.n_configured = len(cls.rows)
+        cls.rows.update({r["copy_id"]: r for r in U.read_tsv(os.path.join(cls.out, "copy_correspondence_other_genomes.tsv"))})
 
     @classmethod
     def tearDownClass(cls):
@@ -129,6 +131,12 @@ class TestStates(Base):
 
     def test_counts(self):
         self.assertEqual(sum(self.counts["states"].values()), len(self.rows))
+        self.assertEqual(self.counts["copies"], self.n_configured)
+        self.assertEqual(self.counts["copies"] + self.counts["copies_other_genomes"], len(self.rows))
+        self.assertEqual({r["genome"] for r in U.read_tsv(os.path.join(self.out, "copy_correspondence.tsv"))}, {"A", "B"})
+        q = Correspondence(self.db)
+        self.assertEqual(sum(q.state_counts().values()), len(self.rows))               # the database holds both tables
+        q.close()
         self.assertEqual(self.counts["genespace_ids_rejected"], 1)
 
 
@@ -143,6 +151,20 @@ class TestCrosswalk(unittest.TestCase):
         self.assertIn("coordinates differ", why["p_g3"])
         self.assertIn("no gene g9", why["p_g9"])
         self.assertIn("prefix", why["q_g1"])
+
+    def test_character_normalisation(self):
+        genes = {"si:ch73-1.2": ("c", 100, 200, "+"), "il17a/f1": ("c", 300, 400, "+"), "a:b": ("c", 500, 600, "+"), "a/b": ("c", 700, 800, "+"),
+                 "x_y": ("c", 900, 950, "+"), "x:y": ("c", 960, 990, "+"), "plain": ("c", 1000, 1100, "+")}
+        acc, rej = GS.crosswalk([("p_si_ch73-1.2", "c", 100, 200), ("p_il17a_f1", "c", 300, 399), ("p_a_b", "c", 500, 600), ("p_x_y", "c", 900, 950),
+                                 ("p_plain", "c", 1000, 1100), ("p_si_ch73_1_2", "c", 100, 200)], "p_", genes)
+        self.assertEqual(acc, {"p_si_ch73-1.2": ("si:ch73-1.2", "normalised id, exact"), "p_il17a_f1": ("il17a/f1", "normalised id, overlap"),
+                               "p_plain": ("plain", "exact")})
+        why = dict(rej)
+        self.assertIn("ambiguous: 2 annotation ids give the normalised id a_b", why["p_a_b"])       # two genes, one normalised id: refused
+        self.assertIn("ambiguous: the id x_y is an annotation id and also the normalised form", why["p_x_y"])
+        self.assertIn("also after character normalisation", why["p_si_ch73_1_2"])                    # '-' and '.' are kept by the rule
+        acc, rej = GS.crosswalk([("p_si_ch73-1.2", "c", 5000, 5100)], "p_", genes)                   # a normalised id still needs its coordinates
+        self.assertFalse(acc)
 
     def test_contig_and_shift_control(self):
         acc, rej = GS.crosswalk([("p_g1", "d", 100, 200)], "p_", self.GENES)

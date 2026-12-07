@@ -4,8 +4,11 @@ pangenes file of one reference genome: ofID pgID interpChr interpOrd pgRepID gen
 (start is 0-based, end is the closed end = half-open end, as in the GENESPACE bed files).
 
 Crosswalk rule (author decision AD015): a GENESPACE id is accepted only if, after removing the genome prefix, it names one
-gene of the catalogue AND the coordinates agree; every other id is rejected and listed with the reason."""
+gene of the catalogue AND the coordinates agree; every other id is rejected and listed with the reason.
+GENESPACE replaces some characters of a gene id (':' and '/' become '_'). Such an id is accepted only through the same
+replacement applied to the annotation ids, when exactly one gene gives that normalised id and the coordinates agree."""
 import os
+import re
 from . import util as U
 
 PG_COLS = ["ofID", "pgID", "interpChr", "interpOrd", "pgRepID", "genome", "og", "flag", "id", "chr", "start", "end", "ord"]
@@ -40,12 +43,25 @@ def pangenes_path(pangenes_dir, genome):
     raise FileNotFoundError("no pangenes table of reference %s in %s {missing runtime dependency}" % (genome, pangenes_dir))
 
 
+_NOT_KEPT = re.compile(r"[^A-Za-z0-9._-]")
+
+
+def normalise(gene_id):
+    """the character replacement seen in GENESPACE ids: every character outside A-Z a-z 0-9 . _ - becomes '_'"""
+    return _NOT_KEPT.sub("_", gene_id)
+
+
 def crosswalk(gs_rows, prefix, genes, min_reciprocal_overlap=0.9):
     """GENESPACE ids of one genome -> gene ids of the catalogue.
 
     gs_rows: iterable of (gs_id, chr, start0, end); genes: gene id -> (contig, start0, end, strand)
-    -> (accepted: gs_id -> (gene id, 'exact' | 'overlap'), rejected: [(gs_id, reason)])"""
+    -> (accepted: gs_id -> (gene id, 'exact' | 'overlap' | 'normalised id, exact' | 'normalised id, overlap'), rejected: [(gs_id, reason)])"""
     seen, accepted, rejected = {}, {}, []
+    norm = {}                                               # normalised id -> gene ids whose id changes under the replacement
+    for gid in genes:
+        n = normalise(gid)
+        if n != gid:
+            norm.setdefault(n, []).append(gid)
     for gs_id, chrom, s, e in gs_rows:
         if gs_id in seen:
             if seen[gs_id] != (chrom, s, e):
@@ -57,16 +73,25 @@ def crosswalk(gs_rows, prefix, genes, min_reciprocal_overlap=0.9):
             rejected.append((gs_id, "id does not start with the genome prefix %s" % prefix)); continue
         gene = gs_id[len(prefix):]
         g = genes.get(gene)
+        how = ""
         if g is None:
-            rejected.append((gs_id, "no gene %s in the annotation of this genome (character normalisation or another gene-model set)" % gene)); continue
+            cand = norm.get(gene, [])
+            if len(cand) > 1:
+                rejected.append((gs_id, "ambiguous: %d annotation ids give the normalised id %s (%s)" % (len(cand), gene, ", ".join(sorted(cand))))); continue
+            if not cand:
+                rejected.append((gs_id, "no gene %s in the annotation of this genome, also after character normalisation (another gene-model set)" % gene)); continue
+            gene, how = cand[0], "normalised id, "
+            g = genes[gene]
+        elif gene in norm:
+            rejected.append((gs_id, "ambiguous: the id %s is an annotation id and also the normalised form of %s" % (gene, ", ".join(sorted(norm[gene]))))); continue
         if g[0] != chrom:
             rejected.append((gs_id, "contig differs: GENESPACE %s, annotation %s" % (chrom, g[0]))); continue
         if (g[1], g[2]) == (s, e):
-            accepted[gs_id] = (gene, "exact")
+            accepted[gs_id] = (gene, how + "exact")
             continue
         ov = U.overlap(g[1], g[2], s, e)
         if ov and ov / (g[2] - g[1]) >= min_reciprocal_overlap and ov / (e - s) >= min_reciprocal_overlap:
-            accepted[gs_id] = (gene, "overlap")
+            accepted[gs_id] = (gene, how + "overlap")
         else:
             rejected.append((gs_id, "coordinates differ: GENESPACE [%d, %d), annotation [%d, %d)" % (s, e, g[1], g[2])))
     # two GENESPACE ids for one gene = ambiguous: both rejected

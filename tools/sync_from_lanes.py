@@ -29,7 +29,11 @@ TABLE = [
     dict(lane="L08", src=WL + r"\L08_copy_catalogue_hog_graph\code", dst="lanes/L08_copy_catalogue_hog_graph/code",
          package="gfcgraph", version=("gfcgraph/version.py", r'__version__\s*=\s*"([^"]+)"'),
          exclude=["fixtures/family_trim/*", "fixtures/family_ctl/*", "fixtures/family_chitinase/*", "fixtures/real_layout/*"],
-         status=["STATUS_L08_B4_fix.md", "STATUS_verify_L08.md"]),
+         status=["STATUS_L08_B4_fix.md", "STATUS_verify_L08.md"],
+         # gfcgraph 0.7.6 (root rule by name; author's rule as the default) was made in THIS repository on branch review-2026-12-08
+         keep_repo=["gfcgraph/b4.py", "gfcgraph/version.py", "validation/b4_rebuilt_trees.py", "validation/b4_planted_cells.py", "tests/test_root_rule_review.py",
+                    "tests/test_b4.py", "tests/test_group_provenance.py", "tests/test_b4_residual_rootset.py", "tests/test_families.py"],
+         note="the repository holds gfcgraph 0.7.6 (author's root rule as the default, 8 Dec 2026); the lane copy is 0.7.5: the files of that change are kept by the sync"),
     dict(lane="L19", src=WL + r"\L19_FC04_rank_first_clusters\code", dst="lanes/L19_FC04_rank_first_clusters/code",
          package="gfcrank", version=("gfcrank/__init__.py", r'__version__\s*=\s*"([^"]+)"'), exclude=[], status=[]),
     dict(lane="L20", src=WL + r"\L20_FC05_correspondence_controls\code", dst="lanes/L20_FC05_correspondence_controls/code",
@@ -76,6 +80,21 @@ TABLE = [
     dict(lane="L104", src=WL + r"\L104_organisation_unit_clusters\code", dst="lanes/L104_organisation_unit_clusters/code",
          package="l104 organisation of the family-unit clusters (gfcarch run)", version=None,
          exclude=["code_before_fix*", "code_before_fix*/*"], status=[]),
+    # ---- added 2026-12-08 (review branch review-2026-12-08, lane WL88): three lanes outside the WL12 folder
+    dict(lane="WL65", src=r"E:\_WL_NLR_HOGweave_EDF_2026-12-07\code_0.2.1", dst="lanes/WL65_hogweave_levels_0.2.1/code",
+         package="hogweave (levels)", version=("hogweave/__init__.py", r'VERSION\s*=\s*"hogweave ([0-9.]+)'), exclude=[], status=[], include_extra=["*.ps1"],
+         # 0.2.2 = the two review fixes, made in this repository; lane_run_scripts_E comes from the row WL65s
+         keep_repo=["hogweave/hoglayer.py", "hogweave/__init__.py", "tests/test_review_fixes.py", "lane_run_scripts_E/*"],
+         note="lane copy = 0.2.1; the repository holds 0.2.2 (two review fixes of 8 Dec 2026, kept by the sync)"),
+    dict(lane="WL65s", src=r"E:\_WL_NLR_HOGweave_EDF_2026-12-07\code", dst="lanes/WL65_hogweave_levels_0.2.1/code/lane_run_scripts_E",
+         package="hogweave (levels): run helpers of the B4 rebuild with the S02 tree", version=None, exclude=[], status=[], include_extra=["*.ps1"]),
+    dict(lane="WL58", src=r"D:\_WL_HOGweave_KWeave_integrated_upgrade_2026-12-06\src", dst="lanes/WL58_hogweave_graph_object_layer/code",
+         package="hogweave_graph 0.2.0 (object graph; version label of resolution WL88-Q1-versions, 8 Dec 2026)", version=None,
+         exclude=["kweave*/*"], status=[], keep_repo=["hogweave_graph/__init__.py"],
+         note="only hogweave_graph is copied; the kweave packages of that lane belong to KWeave; tests/test_object_graph.py is written in this repository"),
+    dict(lane="WL68", src=r"D:\_WL_multispecies_haplotype_correspondence_2026-12-07\hogweave_multispecies", dst="lanes/WL68_multispecies_correspondence/code",
+         package="multispecies", version=("multispecies/__init__.py", r'VERSION\s*=\s*"([^"]+)"'), exclude=["*.md", "docs/*"], status=[],
+         note="copied on 8 Dec 2026 while the real build of that lane was running: resync when the lane closes; its documents are in docs/multispecies"),
 ]
 MAX_BYTES = 5 * 1024 * 1024
 SECRET_PATTERNS = [r"api[_-]?key\s*[=:]", r"passw(or)?d\s*[=:]", r"\bsecret\s*[=:]", r"\btoken\s*[=:]\s*['\"][A-Za-z0-9]",
@@ -150,6 +169,11 @@ def fix_round_note(row, newest_src_mtime):
     return " | ".join(out)
 
 
+def kept_in_repo(row, rel):
+    """files of a lane folder that were edited or written in this repository: the sync neither overwrites nor removes them"""
+    return matches(rel, row.get("keep_repo", []))
+
+
 def select(row):
     keep, skipped = [], []
     src = row["src"]
@@ -158,7 +182,7 @@ def select(row):
         for fn in files:
             p = os.path.join(root, fn)
             rel = os.path.relpath(p, src).replace("\\", "/")
-            if not matches(rel, INCLUDE_DEFAULT):
+            if not matches(rel, INCLUDE_DEFAULT + row.get("include_extra", [])):
                 skipped.append((rel, "not a code / fixture type")); continue
             if matches(rel, EXCLUDE_DEFAULT + row["exclude"]):
                 skipped.append((rel, "excluded by table")); continue
@@ -301,6 +325,14 @@ def main():
         for rel, p in keep:
             d = os.path.join(dst_root, *rel.split("/"))
             wanted.add(os.path.normcase(d))
+            if kept_in_repo(row, rel) and os.path.isfile(d):
+                counts["SAME"] += 1
+                if sha256(d) != sha256(p):
+                    print(f"   KEPT     {row['dst']}/{rel}  (edited in the repository; the lane file is not copied over it)")
+                mt = datetime.datetime.fromtimestamp(os.path.getmtime(d)).strftime("%Y-%m-%d %H:%M:%S")
+                rows.append([p, f"{row['dst']}/{rel}", sha256(d), mt, row["lane"], f"{row['package']} {ver}",
+                             "edited in the repository: sha256 and time are those of the repository file, not of the lane file"])
+                continue
             h = sha256(p)
             state = "NEW" if not os.path.isfile(d) else ("SAME" if sha256(d) == h else "CHANGED")
             counts[state] += 1
@@ -327,6 +359,12 @@ def main():
             for root, _, files in os.walk(dst_root):
                 for fn in files:
                     d = os.path.join(root, fn)
+                    reld = os.path.relpath(d, dst_root).replace("\\", "/")
+                    if os.path.normcase(d) not in wanted and kept_in_repo(row, reld):
+                        mt = datetime.datetime.fromtimestamp(os.path.getmtime(d)).strftime("%Y-%m-%d %H:%M:%S")
+                        if not reld.startswith("lane_run_scripts_E/"):          # that folder has its own row
+                            rows.append(["(written in the repository)", f"{row['dst']}/{reld}", sha256(d), mt, row["lane"], f"{row['package']} {ver}", "written in the repository: no lane source"])
+                        continue
                     if os.path.normcase(d) not in wanted:
                         counts["REMOVED"] += 1
                         print(f"   REMOVED  {os.path.relpath(d, REPO)}")
@@ -344,8 +382,16 @@ def main():
                 fh.write("\t".join(r) + "\n")
         update_readme(date, notes, a.dry_run)
         print(f"wrote SYNC_MANIFEST.tsv ({len(rows)} rows); README sync block dated {date}")
-    else:
-        print("partial sync (--lane): SYNC_MANIFEST.tsv and README not rewritten; run once without --lane")
+    else:                                                    # partial sync: the manifest rows of the named lanes are replaced, the others stay
+        mp = os.path.join(REPO, "SYNC_MANIFEST.tsv")
+        with open(mp, encoding="utf-8") as fh:
+            old = [l.rstrip("\n").split("\t") for l in fh][1:]
+        keep_rows = [r for r in old if len(r) > 4 and r[4] not in a.lane]
+        with open(mp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("source_path\trepo_path\tsha256\tsource_mtime\tlane\tpackage_version\tnote\n")
+            for r in keep_rows + rows:
+                fh.write("\t".join(r) + "\n")
+        print(f"partial sync (--lane): SYNC_MANIFEST.tsv rows of {a.lane} replaced ({len(rows)} rows; {len(keep_rows)} rows of other lanes kept); README sync block not rewritten")
     return 0
 
 

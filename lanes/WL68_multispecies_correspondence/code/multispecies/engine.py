@@ -144,12 +144,13 @@ class Build:
                                           haplotype=r["haplotype"])
 
     # ------------------------------------------------------------------------------------------------ build
-    def run(self):
+    def run(self, spool_dir=None):
         c = self.cfg
         self.gene_twice = []
         self.read_tree_and_hogs()
         self.read_species_table()
         self.read_catalogue()
+        self._spool(spool_dir)
         H, focus = self.hogs, self.focus
         focus_species = self.tree.species[focus]
         species_genome = {g["species"]: k for k, g in c["genomes"].items()}     # species with a configured genome
@@ -231,7 +232,14 @@ class Build:
                 xw[gsg] = acc
                 if which == "ref":
                     self.rejects += [dict(genespace_genome=gsg, genespace_id=i, reason=why) for i, why in rej]
-                    self._rej = getattr(self, "_rej", {}); self._rej.update({(k, i[len(c["genomes"][k].get("genespace_prefix", gsg + "_")):]): why for i, why in rej})
+                    self._rej = getattr(self, "_rej", {})
+                    pre = c["genomes"][k].get("genespace_prefix", gsg + "_")
+                    for i, why in rej:                       # reason by gene id, also for an annotation id that normalises to the refused id
+                        self._rej[(k, i[len(pre):])] = why
+                    for gid in gen[k][0]:
+                        n = GS.normalise(gid)
+                        if n != gid and (k, n) in self._rej:
+                            self._rej[(k, gid)] = self._rej[(k, n)]
                 self.log("  frame %s, genome %s: %d GENESPACE ids accepted, %d rejected" % (frame, gsg, len(acc), len(rej)))
             members = {}                                     # pg id -> {genome: n}
             for r in GS.read_pangenes(pg_path):
@@ -388,11 +396,43 @@ class Build:
             row.setdefault("orthogroup_catalogue", "not in the catalogue")
         return row
 
-    def iter_rows(self):
-        """every copy row: configured genomes, then the other species of the HOG run, then gene models known to GENESPACE only"""
+    def _spool(self, spool_dir=None):
+        """rows of the species without a configured genome go to a spool file BEFORE the copies of the configured genomes are
+        built: this pass needs the HOG tables only, so it runs while the process is small"""
+        import atexit, tempfile
+        if spool_dir:
+            os.makedirs(spool_dir, exist_ok=True)
+        fd, self.spool = tempfile.mkstemp(prefix="multispecies_spool_", suffix=".tsv", dir=spool_dir or None)
+        os.close(fd)
+        atexit.register(lambda p=self.spool: os.path.exists(p) and os.remove(p))
+        n = 0
+        with open(self.spool, "w", encoding="utf-8", newline="\n") as fh:
+            for row in self._other_species_rows():
+                fh.write("\t".join(U.cell(row.get(col, "")) for col in COPY_COLS) + "\n")
+                n += 1
+                if n % 100000 == 0:
+                    self.log("  %d rows of the other species of the HOG run" % n)
+        self.log("  %d rows of the other species of the HOG run (HOG columns only)" % n)
+
+    def iter_rows(self, which="all"):
+        """copy rows. which = 'configured' (the genomes of the configuration), 'other' (the other species of the HOG run, then the
+        gene models known to GENESPACE only) or 'all'"""
+        if which in ("all", "configured"):
+            for row in self.copies.values():
+                yield self._finish(row)
+        if which == "configured":
+            return
+        with open(self.spool, encoding="utf-8", newline="") as fh:
+            for line in fh:
+                row = dict(zip(COPY_COLS, line.rstrip("\n").split("\t")))
+                for col in INT_COLS:
+                    if row[col] != "":
+                        row[col] = int(row[col])
+                yield row
+        yield from self._genespace_only_rows()
+
+    def _other_species_rows(self):
         c, H, focus = self.cfg, self.hogs, self.focus
-        for row in self.copies.values():
-            yield self._finish(row)
         configured = {g["species"] for g in c["genomes"].values()}
         idc = c.get("id_map_columns", {})
         c_sp, c_pid, c_tid, c_set = idc.get("species", "species"), idc.get("protein", "id_v4"), idc.get("transcript", "default_id"), idc.get("set", "set")
@@ -420,6 +460,8 @@ class Build:
             row.update(slot_id=W_NO_SLOT, slot_occupancy="not assessed", slot_alt_frame_agrees="not assessed", state=NOT_TESTABLE,
                        reason="genome not in the GENESPACE run: HOG columns only" + ("; annotation is a projection of another species' proteome" if proj == "yes" else ""))
             yield self._finish(row)
+
+    def _genespace_only_rows(self):
         for (gsg, gid), o in self.gs_only.items():
             code = "gs" + "".join(ch for ch in gsg if ch.isalnum())
             w = "not assessed: gene-model set of the GENESPACE run, no id crosswalk to the HOG run"
@@ -509,9 +551,9 @@ class Build:
         db.execute("CREATE TABLE copies (%s)" % ", ".join('"%s" %s' % (col, "INTEGER" if col in INT_COLS else "TEXT") for col in COPY_COLS))
         states, by_genome, done = {}, {}, [0]
 
-        def rows():
+        def rows(which):
             batch = []
-            for r in self.iter_rows():
+            for r in self.iter_rows(which):
                 states[r["state"]] = states.get(r["state"], 0) + 1
                 g = by_genome.setdefault(r["genome"], {})
                 g[r["state"]] = g.get(r["state"], 0) + 1
@@ -525,9 +567,14 @@ class Build:
             if batch:
                 db.executemany("INSERT INTO copies VALUES (%s)" % ",".join("?" * len(COPY_COLS)), batch)
 
-        n = U.write_tsv(os.path.join(out_dir, "copy_correspondence.tsv"), rows(), COPY_COLS,
-                        head + ["one row per copy: copy -> HOG at the focus node and along the species-tree path -> pangene entry and syntenic position -> slot, with state and reason"],
+        what = "copy -> HOG at the focus node and along the species-tree path -> pangene entry and syntenic position -> slot, with state and reason"
+        n = U.write_tsv(os.path.join(out_dir, "copy_correspondence.tsv"), rows("configured"), COPY_COLS,
+                        head + ["one row per copy of the configured genomes (%s): %s" % (", ".join(sorted(self.cfg["genomes"])), what),
+                                "the copies of the other genomes are in copy_correspondence_other_genomes.tsv; correspondence.sqlite holds both"],
                         self.provenance("copy_correspondence"), maturity="copy_correspondence.tsv")
+        n_other = U.write_tsv(os.path.join(out_dir, "copy_correspondence_other_genomes.tsv"), rows("other"), COPY_COLS,
+                              head + ["one row per copy of the other species of the HOG run (HOG columns only) and per gene model known to GENESPACE only (pangene columns only): " + what],
+                              self.provenance("copy_correspondence_other_genomes"), maturity="copy_correspondence_other_genomes.tsv")
         for col in ("copy_id", "gene_id", "slot_id", "hog_focus", "pg_ref_id", "genespace_id", "state"):
             db.execute('CREATE INDEX ix_%s ON copies ("%s")' % (col, col))
         db.execute('CREATE INDEX ix_pos ON copies (contig, start0, "end")')
@@ -548,7 +595,7 @@ class Build:
                     ["node", "hog", "gene", "problem"], head)
         U.write_tsv(os.path.join(out_dir, "proteins_without_gene.tsv"), [dict(genome=a, protein_id=b, transcript_id=cc) for a, b, cc in self.unresolved],
                     ["genome", "protein_id", "transcript_id"], head + ["proteins of the HOG run whose transcript id names no gene of the GFF3 {definition}"])
-        self.counts = dict(copies=n, slots=ns, hogs_at_focus=nh, states=states, states_by_genome=by_genome, genespace_ids_rejected=len(self.rejects),
+        self.counts = dict(copies=n, copies_other_genomes=n_other, slots=ns, hogs_at_focus=nh, states=states, states_by_genome=by_genome, genespace_ids_rejected=len(self.rejects),
                            proteins_without_gene=len(self.unresolved), gene_ids_twice_in_gff=len(self.gene_twice), hog_table_problems=len(self.hogs.problems))
         info = self.provenance("run_info")
         info["counts"] = self.counts

@@ -22,6 +22,15 @@ def clades(newick):
     return {below[n.idx]: (n.label, n.idx) for n in nodes}
 
 
+
+def setUpModule():          # 0.7.6: this module tests the scheme of gfcgraph 0.7.0 - 0.7.5 (loss-aware roots), which stays selectable by name
+    b4.ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+
+
+def tearDownModule():
+    b4.ROOT_RULE_DEFAULT = "author_2026-11-29"
+
+
 class TestGroupProvenance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

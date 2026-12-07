@@ -18,6 +18,10 @@ node that defines it, the two support values of the branch above that node, the 
 the group exists, the tree file and the substitution model. It reads the stored result; it changes nothing in the graph and
 nothing in the tables of process_tree / figure_tables.
 
+ROOT SET SINCE 0.7.6 (2026-12-08): the stored scheme holds the groups identical under every FEWEST-DUPLICATION root (author's rule; CORE_ROOTS =
+AUTHOR_ROOTS = min_dup, every tie kept, + outgroup). Point 1 below describes 0.7.0 - 0.7.5, where the loss-aware roots were the stored scheme; they
+are now run inside the sensitivity set (DEFAULT_ROOTS) and stay selectable with root_rule('H19_loss_aware_2026-12-01').
+
 Residual kind and root set (2026-12-01; change request of L28, coordinator decisions 33 and 39).
  1. ROOT SET. The stored scheme holds the groups identical under every LOSS-AWARE root: CORE_ROOTS = min_dup_min_loss (the
     fewest-duplication roots with the fewest losses, every tie kept) + the outgroup root where it can be applied. The root set
@@ -49,25 +53,32 @@ from .version import __version__ as GFCGRAPH_VERSION
 
 KIND = "ML-tree reconciliation (computed here)"
 DEFAULT_ROOTS = ("min_dup", "min_dup_min_loss", "midpoint")     # the FULL root set (the B4 root set as run until 2026-12-01); now the sensitivity set
-CORE_ROOTS = ("min_dup_min_loss",)                               # loss-aware roots: the root set of the stored scheme (decision 33)
+# 0.7.6 (2026-12-08; author decision ROOTRULE.SWITCH.TIMING, receipt of 8 Dec): the PRIMARY root set of the stored scheme is the author's rule of
+# 29 Nov 2026: every fewest-duplication root, ties kept (+ outgroup where applicable). The loss-aware roots (0.7.0 - 0.7.5: the stored scheme, coordinator
+# decisions 33 / H19) are now part of the sensitivity set only. 'core' in every name below (CORE_ROOTS, core_roots_all_configs, residual_under_core_roots,
+# core_* columns) means 'the primary root set of the stored scheme', whatever that set is; the tables name the roots that were run (root_set).
+LOSS_AWARE_ROOTS = ("min_dup_min_loss",)                         # the fewest-duplication roots with the fewest losses: the stored scheme until 0.7.5
+AUTHOR_ROOTS = ("min_dup",)                                      # every fewest-duplication root, ties kept: the stored scheme since 0.7.6
+CORE_ROOTS = AUTHOR_ROOTS
 SENSITIVITY_ROOTS = DEFAULT_ROOTS
-ROOT_SET_CORE = "loss-aware roots (min_dup_min_loss, every tie kept; + outgroup root where applicable)"
-ROOT_SET_FULL = "full root set (min_dup ties + min_dup_min_loss ties + midpoint; + outgroup root where applicable): sensitivity"
-# Root rules by name (review branch of 2026-12-08). The DEFAULT IS NOT CHANGED here: process_tree still stores the loss-aware scheme (decision H19).
-# 'author_2026-11-29' is the author's rule (29 Nov, confirmed 3 Dec 2026: "all duplication-minimizing roots, ties kept, are the primary set; loss-aware,
-# midpoint and informative-outgroup roots are sensitivity comparisons"). It is selected with process_tree(..., **root_rule("author_2026-11-29")); the
-# switch of the default and the run for TRIM and C-type lectin wait for the author's go (request of 3 Dec 2026, decision ROOTRULE.SWITCH.TIMING).
-AUTHOR_ROOTS = ("min_dup",)
+ROOT_SET_LOSS_AWARE = "loss-aware roots (min_dup_min_loss, every tie kept; + outgroup root where applicable)"
 ROOT_SET_AUTHOR = "fewest-duplication roots (min_dup, every tie kept; + outgroup root where applicable)"
-ROOT_RULES = {"H19_loss_aware_2026-12-01": dict(roots=CORE_ROOTS, sensitivity_roots=DEFAULT_ROOTS, label=ROOT_SET_CORE,
-                                                 note="stored scheme of gfcgraph 0.7.x (coordinator decision H19): loss-aware roots primary"),
+ROOT_SET_CORE = ROOT_SET_AUTHOR
+ROOT_SET_FULL = "full root set (min_dup ties + min_dup_min_loss ties + midpoint; + outgroup root where applicable): sensitivity"
+# Root rules by name. 'author_2026-11-29' is the author's rule (29 Nov, confirmed 3 Dec 2026: "all duplication-minimizing roots, ties kept, are the primary
+# set; loss-aware, midpoint and informative-outgroup roots are sensitivity comparisons") and the DEFAULT since 0.7.6. The earlier scheme stays selectable
+# for comparisons: process_tree(..., **root_rule("H19_loss_aware_2026-12-01")).
+ROOT_RULES = {"H19_loss_aware_2026-12-01": dict(roots=LOSS_AWARE_ROOTS, sensitivity_roots=DEFAULT_ROOTS, label=ROOT_SET_LOSS_AWARE,
+                                                 note="stored scheme of gfcgraph 0.7.0 - 0.7.5 (coordinator decision H19): loss-aware roots primary"),
               "author_2026-11-29": dict(roots=AUTHOR_ROOTS, sensitivity_roots=DEFAULT_ROOTS, label=ROOT_SET_AUTHOR,
                                         note="author rule: every fewest-duplication root is primary, ties kept; loss-aware and midpoint roots are sensitivity")}
-ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+ROOT_RULE_DEFAULT = "author_2026-11-29"
+FROM_ROOT_RULE = "roots of the default root rule"          # default of process_tree(roots=...): resolved when the function is called
 
 
-def root_rule(name=ROOT_RULE_DEFAULT):
-    """-> dict(roots=..., sensitivity_roots=...) for process_tree(**root_rule(name))"""
+def root_rule(name=None):
+    """-> dict(roots=..., sensitivity_roots=...) for process_tree(**root_rule(name)); no name = the default rule at the time of the call"""
+    name = name or ROOT_RULE_DEFAULT
     if name not in ROOT_RULES:
         raise KeyError(f"unknown root rule {name!r}; known: {sorted(ROOT_RULES)}")
     return dict(roots=ROOT_RULES[name]["roots"], sensitivity_roots=ROOT_RULES[name]["sensitivity_roots"])
@@ -78,8 +89,8 @@ def root_set_label(rspecs, sensitivity=False):
     core = tuple(r for r in rspecs if isinstance(r, str))
     if sensitivity:
         return ROOT_SET_FULL if core == DEFAULT_ROOTS else "sensitivity root set (" + " + ".join(core) + "; + outgroup root where applicable)"
-    if core == CORE_ROOTS:
-        return ROOT_SET_CORE
+    if core == LOSS_AWARE_ROOTS:
+        return ROOT_SET_LOSS_AWARE
     if core == AUTHOR_ROOTS:
         return ROOT_SET_AUTHOR
     if core == DEFAULT_ROOTS:
@@ -121,7 +132,7 @@ def state_with_kind(state, group_kind=""):
 def root_set_token(rspecs):
     """the root set as one token of the scheme id (no '|' and no ':')"""
     names = [r if isinstance(r, str) else "outgroup" for r in rspecs]; core = [n for n in names if n != "outgroup"]
-    base = "every_loss_aware_root" if tuple(core) == CORE_ROOTS else "every_root_of_the_full_set" if tuple(core) == DEFAULT_ROOTS else "every_root_of_" + ("+".join(core) or "no_named_root")
+    base = "every_loss_aware_root" if tuple(core) == LOSS_AWARE_ROOTS else "every_fewest_duplication_root" if tuple(core) == AUTHOR_ROOTS else "every_root_of_the_full_set" if tuple(core) == DEFAULT_ROOTS else "every_root_of_" + ("+".join(core) or "no_named_root")
     return base + ("+outgroup" if "outgroup" in names else "")
 
 
@@ -308,10 +319,10 @@ def _n_partitions(cfg):
     return len({frozenset(frozenset(m for m, k in c["partition"].items() if k == kk) for kk in set(c["partition"].values())) for c in cfg})
 
 
-def process_tree(graph, tree_id, species_tree, levels, roots=CORE_ROOTS, outgroup=None, min_support=R.FROM_SETTINGS, alt_topologies=None, panels=None, repertoires=None,
+def process_tree(graph, tree_id, species_tree, levels, roots=FROM_ROOT_RULE, outgroup=None, min_support=R.FROM_SETTINGS, alt_topologies=None, panels=None, repertoires=None,
                  pair_support=None, max_tied=None, prefix="MLREC", sensitivity_roots=SENSITIVITY_ROOTS, residual_scope=RESIDUAL_SCOPE):
     """levels: species-tree nodes, deepest first; the LAST one is the primary comparative level (the Gar-Mac ancestor).
-    roots: the root set of the STORED scheme (default CORE_ROOTS, loss-aware; the outgroup root is added when `outgroup` is given);
+    roots: the root set of the STORED scheme (default CORE_ROOTS = the fewest-duplication roots since 0.7.6; the outgroup root is added when `outgroup` is given);
     sensitivity_roots: the root set run beside it as a reported sensitivity (default the full root set DEFAULT_ROOTS; None or ()
     = not run); it never changes the membership of a stored group.
     residual_scope: which rooted readings can make a stored group 'residual' (RESIDUAL_SCOPES; default RESIDUAL_SCOPE). The flags
@@ -330,6 +341,8 @@ def process_tree(graph, tree_id, species_tree, levels, roots=CORE_ROOTS, outgrou
     if residual_scope not in RESIDUAL_SCOPES:
         raise ValueError(f"residual_scope must be one of {RESIDUAL_SCOPES}")
     N = graph.nodes; T = N[f"TR|{tree_id}"]; ms = R.resolve_min_support(graph, min_support, f"b4.process_tree({tree_id})")
+    if isinstance(roots, str) and roots == FROM_ROOT_RULE:          # 0.7.6: no roots named = the roots of the default root rule, read at call time
+        roots = ROOT_RULES[ROOT_RULE_DEFAULT]["roots"]
     rspecs = root_specs(roots, outgroup); sspecs = root_specs(sensitivity_roots, outgroup) if sensitivity_roots else []
     ROOT_SET_CORE = root_set_label(rspecs); ROOT_SET_FULL = root_set_label(sspecs, sensitivity=True)          # local names: the labels of the roots of THIS call (same texts as before for the default roots)
     st_full = R.SpeciesTree(species_tree) if not isinstance(species_tree, R.SpeciesTree) else species_tree
@@ -562,7 +575,7 @@ def group_provenance(graph, tree_id, species_tree, result, roots=None, outgroup=
     if not result.get("scheme"):
         return []
     N = graph.nodes; T = N[f"TR|{tree_id}"]; ms = result["min_support"]; scheme = result["scheme"]; X = result["primary_level"]
-    rspecs = list(result["root_specs"]) if result.get("root_specs") is not None and roots is None else root_specs(CORE_ROOTS if roots is None else roots, outgroup)
+    rspecs = list(result["root_specs"]) if result.get("root_specs") is not None and roots is None else root_specs(ROOT_RULES[ROOT_RULE_DEFAULT]["roots"] if roots is None else roots, outgroup)
     st_full = R.SpeciesTree(species_tree) if not isinstance(species_tree, R.SpeciesTree) else species_tree
     gt = R.gene_tree_from_graph(graph, tree_id); st = R.prune_species_tree(st_full, set(gt.leaf.values()))[0]
     copy_of = {N[e["src"]]["index"]: e["dst"] for e in graph.edges_of("leaf_is_copy") if N[e["src"]]["tree_id"] == tree_id and e["eligible"] and not N[e["dst"]]["excluded"]}

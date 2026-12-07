@@ -6,7 +6,7 @@
 DIR holds, per subset, `<subset_id>*.treefile` (ML tree, leaves = the leaf ids of the subset FASTA, two support values SH-aLRT / UFBoot)
 and optionally `<subset_id>*.contree` (UFBoot consensus: read with UFBoot >= 95 only, as an alternative topology).
 Per family the command: builds the copy graph from the frozen cut -> imports every tree (leaf id -> physical copy through the subset
-leaf map) -> root ensemble (stored scheme: loss-aware roots + outgroup where applicable; sensitivity: all fewest-duplication roots, loss-aware roots, midpoint, outgroup; none picked) ->
+leaf map) -> root ensemble (stored scheme since 0.7.6: every fewest-duplication root, ties kept, + outgroup where applicable [--root-rule]; sensitivity: fewest-duplication roots, loss-aware roots, midpoint, outgroup; none picked) ->
 nested groups at N0 and at the Gar-Mac ancestor N12 under SH-aLRT >= 80 and UFBoot >= 95 -> stability (root, topology, 17 / 13
 taxa, repertoire; microsynteny support reported) -> stores the scheme and sets it of record -> comparisons through the
 node-equivalence check (7-species N2 HOGs, DendroBLAST N8 groups at N12; original orthogroups and the revised PROPOSAL layer at N0)
@@ -121,6 +121,9 @@ def make_test_trees(out_dir):
     return n
 
 
+ROOT_RULE = P4.ROOT_RULE_DEFAULT          # 0.7.6: set by --root-rule; the stored scheme of the run (default: the author's rule, every fewest-duplication root)
+
+
 def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=None):
     # 0.7.2 (L58): subset and network tables are read from the folders of the family definition (TRIM / CTL: the module folders SUB / NET, as before)
     SUB = B2.FAMREG.subsets_dir(name); NET = B2.FAMREG.results_dir(name, "og_network")
@@ -181,7 +184,8 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=N
         og = [OUTGROUP] if OUTGROUP in sp_in else None
         res = P4.process_tree(g, sid, st_txt, levels, outgroup=og, alt_topologies=alt,
                               panels={"13taxa": B2.PROJECTED} if sp_in & set(B2.PROJECTED) else None,
-                              repertoires={"copies_of_the_existing_trees_only": hist_drop} if hist_drop and len(hist_drop) < len(seen) - 3 else None, pair_support=pair_support)
+                              repertoires={"copies_of_the_existing_trees_only": hist_drop} if hist_drop and len(hist_drop) < len(seen) - 3 else None, pair_support=pair_support,
+                              **P4.root_rule(ROOT_RULE))
         # B4 node fix (2026-11-30): one row per requested level (base tree) and per stability configuration that could not be assessed
         BASE = "ML|all_taxa_of_the_tree|all_leaves"
         for lev in levels:
@@ -304,7 +308,7 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=N
               "broad_eligibility_reasons = the reasons of the broad eligibility step of this run, shown beside (the subset step decides the tree inputs). discovery_source = evidence sources of the catalogue copy "
               "(lifton, braker3, lifton_pseudogene, candidate, wl06_h1, ...; how the copy entered the catalogue); discovery_candidate_tables / discovery_records = the candidate tables that list the copy and their source texts, verbatim "
               "(W38 route letters as written there). discovery_source is the ANNOTATION EVIDENCE of the catalogue row, not the recovery method (a copy with braker3;lifton was not 'found by BRAKER3'). group_kind: hog | singleton | residual; a residual group may hold more than one ancestral gene and is never stable. state_full_root_set / group_full_root_set = the same copy under the full root set (sensitivity).")
-    w(f"B4_root_set_sensitivity_{name}.tsv", sens_rows, "Root-set sensitivity (2026-12-01), one row per subset tree and assigned level. core_* = the stored scheme (loss-aware roots: min_dup_min_loss ties + outgroup where applicable); full_* = the full root set used until 2026-12-01 (min_dup ties + min_dup_min_loss ties + midpoint + outgroup), reported beside and never stored. core_groups_residual counts stored groups that are residual in any reading run; core_groups_residual_under_core_roots those residual in a reading of the core roots. No tied root is picked in either set.")
+    w(f"B4_root_set_sensitivity_{name}.tsv", sens_rows, "Root-set sensitivity (2026-12-01), one row per subset tree and assigned level. core_* = the stored scheme = the root set named in the column core_root_set (0.7.6: root rule " + ROOT_RULE + ": " + P4.ROOT_RULES[ROOT_RULE]["label"] + "; until 0.7.5 the loss-aware roots); full_* = the sensitivity root set (min_dup ties + min_dup_min_loss ties + midpoint + outgroup), reported beside and never stored. core_groups_residual counts stored groups that are residual in any reading run; core_groups_residual_under_core_roots those residual in a reading of the core roots. No tied root is picked in either set.")
     w(f"B4_trees_{name}.tsv", summary, "One row per subset tree: import, root ensemble, stored scheme, stability counts. No tied root is picked: a copy whose group changes with the root is unresolved_by_root.")
     w(f"B4_copies_{name}.tsv", allcopies, "Group of every catalogue copy that is a leaf, under the scheme of record of its subset tree. READERS: use state_with_kind (or assignment_state / group_kind), not state alone: a copy of a residual group keeps state = assigned for compatibility, and a residual group may hold more than one ancestral gene. " + P4.ONE_TO_ONE_NOTE + ".")
     tot = [dict(subset_id="ALL SUBSETS", level="primary", residual_scope=sc, is_the_scope_of_this_run="yes" if sc == P4.RESIDUAL_SCOPE else "no", **{k: sum(int(x[k]) for x in scope_rows if x["residual_scope"] == sc) for k in ("groups_root_stable", "copies_in_groups", "residual_groups", "copies_in_residual_groups")}) for sc in P4.RESIDUAL_SCOPES]
@@ -320,7 +324,8 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=N
                 proposal_layer=ver, catalogue_digest=G.catalogue_digest(g), ledger_hog_settings=g.ledgers.get("hog_settings", []), end_to_end_rows=len(e2e),
                 end_to_end_by_tree_state={k: sum(1 for r in e2e if r["tree_state"] == k) for k in sorted({r["tree_state"] for r in e2e})},
                 microsynteny_vs_group={k: sum(1 for r in e2e if r["microsynteny_vs_group"] == k and r["group"]) for k in sorted({r["microsynteny_vs_group"] for r in e2e})},
-                b4_code="2026-12-01 residual kind + loss-aware root set + per-copy state; fix round 0.7.1 (gfcgraph.b4)", gfcgraph_version=G.__version__, residual_scope=P4.RESIDUAL_SCOPE, root_set=P4.ROOT_SET_CORE, sensitivity_root_set=P4.ROOT_SET_FULL,
+                b4_code="2026-12-08 root rule by name (0.7.6); residual kind + per-copy state of 2026-12-01 (gfcgraph.b4)", gfcgraph_version=G.__version__, residual_scope=P4.RESIDUAL_SCOPE,
+                root_rule=ROOT_RULE, root_rule_note=P4.ROOT_RULES[ROOT_RULE]["note"], root_set=P4.ROOT_RULES[ROOT_RULE]["label"], sensitivity_root_set=P4.ROOT_SET_FULL,
                 copies_by_assignment_state={k: sum(1 for r in e2e if r["assignment_state"] == k) for k in P4.ASSIGNMENT_STATES},
                 copies_not_in_tree_by_reason_code={k: sum(1 for r in e2e if r["assignment_state"] == "not_in_tree" and k in r["reason_code"].split(";")) for k in P4.REASON_VOCABULARY},
                 primary_level_totals={k: sum(int(x[k] or 0) for x in sens_rows if x["level_is_primary"] == "yes") for k in ("core_groups_root_stable", "core_copies_in_groups", "core_copies_unresolved_by_root", "core_groups_residual",
@@ -341,11 +346,12 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=N
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--trees-dir"); ap.add_argument("--family", choices=sorted(B2.FAMILIES), help="default: " + ", ".join(B2.default_families())); ap.add_argument("--label", default="rebuilt"); ap.add_argument("--make-test-trees")
     ap.add_argument("--out-root", help="0.7.2 (L58): root of the run folders; default RESULTS/rebuilt_trees_<tag of the family definition> (TRIM / CTL: rebuilt_trees_TRIM_CTL_2026-11-29, as before)")
+    ap.add_argument("--root-rule", default=P4.ROOT_RULE_DEFAULT, choices=sorted(P4.ROOT_RULES), help="0.7.6: root rule of the stored scheme (default: the author's rule; H19_loss_aware_2026-12-01 = the scheme of 0.7.0 - 0.7.5, for comparisons)")
     ap.add_argument("--model-reports-dir", help="optional folder with the IQ-TREE reports <prefix>.iqtree (flat or one folder per prefix), read for the substitution model of the provenance table")
     ap.add_argument("--canonical-anchor", choices=("on", "off"), help="0.7.5: copy-builder switch for the b2 step of this run (default: the definition file, else off)")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="0.7.5: explicit pipeline setting for this run (keys: " + ", ".join(sorted(B2.FAMREG.PIPELINE_DEFAULTS)) + "); "
                     "a run whose settings differ from the definition file needs --out-root (never the folder of the family)")
-    a = ap.parse_args()
+    a = ap.parse_args(); ROOT_RULE = a.root_rule
     if (a.canonical_anchor or a.set) and not a.family:
         sys.exit("STOPPED: a switch is given per family: name it with --family. Nothing was written.")
     try:

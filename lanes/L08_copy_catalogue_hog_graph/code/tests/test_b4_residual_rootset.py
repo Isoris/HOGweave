@@ -27,6 +27,15 @@ RES = frozenset(["Gar:gA3", "Gar:gA4", "Mac:mA3", "Mac:mA4"])        # the plant
 REPS = 20                                                              # replicates per planted cell in the unit suite (the first 20 of the 200 of the separate command)
 
 
+
+def setUpModule():          # 0.7.6: this module tests the scheme of gfcgraph 0.7.0 - 0.7.5 (loss-aware roots), which stays selectable by name
+    b4.ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+
+
+def tearDownModule():
+    b4.ROOT_RULE_DEFAULT = "author_2026-11-29"
+
+
 class TestResidualKindAndRootSet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -66,14 +75,14 @@ class TestResidualKindAndRootSet(unittest.TestCase):
         g5 = next(x for x in r["stability"]["groups"] if x["members"] == ["Gar:gA5", "Mac:mA5"]); self.assertEqual((g5["state"], g5["state_by_scores"], g5["group_kind"]), ("stable", "stable", "hog"))
 
     def test_stored_scheme_uses_the_loss_aware_roots_and_the_full_root_set_is_a_sensitivity(self):
-        r = self.r; self.assertEqual(b4.CORE_ROOTS, ("min_dup_min_loss",)); self.assertEqual(b4.DEFAULT_ROOTS, ("min_dup", "min_dup_min_loss", "midpoint"))   # the name the L28 / L14 scripts import keeps its value
+        r = self.r; self.assertEqual(b4.LOSS_AWARE_ROOTS, ("min_dup_min_loss",)); self.assertEqual(b4.DEFAULT_ROOTS, ("min_dup", "min_dup_min_loss", "midpoint"))   # the name the L28 / L14 scripts import keeps its value
         self.assertEqual(r["root_specs"], ["min_dup_min_loss", {"outgroup": ["Fix_out"]}]); self.assertEqual(r["sensitivity_root_specs"], ["min_dup", "min_dup_min_loss", "midpoint", {"outgroup": ["Fix_out"]}])
-        m = self.g.meta["hog_schemes"][r["scheme"]]; self.assertEqual((m["root_set"], m["sensitivity_root_set"], m["residual_scope"]), (b4.ROOT_SET_CORE, b4.ROOT_SET_FULL, "core_roots_all_configs")); self.assertIn("no root chosen", m["root"])
+        m = self.g.meta["hog_schemes"][r["scheme"]]; self.assertEqual((m["root_set"], m["sensitivity_root_set"], m["residual_scope"]), (b4.ROOT_SET_LOSS_AWARE, b4.ROOT_SET_FULL, "core_roots_all_configs")); self.assertIn("no root chosen", m["root"])
         L = r["levels"]["NX"]; F = L["full_root_set"]; self.assertTrue(F["run"]); self.assertGreater(F["n_roots"], L["n_roots"])
         self.assertTrue(all(c["root"].startswith(("min_dup_min_loss#", "outgroup:")) for c in G.configurations_from_trees(self.g, [dict(topology="ML", tree_id="T_rec", species_tree=T.ST_TXT, panel="a", repertoire="a", roots=r["root_specs"])], "NX")[0]))
         s = next(x for x in r["sensitivity"] if x["level"] == "NX")
         self.assertEqual((s["core_roots_run"], s["full_roots_run"], s["core_groups_root_stable"], s["core_groups_residual"], s["core_copies_in_residual_groups"]), (L["n_roots"], F["n_roots"], 4, 1, 4))
-        self.assertEqual({c["root_set"] for c in r["copies"]}, {b4.ROOT_SET_CORE}); self.assertTrue(all(c["state_full_root_set"] in ("assigned", "unresolved_by_root", "excluded_interval") for c in r["copies"]))
+        self.assertEqual({c["root_set"] for c in r["copies"]}, {b4.ROOT_SET_LOSS_AWARE}); self.assertTrue(all(c["state_full_root_set"] in ("assigned", "unresolved_by_root", "excluded_interval") for c in r["copies"]))
         # the full root set of this call = the scheme the earlier code stored (roots = DEFAULT_ROOTS): same groups, same unresolved copies
         g2 = T.graph(); old = b4.process_tree(g2, "T_rec", T.ST_TXT, ["NY", "NX"], roots=b4.DEFAULT_ROOTS, outgroup=["Fix_out"], sensitivity_roots=None)
         for lev in ("NY", "NX"):
@@ -158,7 +167,7 @@ class TestFixRound_0_7_1(unittest.TestCase):
         full = b4.process_tree(T.graph(), "T_rec", T.ST_TXT, ["NX"], roots=b4.DEFAULT_ROOTS, sensitivity_roots=None)["scheme"]; self.assertIn("|every_root_of_the_full_set|", full)
         self.assertEqual((b4.root_set_token(["midpoint"]), b4.root_set_token([{"outgroup": ["x"]}])), ("every_root_of_midpoint", "every_root_of_no_named_root+outgroup"))
         self.assertTrue(all(c["scheme"] == s for c in self.r["core_roots_all_configs"]["copies"])); self.assertEqual(G.set_scheme_of_record(self.g["core_roots_all_configs"], s), [s])
-        self.assertEqual((G.__version__, self.r["any_reading"]["gfcgraph_version"]), ("0.7.5", "0.7.5"))          # 0.7.5 since the L64 fix round; 0.7.4 since lane L64; 0.7.3 since the L58 fix round; 0.7.2 since lane L58 (family as a parameter); was ("0.7.1", "0.7.1")
+        self.assertEqual((G.__version__, self.r["any_reading"]["gfcgraph_version"]), ("0.7.6", "0.7.6"))          # 0.7.6 since the root-rule switch of 2026-12-08; 0.7.5 since the L64 fix round; 0.7.4 since lane L64; 0.7.3 since the L58 fix round; 0.7.2 since lane L58 (family as a parameter); was ("0.7.1", "0.7.1")
 
     def test_assert_run_compatible(self):
         import json, tempfile, shutil
@@ -167,7 +176,7 @@ class TestFixRound_0_7_1(unittest.TestCase):
             def run(name, ver, cols, scope="core_roots_all_configs"):
                 d = os.path.join(tmp, name); os.makedirs(d)
                 with open(os.path.join(d, "B4_run_info_TRIM.json"), "w", encoding="utf-8") as f:
-                    json.dump(dict({"gfcgraph_version": ver} if ver else {}, root_set=b4.ROOT_SET_CORE, residual_scope=scope), f)
+                    json.dump(dict({"gfcgraph_version": ver} if ver else {}, root_set=b4.ROOT_SET_LOSS_AWARE, residual_scope=scope), f)
                 with open(os.path.join(d, "B4_copies_TRIM.tsv"), "w", encoding="utf-8") as f:
                     f.write("# comment\n" + "\t".join(cols) + "\n")
                 return d

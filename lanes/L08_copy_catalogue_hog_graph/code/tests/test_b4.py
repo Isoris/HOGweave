@@ -10,6 +10,15 @@ from gfcgraph import b4
 from tests import test_reconcile as T
 
 
+
+def setUpModule():          # 0.7.6: this module tests the scheme of gfcgraph 0.7.0 - 0.7.5 (loss-aware roots), which stays selectable by name
+    b4.ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+
+
+def tearDownModule():
+    b4.ROOT_RULE_DEFAULT = "author_2026-11-29"
+
+
 class TestB4Core(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

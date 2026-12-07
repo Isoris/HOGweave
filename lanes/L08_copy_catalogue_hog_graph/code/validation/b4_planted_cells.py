@@ -197,11 +197,11 @@ def judge(groups, unresolved, kinds, expected):
     return "UNRESOLVED"
 
 
-def run_tree(t, workdir, st_txt, residual_scope=P4.RESIDUAL_SCOPE):
+def run_tree(t, workdir, st_txt, residual_scope=P4.RESIDUAL_SCOPE, root_rule=None):
     """one planted tree through b4.process_tree -> dict(core verdict, full verdict (no kind: the earlier stored scheme), copy states ...)"""
     g, leaf_copy = planted_graph(t["newick"], workdir); taxa = {x.split("|")[0] for x in leaf_copy} | {l.split("|")[0] for l in t["newick"].replace("(", ",").replace(")", ",").split(",") if "|" in l}
     exp = [[leaf_copy[l] for l in s] for s in t["expected"]]
-    r = P4.process_tree(g, "P", st_txt, [SPLIT], outgroup=[OUTGROUP] if OUTGROUP in taxa else None, residual_scope=residual_scope)
+    r = P4.process_tree(g, "P", st_txt, [SPLIT], outgroup=[OUTGROUP] if OUTGROUP in taxa else None, residual_scope=residual_scope, **P4.root_rule(root_rule or P4.ROOT_RULE_DEFAULT))
     if not r["scheme"]:
         return dict(core="N12_NOT_ASSESSABLE", full="N12_NOT_ASSESSABLE", full_flagged="N12_NOT_ASSESSABLE", n_groups="", n_groups_full="", states={}, result=r, graph=g)
     L = r["levels"][SPLIT]; kinds = {S: k["kind"] for S, k in L["kinds"].items()}; F = L["full_root_set"]
@@ -214,14 +214,16 @@ def run_tree(t, workdir, st_txt, residual_scope=P4.RESIDUAL_SCOPE):
                 residual_groups=sum(1 for k in kinds.values() if k == "residual"), stable_text=sorted({c["group_stability"] for c in r["copies"] if c["group"]}))
 
 
-def run_cells(reps=200, cells=None, residual_scope=P4.RESIDUAL_SCOPE, keep=False):
-    """-> (rows per cell x root set, replicate records). Each POS- cell is judged alone."""
+def run_cells(reps=200, cells=None, residual_scope=P4.RESIDUAL_SCOPE, keep=False, root_rule=None):
+    """-> (rows per cell x root set, replicate records). Each POS- cell is judged alone.
+    root_rule (0.7.6): name of the root rule of the stored scheme (gfcgraph.b4.ROOT_RULES); None = the default rule at the time of the call."""
+    root_rule = root_rule or P4.ROOT_RULE_DEFAULT; loss_aware = root_rule == "H19_loss_aware_2026-12-01"
     with open(SPTREE, encoding="utf-8") as f:
         st_txt = f.read()
     trees = planted_trees(reps, cells=cells); work = tempfile.mkdtemp(prefix="b4planted_"); per = {}; recs = []
     try:
         for t in trees:
-            x = run_tree(t, work, st_txt, residual_scope); d = per.setdefault(t["cell"], dict(core={}, full={}, core_no_flag={}, ng={}, ngf={}, n=0, states={}))
+            x = run_tree(t, work, st_txt, residual_scope, root_rule); d = per.setdefault(t["cell"], dict(core={}, full={}, core_no_flag={}, ng={}, ngf={}, n=0, states={}))
             d["n"] += 1
             for k in ("core", "full", "core_no_flag"):
                 v = x.get(k, x["core"]); d[k][v] = d[k].get(v, 0) + 1
@@ -235,8 +237,9 @@ def run_cells(reps=200, cells=None, residual_scope=P4.RESIDUAL_SCOPE, keep=False
     rows = []
     for ci in sorted(per):
         d = per[ci]; n = d["n"]; cid, X, loss, lowsup, noise, exp_tags, kind = CELLS[ci - 1]
-        for key, name in (("core", "STORED SCHEME: " + P4.ROOT_SET_CORE + "; residual kind carried"), ("full", "SENSITIVITY: " + P4.ROOT_SET_FULL + " (as stored before 2026-12-01: no residual kind)"),
-                          ("core_no_flag", "loss-aware roots WITHOUT the residual kind (the candidate fix of L28 alone; shown to reproduce the L28 table)")):
+        for key, name in (("core", "STORED SCHEME: " + P4.ROOT_RULES[root_rule]["label"] + "; residual kind carried"), ("full", "SENSITIVITY: " + P4.ROOT_SET_FULL + " (as stored before 2026-12-01: no residual kind)"),
+                          ("core_no_flag", "loss-aware roots WITHOUT the residual kind (the candidate fix of L28 alone; shown to reproduce the L28 table)" if loss_aware else
+                           "stored scheme (" + P4.ROOT_RULES[root_rule]["label"] + ") WITHOUT the residual kind")):
             f = lambda v: round(d[key].get(v, 0) / n, 3); right, wrong, resid, unr = f("RIGHT"), f("WRONG_STABLE"), f("RESIDUAL"), f("UNRESOLVED")
             if kind == "POS-":
                 verdict = ("DEFECT (wrong-and-stable > 0.05)" if wrong > 0.05 else "pass (right >= 0.80)" if right >= 0.8 else

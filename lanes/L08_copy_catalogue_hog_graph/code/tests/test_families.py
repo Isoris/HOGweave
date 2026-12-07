@@ -159,7 +159,7 @@ class TestRecordValues(unittest.TestCase):
         self.assertEqual(n["orthogroups"]["derived_from"], "catalogue.unit_labels"); self.assertTrue(n["orthogroups"]["run_id"]); self.assertIn("OG0000412", n["orthogroups"]["single_haplotype_ids"]["Gar"]); self.assertIn("OG0000177", n["orthogroups"]["single_haplotype_ids"]["Mac"])
 
     def test_versions(self):
-        self.assertEqual(G.__version__, "0.7.5"); self.assertEqual(P4.GFCGRAPH_VERSION, "0.7.5")
+        self.assertEqual(G.__version__, "0.7.6"); self.assertEqual(P4.GFCGRAPH_VERSION, "0.7.6")
 
 
 class FakeNet:
@@ -239,6 +239,14 @@ class TestHaplotypePartnerRule(unittest.TestCase):
         N = FakeNet(g, c); self.assertEqual(U.define_subsets(N, N.rev)[1], links)
 
 
+def setUpModule():          # 0.7.6: the planted family path below pins the outcomes of the scheme of 0.7.0 - 0.7.5 (loss-aware roots), which stays selectable by name
+    P4.ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+
+
+def tearDownModule():
+    P4.ROOT_RULE_DEFAULT = "author_2026-11-29"
+
+
 class TestPlantedFamilyPath(unittest.TestCase):
     """family PLT = a definition file outside the registry folder, three orthogroups, one planted tree per orthogroup (17-taxon species tree of the fixtures):
        PLT_S01 (OGA) duplication BEFORE the Gar-Mac split, both paralogues kept     -> two groups {G1, M1}, {G2, M2}
@@ -289,7 +297,7 @@ class TestPlantedFamilyPath(unittest.TestCase):
 
     def test_file_names_and_scheme_carry_the_family_id_and_version_and_the_reader_check_accepts_the_family(self):
         self.assertEqual(sorted(os.listdir(self.run_dir)), ["B4_copies_PLT.tsv", "B4_run_info_PLT.json"]); self.assertEqual(list(G.run_info(self.run_dir)), ["PLT"])
-        self.assertEqual(G.assert_run_compatible(self.run_dir)["PLT"]["gfcgraph_version"], "0.7.5"); self.assertIn("gfcgraph_0.7.5", self.scheme)
+        self.assertEqual(G.assert_run_compatible(self.run_dir)["PLT"]["gfcgraph_version"], "0.7.6"); self.assertIn("gfcgraph_0.7.6", self.scheme)
         for kind in ("tree_inputs", "og_network", "rebuilt_trees"):
             self.assertTrue(F.results_dir("PLT", kind).endswith(f"{kind}_PLT_planted"))
         self.assertTrue(F.subsets_dir("PLT").endswith(os.path.join("tree_inputs_PLT_planted", "subsets"))); self.assertEqual(F.work_root("PLT"), "X:\\planted_PLT")

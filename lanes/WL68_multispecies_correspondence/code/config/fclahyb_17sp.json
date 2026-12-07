@@ -1,0 +1,31 @@
+{
+ "_note": "Paths file of the multispecies module for fClaHyb v1.0.2 and the 17-species OrthoFinder rerun of 1 Dec 2026. The code holds no project path. Every input is read only.",
+ "species_tree": "D:/_WL_orthofinder_17sp_rerun_2026-12-01/galaxy_of17_v255/species_tree_label.newick",
+ "hog_dir": "D:/_WL_orthofinder_17sp_rerun_2026-12-01/galaxy_of17_v255/hogs",
+ "focus_species": ["Clarias_gariepinus", "Clarias_macrocephalus"],
+ "expected_focus_node": "N6",
+ "id_map": "F:/data/Siluriformes_comparative_v1.0/_panel_annotations_2026-10/orthofinder_inputs_v5_noX/ID_MAP.tsv",
+ "id_map_columns": {"species": "species", "protein": "id_v4", "transcript": "default_id", "set": "set"},
+ "species_table": "F:/data/Siluriformes_comparative_v1.0/_panel_annotations_2026-10/orthofinder_inputs_v5_noX/SPECIES.tsv",
+ "genomes": {
+  "Gar": {"species": "Clarias_gariepinus", "haplotype": "Gar", "assembly": "fClaHyb v1.0.2", "phase_status": "phased haplotype", "sample_relationship": "F1 paternal haplotype (C. gariepinus)",
+          "gff3": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Gar/fClaHyb_Gar_genes_lifton/fClaHyb_Gar.lifton.gff3",
+          "genespace_genome": "fClaHybGar", "genespace_prefix": "fClaHybGar_"},
+  "Mac": {"species": "Clarias_macrocephalus", "haplotype": "Mac", "assembly": "fClaHyb v1.0.2", "phase_status": "phased haplotype", "sample_relationship": "F1 maternal haplotype (C. macrocephalus)",
+          "gff3": "F:/data/fClaHyb_func_annotation_v1.0/fClaHyb_Mac/fClaHyb_Mac_genes_lifton/fClaHyb_Mac.lifton.gff3",
+          "genespace_genome": "fClaHybMac", "genespace_prefix": "fClaHybMac_"}
+ },
+ "genespace": {"pangenes_dir": "D:/worklines_2026-11-27/W32/genespace_run/pangenes", "reference": "fClaHybGar", "alt_reference": "fClaHybMac",
+               "min_reciprocal_overlap": 0.9, "note": "GENESPACE 1.3.1 run W32 (5 genomes); reused, never rerun by this module"},
+ "catalogue_copies": "D:/_WL_GFC_SD_closure_2026-11-29_data/L93_2026-12-02/HOGweave_out/RECORD_L14_T1_17taxa_gfc071_2026-12-01/tables/copies.tsv",
+ "out_dir": "E:/_WL68_work/out_fclahyb_17sp",
+ "validation_loci": [
+  {"name": "TRIM16-like", "family_labels": ["GFC007", "GFC008"], "note": "catalogue labels GFC007 (ubiquitin-protein ligase trim16-like) + GFC008 (tripartite motif-containing 16-like)"},
+  {"name": "hatching enzyme", "family_labels": ["GFC089"], "note": "catalogue label GFC089 (hatching enzyme 2-like)"},
+  {"name": "aerolysin-like", "family_labels": ["GFC139"], "note": "catalogue label GFC139 (aerolysin-like)"},
+  {"name": "miR-430 locus (flanking protein-coding genes)",
+   "intervals": [{"genome": "Gar", "contig": "C_gar_LG14", "start0": 1000000, "end": 2600000}, {"genome": "Mac", "contig": "C_mac_LG27", "start0": 28200000, "end": 29400000}],
+   "expected_partner_intervals": [{"from_genome": "Gar", "contig": "C_mac_LG27", "start0": 28200000, "end": 29400000}, {"from_genome": "Mac", "contig": "C_gar_LG14", "start0": 1000000, "end": 2600000}],
+   "note": "windows of the miR-430 SUNK analysis; the miR-430 genes themselves have no gene model in the annotation, so the array is not testable by this module and the locus is read through its flanking protein-coding genes"}
+ ]
+}

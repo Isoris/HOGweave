@@ -53,6 +53,38 @@ CORE_ROOTS = ("min_dup_min_loss",)                               # loss-aware ro
 SENSITIVITY_ROOTS = DEFAULT_ROOTS
 ROOT_SET_CORE = "loss-aware roots (min_dup_min_loss, every tie kept; + outgroup root where applicable)"
 ROOT_SET_FULL = "full root set (min_dup ties + min_dup_min_loss ties + midpoint; + outgroup root where applicable): sensitivity"
+# Root rules by name (review branch of 2026-12-08). The DEFAULT IS NOT CHANGED here: process_tree still stores the loss-aware scheme (decision H19).
+# 'author_2026-11-29' is the author's rule (29 Nov, confirmed 3 Dec 2026: "all duplication-minimizing roots, ties kept, are the primary set; loss-aware,
+# midpoint and informative-outgroup roots are sensitivity comparisons"). It is selected with process_tree(..., **root_rule("author_2026-11-29")); the
+# switch of the default and the run for TRIM and C-type lectin wait for the author's go (request of 3 Dec 2026, decision ROOTRULE.SWITCH.TIMING).
+AUTHOR_ROOTS = ("min_dup",)
+ROOT_SET_AUTHOR = "fewest-duplication roots (min_dup, every tie kept; + outgroup root where applicable)"
+ROOT_RULES = {"H19_loss_aware_2026-12-01": dict(roots=CORE_ROOTS, sensitivity_roots=DEFAULT_ROOTS, label=ROOT_SET_CORE,
+                                                 note="stored scheme of gfcgraph 0.7.x (coordinator decision H19): loss-aware roots primary"),
+              "author_2026-11-29": dict(roots=AUTHOR_ROOTS, sensitivity_roots=DEFAULT_ROOTS, label=ROOT_SET_AUTHOR,
+                                        note="author rule: every fewest-duplication root is primary, ties kept; loss-aware and midpoint roots are sensitivity")}
+ROOT_RULE_DEFAULT = "H19_loss_aware_2026-12-01"
+
+
+def root_rule(name=ROOT_RULE_DEFAULT):
+    """-> dict(roots=..., sensitivity_roots=...) for process_tree(**root_rule(name))"""
+    if name not in ROOT_RULES:
+        raise KeyError(f"unknown root rule {name!r}; known: {sorted(ROOT_RULES)}")
+    return dict(roots=ROOT_RULES[name]["roots"], sensitivity_roots=ROOT_RULES[name]["sensitivity_roots"])
+
+
+def root_set_label(rspecs, sensitivity=False):
+    """the text written in the tables for the roots that were RUN (until 0.7.5 the loss-aware text was written whatever the roots were)"""
+    core = tuple(r for r in rspecs if isinstance(r, str))
+    if sensitivity:
+        return ROOT_SET_FULL if core == DEFAULT_ROOTS else "sensitivity root set (" + " + ".join(core) + "; + outgroup root where applicable)"
+    if core == CORE_ROOTS:
+        return ROOT_SET_CORE
+    if core == AUTHOR_ROOTS:
+        return ROOT_SET_AUTHOR
+    if core == DEFAULT_ROOTS:
+        return ROOT_SET_FULL.replace(": sensitivity", "")
+    return "roots " + " + ".join(core) + " (every tie kept; + outgroup root where applicable)"
 RESIDUAL_TEXT = "residual: may hold > 1 ancestral gene"
 # Residual scope (fix round of 2026-12-01, verifier F1 / F2 / F5, coordinator decision H1). Which rooted readings make a member set 'residual':
 #   core_roots_all_configs  DEFAULT: a core-root (loss-aware) reading of ANY configuration: the tree as delivered AND the other stability
@@ -299,6 +331,7 @@ def process_tree(graph, tree_id, species_tree, levels, roots=CORE_ROOTS, outgrou
         raise ValueError(f"residual_scope must be one of {RESIDUAL_SCOPES}")
     N = graph.nodes; T = N[f"TR|{tree_id}"]; ms = R.resolve_min_support(graph, min_support, f"b4.process_tree({tree_id})")
     rspecs = root_specs(roots, outgroup); sspecs = root_specs(sensitivity_roots, outgroup) if sensitivity_roots else []
+    ROOT_SET_CORE = root_set_label(rspecs); ROOT_SET_FULL = root_set_label(sspecs, sensitivity=True)          # local names: the labels of the roots of THIS call (same texts as before for the default roots)
     st_full = R.SpeciesTree(species_tree) if not isinstance(species_tree, R.SpeciesTree) else species_tree
     gt = R.gene_tree_from_graph(graph, tree_id); st, removed, collapsed = R.prune_species_tree(st_full, set(gt.leaf.values()))
     taxa = set(gt.leaf.values()); lstate = {x: R.resolve_level(st_full, x, st, taxa) for x in levels}; requested = list(levels)

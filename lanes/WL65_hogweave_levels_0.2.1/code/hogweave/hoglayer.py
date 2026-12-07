@@ -26,9 +26,10 @@ Nothing here builds a tree. Wording of the states: 'not assessed' (no input for 
 """
 import csv, os
 
-OF17 = r"F:\data\Siluriformes_comparative_v1.0\_orthofinder_galaxy_17sp_dendroblast_2026-10-29"
-OF7 = r"F:\data\Siluriformes_comparative_v1.0\_orthofinder_galaxy_7sp_dendroblast_2026-10-28"
-ASTRAL17 = r"F:\data\gene_trees_loci_2026-10-30\species_tree\species_tree_17sp_ASTRAL_collapsed.nwk"
+# review 2026-12-08: the three input folders can be given by the environment (HOGWEAVE_OF17, HOGWEAVE_OF7, HOGWEAVE_ASTRAL17); the defaults are unchanged
+OF17 = os.environ.get("HOGWEAVE_OF17", r"F:\data\Siluriformes_comparative_v1.0\_orthofinder_galaxy_17sp_dendroblast_2026-10-29")
+OF7 = os.environ.get("HOGWEAVE_OF7", r"F:\data\Siluriformes_comparative_v1.0\_orthofinder_galaxy_7sp_dendroblast_2026-10-28")
+ASTRAL17 = os.environ.get("HOGWEAVE_ASTRAL17", r"F:\data\gene_trees_loci_2026-10-30\species_tree\species_tree_17sp_ASTRAL_collapsed.nwk")
 FOCAL = ("Clarias_gariepinus", "Clarias_macrocephalus")
 HAP_SPECIES = {"Gar": "Clarias_gariepinus", "Mac": "Clarias_macrocephalus"}
 MIN_SUPPORT = 0.5
@@ -202,7 +203,7 @@ def partition_of(assign):
 class Layer17:
     """HOG17r for the Gar / Mac proteins: per level of the path root -> focal node."""
     def __init__(self, of17=OF17, focal=FOCAL, min_support=MIN_SUPPORT):
-        self.of17 = of17; self.min_support = min_support
+        self.of17 = of17; self.min_support = min_support; self.focal_pair = tuple(focal)          # review 2026-12-08: of_orthogroup read the module constant FOCAL, so another focal pair got no genes
         self.tree = read_tree(os.path.join(of17, "species_tree_label.newick")); self.focal, self.path = mrca_path(self.tree, focal)
         self.focal_species = sorted(self.tree[2][self.focal])
         self.og_of, self.members = read_orthogroups17(of17, set(focal))
@@ -224,7 +225,7 @@ class Layer17:
             self._dups = {}
         if og not in self._dups:
             self._dups.update(read_duplications17(self.of17, {og})); self._dups.setdefault(og, [])
-        genes = sorted(x for sp in FOCAL for x in self.members.get(og, {}).get(sp, [])); out = {}
+        genes = sorted(x for sp in self.focal_pair for x in self.members.get(og, {}).get(sp, [])); out = {}
         for i, level in enumerate(self.path):
             pre = self.path[:i + 1]
             h, k = reconstruct(og, genes, self._dups[og], pre, level, self.min_support)

@@ -12,7 +12,7 @@
 <!-- SYNC:END -->
 
 <!-- DOI:BEGIN -->
-**Citation and archive.** Zenodo DOI reserved for this pre-release: `10.5281/zenodo.24755046` (draft record 24755046, not published yet; the DOI resolves once the record is published). Citation metadata: `CITATION.cff`; Zenodo metadata: `.zenodo.json` and `docs/zenodo/`.
+**Citation and archive.** Version 0.1.1-pre was published on Zenodo on 3 Dec 2026 (publication date 2026-12-02): version DOI `10.5281/zenodo.24755046`, concept DOI `10.5281/zenodo.24755045` (all versions). The deposited archive was built from commit 073b74d. Citation metadata: `CITATION.cff`; Zenodo metadata: `.zenodo.json` and `docs/zenodo/`.
 <!-- DOI:END -->
 
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**

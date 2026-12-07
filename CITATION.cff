@@ -7,6 +7,13 @@ date-released: "2026-12-02"
 license: MIT
 repository-code: "https://github.com/Isoris/HOGweave"
 doi: "10.5281/zenodo.24755046"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24755046"
+    description: "Version DOI (0.1.1-pre)"
+  - type: doi
+    value: "10.5281/zenodo.24755045"
+    description: "Concept DOI (all versions)"
 authors:
   - family-names: "ANDRES"
     given-names: "Quentin Ludovic Stephane"
@@ -24,4 +31,4 @@ keywords:
   - "Clarias"
   - "catfish"
   - "bioinformatics pipeline"
-# The DOI above is RESERVED on Zenodo (draft 24755046, not published on 2026-12-02); it resolves once the record is published.
+# Published on Zenodo on 3 Dec 2026 (record 24755046, publication date 2026-12-02; version DOI 10.5281/zenodo.24755046, concept DOI 10.5281/zenodo.24755045).

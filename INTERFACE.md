@@ -1,0 +1,175 @@
+# HOGweave: interface (inputs, outputs, ids, exports)
+
+For the integration lane (WL90, WeaveSuite) and for every tool that reads HOGweave. Branch `review-2026-12-08`, 8 Dec 2026.
+Contract: weave-contract 0.1.0 (`F:\data\WeaveSuite\weavesuite\contract.py`); the local copy `hogweave_modules/contract.py` is compared with it by a test.
+
+## 1. What HOGweave gives the suite
+
+HOGweave says **what a feature is and what it belongs to**: copy, gene, protein domain, gene segment, physical cluster, matched clusters, tree group, HOG, orthogroup, gene family. It holds no per-fish measurement of its own, except the deletion genotypes of the IgH module. Per-fish values come from KWeave, BroodLink and the variant callers; they move up and down the HOGweave links.
+
+**`copy_id` = `<Hap>:<gene id>` is the copy key of the whole suite** (`Gar:LOC128523883`). A candidate copy without a gene model has an id that is a name (`Gar:wl06_h1:C_gar_LG01:5628294-5630347:+`): no tool may read a coordinate out of it; the coordinates are columns.
+
+## 2. Commands
+
+```text
+python hogweave_cli.py modules                      registered modules and what each offers
+python hogweave_cli.py maturity [--out file]        maturity label of every step, export and feature
+python hogweave_cli.py selftest                     planted checks, no project data
+python hogweave_cli.py export annotate   --levels <levels_per_copy.tsv> [--b4 <B4_end_to_end>.tsv] [--domains <long domain table>] --out <dir>
+python hogweave_cli.py export map-domains --features <features.tsv> --gff Gar=<gff3> --gff Mac=<gff3> --out <features with domain blocks>
+python hogweave_cli.py export sets       --variants <vcf | tsv> --features <features.tsv> --links <links.tsv> --out <dir>
+python hogweave_cli.py export aggregate  --values <values.tsv> --links <links.tsv> --out <values of the groups>
+python hogweave_cli.py export members    --links <links.tsv> --feature <id> [--level copy]
+python hogweave_cli.py transcripts model --gff <gff3> --haplotype Gar --out <dir>
+python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out <dir>
+python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
+```
+
+The family run that makes the levels table is not started from this launcher: `lanes/WL65_hogweave_levels_0.2.1/code/run_hogweave.py` (MANUAL.md, section 3).
+
+## 3. Inputs
+
+| input | read by | form |
+|---|---|---|
+| `levels_per_copy_<FAM>_<run>.tsv` | `export annotate` | table of hogweave 0.2.x, one row per catalogue copy; coordinates 1-based closed (converted at the reader); `#` header lines |
+| `B4_end_to_end_<FAM>.tsv` | `export annotate --b4` | gfcgraph B4 table of the same run; columns `assignment_state`, `state_full_root_set`, `group`, `group_kind`, `evidence_sources`, `microsynteny_vs_group` |
+| long domain table | `export annotate --domains` | one row per match: `copy_id`, `analysis` (database), `accession`, `name`, `start`, `end` (amino acids, 1-based closed) |
+| GFF3 per haplotype | `transcripts model`, `export map-domains` | gene / transcript / exon / CDS lines; 1-based closed (converted) |
+| variants | `export sets` | VCF (`.vcf`, `.vcf.gz`) or TSV `contig, pos, ref, alt` (pos 1-based) |
+| `values.tsv` | `export aggregate` | contract table (section 6) |
+| IgH: scan tables named in `config/igh_fclahyb.json` | `igh build` | V calls and C calls per haplotype, J calls, stored pair table, deletion calls, genotype matrix; 1-based closed (converted) |
+| family run: copy catalogue, OrthoFinder runs (17 and 7 species), species trees, ML trees, GENESPACE tables | `run_hogweave.py`, gfcgraph | lane tables on the author's disks (paths in the lane code; `HOGWEAVE_OF17`, `HOGWEAVE_OF7`, `HOGWEAVE_ASTRAL17`, `HOGWEAVE_GENE_CACHE` can replace four of them) |
+
+## 4. Ids
+
+Feature id = `<level>:<key>` (decision D1 of the contract). The key is HOGweave's own id, unchanged, without white space.
+
+| level | id form | example | made by | note |
+|---|---|---|---|---|
+| `copy` | `copy:<Hap>:<gene id>` | `copy:Gar:LOC128523883` | catalogue (gfcgraph) | one physical gene copy on one haplotype |
+| `gene` | `gene:<gene id>` | `gene:LOC128523883` | annotation | a gene id over haplotypes: no single interval |
+| `domain` | `domain:<Hap>:<gene id>\|<database>\|<accession>\|<aa start>-<aa end>` | `domain:Gar:LOC128523883\|Pfam\|PF00096\|35-57` | `export annotate --domains` | amino acids 1-based closed in the id; genome blocks only after `map-domains` |
+| `segment` | `segment:<Hap>:<locus>\|<V, D, J or C>\|<contig>:<start0>-<end>` | `segment:Gar:Gar_IGH_02\|V\|C_gar_LG16:28714533-28714818` | IgH module | the last part is the segment id of the module (the scan gives segments no id); `no_locus` when the segment is in no locus |
+| `cluster` | `cluster:<locus id>` | `cluster:LC\|L35_NLR_inclusive_gap500kb_min3.492d81a6\|NLR_BROAD\|Gar\|C_gar_LG01:2403029-2947875`; `cluster:Gar_IGH_02` | hogweave views; IgH module | physical cluster on one haplotype; the interval is in the columns (span of the members), never read from the id |
+| `component` | `component:<component id>` | `component:CM\|L35_NLR_inclusive_gap500kb_min3.492d81a6\|all\|f4fe501823`; `component:IGH\|Gar_IGH_02+Mac_IGH_01` | hogweave graph layer; IgH module | matched clusters across haplotypes |
+| `tree_group` | `tree_group:<node>.g<hash>` | `tree_group:N12.g5bc41722` | gfcgraph B4 | group of a reconciled ML tree at the Gar-Mac ancestor; kind `hog`, `singleton` or `residual` in the attributes; never called orthology |
+| `hog` | `hog:<id of the source>` | `hog:OG0000001.N8.d033` (HOG17r); `hog:N2.HOG0001919` (HOG7) | hoglayer | the source is named in `attributes.source` and in the column `hog_source`; the two sources are never merged; the multispecies module writes the HOGs of the 1-Dec rerun (`hog:N6.HOG...`) |
+| `orthogroup` | `orthogroup:<OG id>` | `orthogroup:OG0000412` | OrthoFinder, 17-species run | |
+| `family` | `family:<label>` | `family:NLR`; `family:IGH` | catalogue label; receptor class | gene family; the annotation column is named `gene_family` (never the bare word `family`, which is a sib family elsewhere) |
+| `variant` | `variant:<contig>:<POS>:<REF>:<ALT>` | `variant:C_gar_LG16:27670915:N:DEL` | IgH module (deletion calls) | POS 1-based as in the VCF; REF `N` where the genotype matrix has no REF base |
+| `copy_slot` | `copy_slot:<slot id>` | | multispecies module | correspondence candidate, evidence kind `lineage_proposal` |
+
+Not contract levels (columns of the annotation table only): `network_component`, `network_community`, `phylogenetic_subset`; for segments `segment_type`, `functional_class`, `role`, `reference_label`, ranks.
+
+**States in id cells.** An id cell holds a contract id or a text that starts with `none`, `not ` or `no ` (`none: single locus (not a cluster)`, `not assessed: copy without a protein in the OrthoFinder input`). A state is never a group: no feature and no link is written for it. The word for a missing thing is "not found" or "not assessed".
+
+## 5. Outputs of the exports
+
+Every table: line 1 `#weave-provenance: {json}` (tool, version, step, inputs, parameters, `maturity`, `maturity_reason`), then `# coordinates: 0-based half-open`, then `# maturity: [...] reason`, comment lines, header, rows. LF line ends. Every output folder has `EXPORT_MANIFEST.tsv` (`file, rows, maturity, maturity_reason, step`).
+
+| file | columns | content |
+|---|---|---|
+| `features.tsv` | `feature_id, level, label, genome, haplotype, contig, start0, end, strand, coordinate_note, source_tool, source_table, attributes` | one row per feature; `attributes` is JSON |
+| `links.tsv` | `child_id, relation, parent_id, evidence, source_tool, source_table` | child -> parent |
+| `crosswalk.tsv` | `feature_id, tool, native_id, native_table, note` | contract id <-> id of the source table |
+| `feature_annotation.tsv` | the 8 base columns `feature_id, level, genome, haplotype, contig, start0, end, strand`, then the columns of the module | one row per interval feature with its group at every level, or the state |
+| `sets/<level>.tsv` | `feature_id, level, member_copy, contig, start0, end, strand` | interval members of every group |
+| `values.tsv` | `fish_id, feature_id, feature_level, value, value_type, state, missing_reason, raw_value, estimator, quality, numeric_state, source_tool, source_table` | per-fish values (IgH deletions; output of `aggregate`) |
+| `CHECKS.tsv` | `check, check_kind, result, expected, observed, detail` | `check_kind` = by construction / two counts of the same data / partition invariant / external known answer |
+
+Relations written: `copy_of_gene`, `member_of_family`, `located_in_cluster`, `cluster_of_component`, `member_of_OG`, `member_of_HOG`, `HOG_of_OG` (HOG17r only: nested by definition), `member_of_tree_group`, `member_of_residual_group`, `domain_of_copy`; IgH: `segment_in_locus`, `segment_of_family`, `one_to_one_partner_of` (segment -> segment), `deletion_overlaps_segment` (variant -> segment).
+
+Columns of `feature_annotation.tsv` of `export annotate` after the base columns: `copy_id, interval_source, gene, gene_family, count_eligible, membership_state, copy_class, protein_id, cluster, cluster_state, component, orthogroup, hog, hog_source, hog_node, hog_kind, hog_other_source, tree_group, tree_group_relation, tree_group_reading, tree_group_reason, tree_group_of_the_stored_scheme, microsynteny_vs_group, network_component, network_community, phylogenetic_subset, domains, domain_state, source_tool, source_table`.
+
+`tree_group_reading` (rule "unresolved over loss-minimised groups"): `root_stable_group`, `residual_group`, `unresolved_root_dependent`, `unresolved`, `not_assessed`, `root_set_not_recorded` (no B4 table given).
+
+## 6. EXPORTS for breeding, GWAS and QTL
+
+Requirement of 8 Dec 2026: per-fish genotype-like tables of the other tools aggregate up and down, **variant -> domain -> copy -> gene -> cluster -> tree group / HOG / orthogroup -> gene family**, with segments for IgH.
+
+| need | what to use | maturity |
+|---|---|---|
+| feature annotation table (feature -> coordinates, gene, domains, cluster, HOG, family) | `feature_annotation.tsv`, `features.tsv` | [TESTED] |
+| which features a feature belongs to (up) / holds (down) | `links.tsv`; `export members`; `exports.ancestors()` | [TESTED] |
+| per-fish values of copies -> genes, clusters, groups, families | `export aggregate` | [TESTED] |
+| domain coordinates on the genome | `export map-domains` (CDS blocks of the model transcript) | [EXPERIMENTAL] |
+| variant -> feature set files for burden / SKAT tools | `export sets`: `regenie/<level>.setlist`, `regenie/annotations.tsv`, `regenie/masks.txt`, `saige/<level>.group`, `plink/<level>.set`, `variant_feature.tsv`, `set_names.tsv` | [EXPERIMENTAL] |
+| IgH segments as features, per-fish deletion genotypes | `igh build`: `features.tsv`, `values.tsv`, `segment_measurability.tsv` | [TESTED] / [EXPERIMENTAL] |
+| copy slots across species and haplotypes | `multispecies export`, `multispecies annotate-variants` | labels of the module |
+
+Rules of the exports:
+1. **A missing value is never 0.** `aggregate` gives a group a number only when every member copy has state `VALUE` for that fish; otherwise `NOT_ASSESSED` with the count of members per state, and the partial number in `raw_value`. A member without a row counts as "no row".
+2. **Dosage is not copy number.** The value type and the estimator of the children are carried; the statistic (sum or mean) is named in `estimator`.
+3. **A group gets variants only through its member intervals.** A variant inside no feature is in no set.
+4. **A tree group is linked only when it is stable under the full root set**; a group that exists under the loss-aware roots only is `unresolved_root_dependent` and keeps its locus columns.
+5. **Residual groups** (may hold more than one ancestral gene) are linked with `member_of_residual_group`. A burden test over such a group is a test over a mixed set: read the relation.
+6. **Families, pedigree components and CC** are fish dimensions (contract table `fish.tsv`, BroodLink). HOGweave does not write them; its `values.tsv` rows carry `fish_id` = the SRA sample name, unchanged, so they join.
+7. Variant names in the tool files are `<contig>:<pos>:<ref>:<alt>`; positions in those files are 1-based (the tools' own form).
+
+## 7. The IgH module
+
+`python hogweave_cli.py igh build --config config/igh_fclahyb.json --out <dir>`; configuration keys: `class`, `haplotypes.<Hap>.{v_calls, c_calls, loci_table}`, `j_calls`, `locus_pairs`, `c_roles`, `stored_pairs`, `deletions.{calls, gt_matrix, frame_haplotype}`, `max_gap`, `min_anchors`, `attach_reach`, `seed`, `expected`.
+
+| file | content |
+|---|---|
+| `segments.tsv` | lookup table: `segment_id, label, haplotype, contig, start0, end, strand, class, segment_type, functional_class, role, locus, locus_state, locus_pair, rank_on_contig, rank_5to3, reference_label, pair_state, partner, partner_identity, orthogroup, hog, tree_group, protein_length, source_table, source_row` |
+| `loci.tsv` | `locus, haplotype, class, contig, start0, end, span_bp, n_anchor, reported, majority_strand, n_by_type, n_by_functional_class, extended_start0, extended_end, locus_pair` |
+| `arrangement.tsv`, `arrangement_comparison.tsv` | blocks along the contig; comparison of the two haplotypes |
+| `counts.tsv` | haplotype x locus x segment type x functional class; D = state row, never 0 |
+| `pairs.tsv`, `pair_summary.tsv` | one-to-one V pairs; order statistics |
+| `features.tsv`, `links.tsv`, `crosswalk.tsv`, `feature_annotation.tsv` | contract tables: segments, their locus (`cluster`), locus pair (`component`), class (`family:IGH`), deletion calls (`variant`) |
+| `values.tsv`, `segment_measurability.tsv` | per-fish deletion genotypes (`genotype_alt_count` on the variant; `statistic` on the segment); one row per segment saying whether a per-fish value exists and why not |
+| `CHECKS.tsv`, `CHECKS_by_kind.tsv`, `CONTROLS.tsv`, `summary_numbers.json`, `EXPORT_MANIFEST.tsv` | checks, NEG- controls, the numbers of the regression |
+
+For a segment the levels `orthogroup`, `hog` and `tree_group` hold the state "not assessed: gene segments are not units of the orthogroup run". D segments: "not assessed: D segments were not called by the source analysis". Segment-level per-fish cells are mostly missing with a reason (`NOT_ASSESSED`, `NOT_TESTABLE`, `LOW_SIGNAL`, `NOT_CALLED`); read dosage at the family level when KWeave gives it.
+
+The generic part (`hogweave_modules/complexlocus.py`) knows nothing of IgH: another complex family (TCR, NLR, TRIM16-like) needs readers for its tables, its class name, the roles of its constant or anchor regions and its expected numbers.
+
+## 8. Module interface (for IgH, multispecies and later modules)
+
+A module is a Python module with `add_subparser(subparsers)` (required), `NAME`, `VERSION`, `CONTRACT`, `LEVELS_WRITTEN` (requested), `selftest()` (optional), and its maturity rows (`MATURITY_STEPS`, or `<package>.maturity.TABLE`). It is registered in `config/modules.json` (`{"<name>": {"path": "<folder>", "entry": "<module>"}}`) or in a file named by `HOGWEAVE_MODULES`; no code change. A module that does not load is listed with its reason and does not hide the others. Every module writes the files of section 5 in the same form.
+
+## 9. Maturity table
+
+Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Short form:
+
+| step / export / feature | label |
+|---|---|
+| contract ids and table form; module interface | [TESTED] |
+| `export annotate` (features, links, annotation, interval sets) | [TESTED] |
+| `export annotate`: tree-group reading by the root rule | [EXPERIMENTAL] |
+| `export aggregate` | [TESTED] |
+| `export map-domains`; `export sets` | [EXPERIMENTAL] |
+| `transcripts model` | [TESTED] |
+| `igh build`: segments, loci, counts; one-to-one pairs and order | [TESTED] |
+| `igh build`: arrangement comparison; per-fish deletion genotypes per segment | [EXPERIMENTAL] |
+| IgH D segments | [METHOD NOT YET CORRECT] |
+| gfcgraph catalogue, views, B4 tree groups (planted cells) | [TESTED] |
+| gfcgraph stored scheme with loss-aware roots as the primary root set; loss count | [METHOD NOT YET CORRECT] |
+| hogweave 0.1.1 matrices and network; `U = 0` | [TESTED]; [METHOD NOT YET CORRECT] |
+| hogweave 0.2.x levels: orthogroup, HOG7, crosswalks | [TESTED] |
+| hogweave 0.2.x: HOG17r; network communities; follow-up scripts | [EXPERIMENTAL] |
+| hogweave 0.2.x: network components as groups | [METHOD NOT YET CORRECT] |
+| hogweave_graph object graph | [EXPERIMENTAL] |
+| multispecies module | per item in `multispecies/maturity.py` (build, query, export [TESTED]; variant set files [EXPERIMENTAL]) |
+
+## 10. Change requests of WL90: state
+
+| request | state on this branch |
+|---|---|
+| CR-ALL-1 coordinate base line | done in every table of `hogweave_modules`; the lane tables (1-based closed) are unchanged |
+| CR-ALL-2 column names; `gene_family` | done in the exports |
+| CR-ALL-3 states with reason, never 0 | done (`contract.value_row`) |
+| CR-ALL-4 fish ID unchanged | done (ids are passed through; no pattern is applied) |
+| CR-ALL-5 `<level>:<key>` | done |
+| CR-ALL-6 VCF of features | not done |
+| CR-ALL-7 provenance block | done (inputs as paths; md5 of inputs not written) |
+| CR-ALL-8 maturity | done |
+| CR-88-1 interface and common-spec section | done |
+| CR-88-2 candidate ids | text only (section 1); ids not reissued |
+| CR-88-3 `interval_source` | done as a column of the annotation table (needs `--b4`) |
+| CR-88-4 `domains.tsv` | partly: domain features + `map-domains`; no table over every copy |
+| CR-88-5 HOG column of its own | done (`hog`, `hog_source`, `hog_node`; `hog_other_source`) |
+| CR-88-6 words in id cells | done in the exports |
+| CR-88-7 IgH at level `segment` | done |
+| CR-88-8 BED note | not done (hogweave_export, lane L93) |

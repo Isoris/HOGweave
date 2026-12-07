@@ -15,6 +15,24 @@
 **Citation and archive.** Version 0.1.1-pre was published on Zenodo on 3 Dec 2026 (publication date 2026-12-02): version DOI `10.5281/zenodo.24755046`, concept DOI `10.5281/zenodo.24755045` (all versions). The deposited archive was built from commit 073b74d. Citation metadata: `CITATION.cff`; Zenodo metadata: `.zenodo.json` and `docs/zenodo/`.
 <!-- DOI:END -->
 
+<!-- REVIEW:BEGIN -->
+**Review branch `review-2026-12-08` (8 Dec 2026; not released, no tag, not in the Zenodo record).** Added on this branch:
+
+| what | where | read first |
+|---|---|---|
+| one launcher: `python hogweave_cli.py modules / maturity / selftest / export / transcripts / igh / multispecies` | `hogweave_cli.py`, `hogweave_modules/` | `MANUAL.md` |
+| inputs, outputs, ids, exports for GWAS / QTL tables, change requests of the integration lane | | `INTERFACE.md` |
+| specification with the maturity table ([TESTED] / [EXPERIMENTAL] / [METHOD NOT YET CORRECT]) | `docs/MATURITY.tsv` | `SPEC.md` |
+| findings of the review, tests, open author questions | | `REVIEW.md` |
+| hogweave 0.2.x: levels and the explicit HOG layer (copy of the NLR lane, two review fixes) | `lanes/WL65_hogweave_levels_0.2.1/code` | |
+| IgH module (segment-aware grouping of a complex locus; regression on the numbers of the first manuscript) | `hogweave_modules/igh.py`, `complexlocus.py`, `config/igh_*.json` | `INTERFACE.md` section 7 |
+| multispecies module (lane WL68) | `lanes/WL68_multispecies_correspondence/code`, `docs/multispecies/` | |
+| object graph (lane WL58) | `lanes/WL58_hogweave_graph_object_layer` | |
+| root rule by name in gfcgraph (author's rule selectable; default unchanged) | `lanes/L08_copy_catalogue_hog_graph/code/gfcgraph/b4.py` | `REVIEW.md` F3 |
+
+Tests of this branch: `python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root`. On this branch the rule "nothing in `lanes/` is edited in this repository" has three exceptions, each named in `CHANGES.md`: `gfcgraph/b4.py`, `hogweave/hoglayer.py` and `hogweave/__init__.py` of the 0.2.x copy.
+<!-- REVIEW:END -->
+
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**
 
 It integrates sequence similarity, orthogroups (OGs), hierarchical orthogroups (HOGs) and microsynteny to recover overlooked

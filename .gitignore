@@ -31,3 +31,6 @@ test_logs/
 D_/
 _data/
 # files over 5 MB are refused by tools/sync_from_lanes.py; check with: git ls-files -s | ... before a commit
+# the specification and manual PDFs are part of the repository (author rule of 8 Dec 2026)
+!docs/*.pdf
+!docs/multispecies/*.pdf

@@ -3,6 +3,23 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-08: review branch `review-2026-12-08` (lane WL88; not a sync, not released)
+
+- Copied unchanged: hogweave 0.2.1 of the NLR lane (`lanes/WL65_hogweave_levels_0.2.1/code`: levels, HOG17r / HOG7, seqnet, crosswalks, four kinds of checks,
+  follow-up scripts, run helpers of the B4 rebuild with the S02 tree); `hogweave_graph` of WL58 (`lanes/WL58_hogweave_graph_object_layer`); the multispecies
+  module of WL68 as delivered on 8 Dec (`lanes/WL68_multispecies_correspondence/code`, `docs/multispecies/`, md5 list of the source in that folder).
+- Edited in `lanes/` (the three exceptions to the copy-unchanged rule):
+  - `L08 .../gfcgraph/b4.py`: `ROOT_RULES`, `root_rule()`, `root_set_label()`; the root-set text of the tables follows the roots that were run. The default
+    (loss-aware roots) and every stored table are unchanged; version string left at 0.7.5 so that run folders stay compatible. Test `tests/test_root_rule_review.py`.
+  - `WL65 .../hogweave/hoglayer.py`: `Layer17` uses the focal pair it is given (it read the module constant); input folders by environment variable.
+    `hogweave/__init__.py`: version 0.2.2. Test `tests/test_review_fixes.py`. No table of the default run changes.
+- New, portable (standard library; no project path in the code): `hogweave_modules/` (contract, plugin, maturity, transcripts, rootrule, exports, sets,
+  complexlocus, igh), `hogweave_cli.py`, `config/` (modules.json, igh_fclahyb.json, igh_ms1_expected.json), `tests/test_modules.py` (39 tests),
+  `tools/md_to_pdf.py` (from WL68).
+- Documents: `REVIEW.md`, `INTERFACE.md`, `SPEC.md`, `MANUAL.md`, `docs/SPEC.pdf`, `docs/MANUAL.pdf`, `docs/INTERFACE.pdf`, `docs/MATURITY.tsv`.
+- `tests/run_package_tests.py`: rows MODULES, WL65, WL58, WL68, L08root.
+- Not done: `tools/sync_from_lanes.py` and `SYNC_MANIFEST.tsv` do not know the three new lane folders; no lane was resynced.
+
 ## 2026-12-02: second sync
 
 - Resynced after the fix rounds of 1 Dec: L08 (`gfcgraph`, state on disk 0.7.5 after lane L64; the run of record stays 0.7.1),

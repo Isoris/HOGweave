@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from hogweave_modules import contract as K, plugin as P, transcripts as TX, rootrule as RR, exports as EX, sets as ST  # noqa: E402
-from hogweave_modules import complexlocus as CL, igh as IGH, maturity as MT, cli as CLI  # noqa: E402
+from hogweave_modules import complexlocus as CL, igh as IGH, maturity as MT, cli as CLI, reissue as RI  # noqa: E402
 
 IGH_CONFIG = os.path.join(REPO, "config", "igh_fclahyb.json")
 
@@ -188,6 +188,17 @@ class RootRule(unittest.TestCase):
         self.assertEqual(f("unresolved_after_analysis", "unresolved_by_root", "N0.g9", "residual")[0], "unresolved")
         self.assertEqual(f("assigned_root_stable_group", "", "N12.g1", "hog", has_full_set_column=False)[0], "root_set_not_recorded")
 
+    def test_a_table_of_the_author_rule_is_read_as_stored(self):
+        sch = "MLREC|F_S01~abc|every_fewest_duplication_root+outgroup|species_overlap|s80+95|residual_core_roots_all_configs|gfcgraph_0.7.6"
+        rows = [dict(copy_id="a", group_scheme=sch, assignment_state="assigned_root_stable_group", state_full_root_set="unresolved_by_root", group="N12.g1", group_kind="hog"),
+                dict(copy_id="b", group_scheme=sch, assignment_state="unresolved_after_analysis", assignment_cause="unresolved_by_root", state_full_root_set="unresolved_by_root", group=""),
+                dict(copy_id="c", group_scheme=sch.replace("fewest_duplication", "loss_aware"), assignment_state="assigned_root_stable_group", state_full_root_set="unresolved_by_root", group="N12.g2")]
+        r = RR.apply(rows)
+        self.assertEqual((r["a"]["stored_scheme_rule"], r["a"]["reading"], r["a"]["tree_group"]), ("author", "root_stable_group", "N12.g1"))   # midpoint disagrees: a sensitivity note only
+        self.assertIn("differs under the sensitivity roots", r["a"]["reason"])
+        self.assertEqual((r["b"]["reading"], r["b"]["tree_group"]), ("unresolved_root_dependent", ""))
+        self.assertEqual((r["c"]["stored_scheme_rule"], r["c"]["reading"]), ("loss_aware", "unresolved_root_dependent"))                       # the older scheme: not released
+
     def test_tally_adds_up(self):
         rows = [dict(copy_id="a", assignment_state="assigned_root_stable_group", state_full_root_set="assigned", group="g"),
                 dict(copy_id="b", assignment_state="assigned_root_stable_group", state_full_root_set="unresolved_by_root", group="g"),
@@ -287,6 +298,55 @@ class Exports(unittest.TestCase):
         self.assertIn("NOT_FOUND 1", b["missing_reason"])
         self.assertIn("no row 1", ag[("IND003", "gene:g1")]["missing_reason"])                    # a member without a row is not a zero either
         self.assertEqual(EX.aggregate(v, self.res["links"], ("gene",), stat="mean")[0]["value"], 0.75)
+
+
+class ReissueIds(unittest.TestCase):
+    ROWS = [dict(copy_id="Gar:LOC1", chromosome="c1", start="10", end="90"),                                   # a gene id: not a candidate id
+            dict(copy_id="Gar:wl06_h1:c1:100-200:+", chromosome="c1", start="100", end="200"),                 # agrees with its row
+            dict(copy_id="Gar:wl06_h1:c1:300-400:+", chromosome="c1", start="300", end="480"),                 # merged with a later record
+            dict(copy_id="Mac:braker3:c2:501-600:-", chromosome="c2", start="501", end="601"),                 # 1 bp
+            dict(copy_id="Mac:wl06_h1:c2:700-800:+", chromosome="c2", start="650", end="900"),                 # new id would collide with the next row
+            dict(copy_id="Mac:wl06_h1:c2:650-900:+", chromosome="c2", start="650", end="900")]
+
+    def test_plan(self):
+        pl, n = RI.plan(self.ROWS)
+        self.assertEqual((n["candidate_ids"], n["differing"], n["to_reissue"], n["candidate_ids_with_a_strand"]), (5, 3, 2, 5))
+        self.assertEqual(RI.plan([dict(copy_id="Gar:lifton_pseudogene:c1:5-9:.", chromosome="c1", start="5", end="12")])[1]["differing_with_a_strand"], 0)   # a record without a strand is a candidate id too
+        by = {p["old_copy_id"]: p for p in pl}
+        a = by["Gar:wl06_h1:c1:300-400:+"]
+        self.assertEqual((a["new_copy_id"], a["difference_class"], a["end_difference"]), ("Gar:wl06_h1:c1:300-480:+", "row interval contains the id interval", -80))
+        self.assertEqual(by["Mac:braker3:c2:501-600:-"]["difference_class"], "one end differs by 1 bp")
+        self.assertTrue(by["Mac:wl06_h1:c2:700-800:+"]["state"].startswith("not reissued"))                    # never two copies under one id
+        self.assertNotIn("Gar:LOC1", by)
+        al = RI.alias_rows(pl, "copies.tsv")
+        self.assertEqual({(x["feature_id"], x["native_id"]) for x in al}, {("copy:Gar:wl06_h1:c1:300-480:+", "Gar:wl06_h1:c1:300-400:+"), ("copy:Mac:braker3:c2:501-601:-", "Mac:braker3:c2:501-600:-")})
+
+    def test_export_uses_the_new_id_and_keeps_the_old_one_as_an_alias(self):
+        rows, b4, dom = planted_levels()
+        rows[3] = dict(rows[3], copy_id="Gar:cand:S_gar_1:801-880:+")                                          # the row says 801-900
+        b4[3] = dict(b4[3], copy_id="Gar:cand:S_gar_1:801-880:+")
+        pl, _ = RI.plan(rows, contig_col="chrom")
+        res = EX.build(rows, b4, dom, id_map=RI.mapping(pl))
+        ids = {f["feature_id"] for f in res["features"] if f["level"] == "copy"}
+        self.assertIn("copy:Gar:cand:S_gar_1:801-900:+", ids)
+        self.assertNotIn("copy:Gar:cand:S_gar_1:801-880:+", ids)
+        x = [r for r in res["crosswalk"] if r["feature_id"] == "copy:Gar:cand:S_gar_1:801-900:+"][0]
+        self.assertEqual(x["native_id"], "Gar:cand:S_gar_1:801-880:+")
+        self.assertTrue(x["note"].startswith("alias"))
+        self.assertEqual(next(a for a in res["annotation"] if a["feature_id"] == "copy:Gar:cand:S_gar_1:801-900:+")["copy_id"], "Gar:cand:S_gar_1:801-880:+")   # joins to the stored tables
+        self.assertTrue(all(c["result"] == "pass" for c in res["checks"]))
+
+    def test_command_writes_plan_aliases_and_checks(self):
+        with tempfile.TemporaryDirectory() as d:
+            cols = ["copy_id", "chromosome", "start", "end"]
+            TAB, NL = chr(9), chr(10)
+            p = write(os.path.join(d, "copies.tsv"), TAB.join(cols) + NL + "".join(TAB.join(r[c] for c in cols) + NL for r in self.ROWS))
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = CLI.main(["export", "reissue-ids", "--copies", p, "--out", os.path.join(d, "o"), "--expect-candidates", "5", "--expect-differing", "3"])
+                bad = CLI.main(["export", "reissue-ids", "--copies", p, "--out", os.path.join(d, "o2"), "--expect-differing", "4"])
+            self.assertEqual((rc, bad), (0, 1))                                                                # NEG-: a recorded count that is not met fails the command
+            self.assertEqual(len(K.read_tsv(os.path.join(d, "o", "crosswalk_aliases.tsv"))), 2)
+            self.assertEqual({r["maturity"] for r in K.read_tsv(os.path.join(d, "o", "EXPORT_MANIFEST.tsv"))}, {"[TESTED]"})
 
 
 class SetsAndDomains(unittest.TestCase):

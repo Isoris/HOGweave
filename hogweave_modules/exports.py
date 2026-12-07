@@ -65,7 +65,7 @@ def read_domains(path, databases=("Pfam",), cols=None):
     return out, scanned
 
 
-def build(levels_rows, b4_rows=None, domains=None, family=None, hog_source="HOG17r", source_table="levels_per_copy", scanned=None):
+def build(levels_rows, b4_rows=None, domains=None, family=None, hog_source="HOG17r", source_table="levels_per_copy", scanned=None, id_map=None):
     """-> dict(features, links, crosswalk, annotation, sets, checks, tally). levels_rows: rows of levels_per_copy (hogweave 0.2.x).
     domains: {copy_id: [...]} or None (no domain table given); scanned: set of copy ids with a domain scan (None = not given)."""
     feats, links, xw, annot, sets = collections.OrderedDict(), [], [], [], collections.defaultdict(list)
@@ -90,9 +90,12 @@ def build(levels_rows, b4_rows=None, domains=None, family=None, hog_source="HOG1
         hap, contig, strand = r["hap"], r["chrom"], r.get("strand", "")
         s0, e = K.from_1based_closed(r["start"], r["end"])
         K.check_interval(s0, e, r["copy_id"])
-        cid = feature(K.fid("copy", _safe(r["copy_id"])), "copy", r.get("description", ""), hap, contig, s0, e, strand,
+        new_id = (id_map or {}).get(r["copy_id"], r["copy_id"])      # reissued candidate id, when a plan is given; the row keeps its stored id in copy_id
+        cid = feature(K.fid("copy", _safe(new_id)), "copy", r.get("description", ""), hap, contig, s0, e, strand,
                       copy_class=r.get("copy_class", ""), count_eligible=r.get("count_eligible", ""), membership_state=r.get("membership_state", ""))
-        xw.append(dict(feature_id=cid, tool=TOOL, native_id=r["copy_id"], native_table=source_table, note="copy id of the HOGweave catalogue (<Hap>:<gene id>)"))
+        xw.append(dict(feature_id=cid, tool=TOOL, native_id=r["copy_id"], native_table=source_table,
+                       note="copy id of the HOGweave catalogue (<Hap>:<gene id>)" if new_id == r["copy_id"] else
+                       "alias: copy id of the stored tables until the reissue (the id of the anchor evidence record)"))
         a = dict(feature_id=cid, level="copy", genome="", haplotype=hap, contig=contig, start0=s0, end=e, strand=strand, copy_id=r["copy_id"],
                  interval_source=(rr[r["copy_id"]]["interval_source"] or "not recorded") if rr is not None and r["copy_id"] in rr else "not recorded: B4 table not given (column evidence_sources)",
                  gene_family=fam, count_eligible=r.get("count_eligible", ""), membership_state=r.get("membership_state", ""), copy_class=r.get("copy_class", ""),
@@ -176,7 +179,7 @@ def build(levels_rows, b4_rows=None, domains=None, family=None, hog_source="HOG1
             ds = domains.get(r["copy_id"], [])
             ids = []
             for d in ds:
-                did = K.fid("domain", "%s|%s|%s|%d-%d" % (_safe(r["copy_id"]), _safe(d["database"]), _safe(d["accession"]), d["aa_start"], d["aa_end"]))
+                did = K.fid("domain", "%s|%s|%s|%d-%d" % (_safe(new_id), _safe(d["database"]), _safe(d["accession"]), d["aa_start"], d["aa_end"]))
                 feature(did, "domain", d["name"], hap, contig, "", "", strand,
                         "protein positions only (amino acids, 1-based closed, in the id); not mapped to the genome: variants reach a domain through its copy",
                         table="domain table", database=d["database"], accession=d["accession"], aa_start=d["aa_start"], aa_end=d["aa_end"])
@@ -317,7 +320,11 @@ def cmd_annotate(a):
     lv, _cols, _prov, com = K.read_tsv(a.levels, with_meta=True)
     b4 = K.read_tsv(a.b4) if a.b4 else None
     dom, scanned = read_domains(a.domains, tuple(x for x in a.domain_databases.split(",") if x)) if a.domains else (None, None)
-    res = build(lv, b4, dom, a.family or None, a.hog_source, os.path.basename(a.levels), scanned)
+    id_map = None
+    if a.id_aliases:
+        from . import reissue as _reissue
+        id_map = _reissue.read_mapping(a.id_aliases)
+    res = build(lv, b4, dom, a.family or None, a.hog_source, os.path.basename(a.levels), scanned, id_map)
     keep = [c[2:] for c in com if c.startswith("# CHECK") or "family definition" in c][:3]
     n = write(res, a.out, [x for x in (a.levels, a.b4, a.domains) if x], dict(hog_source=a.hog_source, family=a.family, domain_databases=a.domain_databases),
               ["statements of the source table kept: " + " | ".join(keep)] if keep else [])
@@ -355,6 +362,7 @@ def add_subparser(subparsers):
     e.add_argument("--domain-databases", default="Pfam")
     e.add_argument("--hog-source", default="HOG17r", choices=["HOG17r", "HOG7"])
     e.add_argument("--family", default="")
+    e.add_argument("--id-aliases", default="", help="copy_id_reissue_plan.tsv of `export reissue-ids`: write the reissued ids, with the stored ids as crosswalk aliases")
     e.add_argument("--out", required=True)
     e.add_argument("--min-free-mb", type=float, default=1200)
     e.set_defaults(func=cmd_annotate)
@@ -374,6 +382,8 @@ def add_subparser(subparsers):
     m.set_defaults(func=cmd_members)
     from . import sets as _sets                              # variant set files and domain mapping (imported here: sets imports this module)
     _sets.add_commands(sub)
+    from . import reissue as _reissue
+    _reissue.add_commands(sub)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p
 

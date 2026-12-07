@@ -48,7 +48,8 @@ STEPS = [
        "planted levels table with hand-written answers (ids, intervals, states, links); partition checks on every run. The label is for the export mechanics: each LEVEL keeps the label of the step that made it",
        "features.tsv; links.tsv; crosswalk.tsv; feature_annotation.tsv; sets/<level>.tsv"),
     _r("export", "annotate: tree-group reading by the root rule (unresolved over loss-minimised groups)", "CLI step + export", EXPERIMENTAL,
-       "planted cases pass; the reading uses the full root set of the B4 table, a superset of the author's primary set (fewest-duplication roots): it can leave a copy unresolved that the author's set would group",
+       "planted cases pass. A B4 table of gfcgraph 0.7.6 holds the author's rule and is read as stored; for a table of 0.7.0 - 0.7.5 (loss-aware scheme) the reading uses the "
+       "full root set, a superset of the author's primary set: it can leave a copy unresolved that the author's set would group",
        "feature_annotation.tsv (tree_group_* columns); links.tsv"),
     _r("export", "aggregate: per-fish values up the links", "CLI step + export", TESTED,
        "planted values with hand-written answers (sum over members; a missing member gives NOT_ASSESSED with the reason, never 0)", "values at group levels"),
@@ -56,6 +57,9 @@ STEPS = [
        "planted gene models on both strands; not checked on real data; correct only when the scanned protein is the protein of the model transcript", "features.tsv (domain rows with blocks)"),
     _r("export", "sets: variant -> feature set files (REGENIE, SAIGE-GENE, PLINK / GCTA)", "CLI step + export", EXPERIMENTAL,
        "planted variants land in the expected sets; the files were not read by REGENIE, SAIGE or PLINK in this lane", "variant_feature.tsv; regenie/; saige/; plink/"),
+    _r("export", "reissue-ids: plan of the reissue of candidate copy ids, old ids as crosswalk aliases", "CLI step + export", TESTED,
+       "planted table with hand-written answers; on the copy table of the stored run the counts recorded by the integration lane come back (923 candidate ids, 115 differing). "
+       "Prepared only: no stored table is rewritten", "copy_id_reissue_plan.tsv; crosswalk_aliases.tsv"),
     _r("transcripts", "model: model transcript per gene; copy - transcript crosswalk", "CLI step + export", TESTED,
        "planted cases of each rule step (answers by hand, the cases of the WL71 tests); port of genearch.choose_transcript, whose rule held for 236 of 236 copies in the WL71 verification",
        "model_transcripts.tsv; copy_transcript_crosswalk.tsv"),
@@ -67,9 +71,15 @@ STEPS = [
 LANE_STEPS = [
     _r("gfcgraph (L08)", "copy catalogue, typed graph, views", "pipeline step", TESTED, "348 lane tests; planted fixtures; T1 regression 28 of 28 tables (lane L64)"),
     _r("gfcgraph (L08)", "B4 tree groups: residual kind, per-copy states, planted cells", "pipeline step", TESTED, "planted cells with known partitions (200 replicates), verifier report of 1 Dec"),
-    _r("gfcgraph (L08)", "B4 stored scheme: loss-aware roots as the primary root set", "pipeline step", NOT_CORRECT,
-       "the author's rule (29 Nov, confirmed 3 Dec) makes every fewest-duplication root primary and the loss-aware roots a sensitivity; the code default is the reverse (coordinator decision H19). "
-       "The author rule can be selected (gfcgraph.b4.ROOT_RULES, key 'author_2026-11-29'); the default and the run for TRIM16-like and C-type lectin wait for the author's go"),
+    _r("gfcgraph 0.7.0 - 0.7.5 (L08)", "B4 stored scheme with the loss-aware roots as the primary root set (every B4 table made before 8 Dec 2026, also the stored TRIM16-like / C-type lectin run and the NLR check run)",
+       "pipeline step", NOT_CORRECT,
+       "the author's rule (29 Nov, confirmed 3 Dec) makes every fewest-duplication root primary and the loss-aware roots a sensitivity; these tables hold the reverse (coordinator decision H19). "
+       "Superseded by the rerun of 8 Dec 2026 under gfcgraph 0.7.6; the manuscripts still cite the stored tables until the rerun is taken over"),
+    _r("gfcgraph 0.7.6 (L08)", "B4 stored scheme under the author's root rule (every fewest-duplication root, ties kept; default since 0.7.6); rerun of TRIM16-like and C-type lectin of 8 Dec 2026",
+       "pipeline step", TESTED,
+       "planted cells (seed 20261130, 20 replicates): no wrong group written stable in any of the 11 cells; duplications before the Gar-Mac split come back (right partition 0.95 / 1.0 / 0.85 in cells B4-1 / B4-5 / B4-10); "
+       "duplications after the split are reported unresolved by root in 20 of 20 (cells B4-2, B4-3, B4-4, B4-8: the stated consequence of the rule). Control: the earlier scheme run with the same code "
+       "gives the stored tables back. Not yet checked by an independent verifier"),
     _r("gfcgraph (L08)", "loss count of the reconciliation", "pipeline step", NOT_CORRECT,
        "an LCA-mapping inference: a copy missing from an annotation counts as a loss; 'not annotated' is not separated from 'not found in the corresponding region'"),
     _r("hogweave 0.1.1 (L35)", "cluster x group matrices, occupancy, typed network, T = M + U + D + R", "pipeline step", TESTED, "66 lane tests; planted selfcheck entered as external known answer; NEG- label shuffles"),

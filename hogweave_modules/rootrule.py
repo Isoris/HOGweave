@@ -8,6 +8,11 @@ What the B4 tables of gfcgraph 0.7.x hold: the stored scheme = the groups identi
 min_dup_min_loss ties + midpoint; + outgroup) in the columns state_full_root_set / group_full_root_set. The full root set is a
 superset of the author's primary set (every fewest-duplication root, ties kept).
 
+Since gfcgraph 0.7.6 (8 Dec 2026) the stored scheme IS the author's rule (every fewest-duplication root, ties kept; scheme id
+token `every_fewest_duplication_root`): for such a table the stored state is the reading, and the full root set is only a
+sensitivity note (`differs_under_sensitivity_roots`). The rule below is applied to tables of 0.7.0 - 0.7.5 (token
+`every_loss_aware_root`), which hold the loss-aware scheme.
+
 What this module does (no tree is read, nothing is recomputed): one reading per copy, in which a group that exists ONLY under
 the loss-minimised roots is not released as a group:
 
@@ -29,8 +34,17 @@ RULE = ("unresolved over loss-minimised groups (author, 3 Dec 2026): a group tha
 NOT_ASSESSED_STATES = ("not_in_tree", "analysis_not_completed", "leaf_excluded_from_assignment")
 
 
-def reading(assignment_state, state_full_root_set, group, group_kind="", has_full_set_column=True):
-    """-> (reading, group id or '', relation or '', reason). Inputs are the B4 columns of one copy."""
+AUTHOR_TOKEN, LOSS_AWARE_TOKEN = "every_fewest_duplication_root", "every_loss_aware_root"
+
+
+def scheme_rule(group_scheme):
+    """which root rule made the stored scheme of a B4 row: 'author' | 'loss_aware' | 'not recorded' (from the scheme id)"""
+    g = group_scheme or ""
+    return "author" if AUTHOR_TOKEN in g else "loss_aware" if LOSS_AWARE_TOKEN in g else "not recorded"
+
+
+def reading(assignment_state, state_full_root_set, group, group_kind="", has_full_set_column=True, rule="loss_aware"):
+    """-> (reading, group id or '', relation or '', reason). Inputs are the B4 columns of one copy; rule = scheme_rule() of the row."""
     a = (assignment_state or "").strip()
     full = (state_full_root_set or "").strip()
     g = (group or "").strip()
@@ -42,6 +56,10 @@ def reading(assignment_state, state_full_root_set, group, group_kind="", has_ful
         return "not_assessed", "", "", "not assessed: state %r is not in the vocabulary of the B4 tables" % a
     stable = a == "assigned_root_stable_group"
     rel = "member_of_tree_group" if stable else "member_of_residual_group"
+    if rule == "author":                                    # the stored scheme is the author's rule: its groups are released as stored
+        return ("root_stable_group" if stable else "residual_group"), g, rel, (
+            ("group" if stable else "residual group (may hold more than one ancestral gene),") + " identical under every fewest-duplication root (author's rule)"
+            + ("; differs under the sensitivity roots (loss-aware or midpoint)" if full == "unresolved_by_root" else ""))
     if not has_full_set_column:
         return "root_set_not_recorded", g, rel, "group of the stored scheme (loss-aware roots); the reading of the full root set is not in the table"
     if full == "assigned":
@@ -59,8 +77,12 @@ def apply(b4_rows):
     out = {}
     for r in b4_rows:
         has = "state_full_root_set" in r
-        rd, g, rel, why = reading(r.get("assignment_state"), r.get("state_full_root_set"), r.get("group"), r.get("group_kind"), has)
-        out[r["copy_id"]] = dict(reading=rd, tree_group=g, relation=rel, reason=why, group_of_the_stored_scheme=r.get("group", ""),
+        rule = scheme_rule(r.get("group_scheme"))
+        rd, g, rel, why = reading(r.get("assignment_state"), r.get("state_full_root_set"), r.get("group"), r.get("group_kind"), has,
+                                  "author" if rule == "author" else "loss_aware")
+        if rd == "unresolved" and (r.get("assignment_cause") or "") == "unresolved_by_root":
+            rd, why = "unresolved_root_dependent", "unresolved: root-dependent; the copy has no group that is identical under every root of the stored scheme"
+        out[r["copy_id"]] = dict(stored_scheme_rule=rule, reading=rd, tree_group=g, relation=rel, reason=why, group_of_the_stored_scheme=r.get("group", ""),
                                  group_kind=r.get("group_kind", ""), group_level=r.get("group_level", ""),
                                  microsynteny_vs_group=r.get("microsynteny_vs_group", ""), locus_class=r.get("locus_class", ""),
                                  interval_source=r.get("evidence_sources", ""))

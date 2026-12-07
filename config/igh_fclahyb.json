@@ -1,0 +1,74 @@
+{
+ "_about": "IgH module configuration for fClaHyb v1.0.2 (Gar = Clarias gariepinus haplotype, Mac = C. macrocephalus haplotype). Inputs = tables of the germline scan of review item R15 (19 Nov 2026); coordinates in those tables are 1-based closed. Paths are of the author's disks: change them, not the code.",
+ "profile": "fClaHyb",
+ "class": "IGH",
+ "haplotypes": {
+  "Gar": {
+   "v_calls": "D:/IG_TCR_annotation_2026-11-19/calls/Gar_V_calls.tsv",
+   "c_calls": "D:/IG_TCR_annotation_2026-11-19/calls/Gar_C_calls.tsv",
+   "loci_table": "D:/IG_TCR_annotation_2026-11-19/calls/Gar_loci.tsv"
+  },
+  "Mac": {
+   "v_calls": "D:/IG_TCR_annotation_2026-11-19/calls/Mac_V_calls.tsv",
+   "c_calls": "D:/IG_TCR_annotation_2026-11-19/calls/Mac_C_calls.tsv",
+   "loci_table": "D:/IG_TCR_annotation_2026-11-19/calls/Mac_loci.tsv"
+  }
+ },
+ "j_calls": "F:/data/thesis_ready/AUDIT_2026-11-17/REVIEW_ITEMS_2026-11-19/R15_IG_TCR_GERMLINE/RESULTS/IGHJ_calls.tsv",
+ "locus_pairs": [
+  [
+   "Gar_IGH_02",
+   "Mac_IGH_01"
+  ]
+ ],
+ "c_roles": {
+  "_source": "figure code of Extended Data Fig. 3 (germ_data.py, CREG); coordinates 1-based closed as in the C call tables",
+  "Gar": [
+   {
+    "role": "Cμ",
+    "start": 28660238,
+    "end": 28669910
+   },
+   {
+    "role": "partial Cμ",
+    "start": 27717120,
+    "end": 27735271
+   },
+   {
+    "role": "Cμ-like",
+    "start": 29499681,
+    "end": 29513157
+   }
+  ],
+  "Mac": [
+   {
+    "role": "Cμ",
+    "start": 4544854,
+    "end": 4557128
+   },
+   {
+    "role": "partial Cμ",
+    "start": 4989405,
+    "end": 5006660
+   },
+   {
+    "role": "Cμ-like",
+    "start": 4089995,
+    "end": 4108006
+   }
+  ]
+ },
+ "stored_pairs": "F:/data/thesis_ready/AUDIT_2026-11-17/REVIEW_ITEMS_2026-11-19/R15_IG_TCR_GERMLINE/RESULTS/V_RBH_pairs.tsv",
+ "deletions": {
+  "calls": "F:/data/thesis_ready/AUDIT_2026-11-17/REVIEW_ITEMS_2026-11-19/R15_IG_TCR_GERMLINE/RESULTS/IGH_DEL.tsv",
+  "gt_matrix": "F:/data/fClaHyb_population_v1.0/_sv_catalogue_delly/catalogues_226/delly_DEL/catalog_226.DEL.GT_matrix.tsv",
+  "frame_haplotype": "Gar"
+ },
+ "max_gap": 500000,
+ "min_anchors": 3,
+ "attach_reach": 150000,
+ "seed": 20261208,
+ "n_label_permutations": 200,
+ "n_order_permutations": 1000,
+ "expected": "igh_ms1_expected.json"
+}

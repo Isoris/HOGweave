@@ -1,0 +1,11 @@
+{
+ "_about": "external HOGweave modules: name -> path (folder put on sys.path; relative to the repository) and entry (module with add_subparser). Built-in modules need no line here.",
+ "_example": {
+  "path": "modules_external/hogweave_multispecies",
+  "entry": "multispecies.cli"
+ },
+ "multispecies": {
+  "path": "lanes/WL68_multispecies_correspondence/code",
+  "entry": "multispecies.cli"
+ }
+}

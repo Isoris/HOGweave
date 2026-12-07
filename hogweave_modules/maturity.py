@@ -1,0 +1,150 @@
+"""Maturity labels (author rule of 8 Dec 2026; requirement point 9): every step, export and documented feature of HOGweave
+carries exactly ONE label.
+
+  [TESTED]                   tests pass AND a known answer (planted fixture or recorded number) or a POS- / NEG- control passes
+  [EXPERIMENTAL]             runs; not validated against an independent answer
+  [METHOD NOT YET CORRECT]   known or suspected wrong method: a caution note is printed at run time and written in every file
+
+Machine-readable: `maturity` in the provenance line and a `# maturity:` header line of every table written through
+contract.write_tsv(maturity=...); one row per file in EXPORT_MANIFEST.tsv; `hogweave maturity` prints the table below.
+A label is a statement about the METHOD of a step, not about one run: a table of a check run stays a check run."""
+import os
+import sys
+
+TESTED, EXPERIMENTAL, NOT_CORRECT = "TESTED", "EXPERIMENTAL", "METHOD NOT YET CORRECT"
+LABELS = (TESTED, EXPERIMENTAL, NOT_CORRECT)
+COLS = ["tool", "module", "step", "kind", "maturity", "reason", "outputs"]
+MANIFEST_COLS = ["file", "rows", "maturity", "maturity_reason", "step"]
+
+
+def tag(label):
+    if label not in LABELS:
+        raise ValueError("maturity must be one of %s, not %r" % (LABELS, label))
+    return "[%s]" % label
+
+
+def _r(module, step, kind, maturity, reason, outputs=""):
+    tag(maturity)
+    return dict(tool="HOGweave", module=module, step=step, kind=kind, maturity=tag(maturity), reason=reason, outputs=outputs)
+
+
+# ---- the portable layer (hogweave_modules): keys (module, step) are used by the commands at run time
+STEPS = [
+    _r("igh", "build: segments, loci, counts", "CLI step + export", TESTED,
+       "POS-: the IgH numbers of manuscript MS1 are recomputed from the scan tables (V counts, F/ORF/P, spans, J, C; 33 expected values); NEG-: class-label permutation; planted fixture",
+       "segments.tsv; loci.tsv; counts.tsv; features.tsv; links.tsv; crosswalk.tsv; feature_annotation.tsv"),
+    _r("igh", "build: one-to-one V pairs and order", "CLI step + export", TESTED,
+       "alignments run again reproduce the stored pair table (85 of 85 pairs) and the MS1 order statistics; NEG-: order permutation",
+       "pairs.tsv; pair_summary.tsv"),
+    _r("igh", "build: arrangement of blocks and its comparison between haplotypes", "CLI step + export", EXPERIMENTAL,
+       "planted fixture only; no independent answer for the real loci (one assembly per haplotype; J intervals derived, may be 1 bp off)",
+       "arrangement.tsv; arrangement_comparison.tsv"),
+    _r("igh", "build: per-fish deletion genotypes per segment", "CLI step + export", EXPERIMENTAL,
+       "call and segment counts reproduce the recorded numbers (66 / 38 / 10 / 11), but the per-fish value per segment has no independent answer; deletion genotype, not copy number; Gar frame only",
+       "values.tsv; segment_measurability.tsv"),
+    _r("igh", "D segments", "documented feature", NOT_CORRECT,
+       "D segments are not called: the source analysis has no D scan (IgDetective D candidates came from a mammalian signal set and were not interpreted); every D count is 'not assessed'", ""),
+    _r("export", "annotate: features, links, feature annotation, interval sets", "CLI step + export", TESTED,
+       "planted levels table with hand-written answers (ids, intervals, states, links); partition checks on every run. The label is for the export mechanics: each LEVEL keeps the label of the step that made it",
+       "features.tsv; links.tsv; crosswalk.tsv; feature_annotation.tsv; sets/<level>.tsv"),
+    _r("export", "annotate: tree-group reading by the root rule (unresolved over loss-minimised groups)", "CLI step + export", EXPERIMENTAL,
+       "planted cases pass; the reading uses the full root set of the B4 table, a superset of the author's primary set (fewest-duplication roots): it can leave a copy unresolved that the author's set would group",
+       "feature_annotation.tsv (tree_group_* columns); links.tsv"),
+    _r("export", "aggregate: per-fish values up the links", "CLI step + export", TESTED,
+       "planted values with hand-written answers (sum over members; a missing member gives NOT_ASSESSED with the reason, never 0)", "values at group levels"),
+    _r("export", "map-domains: protein domain -> genomic blocks", "CLI step + export", EXPERIMENTAL,
+       "planted gene models on both strands; not checked on real data; correct only when the scanned protein is the protein of the model transcript", "features.tsv (domain rows with blocks)"),
+    _r("export", "sets: variant -> feature set files (REGENIE, SAIGE-GENE, PLINK / GCTA)", "CLI step + export", EXPERIMENTAL,
+       "planted variants land in the expected sets; the files were not read by REGENIE, SAIGE or PLINK in this lane", "variant_feature.tsv; regenie/; saige/; plink/"),
+    _r("transcripts", "model: model transcript per gene; copy - transcript crosswalk", "CLI step + export", TESTED,
+       "planted cases of each rule step (answers by hand, the cases of the WL71 tests); port of genearch.choose_transcript, whose rule held for 236 of 236 copies in the WL71 verification",
+       "model_transcripts.tsv; copy_transcript_crosswalk.tsv"),
+    _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
+    _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
+       "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),
+]
+# ---- the lane packages (lanes/): labels given by this review from the lane receipts and verifier reports; these steps are not started by hogweave_cli.py
+LANE_STEPS = [
+    _r("gfcgraph (L08)", "copy catalogue, typed graph, views", "pipeline step", TESTED, "348 lane tests; planted fixtures; T1 regression 28 of 28 tables (lane L64)"),
+    _r("gfcgraph (L08)", "B4 tree groups: residual kind, per-copy states, planted cells", "pipeline step", TESTED, "planted cells with known partitions (200 replicates), verifier report of 1 Dec"),
+    _r("gfcgraph (L08)", "B4 stored scheme: loss-aware roots as the primary root set", "pipeline step", NOT_CORRECT,
+       "the author's rule (29 Nov, confirmed 3 Dec) makes every fewest-duplication root primary and the loss-aware roots a sensitivity; the code default is the reverse (coordinator decision H19). "
+       "The author rule can be selected (gfcgraph.b4.ROOT_RULES, key 'author_2026-11-29'); the default and the run for TRIM16-like and C-type lectin wait for the author's go"),
+    _r("gfcgraph (L08)", "loss count of the reconciliation", "pipeline step", NOT_CORRECT,
+       "an LCA-mapping inference: a copy missing from an annotation counts as a loss; 'not annotated' is not separated from 'not found in the corresponding region'"),
+    _r("hogweave 0.1.1 (L35)", "cluster x group matrices, occupancy, typed network, T = M + U + D + R", "pipeline step", TESTED, "66 lane tests; planted selfcheck entered as external known answer; NEG- label shuffles"),
+    _r("hogweave 0.1.1 (L35)", "U (counterpart not found) = 0", "documented feature", NOT_CORRECT, "U = 0 follows from missing callable-absence evidence, not from a measurement (stated in every table header)"),
+    _r("hogweave 0.2.1 (WL65)", "levels: orthogroup, HOG7, crosswalks, per-copy lookup table", "pipeline step", TESTED, "18 planted tests; four kinds of checks; verifier recomputed the tables"),
+    _r("hogweave 0.2.1 (WL65)", "levels: HOG17r (reconstructed 17-species HOG)", "pipeline step", EXPERIMENTAL,
+       "rule-based approximation: on the 7-species run the rule puts 2.2 % of the Gar + Mac genes (7.9 % of NLR genes) in another member set than OrthoFinder's own HOG file"),
+    _r("hogweave 0.2.1 (WL65)", "levels: sequence-network components", "pipeline step", NOT_CORRECT,
+       "the edge floor is a 1 % null, so one giant component is expected: a component is not evidence of a group (verifier finding F6)"),
+    _r("hogweave 0.2.1 (WL65)", "levels: network communities (Louvain, 20 seeds)", "pipeline step", EXPERIMENTAL, "seed stability reported; not reproduced by the verifier; parameters are a proposal"),
+    _r("hogweave 0.2.1 (WL65)", "follow-up scripts p1 - p6 (NLR LG12)", "analysis scripts", EXPERIMENTAL,
+       "19 tests; verifier fixes applied; lane-specific paths; model transcript of p5 uses another rule than hogweave_modules.transcripts (4 NLR records differ)"),
+    _r("hogweave_graph (WL58)", "biological object graph (many-to-many, OG x locus native)", "library", EXPERIMENTAL, "4 unit tests; version string 'proposed, not assigned'; not yet fed by a family run"),
+    _r("hogweave_export 0.1.1 (L93)", "standard output tree of a run", "pipeline step", TESTED, "106 checks after the fix round of 3 Dec"),
+    _r("gfcrank (L19), fc05_controls (L20), gfcarch (L21), fc10 (L22)", "rank-first clusters, correspondence controls, cluster architecture, microsynteny glyphs", "pipeline steps", EXPERIMENTAL,
+       "lane tests pass; receipts say 'check run', no rule chosen or 'not validation'"),
+    _r("L28 / L18 scripts", "duplication ages; network figures", "analysis scripts", EXPERIMENTAL, "no unit tests"),
+]
+
+
+def lookup(module, step_prefix):
+    for r in STEPS:
+        if r["module"] == module and r["step"].startswith(step_prefix):
+            return r
+    raise KeyError("no maturity row for %s / %s" % (module, step_prefix))
+
+
+def announce(module, step_prefix, log=None):
+    """print the label of a CLI step; a caution note on stderr for [METHOD NOT YET CORRECT]. -> (label with brackets, reason)"""
+    r = lookup(module, step_prefix)
+    (log or print)("maturity %s: %s %s" % (r["maturity"], module, r["step"]))
+    if r["maturity"] == tag(NOT_CORRECT):
+        caution(module + " " + r["step"], r["reason"])
+    return r["maturity"], r["reason"]
+
+
+def caution(what, reason):
+    sys.stderr.write("CAUTION [METHOD NOT YET CORRECT]: %s: %s\n" % (what, reason))
+    sys.stderr.flush()
+
+
+def table(include_lanes=True, external=()):
+    return STEPS + (LANE_STEPS if include_lanes else []) + list(external)
+
+
+class Manifest:
+    """collects one row per written file; write() gives EXPORT_MANIFEST.tsv"""
+    def __init__(self):
+        self.rows = []
+
+    def add(self, path, n, maturity_row, out_dir):
+        self.rows.append(dict(file=os.path.relpath(path, out_dir).replace("\\", "/"), rows=n, maturity=maturity_row["maturity"], maturity_reason=maturity_row["reason"],
+                              step=maturity_row["module"] + " " + maturity_row["step"]))
+
+
+class Writer:
+    """writes the tables of one output folder: every file gets `maturity` in its provenance line and a `# maturity:` header
+    line, and a row in EXPORT_MANIFEST.tsv. steps: {file name: maturity row}; default: the row of files not named."""
+    def __init__(self, out_dir, default, steps=None):
+        self.out, self.default, self.steps, self.manifest = out_dir, default, steps or {}, Manifest()
+
+    def __call__(self, path, rows, cols, prov=None, comments=()):
+        from . import contract as K
+        row = self.steps.get(os.path.basename(path), self.default)
+        p = dict(prov or {}, maturity=K.MATURITY_TOKENS[row["maturity"]], maturity_reason=row["reason"], maturity_step=row["module"] + " " + row["step"])
+        head = ["maturity: %s %s" % (row["maturity"], row["reason"])]
+        if row["maturity"] == tag(NOT_CORRECT):
+            head.insert(0, "CAUTION [METHOD NOT YET CORRECT]: do not use the numbers of this file as results")
+        n = K.write_tsv(path, rows, cols, p, head + list(comments))
+        self.manifest.add(path, n, row, self.out)
+        return n
+
+    def finish(self, prov=None):
+        from . import contract as K
+        for lab in sorted({r["maturity"] for r in self.manifest.rows if r["maturity"] == tag(NOT_CORRECT)}):
+            caution("files of this output folder", "; ".join(r["file"] for r in self.manifest.rows if r["maturity"] == lab))
+        return K.write_tsv(os.path.join(self.out, "EXPORT_MANIFEST.tsv"), self.manifest.rows, MANIFEST_COLS, prov,
+                           ["one row per file of this folder with its maturity label (exactly one of [TESTED], [EXPERIMENTAL], [METHOD NOT YET CORRECT])"])

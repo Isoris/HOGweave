@@ -26,6 +26,14 @@ TABLE = [
     ("L08", "lanes/L08_copy_catalogue_hog_graph/code", [["-W", "error", "-m", "unittest", "discover", "-s", "tests"],
                                                         ["gfc_graph.py"]], [SIBLING_KWEAVE_L07],
      "needs aamultik (KWeave, lane L07) on PYTHONPATH; second command = self-test"),
+    # review branch of 2026-12-08
+    ("MODULES", ".", [["-X", "utf8", "-W", "ignore", "-m", "unittest", "tests.test_modules"], ["hogweave_cli.py", "selftest"]], [],
+     "portable layer hogweave_modules (contract, plug-in interface, exports, IgH); the REAL classes need the germline scan tables"),
+    ("WL65", "lanes/WL65_hogweave_levels_0.2.1/code",
+     [["-X", "utf8", "-W", "ignore", "-m", "unittest", "tests.test_review_fixes", "tests.test_levels", "tests.test_followup", "tests.test_p5_p6"]], [], "hogweave 0.2.x levels"),
+    ("WL58", "lanes/WL58_hogweave_graph_object_layer", [["-m", "unittest", "discover", "-s", "tests"]], [], "object graph"),
+    ("WL68", "lanes/WL68_multispecies_correspondence/code", [["-W", "error", "-m", "unittest", "discover", "-s", "tests/multispecies"]], [], "multispecies module"),
+    ("L08root", "lanes/L08_copy_catalogue_hog_graph/code", [["-W", "error", "-m", "unittest", "tests.test_root_rule_review"]], [], "root rule by name (no real-data fixture needed)"),
 ]
 
 

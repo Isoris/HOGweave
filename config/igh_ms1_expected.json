@@ -1,0 +1,171 @@
+{
+ "label": "MS1 IgH numbers (POS- regression)",
+ "_about": "numbers stated in manuscript MS1 (r99) and its SI for the IgH locus, with the place of each; the module recomputes them from the scan tables",
+ "checks": [
+  {
+   "key": "Gar IGH locus V",
+   "expected": 373,
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Gar IGH locus F/ORF/P",
+   "expected": "192/75/106",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Mac IGH locus V",
+   "expected": 267,
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Mac IGH locus F/ORF/P",
+   "expected": "156/47/64",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Gar IGH locus span Mb",
+   "expected": "1.73",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Mac IGH locus span Mb",
+   "expected": "0.89",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Gar IGH locus contig",
+   "expected": "C_gar_LG16",
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "Mac IGH locus contig",
+   "expected": "C_mac_LG10",
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "Gar IGH locus interval Mb",
+   "expected": "27.66-29.39",
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "Mac IGH locus interval Mb",
+   "expected": "4.17-5.06",
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "Gar IGH class V",
+   "expected": 375,
+   "source": "MS1 Extended Data Table 5, IGH row (table note: 375 and 267 V segments in the class)"
+  },
+  {
+   "key": "Mac IGH class V",
+   "expected": 267,
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "Gar IGH locus J",
+   "expected": 8,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Mac IGH locus J",
+   "expected": 6,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Gar IGH locus C regions",
+   "expected": 3,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1 (Cμ gene, partial Cμ copy, 3' Cμ-like region)"
+  },
+  {
+   "key": "Mac IGH locus C regions",
+   "expected": 3,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Gar all classes V",
+   "expected": 989,
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Mac all classes V",
+   "expected": 747,
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "Gar all classes F/ORF/P",
+   "expected": "522/282/185",
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Mac all classes F/ORF/P",
+   "expected": "403/232/112",
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Gar V-like candidates not counted",
+   "expected": 136,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "Mac V-like candidates not counted",
+   "expected": 155,
+   "source": "MS1 SI Supplementary Note 8 and Note Table 8.1"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 proteins",
+   "expected": "326/240",
+   "source": "MS1 SI Supplementary Note 9"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 one-to-one",
+   "expected": 85,
+   "source": "MS1 Extended Data Table 5, IGH row"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 identity mid",
+   "expected": "0.926",
+   "source": "MS1 Extended Data Table 5, IGH row (0.93; V_RBH_summary 0.926)"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 spearman rho",
+   "expected": "0.792",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci' (0.79; V_RBH_summary 0.792)"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 collinear chain",
+   "expected": 41,
+   "source": "V_RBH_summary.tsv of R15 (48% of 85 pairs in MS1)"
+  },
+  {
+   "key": "pairs IGH|Gar_IGH_02+Mac_IGH_01 collinear share",
+   "expected": "0.48",
+   "source": "MS1 r99 main text, Results 'Germline Annotation of Immunoglobulin and T-Cell Receptor Loci'"
+  },
+  {
+   "key": "deletions calls over the locus",
+   "expected": 66,
+   "source": "R15 NUMBERS.json (IGH_DEL); result taken out of MS1, kept in the combined drafts"
+  },
+  {
+   "key": "deletions depth-supported",
+   "expected": 38,
+   "source": "R15 NUMBERS.json"
+  },
+  {
+   "key": "deletions depth-supported overlapping V",
+   "expected": 10,
+   "source": "combined draft SI: ten depth-supported deletion calls removed 11 germline V gene segments (3 F, 3 ORF, 5 P)"
+  },
+  {
+   "key": "deletions V segments overlapped",
+   "expected": 11,
+   "source": "same"
+  },
+  {
+   "key": "deletions V segments overlapped F/ORF/P",
+   "expected": "3/3/5",
+   "source": "same"
+  }
+ ]
+}

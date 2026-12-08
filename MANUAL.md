@@ -32,7 +32,7 @@ python -B -X utf8 gate.py 1200 30 <log prefix> . run_hogweave.py --run-dir <B4 r
 - `--no-levels` skips the levels step; `--og-pairs OGa:OGb` names orthogroup pairs for the pair tests; `--scratch` names the scratch folder.
 - Outputs (prefix `levels_`): `per_copy` (the lookup table: copy id, gene id, coordinates, every level), `focal_node_verification`, `network_nodes`, `network_components_by_k`, `network_community_runs`, `crosswalk_long`, `crosswalk_summary`, `orthogroup_pair_tests`, `orthogroup_species_composition`, `HOG17r_rule_external_check`, `checks`. A failure of the levels step leaves the base tables and writes `levels_NOT_PRODUCED.txt`.
 - Paths of the OrthoFinder runs and the species tree: environment variables `HOGWEAVE_OF17`, `HOGWEAVE_OF7`, `HOGWEAVE_ASTRAL17`; gene cache: `HOGWEAVE_GENE_CACHE`.
-- Root rule of a B4 run (gfcgraph 0.7.6): the default is the author's rule (every fewest-duplication root, ties kept). `validation/b4_rebuilt_trees.py --root-rule H19_loss_aware_2026-12-01` runs the earlier loss-aware scheme for a comparison. A run folder names its rule in `B4_run_info_<FAM>.json` (`root_rule`, `root_set`) and in every scheme id.
+- Root rule of a B4 run (gfcgraph 0.7.7): the default is the author's rule (every fewest-duplication root, ties kept; the outgroup, loss-aware and midpoint roots are run as sensitivity roots). `validation/b4_rebuilt_trees.py --root-rule H19_loss_aware_2026-12-01` runs the earlier loss-aware scheme for a comparison. A run folder names its rule in `B4_run_info_<FAM>.json` (`root_rule`, `root_set`) and in every scheme id.
 
 ### 3.1 B4 run of this repository on the lane data
 

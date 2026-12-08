@@ -3,6 +3,22 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-08, third round on `review-2026-12-08` (fixes of the root-rule verify, REPORT_WL88_rootrule_verify_defeat_2026-12-08.md)
+
+- **gfcgraph 0.7.7: the outgroup root is a sensitivity root of the author's rule**, not a primary root (`b4.ROOT_RULES[...]["outgroup_primary"]`,
+  `process_tree(outgroup_primary=...)`; scheme token `every_fewest_duplication_root` without `+outgroup`). The loss-aware rule keeps its outgroup root in the
+  primary set (it gives the stored tables back). The 0.7.6 scheme can still be named (`roots=AUTHOR_ROOTS, outgroup_primary=True`).
+- `tests/test_root_rule_review.py`: 12 tests; planted cells pinned for all cells of interest (B4-6 below the 0.80 threshold, B4-7, B4-9, LIMIT-1; post-split
+  recovery 0 of 20). The planted cells read the species tree from the tracked folder `fixtures/family_nlr/trees/` when the real-data folder is not there (same
+  file, same md5): no skip in the repository.
+- Record gate (fix 5): `hogweave/universe.py` of the 0.1.1 (L35) and 0.2.2 (WL65) copies: `root_scheme_of_run`, `root_scheme_caution`,
+  `record_gate(require_author_scheme=...)`, switch `HOGWEAVE_REQUIRE_AUTHOR_SCHEME` (off until the rerun is taken over); `run_hogweave.py` writes
+  `CAUTION_ROOT_SCHEME.txt` for a run folder of another root scheme. Tests in `tests/test_review_fixes.py` (4).
+- Maturity: 0.7.7 code [TESTED]; rerun tables of 0.7.7 and 0.7.6 [EXPERIMENTAL]; downstream outputs built from the loss-aware tables [METHOD NOT YET CORRECT].
+- `hogweave_modules/rootrule.py` names a 0.7.6 table (`+outgroup`) in `stored_scheme_rule`.
+- Rerun T1 of both families under 0.7.7 and a loss-aware control: `E:\_WL88_HOGweave_rootrule_2026-12-08\`; counts in `REVIEW.md` section 0.1.
+- After the rerun three COMMENT lines were corrected (two in `gfcgraph/b4.py`, one docstring line of `validation/b4_rebuilt_trees.py`): no code line changed.
+
 ## 2026-12-08, follow-up round on `review-2026-12-08` (resolutions of receipt RECEIPT_WL88_WL89_2026-12-08)
 
 - **gfcgraph 0.7.6: the author's root rule is the default of a B4 run** (every fewest-duplication root, ties kept; `b4.CORE_ROOTS = b4.AUTHOR_ROOTS`,

@@ -10,41 +10,56 @@ Maturity labels used below (author rule of 8 Dec): [TESTED], [EXPERIMENTAL], [ME
 
 This section is newer than sections 1 to 7 and replaces what they say about the root-rule default, the version labels, the candidate ids and the sync tool.
 
-**0.1 Root rule switched (resolution WL88-Q2; author decision ROOTRULE.SWITCH.TIMING).** gfcgraph is now 0.7.6: the stored scheme of a B4 run is the author's rule (every fewest-duplication root, ties kept; `b4.CORE_ROOTS = b4.AUTHOR_ROOTS`; scheme id token `every_fewest_duplication_root`). The loss-aware roots are part of the sensitivity set and stay selectable (`--root-rule H19_loss_aware_2026-12-01`). Every B4 table made before 8 Dec 2026 holds the earlier scheme and is labelled [METHOD NOT YET CORRECT]; the rerun is labelled [TESTED] (planted cells; not yet seen by an independent verifier).
+**0.1 Root rule switched (resolution WL88-Q2; author decision ROOTRULE.SWITCH.TIMING) and corrected after the verify (gfcgraph 0.7.7).** The stored scheme of a B4 run is the author's rule: every fewest-duplication root, ties kept (`b4.CORE_ROOTS = b4.AUTHOR_ROOTS`; scheme id token `every_fewest_duplication_root`). Outgroup, loss-aware and midpoint roots are the sensitivity set and decide no stored group. The earlier scheme stays selectable (`--root-rule H19_loss_aware_2026-12-01`; it keeps its outgroup root in the primary set, so it gives the stored tables back).
 
-Planted cells under the author's rule (seed 20261130, 20 replicates per cell, 11 cells):
-- no cell has a wrong group written stable (0 of 220 replicates);
-- duplication before the Gar-Mac split: the right partition comes back in 0.95 (B4-1), 1.0 (B4-5), 0.85 (B4-10), 0.70 (B4-6, one copy lost in Mac) of the replicates;
-- duplication AFTER the split (cells B4-2, B4-3, B4-4, B4-8): the copies are reported unresolved by root in 20 of 20 replicates. The loss-aware roots returned the right group in 20 of 20. This is the stated consequence of the rule: a lineage-specific duplication is not resolved by the fewest-duplication roots alone, and it is not written as a group;
-- cell B4-9 (planted node under the support rule): unresolved in 20 of 20 (the loss-aware scheme returned it as residual).
+History of this day: gfcgraph 0.7.6 (first follow-up round) still had the outgroup root in the primary set (token `...+outgroup`). The independent verify (`REPORT_WL88_rootrule_verify_defeat_2026-12-08.md`) reproduced the numbers and the control and named this deviation from the author's rule. 0.7.7 moves the outgroup root to the sensitivity set. The numbers below are those of 0.7.7; the difference to 0.7.6 is given.
 
-Rerun of TRIM16-like and C-type lectin (Windows, existing T1 17-taxon trees of `D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees`, no tree inference; code of this branch on the lane data through `tools/run_b4_on_lane_data.py`; outputs `E:\_WL88_HOGweave_rootrule_2026-12-08\B4\AUTHOR_RULE_T1_17taxa_gfc076_2026-12-08`). A = stored scheme (run `L14_RECORD_T1_17taxa_gfc071_2026-12-01`, loss-aware roots), B = rerun. Counts are counts of the family tables (primary level, Gar-Mac ancestor), not family sizes:
+Labels: B4 tables made before 8 Dec 2026 (loss-aware scheme) and every matrix, level table, figure and manuscript number built from them [METHOD NOT YET CORRECT]; the 0.7.7 code [TESTED]; the rerun tables of 0.7.7 and of 0.7.6 [EXPERIMENTAL] (the 0.7.7 tables were made after the verify and no verifier has seen them).
 
-| quantity | TRIM16-like A | B | B - A | C-type lectin A | B | B - A |
-|---|---|---|---|---|---|---|
-| copies in the table | 861 | 861 | 0 | 1,850 | 1,850 | 0 |
-| copies with a group | 284 | 269 | -15 | 222 | 180 | -42 |
-| copies unresolved by root | 7 | 22 | +15 | 23 | 65 | +42 |
-| groups (member sets) | 99 | 95 | -4 | 90 | 79 | -11 |
-| groups of kind hog | 46 | 44 | -2 | 42 | 38 | -4 |
-| groups of kind singleton | 31 | 28 | -3 | 22 | 21 | -1 |
-| residual groups | 22 | 23 | +1 | 26 | 20 | -6 |
-| copies in residual groups | 150 | 145 | -5 | 97 | 68 | -29 |
-| copies in root-stable groups (not residual) | 134 | 124 | -10 | 125 | 112 | -13 |
-| groups not residual with Gar and Mac copies | 38 | 37 | -1 | 36 | 34 | -2 |
-| groups not residual, Gar only / Mac only | 28 / 11 | 26 / 9 | -2 / -2 | 22 / 6 | 21 / 4 | -1 / -2 |
-| groups of one Gar + one Mac copy, not residual | 34 | 34 | 0 | 29 | 28 | -1 |
-| copies whose state, member set or kind changed | | 20 | | | 44 | |
+Planted cells under the author's rule (seed 20261130, 20 replicates per cell, 11 cells; the same numbers with and without the outgroup root in the primary set):
 
-- Every group of the rerun is a group of the stored scheme (95 of 95 and 79 of 79 member sets; no new member set). 4 and 11 stored member sets are not groups under the author's rule.
-- Copy transitions, TRIM16-like: residual group -> unresolved 10; root-stable group -> unresolved 5; root-stable group -> residual group 5. C-type lectin: residual group -> unresolved 31; root-stable group -> unresolved 11; root-stable group -> residual group 2.
-- Control {execution version}: the loss-aware rule run with the same code (0.7.6) gives the stored tables back copy by copy (TRIM16-like and C-type lectin: 0 copies changed; folder `...\B4\H19_CONTROL_T1_17taxa_gfc076_2026-12-08`). So the differences above come from the root rule {definition}, not from the code version.
-- Tables: `E:\_WL88_HOGweave_rootrule_2026-12-08\compare\stored_vs_author\B4_compare_<FAM>_{counts,transitions,copies_changed,groups}.tsv`.
-- Not done: the downstream tables (hogweave matrices, levels, hogweave_export, figures, manuscript numbers) were NOT rebuilt from the rerun. They still rest on the stored scheme.
+| cell | planted history | author's rule: right / residual / unresolved / wrong and stable | loss-aware scheme (verifier's probe, same replicates) |
+|---|---|---|---|
+| B4-1, B4-5, B4-10 | duplication before the Gar-Mac split | right 0.95, 1.0, 0.85 | the same |
+| B4-6 | before the split, Mac lost from one paralogue | right 0.70, unresolved 0.30: BELOW the 0.80 threshold | right 0.95 |
+| B4-7 | before the split, low support on other branches | right 0.40, residual 0.55, unresolved 0.05 | right 0.95 |
+| B4-2, B4-3, B4-4, B4-8 | duplication AFTER the split (lineage-specific) | right 0, unresolved 1.0 | right 1.0 |
+| B4-9 | before the split, planted node under the support rule | unresolved 1.0 | returned as residual 1.0 |
+| LIMIT-1 | reciprocal loss (known limit of tree methods) | unresolved 1.0, wrong and stable 0 | wrong and stable 1.0 |
 
-Tests: 9 new gfcgraph tests pass; the complete L08 suite on a scratch copy has the same 26 failing items with 0.7.6 as with master (real-data fixtures and lane paths that the scratch copy does not hold), none new. The suites that pin the outcomes of the earlier scheme (test_b4, test_b4_residual_rootset, test_group_provenance, test_families) select that scheme by name.
+Stated plainly: **recovery of planted duplications after the split drops from 100 % (20 of 20) to 0 % (0 of 20), by design of the author's rule.** The tied fewest-duplication roots give several partitions for such copies, so they are reported unresolved by root and are not written as a group. No cell has a wrong group written stable (0 of 220), and the reciprocal-loss cell changes from wrong and stable in 20 of 20 to unresolved in 20 of 20. Cell B4-6 does not reach the 0.80 threshold.
 
-**0.2 Version labels (resolution WL88-Q1).** Levels step 0.2.2 (lane copy), object graph `hogweave_graph` 0.2.0, portable layer 0.3.0.dev0, gfcgraph 0.7.6. The published name is unchanged until a release.
+Rerun of TRIM16-like and C-type lectin (Windows, existing T1 17-taxon trees of `D:\_WL_tree_rebuild_TRIM_CTL_2026-11-29\b4_trees`, no tree inference; code of this branch on the lane data through `tools/run_b4_on_lane_data.py`). A = stored scheme (run `L14_RECORD_T1_17taxa_gfc071_2026-12-01`, loss-aware roots + outgroup root); B1 = rerun of 0.7.6 (author's roots + outgroup root in the primary set; folder `AUTHOR_RULE_T1_17taxa_gfc076_2026-12-08`); B2 = rerun of 0.7.7 (author's roots only; folder `AUTHOR_RULE_NO_OUTGROUP_T1_17taxa_gfc077_2026-12-08`), all under `E:\_WL88_HOGweave_rootrule_2026-12-08\B4\`. Counts are counts of the family tables (primary level, Gar-Mac ancestor), not family sizes:
+
+| quantity | TRIM16-like A | B1 | B2 | B2 - A | C-type lectin A | B1 | B2 | B2 - A |
+|---|---|---|---|---|---|---|---|---|
+| copies in the table | 861 | 861 | 861 | 0 | 1,850 | 1,850 | 1,850 | 0 |
+| copies with a group | 284 | 269 | 269 | -15 | 222 | 180 | 184 | -38 |
+| copies unresolved by root | 7 | 22 | 22 | +15 | 23 | 65 | 61 | +38 |
+| groups (member sets) | 99 | 95 | 95 | -4 | 90 | 79 | 81 | -9 |
+| groups of kind hog | 46 | 44 | 44 | -2 | 42 | 38 | 39 | -3 |
+| groups of kind singleton | 31 | 28 | 28 | -3 | 22 | 21 | 21 | -1 |
+| residual groups | 22 | 23 | 23 | +1 | 26 | 20 | 21 | -5 |
+| copies in residual groups | 150 | 145 | 145 | -5 | 97 | 68 | 70 | -27 |
+| copies in root-stable groups (not residual) | 134 | 124 | 124 | -10 | 125 | 112 | 114 | -11 |
+| groups not residual with Gar and Mac copies | 38 | 37 | 37 | -1 | 36 | 34 | 35 | -1 |
+| groups not residual, Gar only / Mac only | 28 / 11 | 26 / 9 | 26 / 9 | -2 / -2 | 22 / 6 | 21 / 4 | 21 / 4 | -1 / -2 |
+| groups of one Gar + one Mac copy, not residual | 34 | 34 | 34 | 0 | 29 | 28 | 29 | 0 |
+| member sets also in A / with the same kind / not in A | | | 95 / 92 / 0 | | | | 79 / 78 / 2 | |
+| copies whose state, member set or kind changed against A | | 20 | 20 | | | 44 | 48 | |
+
+- **What the rule does to the stored groups.** TRIM16-like: it removes 4 groups and relabels 3 kept groups as residual (1 of kind hog, 2 singletons); no new group. C-type lectin: it removes 11 groups, relabels 1 kept group (kind hog) as residual, and gives 2 groups that the stored scheme did not hold (one of kind hog with one Gar and one Mac copy, one residual; 4 copies). Those 4 copies were unresolved in the stored scheme because its primary set held the outgroup root.
+- **Effect of the outgroup root (B1 against B2).** TRIM16-like: no copy changes (6 fewer roots run over 15 trees). C-type lectin: 4 copies change, all from unresolved by root to a group (2 to a root-stable group, 2 to a residual group); 8 fewer roots run over 18 trees.
+- Copy transitions A -> B2, TRIM16-like: residual group -> unresolved 10; root-stable group -> unresolved 5; root-stable group -> residual group 5. C-type lectin: residual group -> unresolved 31; root-stable group -> unresolved 11; root-stable group -> residual group 2; unresolved -> root-stable group 2; unresolved -> residual group 2.
+- Control {execution version}: the loss-aware rule run with the same code gives the stored tables back copy by copy (0 of 861 and 0 of 1,850 copies changed; 0.7.6 control checked by the verifier, 0.7.7 control run in this round: also 0 of 861 and 0 of 1,850). So the differences come from the root rule {definition}, not from the code version.
+- Tables: `E:\_WL88_HOGweave_rootrule_2026-12-08\compare\stored_vs_author_no_outgroup\`, `...\author076_vs_author_no_outgroup\`, `...\stored_vs_author\` (0.7.6), `...\stored_vs_control\`: `B4_compare_<FAM>_{counts,transitions,copies_changed,groups}.tsv`.
+- Not done, and held on purpose: the downstream tables (hogweave matrices, levels, hogweave_export, figures, manuscript numbers) were NOT rebuilt. `hogweave/universe.py` (0.1.1 and 0.2.2 copies) can now refuse a run folder that is not of the author's scheme and gfcgraph >= 0.7.7 as the run that results are read from (`record_gate(require_author_scheme=True)`, environment switch `HOGWEAVE_REQUIRE_AUTHOR_SCHEME=1`); the switch is off until the rerun is taken over, and `run_hogweave.py` writes `CAUTION_ROOT_SCHEME.txt` into every output folder made from another scheme.
+
+Tests: `tests/test_root_rule_review.py` has 12 tests, all run in the repository (the planted cells read the 17-species collapsed species tree from the tracked folder `fixtures/family_nlr/trees/`, the same file as in the real-data folder; no skip). The planted values are pins of this fixed-seed run, read against the planted truth. With 0.7.7 the B4-related suites were run in the repository copy (test_root_rule_review, test_b4_residual_rootset, test_b4, test_group_provenance, test_families, test_reconcile, test_review_defects): 132 tests, 125 pass, 1 skipped, 6 do not pass for causes outside the change {missing fixture: the real-data folder fixtures/family_ctl; absolute lane paths of sibling lanes}; 5 of the 6 are in the failing list of master. The complete L08 suite (342 tests) was last run on 0.7.6 on a scratch copy: the same 26 failing items as master, none new; it was not repeated on 0.7.7. The suites that pin the outcomes of the earlier scheme (test_b4, test_b4_residual_rootset, test_group_provenance, test_families) select that scheme by name. Gate tests: `lanes/WL65_hogweave_levels_0.2.1/code/tests/test_review_fixes.py` (4 tests); the L35 suite (66 tests) passes with the gate change.
+
+**Candidate ids, one-bp rows (optional point of the verify).** All 11 rows have the row end 1 bp above the id end. One was checked against its anchor record: `Gar:braker3:C_gar_LG20:19918138-19921624:-` is the BRAKER3 gene g18221 (19,918,138-19,921,624 in the GFF); the copy merges it with a candidate record and a wl06_h1 record and its row ends at 19,921,625. So the difference is the anchor record against the merged interval, as for the other rows; which of the two other records ends 1 bp later, and why, was not examined.
+
+**0.2 Version labels (resolution WL88-Q1).** Levels step 0.2.2 (lane copy), object graph `hogweave_graph` 0.2.0, portable layer 0.3.0.dev0, gfcgraph 0.7.7. The published name is unchanged until a release.
 
 **0.3 Candidate ids (resolution WL88-Q6): reissue prepared, stored tables not rewritten.** Cause {definition}, read in `gfcgraph.copies._copy_id`: a candidate copy gets its id from the interval of its anchor evidence record, while the row holds the merged interval of all evidence records of the copy. On the copy table of the stored run: 923 ids that end with a strand, 115 of them differ from their row (the counts of the integration lane), plus 2 ids of pseudogene records without a strand (pattern not covered by that count): 117 ids to reissue (106 with the row interval containing the id interval, 11 with one end 1 bp off; sources wl06_h1 97, braker3 18, lifton_pseudogene 2). `hogweave export reissue-ids` writes the plan and the alias rows; `hogweave export annotate --id-aliases <plan>` writes the new ids with the stored ids as crosswalk aliases. Plan: `D:\_WL_TOOLS_SUITE_2026-12-08\WL88\RESULTS\reissue_candidate_ids_2026-12-08\`.
 

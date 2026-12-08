@@ -11,7 +11,7 @@ HOGweave says **what a feature is and what it belongs to**: copy, gene, protein 
 
 **Reissue of candidate ids (prepared for the next version; the stored tables are not rewritten).** The id of a candidate copy is built from the interval of its anchor evidence record, the row from the merged interval of all its evidence records {definition}. In the copy table of the stored run 117 candidate ids differ from their row (115 ids that end with a strand, the count of the integration lane, and 2 ids of pseudogene records without a strand). `hogweave export reissue-ids` writes `copy_id_reissue_plan.tsv` (old id, new id `<Hap>:<source>:<contig>:<row start>-<row end>:<strand>`, both intervals, difference class, cause) and `crosswalk_aliases.tsv` (contract id of the new id <-> the old id as an alias). `hogweave export annotate --id-aliases <plan>` writes the new ids as feature ids; the column `copy_id` keeps the stored id, so the row still joins to the stored tables, and `crosswalk.tsv` holds the stored id as an alias. Until a tool is given the plan, it sees the stored ids.
 
-**Root rule of the tree groups.** Tables of gfcgraph 0.7.6 (8 Dec 2026) hold the author's rule (scheme id token `every_fewest_duplication_root`): a tree group is a group identical under every fewest-duplication root. Tables made before hold the loss-aware scheme (token `every_loss_aware_root`) and are labelled [METHOD NOT YET CORRECT]; the export reads the two kinds as section 6, rule 4, says.
+**Root rule of the tree groups.** Tables of gfcgraph 0.7.7 (8 Dec 2026) hold the author's rule (scheme id token `every_fewest_duplication_root`): a tree group is a group identical under every fewest-duplication root; the outgroup, loss-aware and midpoint roots are sensitivity roots. Tables of 0.7.6 (token `every_fewest_duplication_root+outgroup`, made earlier the same day) still had the outgroup root in the primary set. Tables made before hold the loss-aware scheme (token `every_loss_aware_root`) and are labelled [METHOD NOT YET CORRECT]; the export reads the two kinds as section 6, rule 4, says.
 
 ## 2. Commands
 
@@ -106,7 +106,7 @@ Rules of the exports:
 1. **A missing value is never 0.** `aggregate` gives a group a number only when every member copy has state `VALUE` for that fish; otherwise `NOT_ASSESSED` with the count of members per state, and the partial number in `raw_value`. A member without a row counts as "no row".
 2. **Dosage is not copy number.** The value type and the estimator of the children are carried; the statistic (sum or mean) is named in `estimator`.
 3. **A group gets variants only through its member intervals.** A variant inside no feature is in no set.
-4. **Tree groups follow the author's root rule.** A B4 table of gfcgraph 0.7.6 is read as stored: its groups are identical under every fewest-duplication root, and a copy without such a group is `unresolved_root_dependent` with its locus columns. For a table of 0.7.0 - 0.7.5 (loss-aware scheme) a group is linked only when it is also stable under the full root set; a group that exists under the loss-aware roots only is `unresolved_root_dependent`.
+4. **Tree groups follow the author's root rule.** A B4 table of gfcgraph 0.7.7 (or 0.7.6) is read as stored: its groups are identical under every fewest-duplication root, and a copy without such a group is `unresolved_root_dependent` with its locus columns. For a table of 0.7.0 - 0.7.5 (loss-aware scheme) a group is linked only when it is also stable under the full root set; a group that exists under the loss-aware roots only is `unresolved_root_dependent`.
 5. **Residual groups** (may hold more than one ancestral gene) are linked with `member_of_residual_group`. A burden test over such a group is a test over a mixed set: read the relation.
 6. **Families, pedigree components and CC** are fish dimensions (contract table `fish.tsv`, BroodLink). HOGweave does not write them; its `values.tsv` rows carry `fish_id` = the SRA sample name, unchanged, so they join.
 7. Variant names in the tool files are `<contig>:<pos>:<ref>:<alt>`; positions in those files are 1-based (the tools' own form).
@@ -150,7 +150,9 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | `igh build`: arrangement comparison; per-fish deletion genotypes per segment | [EXPERIMENTAL] |
 | IgH D segments | [METHOD NOT YET CORRECT] |
 | gfcgraph catalogue, views, B4 tree groups (planted cells) | [TESTED] |
-| gfcgraph 0.7.6: stored scheme under the author's root rule; rerun of TRIM16-like and C-type lectin of 8 Dec 2026 | [TESTED] |
+| gfcgraph 0.7.7 code: stored scheme under the author's root rule (outgroup, loss-aware and midpoint roots as sensitivity) | [TESTED] |
+| rerun tables of TRIM16-like and C-type lectin of 8 Dec 2026 (0.7.7, and the superseded 0.7.6 tables with the outgroup root in the primary set) | [EXPERIMENTAL] |
+| matrices, levels, standard output tree, figures and manuscript numbers built from tables of the loss-aware scheme | [METHOD NOT YET CORRECT] |
 | gfcgraph 0.7.0 - 0.7.5: stored scheme with loss-aware roots as the primary root set (every B4 table made before 8 Dec 2026); loss count | [METHOD NOT YET CORRECT] |
 | `export reissue-ids` (plan and aliases; prepared only) | [TESTED] |
 | hogweave 0.1.1 matrices and network; `U = 0` | [TESTED]; [METHOD NOT YET CORRECT] |

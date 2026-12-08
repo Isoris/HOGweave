@@ -159,7 +159,7 @@ class TestRecordValues(unittest.TestCase):
         self.assertEqual(n["orthogroups"]["derived_from"], "catalogue.unit_labels"); self.assertTrue(n["orthogroups"]["run_id"]); self.assertIn("OG0000412", n["orthogroups"]["single_haplotype_ids"]["Gar"]); self.assertIn("OG0000177", n["orthogroups"]["single_haplotype_ids"]["Mac"])
 
     def test_versions(self):
-        self.assertEqual(G.__version__, "0.7.6"); self.assertEqual(P4.GFCGRAPH_VERSION, "0.7.6")
+        self.assertEqual(G.__version__, "0.7.7"); self.assertEqual(P4.GFCGRAPH_VERSION, "0.7.7")
 
 
 class FakeNet:
@@ -297,7 +297,7 @@ class TestPlantedFamilyPath(unittest.TestCase):
 
     def test_file_names_and_scheme_carry_the_family_id_and_version_and_the_reader_check_accepts_the_family(self):
         self.assertEqual(sorted(os.listdir(self.run_dir)), ["B4_copies_PLT.tsv", "B4_run_info_PLT.json"]); self.assertEqual(list(G.run_info(self.run_dir)), ["PLT"])
-        self.assertEqual(G.assert_run_compatible(self.run_dir)["PLT"]["gfcgraph_version"], "0.7.6"); self.assertIn("gfcgraph_0.7.6", self.scheme)
+        self.assertEqual(G.assert_run_compatible(self.run_dir)["PLT"]["gfcgraph_version"], "0.7.7"); self.assertIn("gfcgraph_0.7.7", self.scheme)
         for kind in ("tree_inputs", "og_network", "rebuilt_trees"):
             self.assertTrue(F.results_dir("PLT", kind).endswith(f"{kind}_PLT_planted"))
         self.assertTrue(F.subsets_dir("PLT").endswith(os.path.join("tree_inputs_PLT_planted", "subsets"))); self.assertEqual(F.work_root("PLT"), "X:\\planted_PLT")

@@ -33,6 +33,8 @@ from gfcgraph.model import read_tsv, write_tsv
 
 LANE = os.path.dirname(CODE)
 SPTREE = os.path.join(CODE, "fixtures", "family_trim", "trees", "species_tree_17sp_ASTRAL_collapsed.nwk")
+if not os.path.exists(SPTREE):          # 2026-12-08: the same file (md5 d5de01c94b10284ac506140b34d252fa) is in the tracked NLR fixture folder; the TRIM real-data folder is left out of the HOGweave repository
+    SPTREE = os.path.join(CODE, "fixtures", "family_nlr", "trees", "species_tree_17sp_ASTRAL_collapsed.nwk")
 L28_TABLE = os.path.join(os.path.dirname(LANE), "L28_duplication_age_bracketed", "RESULTS", "L28_B4_group_assignment_planted_control_2026-11-30.tsv")
 GAR, MAC = "Clarias_gariepinus", "Clarias_macrocephalus"; FOCAL = (GAR, MAC); OUTGROUP = "Trichomycterus_rosablanca"; SPLIT = "N12"
 SEED = 20261130; BLOCKS = ((1, 6), (7, 11))          # the two invocations of the L28 run: rng = Random(seed + first cell of the block)

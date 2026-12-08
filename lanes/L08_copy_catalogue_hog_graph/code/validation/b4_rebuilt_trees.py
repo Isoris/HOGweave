@@ -6,7 +6,7 @@
 DIR holds, per subset, `<subset_id>*.treefile` (ML tree, leaves = the leaf ids of the subset FASTA, two support values SH-aLRT / UFBoot)
 and optionally `<subset_id>*.contree` (UFBoot consensus: read with UFBoot >= 95 only, as an alternative topology).
 Per family the command: builds the copy graph from the frozen cut -> imports every tree (leaf id -> physical copy through the subset
-leaf map) -> root ensemble (stored scheme since 0.7.6: every fewest-duplication root, ties kept, + outgroup where applicable [--root-rule]; sensitivity: fewest-duplication roots, loss-aware roots, midpoint, outgroup; none picked) ->
+leaf map) -> root ensemble (stored scheme since 0.7.7: every fewest-duplication root, ties kept [--root-rule]; sensitivity: fewest-duplication roots, loss-aware roots, midpoint, outgroup; none picked) ->
 nested groups at N0 and at the Gar-Mac ancestor N12 under SH-aLRT >= 80 and UFBoot >= 95 -> stability (root, topology, 17 / 13
 taxa, repertoire; microsynteny support reported) -> stores the scheme and sets it of record -> comparisons through the
 node-equivalence check (7-species N2 HOGs, DendroBLAST N8 groups at N12; original orthogroups and the revised PROPOSAL layer at N0)
@@ -324,7 +324,7 @@ def run_family(name, trees_dir, out, scratch, model_reports_dir=None, pipeline=N
                 proposal_layer=ver, catalogue_digest=G.catalogue_digest(g), ledger_hog_settings=g.ledgers.get("hog_settings", []), end_to_end_rows=len(e2e),
                 end_to_end_by_tree_state={k: sum(1 for r in e2e if r["tree_state"] == k) for k in sorted({r["tree_state"] for r in e2e})},
                 microsynteny_vs_group={k: sum(1 for r in e2e if r["microsynteny_vs_group"] == k and r["group"]) for k in sorted({r["microsynteny_vs_group"] for r in e2e})},
-                b4_code="2026-12-08 root rule by name (0.7.6); residual kind + per-copy state of 2026-12-01 (gfcgraph.b4)", gfcgraph_version=G.__version__, residual_scope=P4.RESIDUAL_SCOPE,
+                b4_code="2026-12-08 root rule by name (0.7.6); outgroup root in the sensitivity set of the author's rule (0.7.7); residual kind + per-copy state of 2026-12-01 (gfcgraph.b4)", gfcgraph_version=G.__version__, residual_scope=P4.RESIDUAL_SCOPE,
                 root_rule=ROOT_RULE, root_rule_note=P4.ROOT_RULES[ROOT_RULE]["note"], root_set=P4.ROOT_RULES[ROOT_RULE]["label"], sensitivity_root_set=P4.ROOT_SET_FULL,
                 copies_by_assignment_state={k: sum(1 for r in e2e if r["assignment_state"] == k) for k in P4.ASSIGNMENT_STATES},
                 copies_not_in_tree_by_reason_code={k: sum(1 for r in e2e if r["assignment_state"] == "not_in_tree" and k in r["reason_code"].split(";")) for k in P4.REASON_VOCABULARY},

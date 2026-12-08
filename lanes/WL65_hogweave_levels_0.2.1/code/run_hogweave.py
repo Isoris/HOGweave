@@ -644,6 +644,12 @@ def main():
             sys.exit("REFUSED: this folder cannot be labelled as the run of record; no output folder was created. Reasons: " + " | ".join(why))
         label = "RECORD"
     run_tag = f"{label}_{run_name}"; out_root = os.path.join(a.out, run_tag); os.makedirs(out_root, exist_ok=True)
+    cautions = [c for c in (U.root_scheme_caution(a.run_dir, f) for f in fams) if c]          # review 2026-12-08: a run of another root scheme than the author's rule is labelled in its output folder
+    if cautions:
+        with open(os.path.join(out_root, "CAUTION_ROOT_SCHEME.txt"), "w", encoding="utf-8") as fh:
+            fh.write(chr(10).join(cautions) + chr(10))
+        for c in cautions:
+            say(c)
     say(f"HOGweave pilot: run {run_name}; label {label}; out {out_root}; gfcgraph {D.versions['gfcgraph']}; {D.versions['fc10']}")
     tallies, allacc, summs = [], [], {}
     for fam in a.families.split(","):

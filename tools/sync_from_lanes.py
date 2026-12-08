@@ -30,10 +30,10 @@ TABLE = [
          package="gfcgraph", version=("gfcgraph/version.py", r'__version__\s*=\s*"([^"]+)"'),
          exclude=["fixtures/family_trim/*", "fixtures/family_ctl/*", "fixtures/family_chitinase/*", "fixtures/real_layout/*"],
          status=["STATUS_L08_B4_fix.md", "STATUS_verify_L08.md"],
-         # gfcgraph 0.7.6 (root rule by name; author's rule as the default) was made in THIS repository on branch review-2026-12-08
+         # gfcgraph 0.7.6 / 0.7.7 (root rule by name; author's rule as the default; outgroup root as sensitivity) was made in THIS repository on branch review-2026-12-08
          keep_repo=["gfcgraph/b4.py", "gfcgraph/version.py", "validation/b4_rebuilt_trees.py", "validation/b4_planted_cells.py", "tests/test_root_rule_review.py",
                     "tests/test_b4.py", "tests/test_group_provenance.py", "tests/test_b4_residual_rootset.py", "tests/test_families.py"],
-         note="the repository holds gfcgraph 0.7.6 (author's root rule as the default, 8 Dec 2026); the lane copy is 0.7.5: the files of that change are kept by the sync"),
+         note="the repository holds gfcgraph 0.7.7 (author's root rule as the default, outgroup root as sensitivity, 8 Dec 2026); the lane copy is 0.7.5: the files of that change are kept by the sync"),
     dict(lane="L19", src=WL + r"\L19_FC04_rank_first_clusters\code", dst="lanes/L19_FC04_rank_first_clusters/code",
          package="gfcrank", version=("gfcrank/__init__.py", r'__version__\s*=\s*"([^"]+)"'), exclude=[], status=[]),
     dict(lane="L20", src=WL + r"\L20_FC05_correspondence_controls\code", dst="lanes/L20_FC05_correspondence_controls/code",
@@ -45,7 +45,8 @@ TABLE = [
     dict(lane="L35", src=WL + r"\L35_HOGweave_cluster_matrices_network\code",
          dst="lanes/L35_HOGweave_cluster_matrices_network/code",
          package="hogweave", version=("hogweave/__init__.py", r'VERSION\s*=\s*"([^"]+)"'), exclude=[],
-         status=["STATUS_L35_HOGweave_matrices.md", "STATUS_verify_L35.md"]),
+         status=["STATUS_L35_HOGweave_matrices.md", "STATUS_verify_L35.md"],
+         keep_repo=["hogweave/universe.py", "run_hogweave.py"]),          # record gate + root-scheme caution of 8 Dec 2026, made in this repository
     dict(lane="L28", src=WL + r"\L28_duplication_age_bracketed\code", dst="lanes/L28_duplication_age_bracketed/code",
          package="l28 scripts", version=None, exclude=[], status=[]),
     dict(lane="L18", src=WL + r"\L18_hog_network_figures\code", dst="lanes/L18_hog_network_figures/code",
@@ -84,7 +85,7 @@ TABLE = [
     dict(lane="WL65", src=r"E:\_WL_NLR_HOGweave_EDF_2026-12-07\code_0.2.1", dst="lanes/WL65_hogweave_levels_0.2.1/code",
          package="hogweave (levels)", version=("hogweave/__init__.py", r'VERSION\s*=\s*"hogweave ([0-9.]+)'), exclude=[], status=[], include_extra=["*.ps1"],
          # 0.2.2 = the two review fixes, made in this repository; lane_run_scripts_E comes from the row WL65s
-         keep_repo=["hogweave/hoglayer.py", "hogweave/__init__.py", "tests/test_review_fixes.py", "lane_run_scripts_E/*"],
+         keep_repo=["hogweave/hoglayer.py", "hogweave/__init__.py", "hogweave/universe.py", "run_hogweave.py", "tests/test_review_fixes.py", "lane_run_scripts_E/*"],
          note="lane copy = 0.2.1; the repository holds 0.2.2 (two review fixes of 8 Dec 2026, kept by the sync)"),
     dict(lane="WL65s", src=r"E:\_WL_NLR_HOGweave_EDF_2026-12-07\code", dst="lanes/WL65_hogweave_levels_0.2.1/code/lane_run_scripts_E",
          package="hogweave (levels): run helpers of the B4 rebuild with the S02 tree", version=None, exclude=[], status=[], include_extra=["*.ps1"]),

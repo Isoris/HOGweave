@@ -171,7 +171,49 @@ def copies_of_never_runs(run_dir, fam, never_prefixes, roots=None):
     return hits
 
 
-def record_gate(run_dir, families, never_prefixes=(), min_gfcgraph=(0, 7, 0), twin_roots=None):
+# ---- review 2026-12-08 (root-rule verify, fix 5): which root rule made the groups of a B4 run folder
+AUTHOR_SCHEME_TOKEN = "every_fewest_duplication_root"
+MIN_GFCGRAPH_AUTHOR_SCHEME = (0, 7, 7)
+# Switch of the record gate: OFF until the rerun under the author's rule is taken over as the run that the results are read from
+# (then: set the environment variable HOGWEAVE_REQUIRE_AUTHOR_SCHEME=1, or change the default here). While it is off, a run folder
+# of the loss-aware scheme is still accepted, and every output made from it is [METHOD NOT YET CORRECT] (root_scheme_caution).
+REQUIRE_AUTHOR_SCHEME = os.environ.get("HOGWEAVE_REQUIRE_AUTHOR_SCHEME", "0") == "1"
+
+
+def root_scheme_of_run(run_dir, fam):
+    """-> 'author' | 'author + outgroup root in the primary set (gfcgraph 0.7.6)' | 'loss-aware' | 'not recorded', from the scheme ids of B4_end_to_end"""
+    p = os.path.join(run_dir, f"B4_end_to_end_{fam}.tsv"); seen = set()
+    if not os.path.exists(p):
+        return "not recorded"
+    with open(p, encoding="utf-8") as f:
+        head = None
+        for l in f:
+            if l.startswith("#"):
+                continue
+            x = l.rstrip(chr(10)).split(chr(9))
+            if head is None:
+                head = x
+                if "group_scheme" not in head:
+                    return "not recorded"
+                continue
+            s = x[head.index("group_scheme")] if len(x) > head.index("group_scheme") else ""
+            if s:
+                seen.add("author + outgroup root in the primary set (gfcgraph 0.7.6)" if AUTHOR_SCHEME_TOKEN + "+outgroup" in s else "author" if AUTHOR_SCHEME_TOKEN in s
+                         else "loss-aware" if "every_loss_aware_root" in s else "other")
+    return seen.pop() if len(seen) == 1 else "not recorded" if not seen else "mixed: " + "; ".join(sorted(seen))
+
+
+def root_scheme_caution(run_dir, fam):
+    """'' for a run under the author's root rule; else the caution line that every output of the run carries"""
+    sch = root_scheme_of_run(run_dir, fam)
+    if sch == "author":
+        return ""
+    return (f"CAUTION [METHOD NOT YET CORRECT]: the tree groups of {fam} in this run folder were made with the root scheme '{sch}', not with the author's root rule "
+            "(every fewest-duplication root, ties kept; outgroup, loss-aware and midpoint roots as sensitivity). Matrices, levels and figures built from it carry this label "
+            "until they are rebuilt from a run of gfcgraph >= 0.7.7.")
+
+
+def record_gate(run_dir, families, never_prefixes=(), min_gfcgraph=(0, 7, 0), twin_roots=None, require_author_scheme=None):
     """Reasons why a run folder can NOT be labelled as the run of record ([] = it can). Checked before any output folder is
     made: (1) the folder name starts, in any letter case, with a prefix of the never-of-record list; (2) a table of a family is
     missing (B4_end_to_end, B4_copy_states); (3) a column of the L08 schema of 2026-12-01 (group_kind, assignment_state ...) is
@@ -214,6 +256,12 @@ def record_gate(run_dir, families, never_prefixes=(), min_gfcgraph=(0, 7, 0), tw
         vt = _version_tuple(v) if v is not None else None
         if vt is None or vt < tuple(min_gfcgraph):
             why.append(f"{fam}: gfcgraph_version of the run info = {v!r} (needs >= {'.'.join(map(str, min_gfcgraph))})")
+        if REQUIRE_AUTHOR_SCHEME if require_author_scheme is None else require_author_scheme:          # review 2026-12-08 (root-rule verify, fix 5)
+            sch = root_scheme_of_run(run_dir, fam)
+            if sch != "author":
+                why.append(f"{fam}: root scheme of the run = {sch}; the run of record needs the author's root rule (scheme token {AUTHOR_SCHEME_TOKEN} without +outgroup)")
+            if vt is None or vt < MIN_GFCGRAPH_AUTHOR_SCHEME:
+                why.append(f"{fam}: gfcgraph_version of the run info = {v!r} (the author's root rule needs >= {'.'.join(map(str, MIN_GFCGRAPH_AUTHOR_SCHEME))})")
     return why
 
 

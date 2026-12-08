@@ -48,7 +48,7 @@ STEPS = [
        "planted levels table with hand-written answers (ids, intervals, states, links); partition checks on every run. The label is for the export mechanics: each LEVEL keeps the label of the step that made it",
        "features.tsv; links.tsv; crosswalk.tsv; feature_annotation.tsv; sets/<level>.tsv"),
     _r("export", "annotate: tree-group reading by the root rule (unresolved over loss-minimised groups)", "CLI step + export", EXPERIMENTAL,
-       "planted cases pass. A B4 table of gfcgraph 0.7.6 holds the author's rule and is read as stored; for a table of 0.7.0 - 0.7.5 (loss-aware scheme) the reading uses the "
+       "planted cases pass. A B4 table of gfcgraph 0.7.6 / 0.7.7 holds the author's rule and is read as stored; for a table of 0.7.0 - 0.7.5 (loss-aware scheme) the reading uses the "
        "full root set, a superset of the author's primary set: it can leave a copy unresolved that the author's set would group",
        "feature_annotation.tsv (tree_group_* columns); links.tsv"),
     _r("export", "aggregate: per-fish values up the links", "CLI step + export", TESTED,
@@ -74,12 +74,21 @@ LANE_STEPS = [
     _r("gfcgraph 0.7.0 - 0.7.5 (L08)", "B4 stored scheme with the loss-aware roots as the primary root set (every B4 table made before 8 Dec 2026, also the stored TRIM16-like / C-type lectin run and the NLR check run)",
        "pipeline step", NOT_CORRECT,
        "the author's rule (29 Nov, confirmed 3 Dec) makes every fewest-duplication root primary and the loss-aware roots a sensitivity; these tables hold the reverse (coordinator decision H19). "
-       "Superseded by the rerun of 8 Dec 2026 under gfcgraph 0.7.6; the manuscripts still cite the stored tables until the rerun is taken over"),
-    _r("gfcgraph 0.7.6 (L08)", "B4 stored scheme under the author's root rule (every fewest-duplication root, ties kept; default since 0.7.6); rerun of TRIM16-like and C-type lectin of 8 Dec 2026",
+       "Superseded by the rerun of 8 Dec 2026 under gfcgraph 0.7.7; the manuscripts still cite the stored tables until the rerun is taken over"),
+    _r("gfcgraph 0.7.7 (L08)", "B4 code: stored scheme under the author's root rule (every fewest-duplication root, ties kept; outgroup, loss-aware and midpoint roots as sensitivity)",
        "pipeline step", TESTED,
-       "planted cells (seed 20261130, 20 replicates): no wrong group written stable in any of the 11 cells; duplications before the Gar-Mac split come back (right partition 0.95 / 1.0 / 0.85 in cells B4-1 / B4-5 / B4-10); "
-       "duplications after the split are reported unresolved by root in 20 of 20 (cells B4-2, B4-3, B4-4, B4-8: the stated consequence of the rule). Control: the earlier scheme run with the same code "
-       "gives the stored tables back. Not yet checked by an independent verifier"),
+       "after the fixes of the root-rule verify of 8 Dec 2026 (outgroup root moved to the sensitivity set; planted cells pinned, also B4-6, B4-7, LIMIT-1; fixture tests run in the repository). "
+       "Planted cells (seed 20261130, 20 replicates): no wrong group written stable in any of the 11 cells, also LIMIT-1 (the loss-aware scheme: wrong and stable in 20 of 20); duplications before the "
+       "Gar-Mac split: right partition 0.95 / 1.0 / 0.85 (B4-1 / B4-5 / B4-10), 0.70 in B4-6 (BELOW the 0.80 threshold), 0.40 right + 0.55 residual in B4-7; duplications after the split "
+       "(B4-2, B4-3, B4-4, B4-8): recovery 0 of 20, where the loss-aware scheme recovered 20 of 20, by design of the author's rule. Control: the earlier scheme run with the same code gives the stored tables back"),
+    _r("gfcgraph 0.7.7 (L08)", "rerun tables of TRIM16-like and C-type lectin under the author's rule without the outgroup root (8 Dec 2026, T1 17-taxon trees)", "run tables", EXPERIMENTAL,
+       "made after the verify; not yet seen by an independent verifier; T1 trees only; no downstream table is built from them"),
+    _r("gfcgraph 0.7.6 (L08)", "rerun tables of TRIM16-like and C-type lectin of 8 Dec 2026 with the outgroup root still in the primary set", "run tables", EXPERIMENTAL,
+       "author rule + outgroup root in the primary set; planted cells pinned; verifier 8 Dec: numbers reproduced, outgroup deviation and B4-6 below threshold open. Superseded by the 0.7.7 rerun"),
+    _r("hogweave / hogweave_export / figures", "matrices, levels, standard output tree, figures and manuscript numbers built from B4 tables of the loss-aware scheme (all of them on 8 Dec 2026)",
+       "downstream outputs", NOT_CORRECT,
+       "their tree groups come from the loss-aware root scheme; the record gate of hogweave (universe.record_gate, switch HOGWEAVE_REQUIRE_AUTHOR_SCHEME) will require the author's scheme and "
+       "gfcgraph >= 0.7.7 once the rerun is taken over; until they are rebuilt every such output carries this label (run_hogweave writes CAUTION_ROOT_SCHEME.txt)"),
     _r("gfcgraph (L08)", "loss count of the reconciliation", "pipeline step", NOT_CORRECT,
        "an LCA-mapping inference: a copy missing from an annotation counts as a loss; 'not annotated' is not separated from 'not found in the corresponding region'"),
     _r("hogweave 0.1.1 (L35)", "cluster x group matrices, occupancy, typed network, T = M + U + D + R", "pipeline step", TESTED, "66 lane tests; planted selfcheck entered as external known answer; NEG- label shuffles"),

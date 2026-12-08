@@ -9,7 +9,8 @@ min_dup_min_loss ties + midpoint; + outgroup) in the columns state_full_root_set
 superset of the author's primary set (every fewest-duplication root, ties kept).
 
 Since gfcgraph 0.7.6 (8 Dec 2026) the stored scheme IS the author's rule (every fewest-duplication root, ties kept; scheme id
-token `every_fewest_duplication_root`): for such a table the stored state is the reading, and the full root set is only a
+token `every_fewest_duplication_root`; since 0.7.7 without the outgroup root in the primary set; a 0.7.6 table, token
+`...+outgroup`, is read the same way and named in `stored_scheme_rule`): for such a table the stored state is the reading, and the full root set is only a
 sensitivity note (`differs_under_sensitivity_roots`). The rule below is applied to tables of 0.7.0 - 0.7.5 (token
 `every_loss_aware_root`), which hold the loss-aware scheme.
 
@@ -38,8 +39,11 @@ AUTHOR_TOKEN, LOSS_AWARE_TOKEN = "every_fewest_duplication_root", "every_loss_aw
 
 
 def scheme_rule(group_scheme):
-    """which root rule made the stored scheme of a B4 row: 'author' | 'loss_aware' | 'not recorded' (from the scheme id)"""
+    """which root rule made the stored scheme of a B4 row (from the scheme id): 'author' (gfcgraph >= 0.7.7: fewest-duplication roots only) |
+    'author + outgroup root in the primary set (gfcgraph 0.7.6)' | 'loss_aware' | 'not recorded'"""
     g = group_scheme or ""
+    if AUTHOR_TOKEN + "+outgroup" in g:
+        return "author + outgroup root in the primary set (gfcgraph 0.7.6)"
     return "author" if AUTHOR_TOKEN in g else "loss_aware" if LOSS_AWARE_TOKEN in g else "not recorded"
 
 
@@ -79,7 +83,7 @@ def apply(b4_rows):
         has = "state_full_root_set" in r
         rule = scheme_rule(r.get("group_scheme"))
         rd, g, rel, why = reading(r.get("assignment_state"), r.get("state_full_root_set"), r.get("group"), r.get("group_kind"), has,
-                                  "author" if rule == "author" else "loss_aware")
+                                  "author" if rule.startswith("author") else "loss_aware")
         if rd == "unresolved" and (r.get("assignment_cause") or "") == "unresolved_by_root":
             rd, why = "unresolved_root_dependent", "unresolved: root-dependent; the copy has no group that is identical under every root of the stored scheme"
         out[r["copy_id"]] = dict(stored_scheme_rule=rule, reading=rd, tree_group=g, relation=rel, reason=why, group_of_the_stored_scheme=r.get("group", ""),

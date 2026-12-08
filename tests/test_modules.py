@@ -189,7 +189,8 @@ class RootRule(unittest.TestCase):
         self.assertEqual(f("assigned_root_stable_group", "", "N12.g1", "hog", has_full_set_column=False)[0], "root_set_not_recorded")
 
     def test_a_table_of_the_author_rule_is_read_as_stored(self):
-        sch = "MLREC|F_S01~abc|every_fewest_duplication_root+outgroup|species_overlap|s80+95|residual_core_roots_all_configs|gfcgraph_0.7.6"
+        sch = "MLREC|F_S01~abc|every_fewest_duplication_root|species_overlap|s80+95|residual_core_roots_all_configs|gfcgraph_0.7.7"
+        self.assertEqual(RR.scheme_rule(sch.replace("_root|", "_root+outgroup|")), "author + outgroup root in the primary set (gfcgraph 0.7.6)")
         rows = [dict(copy_id="a", group_scheme=sch, assignment_state="assigned_root_stable_group", state_full_root_set="unresolved_by_root", group="N12.g1", group_kind="hog"),
                 dict(copy_id="b", group_scheme=sch, assignment_state="unresolved_after_analysis", assignment_cause="unresolved_by_root", state_full_root_set="unresolved_by_root", group=""),
                 dict(copy_id="c", group_scheme=sch.replace("fewest_duplication", "loss_aware"), assignment_state="assigned_root_stable_group", state_full_root_set="unresolved_by_root", group="N12.g2")]

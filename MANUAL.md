@@ -142,28 +142,34 @@ with `parent`, and a track with `kind: values` draws a value series (`of` = the 
 | table | columns |
 |---|---|
 | genes | `track_id`?, `haplotype, contig, start0, end, strand, gene_class` [, `label, label_kind, strip`] |
-| links | `link_id, link_type, evidence_kind, evidence, a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig, b_start0, b_end` [, `category`] |
+| links | `link_id, link_type, evidence_kind, evidence, evidence_source, a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig, b_start0, b_end` [, `category`, `panel`] |
 | outlines / zones / marks | interval rows with `kind` (sd, gap, gap_bar, edge) or a zone label |
 | values | `track_id, pos, value` |
 
 **Links are drawn only from sequence or synteny evidence.** `evidence_kind` must be one of `protein_one_to_one_synteny,
 protein_one_to_one, sequence_alignment, segment_alignment, gene_tree_group, genespace_synteny, kmer_anchor`; a row whose
 type, evidence or category names an identifier, a name, a symbol or a lift-over id is refused (`LinkEvidenceError`) and the page
-is not drawn. The link type is written in the legend. Genes are never matched by name, symbol or identifier (author rule of
+is not drawn. Every text column of a link row is scanned (all except the coordinates, haplotype, contig and `panel`): wording of
+ids, gene ids, gid, locus tags, accessions, LOC ids, names, symbols, descriptions, products, keywords, 'same gene' or lift-over
+relations is refused, and so is a row without `evidence_source` (the file or run id that holds the evidence). Every link row not
+drawn is listed in `<out>_AUDIT.tsv` (check `link not drawn`, with the end that lies outside the windows). A row of any table
+with a `panel` value belongs to that panel only. The link type is written in the legend. Genes are never matched by name, symbol or identifier (author rule of
 9 Dec 2026); a gene colour by partner chromosome must come from an evidence table supplied by the caller.
 
 **Alluvial** (`alluvial.py`, the look of Supplementary Fig. S-R3): one thin line per member from its genomic rank to a slot of
 its tree group; group colour = copy-number state (equal teal; more in *C. gariepinus* blue; more in *C. macrocephalus* red; one
 cluster only orange; outside the trees grey). Input `haplotype, rank (or start0), group`; the group is the membership written by
 the tree step. `--reverse auto` draws the *C. macrocephalus* order reversed when the Spearman correlation (ties averaged) of the
-mean group positions is negative; the value is written in the VALUES_SHOWN header.
+mean group positions is negative; the value is written in the VALUES_SHOWN header. The standalone command draws the state key
+below the panel and writes `_AUDIT.tsv` (members outside the trees: tick, no line).
 
-**Array path** (`arraypath.py`, Supplementary Fig. S-R13 A-E): class path per array (one cell per element; class in both
+**Array path** (`arraypath.py`, Supplementary Fig. S-R13 A-E; writes `_AUDIT.tsv`: path distance not defined when one species has
+no usable element, violins not drawn below 5 copies, values beyond an axis, cells averaged per pixel, density sampling): class path per array (one cell per element; class in both
 species teal, one species its colour, no usable sequence grey; a tick for an element without a counterpart), path distance
 (total, excess) and paired per-species violins of any per-copy metric (dot median, line IQR, `n=k` below 5 copies). Generic for
 tandem gene arrays and tandem repeat arrays. The copy-versus-consensus diagram is in ArchWeave (`archweave.suite copydiagram`).
 
-Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (13 tests, under 10 s).
+Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (17 tests, under 10 s).
 
 ## 8. Adding a module
 

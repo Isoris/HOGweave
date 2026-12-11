@@ -3,6 +3,15 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-11, fix round on `feat/locusmap-2026-12-09` (verify-defeat of WL121)
+
+- Link guard (D2): `evidence_source` is required; every text column of a link row is scanned; refused wording now covers ids, gene ids,
+  gid, locus tags, accessions, LOC ids, names, symbols, descriptions, products, keywords, 'same gene' and lift-over relations.
+- Every link row not drawn is listed in `_AUDIT.tsv` with the end outside the windows (D5); rows with a `panel` value go to that panel only.
+- arraypath: path distance "not defined" when one species has no usable element; `_AUDIT.tsv` (D8). Alluvial command: state key and
+  `_AUDIT.tsv` (D8).
+- `tests/test_plot.py`: 17 tests (every verify bypass refused; audit of undrawn links; panel filter; arraypath audit).
+
 ## 2026-12-11, `feat/locusmap-2026-12-09` (lane WL121; proposed hogweave_modules 0.3.0.dev1, not released, no tag; the VERSION constant is unchanged)
 
 - New plotting module `plot` (`hogweave_modules/plot.py`, registered in `plugin.BUILTIN`): subcommands `locusmap`, `check-links`,

@@ -164,8 +164,13 @@ def draw_alluvial(fig, left, top, width, height, members, title, header=None, le
     return dict(n=n, pct_equal=pct, spearman=rho, n_shared_for_rho=len(both), reversed=rev, slot_mm=u, members_Gar=NG, members_Mac=NM, shown=shown)
 
 
-def draw_key(fig, x, y):
-    """the colour key of the alluvials (one line); returns the x after it"""
+def draw_key(fig, x, y, line_mm=None):
+    """the colour key of the alluvials: one line, or one entry per line when line_mm (line spacing) is given;
+    returns the x (one line) or the y (stacked) after it"""
     for k in ("equal", "gar", "mac", "one", "notree"):
-        x = S.swatch(fig, x, y, STATE_COLOUR[k], STATE_KEY[k], dx=1.5)
-    return x
+        if line_mm:
+            S.swatch(fig, x, y, STATE_COLOUR[k], STATE_KEY[k], dx=1.5)
+            y += line_mm
+        else:
+            x = S.swatch(fig, x, y, STATE_COLOUR[k], STATE_KEY[k], dx=1.5)
+    return y if line_mm else x

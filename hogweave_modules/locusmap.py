@@ -14,15 +14,16 @@ strand runs of the drawn rows). In particular:
   A line or ribbon between two tracks is drawn only when it is a row of the link table, and the row names its evidence
   kind (LINK_EVIDENCE_KINDS: sequence alignment, one-to-one protein pair with synteny, gene-tree group, GENESPACE synteny,
   k-mer anchors, segment alignment). A link whose type or evidence says identifier / same id / symbol / name / lift-over id is
-  refused (LinkEvidenceError). The ends of a link are coordinates, so no gene id is read to place it. The key names every
+  refused (LinkEvidenceError), and so is a row without evidence_source. The ends of a link are coordinates, so no gene id is read to place it. The key names every
   link type drawn.
 
 Tables (tab-separated; '#' lines are comments; coordinates 0-based half-open, as every table of the portable layer):
   genes     haplotype, contig, start0, end, strand, gene_id, gene_class [, colour, pale, label, label_kind, strip]
             gene_class -> style through spec["gene_classes"] (colour, tall, key text); label = text of a group pill
             (label_kind group | residual | reason); strip = category of the strip beside the track (e.g. orthogroup)
-  links     link_id, link_type, evidence_kind, evidence, a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig,
-            b_start0, b_end [, category]      drawn between ADJACENT tracks that hold both ends
+  links     link_id, link_type, evidence_kind, evidence, evidence_source, a_haplotype, a_contig, a_start0, a_end, b_haplotype,
+            b_contig, b_start0, b_end [, category, panel]      drawn between ADJACENT tracks that hold both ends; every row not
+            drawn is listed in the AUDIT table with the reason. A row with a 'panel' value (any table) belongs to that panel only.
   outlines  haplotype, contig, start0, end [, label]              cluster outline
   zones     haplotype, contig, start0, end, zone [, colour]       shaded interval (window around a cluster, identical segment)
   marks     haplotype, contig, start0, end, mark                  mark = sd | gap | gap_bar | edge
@@ -48,10 +49,15 @@ LINK_EVIDENCE_KINDS = {
     "genespace_synteny": "GENESPACE syntenic pan-gene row",
     "kmer_anchor": "exact unique k-mer anchors",
 }
-REFUSED = re.compile(r"identifier|\bsame[ _-]+(\w+[ _-]+)?(ids?|names?|symbols?|labels?)\b|\bsymbols?\b|\bby name\b|\bgene names?\b|"
-                     r"\b(lift-?over|liftoff|lifton)\b[^;]*\bids?\b|\bLOC\b|\bgeneid\b|gene_id match", re.IGNORECASE)
+REFUSED = re.compile(
+    r"identifier|\bids?\b|\bgids?\b|\bgene[ _-]?ids?\b|\bgeneids?\b|\blocus[ _-]?tags?\b|\baccessions?\b|\bLOC(\d+|\b)|"
+    r"\bnames?\b|\bsymbols?\b|\bdescriptions?\b|\bproduct\b|\bsame[ _-]+(\w+[ _-]+)?(genes?|ids?|names?|symbols?|labels?)\b|"
+    r"\bsame reference gene\b|\b(lift-?over|liftoff|lifton)\b|\bsuffix\b|\bkeywords?\b",
+    re.IGNORECASE)
+# every text column of a link row is scanned with REFUSED, except these (coordinates and track keys)
+LINK_UNSCANNED = ("a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end", "panel")
 GENE_COLS = ("haplotype", "contig", "start0", "end", "gene_class")
-LINK_COLS = ("link_id", "link_type", "evidence_kind", "evidence", "a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end")
+LINK_COLS = ("link_id", "link_type", "evidence_kind", "evidence", "evidence_source", "a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end")
 DEFAULT_GENE_CLASSES = {
     "family": dict(colour=S.TEAL, tall=True, key="family gene", z=3),
     "other": dict(colour=S.GREY_GENE, tall=False, key="other gene", z=2),
@@ -96,16 +102,25 @@ def _need(rows, cols, what):
 
 
 def check_links(rows):
-    """refuse every link that is not supported by sequence or synteny evidence (see the module docstring)"""
+    """refuse every link that is not supported by sequence or synteny evidence (see the module docstring):
+    evidence_kind must be one of LINK_EVIDENCE_KINDS, evidence_source (the file or run id that holds the evidence) must be given,
+    and no text column (every column except the coordinates, the track keys and 'panel') may name an identifier, a gene id,
+    a locus tag, an accession, a LOC id, a name, a symbol, a description or keyword, or a 'same gene' / lift-over relation"""
+    if rows and "evidence_source" not in rows[0]:
+        raise LinkEvidenceError("links table has no evidence_source column; every link must name the file or run id of its evidence")
     _need(rows, LINK_COLS, "links")
     for r in rows:
         kind = (r.get("evidence_kind") or "").strip()
         if kind not in LINK_EVIDENCE_KINDS:
             raise LinkEvidenceError("link %s: evidence_kind %r is not an accepted evidence kind (%s); identifier, name or symbol joins are never drawn"
                                     % (r.get("link_id"), kind, ", ".join(sorted(LINK_EVIDENCE_KINDS))))
-        for f in ("link_type", "evidence", "evidence_kind", "category"):
-            if REFUSED.search(str(r.get(f) or "")):
-                raise LinkEvidenceError("link %s: %s %r names an identifier / name / symbol join; such links are not drawn" % (r.get("link_id"), f, r.get(f)))
+        if not (r.get("evidence_source") or "").strip():
+            raise LinkEvidenceError("link %s: evidence_source is empty; give the file or run id that holds the %s evidence" % (r.get("link_id"), kind))
+        for f, v in r.items():
+            if f in LINK_UNSCANNED or f is None:
+                continue
+            if REFUSED.search(str(v or "")):
+                raise LinkEvidenceError("link %s: %s %r names an identifier / name / symbol / description join; such links are not drawn" % (r.get("link_id"), f, v))
     return rows
 
 
@@ -312,6 +327,11 @@ def draw_panel(fig, left, top, width, tracks, tables, opts=None):
                 break
         if not done:
             n_out[cat] = n_out.get(cat, 0) + 1
+            ina = any(g.inside(*a) for g in plain)
+            inb = any(g.inside(*b) for g in plain)
+            why = ("end a outside every drawn window; " if not ina else "") + ("end b outside every drawn window" if not inb else "")
+            audit.append(dict(check="link not drawn", item=r["link_id"], value=cat,
+                              detail=why.strip("; ") or "both ends drawn, but not on adjacent non-inset tracks"))
     for cat in sorted(set(n_drawn) | set(n_out)):
         audit.append(dict(check="links drawn", item=cat, value=n_drawn.get(cat, 0), detail="%d rows not drawn (an end outside the windows or tracks not adjacent)" % n_out.get(cat, 0)))
     # insets: connectors from the parent interval
@@ -524,6 +544,8 @@ def render_page(spec, out_base, base_dir=".", dpi=None, formats=("png", "pdf")):
     for p in spec.get("panels") or []:
         tabs = dict(shared)
         tabs.update(_load(p.get("tables"), base_dir))
+        # a row with a non-empty 'panel' value belongs to that panel only
+        tabs = {k: [r for r in v if not (r.get("panel") or "").strip() or r.get("panel") == p.get("letter")] for k, v in tabs.items()}
         opts = dict(spec.get("opts") or {})
         opts.update(p.get("opts") or {})
         opts.setdefault("gene_classes", spec.get("gene_classes"))

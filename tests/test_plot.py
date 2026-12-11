@@ -16,6 +16,7 @@ from hogweave_modules import locusmap as LM, alluvial as AL, arraypath as AP, pl
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
 BASE = dict(link_id="L1", link_type="one_to_one", evidence_kind="protein_one_to_one_synteny", evidence="single-copy orthologue pair, synteny window supported",
+            evidence_source="planted_pairs_run1.tsv",
             a_haplotype="Gar", a_contig="c1", a_start0="100", a_end="200", b_haplotype="Mac", b_contig="c2", b_start0="300", b_end="400")
 
 
@@ -29,6 +30,20 @@ class TestLinkGuard(unittest.TestCase):
                     dict(BASE, evidence_kind="")):
             with self.assertRaises(LM.LinkEvidenceError, msg=str(bad)):
                 LM.check_links([bad])
+
+    def test_neg_verify_bypasses_are_refused(self):
+        """each bypass found by the verify round of 11 Dec 2026 (verify/v1.py)"""
+        bypasses = [("evidence", "joined on gene_id"), ("evidence", "matched by locus tag"), ("evidence", "same NCBI GeneID"), ("evidence", "same GeneID"),
+                    ("evidence", "matched by accession"), ("evidence", "LOC100 to LOC100"), ("evidence", "joined on gid"),
+                    ("evidence", "same base id after suffix strip"), ("evidence", "matched on product description"),
+                    ("evidence", "lifton copy of the same reference gene"), ("link_type", "same_gene"), ("evidence", "joined on gene ID"),
+                    ("notes", "joined by gene name"), ("category", "same symbol"), ("evidence_source", "gene name table"), ("evidence_source", "")]
+        for f, v in bypasses:
+            with self.assertRaises(LM.LinkEvidenceError, msg="%s=%r" % (f, v)):
+                LM.check_links([dict(BASE, **{f: v})])
+
+    def test_pos_locus_word_is_not_a_loc_id(self):
+        LM.check_links([dict(BASE, notes="locus 3, segment alignment")])
 
     def test_every_accepted_kind_passes(self):
         for k in LM.LINK_EVIDENCE_KINDS:
@@ -115,6 +130,36 @@ class TestRender(unittest.TestCase):
             with open(os.path.join(d, "page_AUDIT.tsv"), encoding="utf-8") as fh:
                 audit = fh.read()
             self.assertIn("links drawn", audit)
+
+    def test_locusmap_lists_every_undrawn_link_and_filters_by_panel(self):
+        with tempfile.TemporaryDirectory() as d:
+            LM.write_table(os.path.join(d, "genes.tsv"), [], ["track_id", "haplotype", "contig", "start0", "end", "strand", "gene_class"])
+            off = dict(BASE, link_id="OFF", b_start0="5000", b_end="5100", panel="A")          # Mac end outside the 0-1000 window
+            other = dict(BASE, link_id="OTHER", panel="B")                                       # belongs to panel B only
+            on = dict(BASE, link_id="ON", panel="A")
+            LM.write_table(os.path.join(d, "links.tsv"), [on, off, other], list(off))
+            spec = dict(width_mm=120.0, height_mm=40.0, tables=dict(genes="genes.tsv", links="links.tsv"),
+                        panels=[dict(letter="A", title="planted", left=1.0, top=4.0, width=110.0,
+                                     tracks=[dict(track_id="g", haplotype="Gar", contig="c1", start0=0, end=1000),
+                                             dict(track_id="m", haplotype="Mac", contig="c2", start0=0, end=1000)])])
+            LM.render_page(spec, os.path.join(d, "page"), base_dir=d, dpi=100, formats=("png",))
+            rows = LM.read_table(os.path.join(d, "page_AUDIT.tsv"))
+            nd = [r for r in rows if r["check"] == "link not drawn"]
+            self.assertEqual([r["item"] for r in nd], ["OFF"])
+            self.assertIn("end b outside", nd[0]["detail"])
+            shown = LM.read_table(os.path.join(d, "page_VALUES_SHOWN.tsv"))
+            self.assertEqual([r["id"] for r in shown if r["kind"] == "link"], ["ON"])
+
+    def test_arraypath_not_defined_and_audit(self):
+        with tempfile.TemporaryDirectory() as d:
+            loci = [dict(locus_id="L1", label="planted", section="s", n_Gar=3, n_Mac=3, n_shared_classes=1, n_Gar_only_classes=0, n_Mac_only_classes=0,
+                         path_distance="0.5", path_distance_excess="0.1", n_Gar_used=0, n_Mac_used=3)]
+            paths = [dict(locus_id="L1", haplotype="Gar", path="|||"), dict(locus_id="L1", haplotype="Mac", path="AAA")]
+            copies = [dict(locus_id="L1", haplotype="Mac", K2P="0.01")]
+            AP.render_page(loci, paths, copies, [dict(column="K2P", title="K2P", lim=0.2, ticks=[0, 0.1, 0.2])], os.path.join(d, "ap"), dpi=100, formats=("png",))
+            a = LM.read_table(os.path.join(d, "ap_AUDIT.tsv"))
+            self.assertTrue(any(r["panel"] == "B" and "no usable element in Gar" in r["value"] for r in a))
+            self.assertTrue(any("violin not drawn" in r["item"] for r in a))
 
     def test_locusmap_refuses_identifier_links_at_render(self):
         with tempfile.TemporaryDirectory() as d:

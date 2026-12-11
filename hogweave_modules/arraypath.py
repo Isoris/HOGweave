@@ -35,7 +35,7 @@ def _tint(c, a=0.85):
     return S.blend(c, a)
 
 
-def class_path(ax, x, y, w, toks_gar, toks_mac, ticks=None, used=None, strip_h=2.2, offsets=(0.8, 3.6), px_per_mm=500 / 25.4, fig=None):
+def class_path(ax, x, y, w, toks_gar, toks_mac, ticks=None, used=None, strip_h=2.2, offsets=(0.8, 3.6), px_per_mm=500 / 25.4, fig=None, audit=None, locus=""):
     """draw one row of panel A into mm-canvas `ax` at (x, y) (top of the row), path width w for the longer path.
     ticks: {'Gar': [positions], 'Mac': [...]} elements without a counterpart (1-based). used: {'Gar': (usable, n)} to write
     'k of n usable' beside a strip that is mostly without sequence. Returns the set of shared classes."""
@@ -50,6 +50,8 @@ def class_path(ax, x, y, w, toks_gar, toks_mac, ticks=None, used=None, strip_h=2
         rgb = np.array([_tint(NOSEQ, 1.0) if t == "|" else _tint(S.TEAL) if t in shared else _tint(S.SPECIES_COLOUR[own]) for t in toks])
         npx = max(1, int(wd * px_per_mm))
         if n > npx:
+            if audit is not None:
+                audit.append(dict(panel="A", locus=locus, item="%s cells averaged per print pixel (no cell dropped)" % own, value="%d cells on %d pixels" % (n, npx)))
             edges = np.linspace(0, n, npx + 1).astype(int)
             rgb = np.array([rgb[a:b].mean(axis=0) for a, b in zip(edges[:-1], edges[1:])])
         ax.imshow(rgb[None, :, :], extent=(x, x + wd, y + off + strip_h, y + off), aspect="auto", interpolation="nearest", zorder=2)
@@ -57,6 +59,8 @@ def class_path(ax, x, y, w, toks_gar, toks_mac, ticks=None, used=None, strip_h=2
         if cw >= 0.35:
             for j in range(1, n):
                 ax.plot([x + j * cw] * 2, [y + off, y + off + strip_h], color="white", lw=0.35, zorder=3, solid_capstyle="butt")
+        if ticks and n > 400 and ticks.get(own) and audit is not None:
+            audit.append(dict(panel="A", locus=locus, item="%s ticks of elements without a counterpart not drawn (more than 400 cells)" % own, value=len(ticks[own])))
         if ticks and n <= 400:
             yy = (y + off - 0.5, y + off) if own == "Gar" else (y + off + strip_h, y + off + strip_h + 0.5)
             for p in ticks.get(own, []):
@@ -143,7 +147,7 @@ def render_page(loci, paths, copies, metrics, out_base, elements=None, title_ban
     canvas.text(X_D + 2.0, Y_HEAD + 4.9, "total", fontsize=S.FS, va="center")
     canvas.plot([X_D + 9.0], [Y_HEAD + 4.9], "o", ms=2.0, mfc="white", mec=S.NAVY, mew=0.5)
     canvas.text(X_D + 10.0, Y_HEAD + 4.9, "excess", fontsize=S.FS, va="center")
-    shown = []
+    shown, audit = [], []
     pmap = {(p["locus_id"], p["haplotype"]): p["path"] for p in paths}
     for r in loci:
         y0 = row_y[r["locus_id"]]
@@ -158,7 +162,7 @@ def render_page(loci, paths, copies, metrics, out_base, elements=None, title_ban
             if e["locus_id"] == r["locus_id"] and LM._true(e.get("no_counterpart")):
                 ticks[e["haplotype"]].append(int(float(e["position"])))
         used = {h: (int(float(r["n_%s_used" % h])), len(t)) for h, t in (("Gar", tg), ("Mac", tm)) if r.get("n_%s_used" % h, "") != ""}
-        class_path(canvas, X_PATH, y0, W_PATH, tg, tm, ticks=ticks, used=used)
+        class_path(canvas, X_PATH, y0, W_PATH, tg, tm, ticks=ticks, used=used, audit=audit, locus=r["locus_id"])
         canvas.text(X_N, yc, "%s/%s" % (r["n_Gar"], r["n_Mac"]), fontsize=S.FS, va="center")
         xx = X_CLS
         for val, c, sep in ((r["n_shared_classes"], S.TEAL, True), (r["n_Gar_only_classes"], S.GAR, True), (r["n_Mac_only_classes"], S.MAC, False)):
@@ -172,8 +176,11 @@ def render_page(loci, paths, copies, metrics, out_base, elements=None, title_ban
     _guide(axD, y_end, Y_ROWS, [0, 0.5, 1], ["0", "0.5", "1"], 1.02)
     for r in loci:
         yc = row_y[r["locus_id"]] + row_h / 2
-        if r.get("path_distance", "") in ("", "NA", "nan"):
+        no_units = [h for h in ("Gar", "Mac") if r.get("n_%s_used" % h, "") != "" and int(float(r["n_%s_used" % h])) == 0]
+        if r.get("path_distance", "") in ("", "NA", "nan") or no_units:
             axD.text(0.0, yc, "not defined", fontsize=S.FS, va="center", color="#5f6b73")
+            audit.append(dict(panel="B", locus=r["locus_id"], item="path distance not drawn",
+                              value="no usable element in " + ", ".join(no_units) if no_units else "no value in the table"))
             continue
         d, e = float(r["path_distance"]), float(r["path_distance_excess"])
         axD.plot([d], [yc], "o", ms=2.0, mfc=S.NAVY, mec="none", zorder=3, clip_on=False)
@@ -195,11 +202,18 @@ def render_page(loci, paths, copies, metrics, out_base, elements=None, title_ban
                         vals.append(float(c[m["column"]]))
                 beyond += sum(v > m["lim"] for v in vals)
                 n, med, q1, q3 = violin(ax, vals, row_y[r["locus_id"]] + row_h * off, S.SPECIES_COLOUR[h], m["lim"])
+                if n > 4000:
+                    audit.append(dict(panel="CDEFGH"[j], locus=r["locus_id"], item="%s %s density from a sample of 4000 copies (numpy default_rng seed 1); median and IQR from all" % (m["column"], h), value=n))
+                if n < 5:
+                    audit.append(dict(panel="CDEFGH"[j], locus=r["locus_id"], item="%s %s violin not drawn (fewer than 5 copies; n written)" % (m["column"], h), value=n))
                 shown.append(dict(panel="CDEFGH"[j], locus=r["locus_id"], item="%s %s n, median, IQR" % (m["column"], h),
                                   value="%d, %s" % (n, "-" if med is None else "%.4g [%.4g-%.4g]" % (med, q1, q3))))
         shown.append(dict(panel="CDEFGH"[j], locus="all", item="%s values beyond the axis" % m["column"], value=beyond))
+        if beyond:
+            audit.append(dict(panel="CDEFGH"[j], locus="all", item="%s values beyond the axis limit %g (not drawn)" % (m["column"], m["lim"]), value=beyond))
     files = S.save(fig, out_base, dpi=dpi, formats=formats)
     files.append(LM.write_table(out_base + "_VALUES_SHOWN.tsv", shown, ["panel", "locus", "item", "value"], ["arraypath %s" % VERSION]))
+    files.append(LM.write_table(out_base + "_AUDIT.tsv", audit, ["panel", "locus", "item", "value"], ["arraypath %s: what was not drawn, and why" % VERSION]))
     import matplotlib.pyplot as plt
     plt.close(fig)
     return dict(files=files, height=H, shown=shown)

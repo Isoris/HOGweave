@@ -59,16 +59,23 @@ def cmd_alluvial(a):
     S.setup()
     members = LM.read_table(a.members)
     W, h = 90.0, a.height
-    fig = S.new_figure(W, AL.HEAD + h + 10.0)
+    KEY_H = 5 * 2.7 + 1.0
+    fig = S.new_figure(W, AL.HEAD + h + 6.0 + KEY_H)
     hd = {}
     if a.gar_locus:
         hd["Gar"] = (a.gar_locus, a.gar_span)
     if a.mac_locus:
         hd["Mac"] = (a.mac_locus, a.mac_span)
     res = AL.draw_alluvial(fig, 4.0, 1.0, W - 6.0, h, members, a.title, header=hd, reverse=a.reverse if a.reverse != "auto" else "auto")
+    AL.draw_key(fig, 4.0, 1.0 + AL.HEAD + h + 5.0, line_mm=2.7)
     files = S.save(fig, a.out, dpi=a.dpi)
     files.append(LM.write_table(a.out + "_VALUES_SHOWN.tsv", res["shown"], ["haplotype", "member", "rank_drawn", "group", "state"],
                                 ["alluvial %s; Spearman of group positions %.3f on %d shared groups; Mac drawn reversed: %s" % (AL.VERSION, res["spearman"], res["n_shared_for_rho"], res["reversed"])]))
+    audit = [dict(item="member outside the trees: strip tick drawn, no line", haplotype=r["haplotype"], member=r["member"], value=r["group"] or "(empty)")
+             for r in res["shown"] if r["state"] == "notree"]
+    audit.append(dict(item="Spearman of group positions computed on shared groups only", haplotype="both", member="",
+                      value="%d shared of %d groups" % (res["n_shared_for_rho"], res["n"]["groups"])))
+    files.append(LM.write_table(a.out + "_AUDIT.tsv", audit, ["item", "haplotype", "member", "value"], ["alluvial %s: what was not drawn, and why" % AL.VERSION]))
     for f in files:
         print("written", f)
     print("groups", res["n"], "percent equal %.1f" % res["pct_equal"])
@@ -130,11 +137,13 @@ def selftest():
     from .plugin import check_row
     from . import locusmap as LM
     k = "external known answer"
-    base = dict(link_id="L1", link_type="one_to_one_supported", evidence_kind="protein_one_to_one_synteny", evidence="OrthoFinder single-copy pair, W5 supported",
+    base = dict(link_id="L1", link_type="one_to_one_supported", evidence_kind="protein_one_to_one_synteny", evidence="OrthoFinder single-copy pair, W5 supported", evidence_source="planted_pairs.tsv",
                 a_haplotype="Gar", a_contig="c1", a_start0="10", a_end="20", b_haplotype="Mac", b_contig="c2", b_start0="30", b_end="40")
     out = [check_row("link guard: a sequence-evidence link passes (planted)", k, 1, len(LM.check_links([dict(base)])))]
     for name, bad in (("identifier link type", dict(base, link_type="same_identifier")), ("lift-over id evidence", dict(base, evidence="same LiftOn id")),
-                      ("unknown evidence kind", dict(base, evidence_kind="gene_name")), ("symbol category", dict(base, category="same symbol"))):
+                      ("unknown evidence kind", dict(base, evidence_kind="gene_name")), ("symbol category", dict(base, category="same symbol")),
+                      ("gene_id join", dict(base, evidence="joined on gene_id")), ("same_gene type", dict(base, link_type="same_gene")),
+                      ("no evidence source", dict(base, evidence_source="")), ("name in an extra column", dict(base, notes="joined by gene name"))):
         try:
             LM.check_links([bad])
             got = "accepted"

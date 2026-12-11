@@ -13,15 +13,19 @@ strand runs of the drawn rows). In particular:
   GENES ARE NEVER MATCHED BY NAME, SYMBOL OR IDENTIFIER.
   A line or ribbon between two tracks is drawn only when it is a row of the link table, and the row names its evidence
   kind (LINK_EVIDENCE_KINDS: sequence alignment, one-to-one protein pair with synteny, gene-tree group, GENESPACE synteny,
-  k-mer anchors, segment alignment). A link whose type or evidence says identifier / same id / symbol / name / lift-over id is
-  refused (LinkEvidenceError), and so is a row without evidence_source. The ends of a link are coordinates, so no gene id is read to place it. The key names every
-  link type drawn.
+  k-mer anchors, segment alignment) and its PROVENANCE (check_links, fix round 2 of 11 Dec 2026): evidence_source must be a run
+  of the evidence registry (spec key evidence_registry: run id, file path, md5, the evidence kinds of the run, the source columns of
+  the two ends), the file must exist and match its md5, the kind must be one the registry declares for that run, and the two ends of
+  the link must equal the two ends of its source row (source_row). A row that fails is refused (LinkEvidenceError); a field without
+  a header is refused. Words that often mark a name join are listed as warnings in the AUDIT table, never refused (a word list can
+  neither be complete nor avoid false refusals). The ends of a link are coordinates, so no gene id is read to place it. The key
+  names every link type drawn.
 
 Tables (tab-separated; '#' lines are comments; coordinates 0-based half-open, as every table of the portable layer):
   genes     haplotype, contig, start0, end, strand, gene_id, gene_class [, colour, pale, label, label_kind, strip]
             gene_class -> style through spec["gene_classes"] (colour, tall, key text); label = text of a group pill
             (label_kind group | residual | reason); strip = category of the strip beside the track (e.g. orthogroup)
-  links     link_id, link_type, evidence_kind, evidence, evidence_source, a_haplotype, a_contig, a_start0, a_end, b_haplotype,
+  links     link_id, link_type, evidence_kind, evidence, evidence_source, source_row [, evidence_md5], a_haplotype, a_contig, a_start0, a_end, b_haplotype,
             b_contig, b_start0, b_end [, category, panel]      drawn between ADJACENT tracks that hold both ends; every row not
             drawn is listed in the AUDIT table with the reason. A row with a 'panel' value (any table) belongs to that panel only.
   outlines  haplotype, contig, start0, end [, label]              cluster outline
@@ -49,15 +53,18 @@ LINK_EVIDENCE_KINDS = {
     "genespace_synteny": "GENESPACE syntenic pan-gene row",
     "kmer_anchor": "exact unique k-mer anchors",
 }
-REFUSED = re.compile(
-    r"identifier|\bids?\b|\bgids?\b|\bgene[ _-]?ids?\b|\bgeneids?\b|\blocus[ _-]?tags?\b|\baccessions?\b|\bLOC(\d+|\b)|"
-    r"\bnames?\b|\bsymbols?\b|\bdescriptions?\b|\bproduct\b|\bsame[ _-]+(\w+[ _-]+)?(genes?|ids?|names?|symbols?|labels?)\b|"
-    r"\bsame reference gene\b|\b(lift-?over|liftoff|lifton)\b|\bsuffix\b|\bkeywords?\b",
-    re.IGNORECASE)
-# every text column of a link row is scanned with REFUSED, except these (coordinates and track keys)
-LINK_UNSCANNED = ("a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end", "panel")
+# secondary, whole-word WARNING only (never a refusal): words that often mark a name / identifier join. A link is accepted or
+# refused by its PROVENANCE (check_links), not by its words, because a word list can neither be complete nor avoid false refusals.
+WARN_WORDS = re.compile(r"\b(gene[ _-]?names?|gene[ _-]?symbols?|symbols?|locus[ _-]?tags?|accessions?|GeneIDs?|same[ _-]gene|LOC\d+)\b", re.IGNORECASE)
+# columns not read for the warning words (coordinates, track keys, the pair key)
+LINK_UNSCANNED = ("a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end", "panel", "source_row", "evidence_md5")
+# evidence registry (TSV, '#' comments): one row per registered run of evidence. The registry is the authority on the evidence kind.
+#   run_id, path (relative to the registry file or absolute), md5 (of the file), evidence_kinds (comma list of LINK_EVIDENCE_KINDS),
+#   layout (rows | keyvalue), a_contig, a_start, a_end, b_contig, b_start, b_end (source column names; '=text' = a literal value),
+#   start_base (0 or 1: base of the start columns)
+REGISTRY_COLS = ("run_id", "path", "md5", "evidence_kinds", "layout", "a_contig", "a_start", "a_end", "b_contig", "b_start", "b_end", "start_base")
 GENE_COLS = ("haplotype", "contig", "start0", "end", "gene_class")
-LINK_COLS = ("link_id", "link_type", "evidence_kind", "evidence", "evidence_source", "a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end")
+LINK_COLS = ("link_id", "link_type", "evidence_kind", "evidence", "evidence_source", "source_row", "a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end")
 DEFAULT_GENE_CLASSES = {
     "family": dict(colour=S.TEAL, tall=True, key="family gene", z=3),
     "other": dict(colour=S.GREY_GENE, tall=False, key="other gene", z=2),
@@ -101,26 +108,160 @@ def _need(rows, cols, what):
             raise KeyError("%s table lacks column(s): %s" % (what, ", ".join(miss)))
 
 
-def check_links(rows):
-    """refuse every link that is not supported by sequence or synteny evidence (see the module docstring):
-    evidence_kind must be one of LINK_EVIDENCE_KINDS, evidence_source (the file or run id that holds the evidence) must be given,
-    and no text column (every column except the coordinates, the track keys and 'panel') may name an identifier, a gene id,
-    a locus tag, an accession, a LOC id, a name, a symbol, a description or keyword, or a 'same gene' / lift-over relation"""
-    if rows and "evidence_source" not in rows[0]:
-        raise LinkEvidenceError("links table has no evidence_source column; every link must name the file or run id of its evidence")
-    _need(rows, LINK_COLS, "links")
+def _md5(path):
+    import hashlib
+    h = hashlib.md5()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+_SOURCE_CACHE = {}
+
+
+def _source_rows(path, layout):
+    """data rows of a registered source (TSV, optionally .gz; '#' lines skipped). layout keyvalue: two columns key, value -> one row"""
+    k = (os.path.abspath(path), layout)
+    if k not in _SOURCE_CACHE:
+        import gzip
+        op = gzip.open if path.endswith(".gz") else open
+        with op(path, "rt", encoding="utf-8", newline="") as fh:
+            lines = [l for l in fh if not l.startswith("#")]
+        if layout == "keyvalue":
+            kv = {}
+            for l in lines:
+                c = l.rstrip("\r\n").split("\t")
+                if len(c) >= 2:
+                    kv[c[0]] = c[1]
+            _SOURCE_CACHE[k] = [kv]
+        else:
+            _SOURCE_CACHE[k] = list(csv.DictReader(lines, delimiter="\t"))
+    return _SOURCE_CACHE[k]
+
+
+def load_registry(path):
+    """read an evidence registry (REGISTRY_COLS); every file must exist and match its md5, else LinkEvidenceError.
+    Returns dict(path=, entries={run_id: entry}, by_path={abs path: entry})"""
+    base = os.path.dirname(os.path.abspath(path))
+    rows = read_table(path)
+    _need(rows, REGISTRY_COLS, "evidence registry")
+    reg = dict(path=os.path.abspath(path), base=base, entries={}, by_path={})
     for r in rows:
+        if None in r:
+            raise LinkEvidenceError("evidence registry %s: a row has more fields than the header" % path)
+        e = dict(r)
+        e["abs"] = os.path.normcase(os.path.abspath(os.path.join(base, r["path"])))
+        e["kinds"] = {x.strip() for x in (r["evidence_kinds"] or "").split(",") if x.strip()}
+        bad = e["kinds"] - set(LINK_EVIDENCE_KINDS)
+        if bad or not e["kinds"]:
+            raise LinkEvidenceError("evidence registry: run %s declares kind(s) %s; accepted: %s" % (r["run_id"], sorted(bad) or "none", ", ".join(sorted(LINK_EVIDENCE_KINDS))))
+        if (r.get("layout") or "rows") not in ("rows", "keyvalue"):
+            raise LinkEvidenceError("evidence registry: run %s layout %r (rows | keyvalue)" % (r["run_id"], r.get("layout")))
+        if not os.path.isfile(e["abs"]):
+            raise LinkEvidenceError("evidence registry: run %s: file %s does not exist" % (r["run_id"], e["abs"]))
+        got = _md5(e["abs"])
+        if got != (r["md5"] or "").strip().lower():
+            raise LinkEvidenceError("evidence registry: run %s: md5 of %s is %s, registered %s (the file changed)" % (r["run_id"], e["abs"], got, r["md5"]))
+        if r["run_id"] in reg["entries"]:
+            raise LinkEvidenceError("evidence registry: run id %s given twice" % r["run_id"])
+        reg["entries"][r["run_id"]] = e
+        reg["by_path"][e["abs"]] = e
+    return reg
+
+
+def _resolve_source(reg, src):
+    e = reg["entries"].get(src)
+    if e is None:
+        e = reg["by_path"].get(os.path.normcase(os.path.abspath(os.path.join(reg["base"], src))))
+    return e
+
+
+def _side(e, srow, side, start_base):
+    def get(col):
+        col = col or ""
+        return col[1:] if col.startswith("=") else srow.get(col)
+    c, a, b = get(e[side + "_contig"]), get(e[side + "_start"]), get(e[side + "_end"])
+    try:
+        return (c, int(float(a)) - start_base, int(float(b)))
+    except (TypeError, ValueError):
+        return None
+
+
+def _trace(r, e):
+    """the link's two ends equal the two ends of its source row (either orientation); returns '' or the reason"""
+    layout = e.get("layout") or "rows"
+    rows = _source_rows(e["abs"], layout)
+    sr = (r.get("source_row") or "").strip()
+    if layout == "keyvalue":
+        idx = 0
+    else:
+        if not sr.isdigit() or not 1 <= int(sr) <= len(rows):
+            return "source_row %r is not a data row (1..%d) of %s" % (sr, len(rows), e["run_id"])
+        idx = int(sr) - 1
+    srow = rows[idx]
+    sb = int(e.get("start_base") or 0)
+    sa, sbb = _side(e, srow, "a", sb), _side(e, srow, "b", sb)
+    try:
+        la = (r["a_contig"], int(float(r["a_start0"])), int(float(r["a_end"])))
+        lb = (r["b_contig"], int(float(r["b_start0"])), int(float(r["b_end"])))
+    except (TypeError, ValueError):
+        return "link coordinates are not integers"
+    if (la, lb) == (sa, sbb) or (la, lb) == (sbb, sa):
+        return ""
+    return "ends %s / %s differ from source row %s of %s (%s / %s)" % (la, lb, sr or "-", e["run_id"], sa, sbb)
+
+
+def check_links(rows, registry=None, warnings=None):
+    """refuse every link whose PROVENANCE is not shown (see the module docstring). Each row must:
+      - have no field without a header (a csv row longer than its header);
+      - name an accepted evidence_kind (LINK_EVIDENCE_KINDS);
+      - name in evidence_source a run of the evidence registry (its run id, or its file path), whose file exists and matches its md5;
+        an evidence_md5 column, when given, must equal the registered md5;
+      - use a kind that the registry declares for that run;
+      - be traceable: its two ends equal the two ends of the source row 'source_row' (1-based data row; not needed for keyvalue sources).
+    Text that names an identifier / name / symbol join is listed in `warnings` (list of dicts), never refused: the decision rests on
+    the provenance. registry: dict from load_registry, or a path to a registry TSV."""
+    if not rows:
+        return rows
+    if rows and "evidence_source" not in rows[0]:
+        raise LinkEvidenceError("links table has no evidence_source column; every link must name a registered run of its evidence")
+    for r in rows:
+        if None in r:
+            raise LinkEvidenceError("link %s: the row has field(s) without a header (%r); every column of a link table must be named"
+                                    % (r.get("link_id"), r[None]))
+    _need(rows, tuple(c for c in LINK_COLS if c != "source_row"), "links")
+    if registry is None:
+        raise LinkEvidenceError("no evidence registry: links are drawn only from registered runs (spec key 'evidence_registry', see MANUAL.md)")
+    if isinstance(registry, str):
+        registry = load_registry(registry)
+    for r in rows:
+        lid = r.get("link_id")
         kind = (r.get("evidence_kind") or "").strip()
         if kind not in LINK_EVIDENCE_KINDS:
-            raise LinkEvidenceError("link %s: evidence_kind %r is not an accepted evidence kind (%s); identifier, name or symbol joins are never drawn"
-                                    % (r.get("link_id"), kind, ", ".join(sorted(LINK_EVIDENCE_KINDS))))
-        if not (r.get("evidence_source") or "").strip():
-            raise LinkEvidenceError("link %s: evidence_source is empty; give the file or run id that holds the %s evidence" % (r.get("link_id"), kind))
-        for f, v in r.items():
-            if f in LINK_UNSCANNED or f is None:
-                continue
-            if REFUSED.search(str(v or "")):
-                raise LinkEvidenceError("link %s: %s %r names an identifier / name / symbol / description join; such links are not drawn" % (r.get("link_id"), f, v))
+            raise LinkEvidenceError("link %s: evidence_kind %r is not an accepted evidence kind (%s)" % (lid, kind, ", ".join(sorted(LINK_EVIDENCE_KINDS))))
+        src = (r.get("evidence_source") or "").strip()
+        if not src:
+            raise LinkEvidenceError("link %s: evidence_source is empty; give the run id or file of a registered run" % lid)
+        e = _resolve_source(registry, src)
+        if e is None:
+            raise LinkEvidenceError("link %s: evidence_source %r is not a run of the evidence registry %s" % (lid, src, registry["path"]))
+        md = (r.get("evidence_md5") or "").strip().lower()
+        if md and md != e["md5"].strip().lower():
+            raise LinkEvidenceError("link %s: evidence_md5 %s differs from the registered md5 of run %s" % (lid, md, e["run_id"]))
+        if kind not in e["kinds"]:
+            raise LinkEvidenceError("link %s: evidence_kind %s is not a kind of run %s (%s)" % (lid, kind, e["run_id"], ", ".join(sorted(e["kinds"]))))
+        why = _trace(r, e)
+        if why:
+            raise LinkEvidenceError("link %s: not traceable to its source: %s" % (lid, why))
+        if warnings is not None:
+            for f, v in r.items():
+                if f in LINK_UNSCANNED:
+                    continue
+                m = WARN_WORDS.search(str(v or ""))
+                if m:
+                    warnings.append(dict(check="link text warning", item=lid, value=f,
+                                         detail="%r contains %r (not refused: the link is traceable to run %s)" % (v, m.group(0), e["run_id"])))
     return rows
 
 
@@ -186,7 +327,8 @@ def draw_panel(fig, left, top, width, tracks, tables, opts=None):
     classes.update(o.get("gene_classes") or {})
     lstyles = o.get("link_styles") or {}
     genes = tables.get("genes") or []
-    links = check_links(list(tables.get("links") or []))
+    warn = []
+    links = check_links(list(tables.get("links") or []), registry=o.get("evidence_registry"), warnings=warn)
     _need(genes, GENE_COLS, "genes")
     x0, x1 = left + o["label_col"], left + width
     # vertical layout: track bands, value tracks, label rows on the outer sides
@@ -208,7 +350,7 @@ def draw_panel(fig, left, top, width, tracks, tables, opts=None):
         order.append(g)
     bottom = y + 3.6 + (o["label_tiers"] * TIER + 1.5 if has_lab else 0)
     ax = S.canvas_mm(fig, left, top, width, bottom - top)
-    shown, audit, used = [], [], {}
+    shown, audit, used = [], list(warn), {}
 
     def key(k, entry):
         used.setdefault(k, entry)
@@ -536,6 +678,7 @@ def render_page(spec, out_base, base_dir=".", dpi=None, formats=("png", "pdf")):
     S.setup()
     W = float(spec.get("width_mm", 183.0))
     shared = _load(spec.get("tables"), base_dir)
+    reg = load_registry(os.path.join(base_dir, spec["evidence_registry"])) if spec.get("evidence_registry") else None
     H = float(spec.get("height_mm") or 230.0)
     fig = S.new_figure(W, H)
     shown, audit, legend, bottom = [], [], [], 0.0
@@ -550,6 +693,7 @@ def render_page(spec, out_base, base_dir=".", dpi=None, formats=("png", "pdf")):
         opts.update(p.get("opts") or {})
         opts.setdefault("gene_classes", spec.get("gene_classes"))
         opts.setdefault("link_styles", spec.get("link_styles"))
+        opts["evidence_registry"] = reg
         if p.get("letter"):
             S.letter(fig, p["left"], p["top"] + 0.1, p["letter"])
         if p.get("title"):

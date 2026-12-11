@@ -129,7 +129,7 @@ Coordinates 0-based half-open. `matplotlib` is imported only when a page is draw
 
 ```text
 python -B -X utf8 hogweave_cli.py plot locusmap    --spec PAGE.json --out BASE [--dpi 1200]
-python -B -X utf8 hogweave_cli.py plot check-links --links LINKS.tsv
+python -B -X utf8 hogweave_cli.py plot check-links --links LINKS.tsv --registry evidence_registry.tsv
 python -B -X utf8 hogweave_cli.py plot alluvial    --members M.tsv --title T --out BASE [--gar-locus LG02 --gar-span 2.65 ...]
 python -B -X utf8 hogweave_cli.py plot arraypath   --loci L.tsv --paths P.tsv --copies C.tsv --metrics M.json [--elements E.tsv] --out BASE
 ```
@@ -142,17 +142,22 @@ with `parent`, and a track with `kind: values` draws a value series (`of` = the 
 | table | columns |
 |---|---|
 | genes | `track_id`?, `haplotype, contig, start0, end, strand, gene_class` [, `label, label_kind, strip`] |
-| links | `link_id, link_type, evidence_kind, evidence, evidence_source, a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig, b_start0, b_end` [, `category`, `panel`] |
+| links | `link_id, link_type, evidence_kind, evidence, evidence_source, source_row` [, `evidence_md5`], `a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig, b_start0, b_end` [, `category`, `panel`] |
 | outlines / zones / marks | interval rows with `kind` (sd, gap, gap_bar, edge) or a zone label |
 | values | `track_id, pos, value` |
 
-**Links are drawn only from sequence or synteny evidence.** `evidence_kind` must be one of `protein_one_to_one_synteny,
-protein_one_to_one, sequence_alignment, segment_alignment, gene_tree_group, genespace_synteny, kmer_anchor`; a row whose
-type, evidence or category names an identifier, a name, a symbol or a lift-over id is refused (`LinkEvidenceError`) and the page
-is not drawn. Every text column of a link row is scanned (all except the coordinates, haplotype, contig and `panel`): wording of
-ids, gene ids, gid, locus tags, accessions, LOC ids, names, symbols, descriptions, products, keywords, 'same gene' or lift-over
-relations is refused, and so is a row without `evidence_source` (the file or run id that holds the evidence). Every link row not
-drawn is listed in `<out>_AUDIT.tsv` (check `link not drawn`, with the end that lies outside the windows). A row of any table
+**Links are drawn only from registered sequence or synteny evidence (allow-list provenance).** `evidence_kind` must be one of
+`protein_one_to_one_synteny, protein_one_to_one, sequence_alignment, segment_alignment, gene_tree_group, genespace_synteny,
+kmer_anchor`. `evidence_source` must name a run of the evidence registry (spec key `evidence_registry`, a TSV relative to the
+spec) by its `run_id` or its path. Registry columns: `run_id, path, md5, evidence_kinds, layout, a_contig, a_start, a_end, b_contig,
+b_start, b_end, start_base` (`layout` rows or keyvalue; the six coordinate fields name source columns, `=text` is a literal;
+`start_base` 0 or 1). The registry file must exist and match its md5; the run must declare the link's kind; the link's two ends
+(either orientation) must equal the two ends of source row `source_row` (1-based data row; not needed for a keyvalue source); an
+optional `evidence_md5` must equal the registered md5. A field without a header is refused. Otherwise `LinkEvidenceError` and
+the page is not drawn. The guard rests on provenance, not on words: words that often mark a name join (gene name, symbol, locus
+tag, accession, GeneID, same gene, LOC ids) are listed as `link text warning` rows in `<out>_AUDIT.tsv`, never refused. What
+the guard cannot show: that a registered table is itself evidence; registering a table is the caller's statement of that.
+Every link row not drawn is listed in `<out>_AUDIT.tsv` (check `link not drawn`, with the end that lies outside the windows). A row of any table
 with a `panel` value belongs to that panel only. The link type is written in the legend. Genes are never matched by name, symbol or identifier (author rule of
 9 Dec 2026); a gene colour by partner chromosome must come from an evidence table supplied by the caller.
 
@@ -169,7 +174,7 @@ species teal, one species its colour, no usable sequence grey; a tick for an ele
 (total, excess) and paired per-species violins of any per-copy metric (dot median, line IQR, `n=k` below 5 copies). Generic for
 tandem gene arrays and tandem repeat arrays. The copy-versus-consensus diagram is in ArchWeave (`archweave.suite copydiagram`).
 
-Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (17 tests, under 10 s).
+Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (32 tests, under 10 s).
 
 ## 8. Adding a module
 

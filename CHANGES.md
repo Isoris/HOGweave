@@ -3,6 +3,17 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-11, fix round 2 on `feat/locusmap-2026-12-09` (allow-list provenance; verify/v2 of WL121)
+
+- Link guard (D2) moved from a word blocklist to PROVENANCE: `evidence_source` must be a run of an evidence registry
+  (`load_registry`; spec key `evidence_registry`; CLI `check-links --registry`): file exists, md5 matches, the run declares the
+  `evidence_kind`, and the two ends of the link equal the two ends of its source row (`source_row`, 1-based; key-value sources need
+  none). Optional `evidence_md5` per row must equal the registered md5. A field without a header is refused.
+- The word list is now a secondary, whole-word WARNING only (`WARN_WORDS`, listed in `_AUDIT.tsv` as `link text warning`);
+  texts such as 'id 98%', 'product of the AnchorWave alignment' or 'same gene tree group' are no longer refused.
+- `plot.planted_evidence` (planted pair table + registry) for the selftest and tests.
+- `tests/test_plot.py`: 32 tests (every v2 crafted bypass refused, every v2 false refusal passes, registry and trace checks).
+
 ## 2026-12-11, fix round on `feat/locusmap-2026-12-09` (verify-defeat of WL121)
 
 - Link guard (D2): `evidence_source` is required; every text column of a link row is scanned; refused wording now covers ids, gene ids,

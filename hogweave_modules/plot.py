@@ -7,8 +7,8 @@
         members in genomic order against their tree groups (one cluster pair)
   hogweave plot arraypath  --loci L.tsv --paths P.tsv --copies C.tsv --metrics metrics.json --out <base> [--elements E.tsv]
         class paths of tandem arrays + path distance + per-copy metric violins
-  hogweave plot check-links --links links.tsv
-        only the evidence check of a link table (identifier / name / symbol links are refused)
+  hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
+        only the provenance check of a link table (registered run, md5, kind of the run, ends equal to the source row)
 
 matplotlib and numpy are needed by the drawing commands only (the portable layer still loads without them).
 Genes are never matched by name, symbol or identifier: see hogweave_modules/locusmap.py."""
@@ -43,7 +43,10 @@ def cmd_locusmap(a):
 
 def cmd_check_links(a):
     from . import locusmap as LM
-    rows = LM.check_links(LM.read_table(a.links))
+    w = []
+    rows = LM.check_links(LM.read_table(a.links), registry=a.registry, warnings=w)
+    for r in w:
+        print("warning\t%s\t%s\t%s" % (r["item"], r["value"], r["detail"]))
     kinds = {}
     for r in rows:
         kinds[r["evidence_kind"]] = kinds.get(r["evidence_kind"], 0) + 1
@@ -106,6 +109,7 @@ def add_subparser(subparsers):
     m.set_defaults(func=cmd_locusmap)
     c = sub.add_parser("check-links", help="evidence check of a link table")
     c.add_argument("--links", required=True)
+    c.add_argument("--registry", required=True, help="evidence registry TSV (run_id, path, md5, evidence_kinds, layout, source columns)")
     c.set_defaults(func=cmd_check_links)
     al = sub.add_parser("alluvial", help="alluvial of one cluster pair")
     al.add_argument("--members", required=True, help="haplotype, rank or start0, group [, copy_id]")
@@ -132,24 +136,45 @@ def add_subparser(subparsers):
     return p
 
 
+def planted_evidence(d):
+    """a planted pair table (rows layout, 1-based starts) and its evidence registry in folder d; returns (registry path, base link row)"""
+    from . import locusmap as LM
+    src = os.path.join(d, "planted_pairs.tsv")
+    with open(src, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("pair_row\tgar_chrom\tgar_start\tgar_end\tmac_chrom\tmac_start\tmac_end\n1\tc1\t11\t20\tc2\t31\t40\n2\tc1\t101\t200\tc2\t301\t400\n3\tc1\t101\t200\tc2\t5001\t5100\n")
+    reg = os.path.join(d, "evidence_registry.tsv")
+    LM.write_table(reg, [dict(run_id="planted_run1", path="planted_pairs.tsv", md5=LM._md5(src), evidence_kinds="protein_one_to_one_synteny,protein_one_to_one",
+                              layout="rows", a_contig="gar_chrom", a_start="gar_start", a_end="gar_end", b_contig="mac_chrom", b_start="mac_start",
+                              b_end="mac_end", start_base=1)], LM.REGISTRY_COLS)
+    base = dict(link_id="L1", link_type="one_to_one_supported", evidence_kind="protein_one_to_one_synteny", evidence="OrthoFinder single-copy pair, W5 supported",
+                evidence_source="planted_run1", source_row="1", a_haplotype="Gar", a_contig="c1", a_start0="10", a_end="20", b_haplotype="Mac",
+                b_contig="c2", b_start0="30", b_end="40")
+    return reg, base
+
+
 def selftest():
-    """planted checks without project data and without matplotlib: the link evidence guard and the track geometry"""
+    """planted checks without project data and without matplotlib: the link provenance guard and the track geometry"""
+    import tempfile
     from .plugin import check_row
     from . import locusmap as LM
     k = "external known answer"
-    base = dict(link_id="L1", link_type="one_to_one_supported", evidence_kind="protein_one_to_one_synteny", evidence="OrthoFinder single-copy pair, W5 supported", evidence_source="planted_pairs.tsv",
-                a_haplotype="Gar", a_contig="c1", a_start0="10", a_end="20", b_haplotype="Mac", b_contig="c2", b_start0="30", b_end="40")
-    out = [check_row("link guard: a sequence-evidence link passes (planted)", k, 1, len(LM.check_links([dict(base)])))]
-    for name, bad in (("identifier link type", dict(base, link_type="same_identifier")), ("lift-over id evidence", dict(base, evidence="same LiftOn id")),
-                      ("unknown evidence kind", dict(base, evidence_kind="gene_name")), ("symbol category", dict(base, category="same symbol")),
-                      ("gene_id join", dict(base, evidence="joined on gene_id")), ("same_gene type", dict(base, link_type="same_gene")),
-                      ("no evidence source", dict(base, evidence_source="")), ("name in an extra column", dict(base, notes="joined by gene name"))):
-        try:
-            LM.check_links([bad])
-            got = "accepted"
-        except LM.LinkEvidenceError:
-            got = "refused"
-        out.append(check_row("link guard: %s is refused (planted)" % name, k, "refused", got))
+    with tempfile.TemporaryDirectory() as d:
+        reg, base = planted_evidence(d)
+        R = LM.load_registry(reg)
+        out = [check_row("link guard: a link traceable to a registered run passes (planted)", k, 1, len(LM.check_links([dict(base)], registry=R)))]
+        w = []
+        LM.check_links([dict(base, evidence="joined by gene name")], registry=R, warnings=w)
+        out.append(check_row("link guard: name words give a warning, not a refusal (planted)", k, 1, len(w)))
+        for name, bad in (("unregistered source", dict(base, evidence_source="manual")), ("kind not declared by the run", dict(base, evidence_kind="gene_tree_group")),
+                          ("unknown evidence kind", dict(base, evidence_kind="gene_name")), ("no evidence source", dict(base, evidence_source="")),
+                          ("ends differ from the source row", dict(base, b_start0="31")), ("source row out of range", dict(base, source_row="9")),
+                          ("wrong md5", dict(base, evidence_md5="0" * 32)), ("field without a header", {**base, None: ["joined by gene name"]})):
+            try:
+                LM.check_links([bad], registry=R)
+                got = "accepted"
+            except LM.LinkEvidenceError:
+                got = "refused"
+            out.append(check_row("link guard: %s is refused (planted)" % name, k, "refused", got))
     g = LM.TrackGeom(dict(track_id="t", haplotype="Mac", contig="c", start0=0, end=1000, reversed="yes"), 10.0, 110.0, 0.0)
     out.append(check_row("track geometry: a reversed track maps its start to the right edge (planted)", k, 110.0, g.x(0)))
     out.append(check_row("track geometry: midpoint in the middle (planted)", k, 60.0, g.x(500)))

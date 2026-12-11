@@ -27,7 +27,7 @@ import sys
 
 REQUIRED = ("add_subparser",)
 REQUESTED = ("NAME", "VERSION", "CONTRACT", "LEVELS_WRITTEN")
-BUILTIN = {"igh": "hogweave_modules.igh", "export": "hogweave_modules.exports", "transcripts": "hogweave_modules.transcripts"}
+BUILTIN = {"igh": "hogweave_modules.igh", "export": "hogweave_modules.exports", "transcripts": "hogweave_modules.transcripts", "plot": "hogweave_modules.plot"}
 CHECK_KINDS = ("by construction", "two counts of the same data", "partition invariant", "external known answer")
 KIND_NOTE = {"by construction": "cannot fail: the two sides are computed from one another (bookkeeping, not validation)",
              "two counts of the same data": "internal consistency: the same items counted by two routes (catches a counting bug, not a wrong input or rule)",

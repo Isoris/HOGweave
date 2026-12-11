@@ -120,6 +120,51 @@ About 2 min. Reads the germline scan tables named in the configuration; writes t
 
 `python -B hogweave_cli.py multispecies build --config lanes/WL68_multispecies_correspondence/code/config/fclahyb_17sp.json --out <dir> --controls --validate`, then `query`, `export`, `annotate-variants`. Manual of the module: `docs/multispecies/MANUAL.md`.
 
+## 7a. Plotting module `plot` (locus maps, alluvials, array paths) [EXPERIMENTAL]
+
+House style of the locus figures of MS2 (Arial, 6 / 6.5 / 8 pt, Gar blue `#2f7fc1`, Mac red `#d9482f`, mm from the top-left,
+1200 dpi PNG + vector PDF). Data come in as tables; the plot computes nothing from sequence or annotation. Every page also writes
+`<out>_VALUES_SHOWN.tsv` (every number and item drawn) and, for locus maps, `<out>_AUDIT.tsv` (what was not drawn, and why).
+Coordinates 0-based half-open. `matplotlib` is imported only when a page is drawn.
+
+```text
+python -B -X utf8 hogweave_cli.py plot locusmap    --spec PAGE.json --out BASE [--dpi 1200]
+python -B -X utf8 hogweave_cli.py plot check-links --links LINKS.tsv
+python -B -X utf8 hogweave_cli.py plot alluvial    --members M.tsv --title T --out BASE [--gar-locus LG02 --gar-span 2.65 ...]
+python -B -X utf8 hogweave_cli.py plot arraypath   --loci L.tsv --paths P.tsv --copies C.tsv --metrics M.json [--elements E.tsv] --out BASE
+```
+
+**Locus map** (`hogweave_modules/locusmap.py`). A page spec (JSON) holds `width_mm`, `height_mm`, `banners`, `tables`
+(paths, relative to the spec), `gene_classes` (colour, key, fill, tall), `link_styles`, `panels` (letter, title, subtitle, left,
+top, width, tracks) and `legend`. Tracks: `track_id, haplotype, contig, start0, end, reversed, label, ticks`, an inset is a track
+with `parent`, and a track with `kind: values` draws a value series (`of` = the track it aligns to). Tables:
+
+| table | columns |
+|---|---|
+| genes | `track_id`?, `haplotype, contig, start0, end, strand, gene_class` [, `label, label_kind, strip`] |
+| links | `link_id, link_type, evidence_kind, evidence, a_haplotype, a_contig, a_start0, a_end, b_haplotype, b_contig, b_start0, b_end` [, `category`] |
+| outlines / zones / marks | interval rows with `kind` (sd, gap, gap_bar, edge) or a zone label |
+| values | `track_id, pos, value` |
+
+**Links are drawn only from sequence or synteny evidence.** `evidence_kind` must be one of `protein_one_to_one_synteny,
+protein_one_to_one, sequence_alignment, segment_alignment, gene_tree_group, genespace_synteny, kmer_anchor`; a row whose
+type, evidence or category names an identifier, a name, a symbol or a lift-over id is refused (`LinkEvidenceError`) and the page
+is not drawn. The link type is written in the legend. Genes are never matched by name, symbol or identifier (author rule of
+9 Dec 2026); a gene colour by partner chromosome must come from an evidence table supplied by the caller.
+
+**Alluvial** (`alluvial.py`, the look of Supplementary Fig. S-R3): one thin line per member from its genomic rank to a slot of
+its tree group; group colour = copy-number state (equal teal; more in *C. gariepinus* blue; more in *C. macrocephalus* red; one
+cluster only orange; outside the trees grey). Input `haplotype, rank (or start0), group`; the group is the membership written by
+the tree step. `--reverse auto` draws the *C. macrocephalus* order reversed when the Spearman correlation (ties averaged) of the
+mean group positions is negative; the value is written in the VALUES_SHOWN header.
+
+**Array path** (`arraypath.py`, Supplementary Fig. S-R13 A-E): class path per array (one cell per element; class in both
+species teal, one species its colour, no usable sequence grey; a tick for an element without a counterpart), path distance
+(total, excess) and paired per-species violins of any per-copy metric (dot median, line IQR, `n=k` below 5 copies). Generic for
+tandem gene arrays and tandem repeat arrays. The copy-versus-consensus diagram is in ArchWeave (`archweave.suite copydiagram`).
+
+Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (13 tests, under 10 s).
+
 ## 8. Adding a module
 
 1. Write a Python module with `add_subparser(subparsers)`; give `NAME`, `VERSION`, `CONTRACT`, `LEVELS_WRITTEN` and the maturity rows.

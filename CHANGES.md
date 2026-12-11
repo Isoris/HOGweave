@@ -3,6 +3,20 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-11, `feat/locusmap-2026-12-09` (lane WL121; proposed hogweave_modules 0.3.0.dev1, not released, no tag; the VERSION constant is unchanged)
+
+- New plotting module `plot` (`hogweave_modules/plot.py`, registered in `plugin.BUILTIN`): subcommands `locusmap`, `check-links`,
+  `alluvial`, `arraypath`; maturity rows `plot locusmap / alluvial / arraypath` [EXPERIMENTAL].
+- `locusmap.py` 0.1.0.dev0: table-driven locus maps learned from MS2 Supplementary Figs S-R6 (flank cases), S-R5 (duplicated
+  segment, gene and identity tracks) and the L90 locus maps (fc10 0.3.1): tracks, reversed tracks, insets, gene classes with a
+  minimum width, outlines, zones, SD / gap / edge marks, links as lines or ribbons, strips, label pills, strand runs, value tracks,
+  legend from the items drawn, VALUES_SHOWN and AUDIT tables. Link evidence guard: identifier / name / symbol links are refused.
+- `alluvial.py` 0.1.0.dev0: the S-R3 alluvial in the house colours (S-R3 and S-R9 drew Gar red / Mac blue).
+- `arraypath.py` 0.1.0.dev0: S-R13 panels A-E, generic (element classes + per-copy metrics).
+- `figstyle.py`: house style constants and mm helpers (same file as `archweave/figstyle.py`).
+- `tests/test_plot.py`: 13 tests (link guard POS+/NEG-, geometry, alluvial counts and tie-averaged Spearman, tokens, planted renders).
+- Regression redraws (S-R6, S-R5, S-R3, S-R13) outside the repository: `E:\_WL121_figure_code_into_HOGweave_ArchWeave_2026-12-09\regression\`.
+
 ## 2026-12-08, third round on `review-2026-12-08` (fixes of the root-rule verify, REPORT_WL88_rootrule_verify_defeat_2026-12-08.md)
 
 - **gfcgraph 0.7.7: the outgroup root is a sensitivity root of the author's rule**, not a primary root (`b4.ROOT_RULES[...]["outgroup_primary"]`,

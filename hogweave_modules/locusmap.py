@@ -16,7 +16,7 @@ strand runs of the drawn rows). In particular:
   k-mer anchors, segment alignment) and its PROVENANCE (check_links, fix round 2 of 11 Dec 2026): evidence_source must be a run
   of the evidence registry (spec key evidence_registry: run id, file path, md5, the evidence kinds of the run, the source columns of
   the two ends), the file must exist and match its md5, the kind must be one the registry declares for that run, and the two ends of
-  the link must equal the two ends of its source row (source_row). A row that fails is refused (LinkEvidenceError); a field without
+  the link (haplotype, contig, start, end) must equal the two ends of its source row (source_row). A row that fails is refused (LinkEvidenceError); a field without
   a header is refused. Words that often mark a name join are listed as warnings in the AUDIT table, never refused (a word list can
   neither be complete nor avoid false refusals). The ends of a link are coordinates, so no gene id is read to place it. The key
   names every link type drawn.
@@ -60,9 +60,13 @@ WARN_WORDS = re.compile(r"\b(gene[ _-]?names?|gene[ _-]?symbols?|symbols?|locus[
 LINK_UNSCANNED = ("a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end", "panel", "source_row", "evidence_md5")
 # evidence registry (TSV, '#' comments): one row per registered run of evidence. The registry is the authority on the evidence kind.
 #   run_id, path (relative to the registry file or absolute), md5 (of the file), evidence_kinds (comma list of LINK_EVIDENCE_KINDS),
-#   layout (rows | keyvalue), a_contig, a_start, a_end, b_contig, b_start, b_end (source column names; '=text' = a literal value),
-#   start_base (0 or 1: base of the start columns)
-REGISTRY_COLS = ("run_id", "path", "md5", "evidence_kinds", "layout", "a_contig", "a_start", "a_end", "b_contig", "b_start", "b_end", "start_base")
+#   layout (rows | keyvalue), a_haplotype, a_contig, a_start, a_end, b_haplotype, b_contig, b_start, b_end (source column names;
+#   '=text' = a literal value, allowed for haplotype and contig only), start_base (0 or 1: base of the start columns)
+REGISTRY_COLS = ("run_id", "path", "md5", "evidence_kinds", "layout", "a_haplotype", "a_contig", "a_start", "a_end", "b_haplotype", "b_contig",
+                 "b_start", "b_end", "start_base")
+# cheap checks of a registered source (warnings only): id-like column names / values, and equal a / b id columns
+SOURCE_WARN_NAME = re.compile(r"gene[ _-]?names?|symbols?|^loc$|locus[ _-]?tags?", re.IGNORECASE)
+SOURCE_WARN_VALUE = re.compile(r"^LOC\d+$")
 GENE_COLS = ("haplotype", "contig", "start0", "end", "gene_class")
 LINK_COLS = ("link_id", "link_type", "evidence_kind", "evidence", "evidence_source", "source_row", "a_haplotype", "a_contig", "a_start0", "a_end", "b_haplotype", "b_contig", "b_start0", "b_end")
 DEFAULT_GENE_CLASSES = {
@@ -158,6 +162,9 @@ def load_registry(path):
             raise LinkEvidenceError("evidence registry: run %s declares kind(s) %s; accepted: %s" % (r["run_id"], sorted(bad) or "none", ", ".join(sorted(LINK_EVIDENCE_KINDS))))
         if (r.get("layout") or "rows") not in ("rows", "keyvalue"):
             raise LinkEvidenceError("evidence registry: run %s layout %r (rows | keyvalue)" % (r["run_id"], r.get("layout")))
+        lit = [c for c in ("a_start", "a_end", "b_start", "b_end") if (r.get(c) or "").startswith("=")]
+        if lit:
+            raise LinkEvidenceError("evidence registry: run %s gives literal coordinates (%s); start and end must be source columns" % (r["run_id"], ", ".join(lit)))
         if not os.path.isfile(e["abs"]):
             raise LinkEvidenceError("evidence registry: run %s: file %s does not exist" % (r["run_id"], e["abs"]))
         got = _md5(e["abs"])
@@ -181,9 +188,9 @@ def _side(e, srow, side, start_base):
     def get(col):
         col = col or ""
         return col[1:] if col.startswith("=") else srow.get(col)
-    c, a, b = get(e[side + "_contig"]), get(e[side + "_start"]), get(e[side + "_end"])
+    h, c, a, b = get(e[side + "_haplotype"]), get(e[side + "_contig"]), get(e[side + "_start"]), get(e[side + "_end"])
     try:
-        return (c, int(float(a)) - start_base, int(float(b)))
+        return (h, c, int(float(a)) - start_base, int(float(b)))
     except (TypeError, ValueError):
         return None
 
@@ -203,13 +210,38 @@ def _trace(r, e):
     sb = int(e.get("start_base") or 0)
     sa, sbb = _side(e, srow, "a", sb), _side(e, srow, "b", sb)
     try:
-        la = (r["a_contig"], int(float(r["a_start0"])), int(float(r["a_end"])))
-        lb = (r["b_contig"], int(float(r["b_start0"])), int(float(r["b_end"])))
+        la = (r["a_haplotype"], r["a_contig"], int(float(r["a_start0"])), int(float(r["a_end"])))
+        lb = (r["b_haplotype"], r["b_contig"], int(float(r["b_start0"])), int(float(r["b_end"])))
     except (TypeError, ValueError):
         return "link coordinates are not integers"
     if (la, lb) == (sa, sbb) or (la, lb) == (sbb, sa):
         return ""
     return "ends %s / %s differ from source row %s of %s (%s / %s)" % (la, lb, sr or "-", e["run_id"], sa, sbb)
+
+
+def source_warnings(e, max_rows=5000):
+    """cheap look at a registered source (rows layout; first max_rows rows): warnings when a column name looks like a gene name /
+    symbol / LOC column, a value looks like a LOC id, or two id columns ('*_id' / '*id') are equal on a row (a name-join table)"""
+    if (e.get("layout") or "rows") != "rows":
+        return []
+    rows = _source_rows(e["abs"], "rows")[:max_rows]
+    if not rows:
+        return []
+    out = []
+    cols = [c for c in rows[0] if c is not None]
+    for c in cols:
+        if SOURCE_WARN_NAME.search(c):
+            out.append("column %r looks like a gene name / symbol / locus column" % c)
+    loc = sorted({c for r in rows for c in cols if SOURCE_WARN_VALUE.match(str(r.get(c) or "").strip())})
+    if loc:
+        out.append("LOC-like values in column(s) %s" % ", ".join(loc))
+    ids = [c for c in cols if c.lower().endswith("id") and c.lower() not in ("run_id",)]
+    for i, c1 in enumerate(ids):
+        for c2 in ids[i + 1:]:
+            n = sum(1 for r in rows if (r.get(c1) or "").strip() and (r.get(c1) or "").strip() == (r.get(c2) or "").strip())
+            if n:
+                out.append("id columns %s and %s are equal on %d row(s): a name-join table?" % (c1, c2, n))
+    return out
 
 
 def check_links(rows, registry=None, warnings=None):
@@ -235,6 +267,7 @@ def check_links(rows, registry=None, warnings=None):
         raise LinkEvidenceError("no evidence registry: links are drawn only from registered runs (spec key 'evidence_registry', see MANUAL.md)")
     if isinstance(registry, str):
         registry = load_registry(registry)
+    looked = set()
     for r in rows:
         lid = r.get("link_id")
         kind = (r.get("evidence_kind") or "").strip()
@@ -254,6 +287,10 @@ def check_links(rows, registry=None, warnings=None):
         why = _trace(r, e)
         if why:
             raise LinkEvidenceError("link %s: not traceable to its source: %s" % (lid, why))
+        if warnings is not None and e["run_id"] not in looked:
+            looked.add(e["run_id"])
+            for t in source_warnings(e):
+                warnings.append(dict(check="source warning", item=e["run_id"], value=os.path.basename(e["abs"]), detail=t + " (not refused)"))
         if warnings is not None:
             for f, v in r.items():
                 if f in LINK_UNSCANNED:

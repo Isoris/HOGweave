@@ -149,13 +149,15 @@ with `parent`, and a track with `kind: values` draws a value series (`of` = the 
 **Links are drawn only from registered sequence or synteny evidence (allow-list provenance).** `evidence_kind` must be one of
 `protein_one_to_one_synteny, protein_one_to_one, sequence_alignment, segment_alignment, gene_tree_group, genespace_synteny,
 kmer_anchor`. `evidence_source` must name a run of the evidence registry (spec key `evidence_registry`, a TSV relative to the
-spec) by its `run_id` or its path. Registry columns: `run_id, path, md5, evidence_kinds, layout, a_contig, a_start, a_end, b_contig,
-b_start, b_end, start_base` (`layout` rows or keyvalue; the six coordinate fields name source columns, `=text` is a literal;
-`start_base` 0 or 1). The registry file must exist and match its md5; the run must declare the link's kind; the link's two ends
-(either orientation) must equal the two ends of source row `source_row` (1-based data row; not needed for a keyvalue source); an
+spec) by its `run_id` or its path. Registry columns: `run_id, path, md5, evidence_kinds, layout, a_haplotype, a_contig, a_start, a_end,
+b_haplotype, b_contig, b_start, b_end, start_base` (`layout` rows or keyvalue; the eight end fields name source columns; `=text`
+is a literal, allowed for haplotype and contig only, never for start or end; `start_base` 0 or 1). The registry file must exist and match its md5; the run must declare the link's kind; the link's two ends
+(haplotype, contig, start, end; either orientation) must equal the two ends of source row `source_row` (1-based data row; not needed for a keyvalue source); an
 optional `evidence_md5` must equal the registered md5. A field without a header is refused. Otherwise `LinkEvidenceError` and
 the page is not drawn. The guard rests on provenance, not on words: words that often mark a name join (gene name, symbol, locus
-tag, accession, GeneID, same gene, LOC ids) are listed as `link text warning` rows in `<out>_AUDIT.tsv`, never refused. What
+tag, accession, GeneID, same gene, LOC ids) are listed as `link text warning` rows in `<out>_AUDIT.tsv`, never refused; a
+registered source whose column names look like gene name / symbol / LOC columns, whose values look like LOC ids, or whose two id
+columns are equal on a row gives a `source warning` row (never a refusal). What
 the guard cannot show: that a registered table is itself evidence; registering a table is the caller's statement of that.
 Every link row not drawn is listed in `<out>_AUDIT.tsv` (check `link not drawn`, with the end that lies outside the windows). A row of any table
 with a `panel` value belongs to that panel only. The link type is written in the legend. Genes are never matched by name, symbol or identifier (author rule of

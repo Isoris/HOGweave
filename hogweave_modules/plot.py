@@ -144,8 +144,8 @@ def planted_evidence(d):
         fh.write("pair_row\tgar_chrom\tgar_start\tgar_end\tmac_chrom\tmac_start\tmac_end\n1\tc1\t11\t20\tc2\t31\t40\n2\tc1\t101\t200\tc2\t301\t400\n3\tc1\t101\t200\tc2\t5001\t5100\n")
     reg = os.path.join(d, "evidence_registry.tsv")
     LM.write_table(reg, [dict(run_id="planted_run1", path="planted_pairs.tsv", md5=LM._md5(src), evidence_kinds="protein_one_to_one_synteny,protein_one_to_one",
-                              layout="rows", a_contig="gar_chrom", a_start="gar_start", a_end="gar_end", b_contig="mac_chrom", b_start="mac_start",
-                              b_end="mac_end", start_base=1)], LM.REGISTRY_COLS)
+                              layout="rows", a_haplotype="=Gar", a_contig="gar_chrom", a_start="gar_start", a_end="gar_end", b_haplotype="=Mac",
+                              b_contig="mac_chrom", b_start="mac_start", b_end="mac_end", start_base=1)], LM.REGISTRY_COLS)
     base = dict(link_id="L1", link_type="one_to_one_supported", evidence_kind="protein_one_to_one_synteny", evidence="OrthoFinder single-copy pair, W5 supported",
                 evidence_source="planted_run1", source_row="1", a_haplotype="Gar", a_contig="c1", a_start0="10", a_end="20", b_haplotype="Mac",
                 b_contig="c2", b_start0="30", b_end="40")

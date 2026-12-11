@@ -57,7 +57,7 @@ class TestLinkGuard(unittest.TestCase):
                  dict(rows[0], run_id="run_2026-11-29 (named run)"),
                  dict(rows[0], run_id="free_path_run", path="gene_ids_free/OTO.tsv", md5=md),
                  dict(run_id="edges_run", path="edges.tsv", md5=LM._md5(os.path.join(d, "edges.tsv")), evidence_kinds="segment_alignment", layout="keyvalue",
-                      a_contig="=c1", a_start="a0", a_end="a1", b_contig="=c3", b_start="b0", b_end="b1", start_base=0)]
+                      a_haplotype="=Gar", b_haplotype="=Mac", a_contig="=c1", a_start="a0", a_end="a1", b_contig="=c3", b_start="b0", b_end="b1", start_base=0)]
         cls.reg_path = os.path.join(d, "evidence_registry.tsv")
         LM.write_table(cls.reg_path, rows, LM.REGISTRY_COLS)
         cls.R = LM.load_registry(cls.reg_path)
@@ -174,6 +174,67 @@ class TestLinkGuard(unittest.TestCase):
         w2 = []
         self.ok(dict(BASE, evidence="LASTZ chain, id 98%"), w2)
         self.assertEqual(w2, [])
+
+    # ---- verify/v3.py (fix round 3)
+    def _reg(self, d, src_text, **row):
+        src = os.path.join(d, row.pop("file", "src.tsv"))
+        with open(src, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(src_text)
+        base = dict(run_id="R", path=os.path.basename(src), md5=LM._md5(src), evidence_kinds="protein_one_to_one,sequence_alignment,segment_alignment",
+                    layout="rows", a_haplotype="=Gar", a_contig="ca", a_start="sa", a_end="ea", b_haplotype="=Mac", b_contig="cb", b_start="sb",
+                    b_end="eb", start_base=0)
+        base.update(row)
+        reg = os.path.join(d, "reg_%s.tsv" % base["run_id"])
+        LM.write_table(reg, [base], LM.REGISTRY_COLS)
+        return reg
+
+    def test_neg_v3_haplotypes_swapped(self):
+        self.refused(dict(BASE, a_haplotype="Mac", b_haplotype="Gar"))
+
+    def test_neg_v3_shared_contig_orientation_swap(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg = self._reg(d, "ca\tsa\tea\tcb\tsb\teb\nLG01\t100\t200\tLG01\t500\t600\n")
+            L2 = dict(BASE, evidence_kind="sequence_alignment", evidence_source="R", source_row="1", a_haplotype="Gar", a_contig="LG01", a_start0="500",
+                      a_end="600", b_haplotype="Mac", b_contig="LG01", b_start0="100", b_end="200")
+            with self.assertRaises(LM.LinkEvidenceError):
+                LM.check_links([L2], registry=reg)
+            LM.check_links([dict(L2, a_start0="100", a_end="200", b_start0="500", b_end="600")], registry=reg)       # the source orientation passes
+            LM._SOURCE_CACHE.clear()
+
+    def test_neg_v3_haplotype_column_of_the_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg = self._reg(d, "ha\tca\tsa\tea\thb\tcb\tsb\teb\nMac\tc1\t100\t200\tGar\tc2\t300\t400\n", a_haplotype="ha", b_haplotype="hb")
+            with self.assertRaises(LM.LinkEvidenceError):
+                LM.check_links([dict(BASE, evidence_source="R", source_row="1", evidence_kind="protein_one_to_one")], registry=reg)
+            LM._SOURCE_CACHE.clear()
+
+    def test_neg_v3_literal_coordinates_in_the_registry(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg = self._reg(d, "anything\tat_all\n", layout="keyvalue", a_contig="=c1", a_start="=100", a_end="=200", b_contig="=c2", b_start="=300", b_end="=400")
+            with self.assertRaises(LM.LinkEvidenceError):
+                LM.load_registry(reg)
+            reg = self._reg(d, "ca\tsa\tea\tcb\tsb\teb\nc1\t100\t200\tc2\t300\t400\n", file="r4.tsv", run_id="R4", a_start="=100")
+            with self.assertRaises(LM.LinkEvidenceError):
+                LM.load_registry(reg)
+
+    def test_v3_name_join_source_gives_warnings(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg = self._reg(d, "gar_id\tmac_id\tgene_name\tca\tsa\tea\tcb\tsb\teb\nLOC1\tLOC1\ttp53\tc1\t100\t200\tc2\t300\t400\n")
+            w = []
+            LM.check_links([dict(BASE, evidence_source="R", source_row="1", evidence_kind="protein_one_to_one")], registry=reg, warnings=w)
+            src = [r["detail"] for r in w if r["check"] == "source warning"]
+            self.assertTrue(any("gene_name" in t for t in src), src)
+            self.assertTrue(any("LOC-like" in t for t in src), src)
+            self.assertTrue(any("gar_id and mac_id are equal" in t for t in src), src)
+            LM._SOURCE_CACHE.clear()
+
+    def test_v3_planted_source_gives_no_source_warning(self):
+        w = []
+        self.ok(dict(BASE), w)
+        self.assertEqual([r for r in w if r["check"] == "source warning"], [])
+
+    def test_neg_v3_off_by_one_start(self):
+        self.refused(dict(BASE, a_start0="101"))
 
     def test_selftest_rows_all_pass(self):
         rows = PL.selftest()

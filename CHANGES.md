@@ -3,6 +3,15 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-11, fix round 3 on `feat/locusmap-2026-12-09` (verify/v3 of WL121)
+
+- `_trace` compares haplotypes: the registry gains `a_haplotype` / `b_haplotype` (column or `=literal`); a link that matches its
+  source row only with the haplotypes swapped is refused.
+- Registry: literal (`=`) values are refused for start / end columns (allowed for haplotype and contig only).
+- `source_warnings`: AUDIT `source warning` rows (never a refusal) when a registered source has gene-name / symbol / LOC-like
+  column names, LOC-like values, or two id columns equal on a row.
+- `tests/test_plot.py`: 39 tests.
+
 ## 2026-12-11, fix round 2 on `feat/locusmap-2026-12-09` (allow-list provenance; verify/v2 of WL121)
 
 - Link guard (D2) moved from a word blocklist to PROVENANCE: `evidence_source` must be a run of an evidence registry

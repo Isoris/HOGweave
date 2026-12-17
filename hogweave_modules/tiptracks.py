@@ -294,12 +294,17 @@ def _species(label):
 
 
 def check_page(fig):
-    """every text inside the page, no two texts on each other; refuses the figure otherwise"""
+    """every text inside the page, no two texts on each other; refuses the figure otherwise. A text is measured at the resolution of
+    the screen and at 600 dpi: hinted bold text is about 2 % wider in the file than on the screen"""
+    from matplotlib.backends.backend_agg import RendererAgg
+    from matplotlib.transforms import Bbox
+    fine, f = RendererAgg(16, 16, 600), fig.dpi / 600.0
     fig.canvas.draw()
     ren, box = fig.canvas.get_renderer(), []
-    for a in fig.axes:
-        box += [(t.get_text(), t.get_window_extent(ren)) for t in a.texts if t.get_text().strip()]
-    box += [(t.get_text(), t.get_window_extent(ren)) for t in fig.texts if t.get_text().strip()]
+    for t in [t for a in fig.axes for t in a.texts] + list(fig.texts):
+        if t.get_text().strip():
+            a, b = t.get_window_extent(ren), t.get_window_extent(fine, dpi=600)
+            box.append((t.get_text(), Bbox.from_extents(min(a.x0, b.x0 * f), min(a.y0, b.y0 * f), max(a.x1, b.x1 * f), max(a.y1, b.y1 * f))))
     W, H = fig.bbox.width, fig.bbox.height
     bad = ["outside the page: " + t for t, b in box if b.x0 < 0 or b.y0 < 0 or b.x1 > W or b.y1 > H]
     tol = fig.dpi / 72.0 * 0.6

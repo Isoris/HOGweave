@@ -90,7 +90,15 @@ python -B -X utf8 hogweave_cli.py export annotate --levels ... --id-aliases <dir
 
 The first command changes no table: it lists the candidate ids whose embedded coordinates differ from their row, the new id of each, and the alias rows for the crosswalk. The second writes an export with the new ids; `copy_id` keeps the stored id.
 
-### 4.6 Up and down
+### 4.6 Source records and gene-model interval of every copy
+
+```text
+python -B -X utf8 hogweave_cli.py export source-records --copies <tables/copies.tsv> --family-inputs TRIM=<family input folder> --family-inputs CTL=<family input folder> --annotation Gar=<gff3> --annotation Mac=<gff3> --out <dir> [--dry-run]
+```
+
+Use it before any measurement of overlap, gaps or nesting. The command rebuilds the catalogue of each family unit in memory from its input folder (folder of `Gar.lifton.cut.gff3`, `L13_candidates.cut.tsv`, ...; the TRIM and CTL folders are not in this repository) and attaches records only to copies that come back with the same id, contig, interval and strand; every other row gets a state in words and the command ends with exit code 1. copies.tsv is never written. Output is 0-based half-open; copies.tsv is 1-based closed. `low` / `high` are the smaller and larger coordinate, not 5' and 3'.
+
+### 4.7 Up and down
 
 ```text
 python -B hogweave_cli.py export members --links <links.tsv> --feature orthogroup:OG0000412 --level copy
@@ -189,6 +197,7 @@ Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (32 tests, under 10 s)
 
 ```text
 python -B -X utf8 -W ignore -m unittest tests.test_modules                 # 43 tests, about 1 min
+python -B -X utf8 -W ignore -m unittest tests.test_srcrecords              # 18 tests, about 10 s
 python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root        # the suites of this branch, one at a time
 ```
 

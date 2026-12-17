@@ -60,6 +60,9 @@ STEPS = [
     _r("export", "reissue-ids: plan of the reissue of candidate copy ids, old ids as crosswalk aliases", "CLI step + export", TESTED,
        "planted table with hand-written answers; on the copy table of the stored run the counts recorded by the integration lane come back (923 candidate ids, 115 differing). "
        "Prepared only: no stored table is rewritten", "copy_id_reissue_plan.tsv; crosswalk_aliases.tsv"),
+    _r("export", "source-records: original source records and gene-model interval of every copy, beside copies.tsv", "CLI step + export", EXPERIMENTAL,
+       "planted records with hand-written answers pass; on the stored run the rebuild is compared with copies.tsv row by row and the gene models with the annotation GFF3 (CHECKS.tsv). "
+       "Not yet verified by a second person or agent", "copy_source_records.tsv; copy_intervals.tsv; models_joining_copies.tsv; rebuilt_not_in_copies.tsv"),
     _r("transcripts", "model: model transcript per gene; copy - transcript crosswalk", "CLI step + export", TESTED,
        "planted cases of each rule step (answers by hand, the cases of the WL71 tests); port of genearch.choose_transcript, whose rule held for 236 of 236 copies in the WL71 verification",
        "model_transcripts.tsv; copy_transcript_crosswalk.tsv"),

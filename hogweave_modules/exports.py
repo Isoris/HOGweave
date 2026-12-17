@@ -384,6 +384,8 @@ def add_subparser(subparsers):
     _sets.add_commands(sub)
     from . import reissue as _reissue
     _reissue.add_commands(sub)
+    from . import srcrecords as _srcrecords
+    _srcrecords.add_commands(sub)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p
 

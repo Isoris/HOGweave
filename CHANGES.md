@@ -3,6 +3,14 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-17, `export source-records` on `feat/source-records-2026-12-17` (WL126)
+
+- `hogweave_modules/srcrecords.py`: the source records of every copy with their original coordinates, and the interval of the gene
+  model beside the stored envelope. Cause of the gap {definition}: gfcgraph keeps the records, the B4 tables and copies.tsv do not.
+- Additive: copies.tsv and every file under `lanes/` are unchanged. New files: `copy_source_records.tsv`, `copy_intervals.tsv`,
+  `models_joining_copies.tsv`, `rebuilt_not_in_copies.tsv`.
+- `tests/test_srcrecords.py`: 18 tests. `docs/MATURITY.tsv`: one row added ([EXPERIMENTAL]).
+
 ## 2026-12-11, fix round 3 on `feat/locusmap-2026-12-09` (verify/v3 of WL121)
 
 - `_trace` compares haplotypes: the registry gains `a_haplotype` / `b_haplotype` (column or `=literal`); a link that matches its

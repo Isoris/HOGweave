@@ -13,6 +13,8 @@ HOGweave says **what a feature is and what it belongs to**: copy, gene, protein 
 
 **Root rule of the tree groups.** Tables of gfcgraph 0.7.7 (8 Dec 2026) hold the author's rule (scheme id token `every_fewest_duplication_root`): a tree group is a group identical under every fewest-duplication root; the outgroup, loss-aware and midpoint roots are sensitivity roots. Tables of 0.7.6 (token `every_fewest_duplication_root+outgroup`, made earlier the same day) still had the outgroup root in the primary set. Tables made before hold the loss-aware scheme (token `every_loss_aware_root`) and are labelled [METHOD NOT YET CORRECT]; the export reads the two kinds as section 6, rule 4, says.
 
+**The interval of a copy is not always the interval of its gene model.** `start` / `end` of copies.tsv are the outer envelope of all evidence records of the copy {definition}. `export source-records` writes, beside copies.tsv and without changing it, `copy_source_records.tsv` (every record with its original interval and role), `copy_intervals.tsv` (interval of the gene model, `interval_basis`, bp added at the low and high end, record that set each end, copies that overlap only through the extension) and `models_joining_copies.tsv` (records whose coding blocks fall in two or more copies; for review). A tool that measures overlap, gaps, nesting or span states which of the two intervals it uses. A copy whose gene model has transcripts at two places says so in `gene_model_scope`.
+
 ## 2. Commands
 
 ```text
@@ -25,6 +27,7 @@ python hogweave_cli.py export sets       --variants <vcf | tsv> --features <feat
 python hogweave_cli.py export aggregate  --values <values.tsv> --links <links.tsv> --out <values of the groups>
 python hogweave_cli.py export members    --links <links.tsv> --feature <id> [--level copy]
 python hogweave_cli.py export reissue-ids --copies <copies.tsv> --out <dir>        (plan + alias rows; then: export annotate --id-aliases <plan>)
+python hogweave_cli.py export source-records --copies <copies.tsv> --family-inputs TRIM=<dir> [--family-inputs CTL=<dir>] [--annotation Gar=<gff3> --annotation Mac=<gff3>] --out <dir>
 python hogweave_cli.py transcripts model --gff <gff3> --haplotype Gar --out <dir>
 python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out <dir>
 python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
@@ -155,6 +158,7 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | matrices, levels, standard output tree, figures and manuscript numbers built from tables of the loss-aware scheme | [METHOD NOT YET CORRECT] |
 | gfcgraph 0.7.0 - 0.7.5: stored scheme with loss-aware roots as the primary root set (every B4 table made before 8 Dec 2026); loss count | [METHOD NOT YET CORRECT] |
 | `export reissue-ids` (plan and aliases; prepared only) | [TESTED] |
+| `export source-records` (source records and gene-model interval of every copy) | [EXPERIMENTAL] |
 | hogweave 0.1.1 matrices and network; `U = 0` | [TESTED]; [METHOD NOT YET CORRECT] |
 | hogweave 0.2.x levels: orthogroup, HOG7, crosswalks | [TESTED] |
 | hogweave 0.2.x: HOG17r; network communities; follow-up scripts | [EXPERIMENTAL] |

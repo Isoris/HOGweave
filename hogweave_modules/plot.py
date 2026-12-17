@@ -7,6 +7,9 @@
         members in genomic order against their tree groups (one cluster pair)
   hogweave plot arraypath  --loci L.tsv --paths P.tsv --copies C.tsv --metrics metrics.json --out <base> [--elements E.tsv]
         class paths of tandem arrays + path distance + per-copy metric violins
+  hogweave plot tiptracks  --leaves B4_figure_leaves.tsv --nodes B4_figure_nodes.tsv --tree-id T --architecture architecture.tsv
+                           --instances domain_instance.tsv --call-basis B --set copies.tsv --set-label "..." --out <base>
+        clade of a stored gene tree with observed tracks at its leaves: tree group, declared set, domains (ArchWeave domain atlas)
   hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
         only the provenance check of a link table (registered run, md5, kind of the run, ends equal to the source row)
 
@@ -98,6 +101,18 @@ def cmd_arraypath(a):
     return 0
 
 
+def cmd_tiptracks(a):
+    from . import locusmap as LM, tiptracks as TT
+    MT.announce("plot", "tiptracks")
+    _gate(a)
+    res = TT.render(a.leaves, a.nodes, a.tree_id, a.architecture, a.instances, a.call_basis, [r[a.set_column] for r in LM.read_table(a.set)], a.set_label, a.out, share=a.share,
+                    root_edge=tuple(int(x) for x in a.root_edge.split(",")) if a.root_edge else None, dpi=a.dpi, row_mm=a.row_mm)
+    for f in res["files"]:
+        print("written", f)
+    print("shown", res["n"])
+    return 0
+
+
 def add_subparser(subparsers):
     p = subparsers.add_parser("plot", help="locus maps, alluvials, array class paths (house style, tables in, figures out)")
     sub = p.add_subparsers(dest="plot_command")
@@ -132,6 +147,16 @@ def add_subparser(subparsers):
     ap.add_argument("--dpi", type=int, default=1200)
     ap.add_argument("--min-free-mb", type=float, default=1200)
     ap.set_defaults(func=cmd_arraypath)
+    tt = sub.add_parser("tiptracks", help="clade of a stored gene tree with observed tracks at its leaves")
+    for k in ("leaves", "nodes", "tree-id", "architecture", "instances", "call-basis", "set", "set-label", "out"):
+        tt.add_argument("--" + k, required=True)
+    tt.add_argument("--set-column", default="copy_id", help="column of --set that holds the full copy id (<Hap>:<gene copy>)")
+    tt.add_argument("--share", type=float, default=0.85, help="displayed clade = smallest clade with at least this share of the set")
+    tt.add_argument("--root-edge", default="", help="parent,child node index: display root on this branch (default: root as stored)")
+    tt.add_argument("--row-mm", type=float, default=2.45)
+    tt.add_argument("--dpi", type=int, default=1200)
+    tt.add_argument("--min-free-mb", type=float, default=1200)
+    tt.set_defaults(func=cmd_tiptracks)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p
 

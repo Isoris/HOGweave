@@ -27,7 +27,7 @@ TABLE = [
                                                         ["gfc_graph.py"]], [SIBLING_KWEAVE_L07],
      "needs aamultik (KWeave, lane L07) on PYTHONPATH; second command = self-test"),
     # review branch of 2026-12-08
-    ("MODULES", ".", [["-X", "utf8", "-W", "ignore", "-m", "unittest", "tests.test_modules", "tests.test_srcrecords"], ["hogweave_cli.py", "selftest"]], [],
+    ("MODULES", ".", [["-X", "utf8", "-W", "ignore", "-m", "unittest", "tests.test_modules", "tests.test_srcrecords", "tests.test_tiptracks"], ["hogweave_cli.py", "selftest"]], [],
      "portable layer hogweave_modules (contract, plug-in interface, exports, IgH); the REAL classes need the germline scan tables"),
     ("WL65", "lanes/WL65_hogweave_levels_0.2.1/code",
      [["-X", "utf8", "-W", "ignore", "-m", "unittest", "tests.test_review_fixes", "tests.test_levels", "tests.test_followup", "tests.test_p5_p6"]], [], "hogweave 0.2.x levels"),

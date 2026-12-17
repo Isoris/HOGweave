@@ -3,6 +3,13 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-17, `plot tiptracks` on `feat/weave-seqfeat-2026-12-17` (WL135 increment 2)
+
+- `hogweave_modules/tiptracks.py`: a clade of a stored gene tree with observed tracks at its leaves (tree group, declared set of copies,
+  domain architecture read from the ArchWeave domain atlas) and the table of observed leaf states. A species without a domain run
+  is `not assessed`. The word PROVISIONAL of an input table is kept on every output. Display root only; nothing is reconstructed.
+- Additive: no file under `lanes/` is changed. `tests/test_tiptracks.py`; one row in `docs/MATURITY.tsv` ([EXPERIMENTAL]).
+
 ## 2026-12-17, `export source-records`: fix round after the independent check (WL126)
 
 The numbers of the first run were confirmed. Changed:

@@ -10,6 +10,10 @@ What is observed and what is not:
   * a leaf gets a copy's state only through the full copy id (<Hap>:<gene copy>) that the leaf table states. A Gar and a Mac leaf
     with one gene id are two leaves; a leaf without a copy id is `not assessed`, nothing is matched by name;
   * the tree is rooted for DISPLAY only (the root of the file, or the stated edge). No root is chosen and no age is given;
+  * a copy can have one protein in the tree and another one in the domain search. Where the sequences of both are given they are compared;
+    a leaf with two different proteins says so on the page, a leaf without the comparison is `not checked`;
+  * the label of a copy is the one that the identity guard gives (weaveguard.py); without it the record key with a sign, and the page
+    carries the mark RAW / UNBOUND. No source name is printed;
   * a comment line of an input with the word PROVISIONAL is carried to every table and printed on the figure.
 
 The displayed clade is the smallest clade of the displayed tree that holds at least `share` of the declared copies with a leaf.
@@ -18,14 +22,15 @@ Copies of the declared set outside it are listed below the tree with their reaso
 The Tree class follows lanes/L88_family_trees_for_SI/code/l88_family_trees.py (class Tree, annotate, collapsed clades, support
 marks), reduced to what is needed here."""
 import collections
+import hashlib
 import os
 
-from . import figstyle as S, locusmap as LM
+from . import figstyle as S, locusmap as LM, weaveguard as WG
 
 NAME = "tiptracks"
-VERSION = "0.1.0.dev0"
-LEAF_STATE_COLS = ["tree_id", "leaf_id", "character", "seq_id", "state", "source_id", "kind", "copy_id", "haplotype_or_species", "state_seq_id", "reason"]
-SHOWN_COLS = ["row", "row_kind", "label", "haplotype", "copy_id", "leaf_ids", "n_leaves", "in_declared_set", "group", "group_kind", "call_state", "architecture", "n_instances", "protein_len", "reason"]
+VERSION = "0.2.0.dev0"
+LEAF_STATE_COLS = ["tree_id", "leaf_id", "character", "seq_id", "state", "source_id", "kind", "copy_id", "haplotype_or_species", "state_seq_id", "protein_check", "reason"]
+SHOWN_COLS = ["row", "row_kind", "label", "object_key"] + WG.IDENTITY_COLS + ["haplotype", "copy_id", "leaf_ids", "n_leaves", "in_declared_set", "group", "group_kind", "call_state", "architecture", "n_instances", "protein_len", "protein_check", "reason"]
 AUDIT_COLS = ["item", "value", "detail"]
 HAPS = {"Clarias_gariepinus": "Gar", "Clarias_macrocephalus": "Mac"}
 MAX_H = 247.0                                                # mm, page limit of the manuscript figures
@@ -182,8 +187,56 @@ def domain_state(copy_id, species, arch):
     return a["call_state"], a, a.get("reason", "")
 
 
-def leaf_states(tree_id, leaf_rows, arch, call_basis, sources):
+def fasta_md5(path, ids):
+    """{id: (md5 of the residues, number of residues)} of the wanted records; a stop sign at the end is not a residue"""
+    out, name, seq = {}, None, []
+
+    def close():
+        if name in ids:
+            s = "".join(seq).rstrip("*.").upper()
+            if out.setdefault(name, (hashlib.md5(s.encode()).hexdigest(), len(s)))[0] != hashlib.md5(s.encode()).hexdigest():
+                raise TipTrackError("%s: two sequences under the id %s" % (path, name))
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith(">"):
+                close()
+                name, seq = line[1:].split()[0], []
+            elif name in ids:
+                seq.append(line.strip())
+    close()
+    return out
+
+
+def protein_check(leaf_rows, arch, tree_proteins=None, searched_proteins=None):
+    """{leaf id: (word, text)}: is the protein of the leaf the one that the domain search read? word: same, different, not checked.
+    The two records are those that the tables name; their sequences are compared, never the ids. tree_proteins / searched_proteins:
+    {haplotype: FASTA}"""
+    if bool(tree_proteins) != bool(searched_proteins):
+        raise TipTrackError("the proteins of the tree and of the domain search are given together")
+    pair = {}
+    for r in leaf_rows:
+        a = arch.get(r["copy_id"]) if r["copy_id"] else None
+        if a is not None and a["call_state"] != "not assessed":
+            pair[r["leaf_id"]] = (r["hap"], r["seq_id"], a["seq_id"].split(":", 2)[2] if a["seq_id"].count(":") >= 2 else "")
+    T = {h: fasta_md5(p, {t for k, t, _s in pair.values() if k == h}) for h, p in (tree_proteins or {}).items()}
+    Q = {h: fasta_md5(p, {s for k, _t, s in pair.values() if k == h and s}) for h, p in (searched_proteins or {}).items()}
+    out = {}
+    for r in leaf_rows:
+        k = r["leaf_id"]
+        if k not in pair:
+            out[k] = ("not checked", "not checked {no protein was searched}")
+            continue
+        h, t, s = pair[k]
+        a, b = T.get(h, {}).get(t), Q.get(h, {}).get(s)
+        out[k] = ("not checked", "not checked {no sequences given}") if not tree_proteins else ("not checked", "not checked {the domain table names no protein record}") if not s else \
+            ("not checked", "not checked {sequence of %s not found}" % (t if not a else s)) if not a or not b else ("same", "same protein sequence") if a[0] == b[0] else \
+            ("different", "different protein: tree %s, %d residues; domain search %s, %d residues {definition}" % (t, a[1], s, b[1]))
+    return out
+
+
+def leaf_states(tree_id, leaf_rows, arch, call_basis, sources, checks=None):
     """contract e leaf_state rows (kind observed): tree group and domain architecture of every leaf of the tree"""
+    checks = checks or {}
     out = []
     for r in leaf_rows:
         sp = r["species"]
@@ -193,7 +246,8 @@ def leaf_states(tree_id, leaf_rows, arch, call_basis, sources):
         out.append(dict(base, character="tree_group", state=(r["group"] + " | " if r["group"] else "") + r["state_with_kind"] if g else "not assessed", source_id=sources["leaves"], state_seq_id="",
                         reason="" if g else "not a copy of the catalogue"))
         st, a, why = domain_state(r["copy_id"], sp, arch)
-        out.append(dict(base, character="architecture:" + call_basis, state=a["arch_types"] if st == "called" else st, source_id=sources["architecture"], state_seq_id=a["seq_id"] if a else "", reason=why))
+        out.append(dict(base, character="architecture:" + call_basis, state=a["arch_types"] if st == "called" else st, source_id=sources["architecture"], state_seq_id=a["seq_id"] if a else "", reason=why,
+                        protein_check=checks.get(r["leaf_id"], ("", "not checked {no sequences given}"))[1]))
     return out
 
 
@@ -224,7 +278,7 @@ def layout(top, order, info):
     return rows
 
 
-def build(leaves, nodes, tree_id, arch_rows, instances, call_basis, declared, share=0.85, root_edge=None):
+def build(leaves, nodes, tree_id, arch_rows, instances, call_basis, declared, share=0.85, root_edge=None, checks=None):
     """everything the figure shows, without drawing"""
     mine = [r for r in leaves if r["tree_id"] == tree_id]
     tree = Tree([r for r in nodes if r["tree_id"] == tree_id])
@@ -246,11 +300,15 @@ def build(leaves, nodes, tree_id, arch_rows, instances, call_basis, declared, sh
     rows = layout(top, order, info)
     shown = []
 
+    checks = checks or {}
+
     def entry(kind, label, hap, copy_id, ids, r, species):
+        k = copy_id or ("protein:%s:%s" % (hap, r["seq_id"]) if hap else "")
         st, a, why = domain_state(copy_id, species, arch)
         if a is not None and a["n_instances"] not in ("", None) and int(a["n_instances"]) != len(dom.get(copy_id, [])):
             raise TipTrackError("%s: %s instances in the architecture table, %d in the instance table" % (copy_id, a["n_instances"], len(dom.get(copy_id, []))))
-        return dict(row=len(shown) + 1, row_kind=kind, label=label, haplotype=hap, copy_id=copy_id, leaf_ids=";".join(ids), n_leaves=len(ids), in_declared_set="yes" if copy_id in D else "no",
+        c = checks.get(ids[0], ("not checked", "not checked {no sequences given}")) if hap and ids else ("", "")
+        return dict(row=len(shown) + 1, row_kind=kind, label=WG.raw_label(k) if k else label, object_key=k, protein_word=c[0], protein_check=c[1], haplotype=hap, copy_id=copy_id, leaf_ids=";".join(ids), n_leaves=len(ids), in_declared_set="yes" if copy_id in D else "no",
                     group=r.get("group", ""), group_kind=r.get("group_kind", ""), call_state=st, architecture=a["arch_types"] if a else "", n_instances=a["n_instances"] if a else "",
                     protein_len=a.get("protein_len", "") if a else "", reason=why, domains=dom.get(copy_id, []) if st == "called" else [])
     for w in rows:
@@ -258,7 +316,7 @@ def build(leaves, nodes, tree_id, arch_rows, instances, call_basis, declared, sh
         rs = [info[i] for i in x["leaves"]]
         if w["kind"] == "leaf":
             r = rs[0]
-            shown.append(entry("leaf", r["copy_id"].replace(":", " ") if r["copy_id"] else "%s %s" % (r["hap"], r["seq_id"]), r["hap"], r["copy_id"], [r["leaf_id"]], r, r["species"]))
+            shown.append(entry("leaf", "", r["hap"], r["copy_id"], [r["leaf_id"]], r, r["species"]))
         else:
             sp = sorted(collections.Counter(r["species"] for r in rs).items(), key=lambda t: (-t[1], t[0]))
             shown.append(entry(w["kind"], "; ".join("%s %d" % t for t in sp), "", "", [r["leaf_id"] for r in rs], {}, sp[0][0]))
@@ -268,7 +326,7 @@ def build(leaves, nodes, tree_id, arch_rows, instances, call_basis, declared, sh
     for c in sorted(D - here, key=lambda c: (c not in tip, c)):
         r = tip.get(c, {})
         why = "no leaf in any stored tree" if not r else "leaf elsewhere in this tree" if r["tree_id"] == tree_id else "leaf in tree %s" % r["tree_id"]
-        e = entry("declared copy outside the clade", c.replace(":", " "), c.split(":")[0], c, [r["leaf_id"]] if r else [], r, {v: k for k, v in HAPS.items()}[c.split(":")[0]])
+        e = entry("declared copy outside the clade", "", c.split(":")[0], c, [r["leaf_id"]] if r else [], r, {v: k for k, v in HAPS.items()}[c.split(":")[0]])
         e["place"] = why
         shown.append(e)
     tops = [info[i] for i in top["leaves"]]
@@ -315,12 +373,24 @@ def check_page(fig):
     return len(box)
 
 
-def draw(res, set_label, banner_lines=(), row_mm=2.45, width=183.0):
+def _note(e):
+    return "; ".join(["searched, no domain found"] * (e["call_state"] == "run_no_hit") + ["different protein in the tree"] * (e["protein_word"] == "different"))
+
+
+def resolve_labels(res, page):
+    """the labels and identity states of the guard, written into the rows of the page"""
+    rows = [e for e in res["shown"] if e["object_key"]]
+    for e, a in zip(rows, page.ask([dict(object_key=e["object_key"]) for e in rows])):
+        e["label"] = a["figure_label"]
+        e.update({c: a[c] for c in WG.IDENTITY_COLS})
+
+
+def draw(res, set_label, banner_lines=(), row_mm=2.45, width=183.0, key_lines=()):
     """tree | leaf label | tree group | declared set | domains along the protein"""
     from matplotlib.patches import Polygon, Rectangle
     S.setup()
     sh, n, nt = res["shown"], res["n"], res["n"]["rows_tree"]
-    HEAD, GAP, FOOT = 23.5, 7.5 if n["rows_outside"] else 0.0, 15.5
+    HEAD, GAP, FOOT = 23.5 + 2.6 * max(0, len(banner_lines) - 1), 7.5 if n["rows_outside"] else 0.0, 15.5 + 2.6 * len(key_lines)
     H = HEAD + row_mm * len(sh) + GAP + FOOT
     if H > MAX_H:
         raise TipTrackError("the page needs %.0f mm, the limit is %.0f mm: lower row_mm (text stays at %.1f pt) or the share" % (H, MAX_H, S.FS_MIN))
@@ -329,7 +399,22 @@ def draw(res, set_label, banner_lines=(), row_mm=2.45, width=183.0):
     fig = S.new_figure(width, H)
     ax = S.canvas_mm(fig, 0, 0, width, H)
     X0, X1, XL, XG, XU, XD, XE = 4.0, 55.0, 57.5, 86.0, 90.0, 94.5, 147.0
-    XR = XE + 1.5
+    from matplotlib.backends.backend_agg import RendererAgg
+    fine = RendererAgg(16, 16, 600)
+
+    def widest(texts):
+        out = 0.0
+        for s in {s for s in texts if s}:
+            t = ax.text(0, 0, s, fontsize=S.FS_MIN)
+            out = max(out, t.get_window_extent(fine, dpi=600).width / 600 * 25.4)
+            t.remove()
+        return out
+    XE = min(XE, width - 2.5 - widest(_note(e) for e in sh))   # a longer note shortens the protein track
+    XR, need = XE + 1.5, widest(e["label"] for e in sh if e["haplotype"])
+    step_right = max(0.0, XL + need + 1.2 - XG)               # a longer resolved label moves the columns, it is not cut
+    XG, XU, XD = XG + step_right, XU + step_right, XD + step_right
+    if XE - XD < 25:
+        raise TipTrackError("a label of %.0f mm leaves no room for the protein" % need)
     y = lambda i: HEAD + (i + 0.5) * row_mm + (GAP if i >= nt else 0.0)  # noqa: E731
     say = lambda px, py, s, **k: ax.text(px, py, s, **dict(dict(fontsize=S.FS_MIN, va="center", ha="left", color=S.NAVY), **k))  # noqa: E731
     top = res["top"]
@@ -400,11 +485,11 @@ def draw(res, set_label, banner_lines=(), row_mm=2.45, width=183.0):
                 ax.add_patch(Rectangle((aa(a), yv - h * (0.5 if wide else 0.36)), aa(b) - aa(a), h * (1.0 if wide else 0.72), fc=DOMAIN_COLOURS.get(acc, OTHER_DOMAIN),
                                        ec="#b9a27e" if wide else "none", lw=0.25 if wide else 0, zorder=2 if wide else 3))
                 used[acc] = used.get(acc, 0) + 1
-        note = "searched, no domain found" if e["call_state"] == "run_no_hit" else ""
+        note = _note(e)
         if "place" in e:
             say(X1, yv, e["place"], color="#5b6770", ha="right")
         if note:
-            say(XR, yv, note, color="#5b6770")
+            say(XR, yv, note, color="#9a3412" if e["protein_word"] == "different" else "#5b6770")
     # heads
     say(X0 - 3.0, 3.0, "%d of %d leaves of tree %s; clade with %d of the %d %s that have a leaf" % (n["leaves_shown"], n["leaves_tree"], res["tree_id"], n["declared_in_clade"], n["declared_in_tree"], set_label),
         fontsize=S.FS_TITLE, fontweight="bold")
@@ -448,19 +533,31 @@ def draw(res, set_label, banner_lines=(), row_mm=2.45, width=183.0):
     say(X0 + 1.6, ks + 8.1, "below that, UFBoot ≥ 70")
     ax.plot([XL + 1.0], [ks + 8.1], "s", ms=2.6, mfc=S.NAVY, mec=S.NAVY, mew=0)
     say(XL + 2.7, ks + 8.1, "declared set: %s" % set_label)
+    for i, t in enumerate(key_lines):
+        say(X0 - 3.0, ks + 11.4 + 2.6 * i, t)
     check_page(fig)
     return fig, dict(marks)
 
 
-def render(a_leaves, a_nodes, tree_id, a_architecture, a_instances, call_basis, declared, set_label, out, share=0.85, root_edge=None, dpi=None, row_mm=2.45):
-    """tables -> <out>.png, .pdf, _LEAF_STATE.tsv, _VALUES_SHOWN.tsv, _AUDIT.tsv"""
+def render(a_leaves, a_nodes, tree_id, a_architecture, a_instances, call_basis, declared, set_label, out, share=0.85, root_edge=None, dpi=None, row_mm=2.45,
+           tree_proteins=None, searched_proteins=None, guard=""):
+    """tables -> <out>.png, .pdf, _LEAF_STATE.tsv, _VALUES_SHOWN.tsv, _AUDIT.tsv and the GUARD_ sidecars. guard: configuration of the
+    identity guard ("" = search for weave_guard.json, "none" = a raw page)"""
     paths = [a_leaves, a_nodes, a_architecture, a_instances]
     R = [LM.read_table(p) for p in paths]
-    res = build(R[0], R[1], tree_id, R[2], R[3], call_basis, declared, share, root_edge)
+    checks = protein_check([r for r in R[0] if r["tree_id"] == tree_id], architecture_index(R[2], call_basis), tree_proteins, searched_proteins)
+    res = build(R[0], R[1], tree_id, R[2], R[3], call_basis, declared, share, root_edge, checks)
+    page = WG.Page(os.path.dirname(os.path.abspath(out)), guard)
+    resolve_labels(res, page)
     prov = provisional(paths)
     head = prov + ["tiptracks %s; tree %s; call basis %s; declared set: %s (%d copies)" % (VERSION, tree_id, call_basis, set_label, len(declared))] + ["input %s md5 %s" % (os.path.basename(p), LM._md5(p)) for p in paths]
-    states = leaf_states(tree_id, res["leaves"], res["arch"], call_basis, dict(leaves=os.path.basename(a_leaves), architecture=os.path.basename(a_architecture)))
-    fig, marks = draw(res, set_label, ["PROVISIONAL tree: method validation on an unfrozen catalogue, not family counts."] if prov else [], row_mm)
+    states = leaf_states(tree_id, res["leaves"], res["arch"], call_basis, dict(leaves=os.path.basename(a_leaves), architecture=os.path.basename(a_architecture)), checks)
+    for p in sorted(set((tree_proteins or {}).values()) | set((searched_proteins or {}).values())):
+        head.append("input %s md5 %s" % (os.path.basename(p), LM._md5(p)))
+    head.append("guard: " + page.mark)
+    top_lines = ([page.banner] if page.banner else []) + (["PROVISIONAL tree: method validation on an unfrozen catalogue, not family counts."] if prov else [])
+    key_lines = list(page.key) + (["Proteins of the tree and of the domain search were not compared."] if not tree_proteins else [])
+    fig, marks = draw(res, set_label, top_lines, row_mm, key_lines=key_lines)
     files = S.save(fig, out, dpi=dpi or S.DPI)
     import matplotlib.pyplot as plt
     plt.close(fig)
@@ -472,5 +569,9 @@ def render(a_leaves, a_nodes, tree_id, a_architecture, a_instances, call_basis, 
               dict(item="support of the branch above the clade", value="%s / %s" % res["support"], detail="SH-aLRT / UFBoot"),
               dict(item="support marks drawn", value="%d filled, %d open" % (marks.get("filled", 0), marks.get("open", 0)))]
     audit += [dict(item="declared copy outside the clade", value=e["copy_id"], detail=e["place"]) for e in res["shown"] if "place" in e]
+    audit += [dict(item="protein of the leaf and of the domain search: " + w, value=sum(c[0] == w for c in checks.values()), detail="leaves of the tree") for w in ("same", "different", "not checked")]
+    audit += [dict(item="different protein", value=k, detail=c[1]) for k, c in sorted(checks.items()) if c[0] == "different"]
     files.append(LM.write_table(out + "_AUDIT.tsv", audit, AUDIT_COLS, head))
-    return dict(files=files, n=res["n"], res=res, states=states)
+    labels = [(e["object_key"], e["label"], "") for e in res["shown"] if e["object_key"]]
+    files += page.export(os.path.basename(out), files, labels, [("declared set", set_label)] + [("key", t) for t in key_lines])
+    return dict(files=files, n=res["n"], res=res, states=states, mark=page.mark)

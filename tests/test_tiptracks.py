@@ -13,7 +13,9 @@ import unittest
 sys.dont_write_bytecode = True
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-from hogweave_modules import locusmap as LM, tiptracks as TT  # noqa: E402
+from hogweave_modules import locusmap as LM, tiptracks as TT, weaveguard as WG  # noqa: E402
+
+BRIDGE_MD5 = "4014378bc568f75f3fbefd64333c6ab2"
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
 B4 = os.environ.get("HOGWEAVE_B4_TRIM", "E:/_WL88_HOGweave_rootrule_2026-12-08/B4/AUTHOR_RULE_NO_OUTGROUP_T1_17taxa_gfc077_2026-12-08")
@@ -80,7 +82,7 @@ class Planted(unittest.TestCase):
         e = r["shown"][-1]
         self.assertEqual((e["copy_id"], e["call_state"], e["place"]), ("Gar:LOC9", "not assessed", "no leaf in any stored tree"))
         two = TT.build(leaves(), nodes(), "T", arch(), INST, "b", ["Gar:LOC1", "Mac:LOC1"])
-        self.assertEqual([(x["label"], x["call_state"]) for x in two["shown"]], [("Gar LOC1", "called"), ("Mac LOC1", "run_no_hit")])
+        self.assertEqual([(x["label"], x["call_state"]) for x in two["shown"]], [("Gar LOC1 \u2021", "called"), ("Mac LOC1 \u2021", "run_no_hit")])
         self.assertEqual(two["support"], (90.0, 96.0))
 
     def test_collapsed_clade_keeps_its_leaves(self):
@@ -140,15 +142,64 @@ class Planted(unittest.TestCase):
             def put(name, rows, note=""):
                 return LM.write_table(os.path.join(d, name), rows, list(rows[0]), [note] if note else [])
             p = [put("l.tsv", leaves(), "PROVISIONAL: planted. More text"), put("n.tsv", nodes()), put("a.tsv", arch()), put("i.tsv", INST)]
-            r = TT.render(p[0], p[1], "T", p[2], p[3], "b", ["Gar:LOC1", "Mac:LOC1", "Gar:LOC9"], "planted copies", os.path.join(d, "fig"), dpi=80)
+            r = TT.render(p[0], p[1], "T", p[2], p[3], "b", ["Gar:LOC1", "Mac:LOC1", "Gar:LOC9"], "planted copies", os.path.join(d, "fig"), dpi=80, guard="none")
             tables = [f for f in r["files"] if f.endswith(".tsv")]
-            self.assertEqual(len(tables), 3)
+            self.assertEqual(len(tables), 3)                # no GUARD_ table: the raw run writes a manifest only
             for f in tables:
                 self.assertTrue(any("PROVISIONAL" in c for c in TT.comments(f)), f)
             fig, _m = TT.draw(r["res"], "planted copies", ["PROVISIONAL tree"])
             self.assertTrue(any("PROVISIONAL" in t.get_text() for t in fig.axes[0].texts))
             fig.axes[0].text(182.0, 5.0, "a text that runs over the edge")
             self.refuse("outside the page", lambda: TT.check_page(fig))
+
+
+    def faa(self, d, name, **seqs):
+        p = os.path.join(d, name)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write("".join(">%s x\n%s\n" % (k, v) for k, v in seqs.items()))
+        return p
+
+    def test_protein_of_tree_and_search(self):
+        """Q12: the sequences decide, not the ids; without sequences the answer is `not checked`"""
+        A = TT.architecture_index([dict(r, seq_id="protein:%s:%s" % (r["copy_id"][:3], r["copy_id"][:3] + "_rec")) for r in arch()], "b")
+        with tempfile.TemporaryDirectory() as d:
+            T = dict(Gar=self.faa(d, "t1", g1p="MKTA*", g2p="MM"), Mac=self.faa(d, "t2", m1p="MKTAA"))
+            Q = dict(Gar=self.faa(d, "q1", Gar_rec="mkta"), Mac=self.faa(d, "q2", Mac_rec="MKTAV"))
+            c = TT.protein_check(leaves(), A, T, Q)
+            self.assertEqual([c[k][0] for k in ("L1", "L2", "L3", "L5")], ["same", "different", "not checked", "not checked"])
+            self.assertIn("tree m1p, 5 residues; domain search Mac_rec, 5 residues", c["L2"][1])
+            self.assertEqual({w for w, _t in TT.protein_check(leaves(), A).values()}, {"not checked"})
+            self.assertEqual(TT.protein_check(leaves(), A, T, dict(Gar=Q["Gar"]))["L2"], ("not checked", "not checked {sequence of Mac_rec not found}"))
+            self.refuse("given together", lambda: TT.protein_check(leaves(), A, T))
+
+    @unittest.skipUnless(HAS_MPL, "matplotlib missing")
+    def test_page_prints_label_mark_and_different_protein(self):
+        checks = {"L1": ("same", "same protein sequence"), "L2": ("different", "different protein: x")}
+        res = TT.build(leaves(), nodes(), "T", arch(), INST, "b", ["Gar:LOC1", "Mac:LOC1"], checks=checks)
+
+        class Bound(WG.Page):
+            def ask(self, objects):
+                self.banner, self.key = "", ["Labels: \u00b0 classification never assessed."]
+                return [dict(dict.fromkeys(WG.IDENTITY_COLS, "x"), object_key=o["object_key"], figure_label=o["object_key"][:3] + " L6 (classification unresolved)") for o in objects]
+        page = Bound(".", "none")
+        TT.resolve_labels(res, page)
+        fig, _m = TT.draw(res, "planted copies", [], key_lines=page.key)
+        s = [t.get_text() for t in fig.axes[0].texts]
+        self.assertEqual(s.count("different protein in the tree"), 0)
+        self.assertEqual(s.count("searched, no domain found; different protein in the tree"), 1)
+        self.assertTrue({"Gar L6 (classification unresolved)", "Mac L6 (classification unresolved)"} <= set(s))
+        raw = WG.Page(".", "none")
+        TT.resolve_labels(res, raw)
+        fig, _m = TT.draw(res, "planted copies", [raw.banner], key_lines=raw.key)
+        self.assertIn("RAW / UNBOUND: identity of 2 of 2 objects not resolved; not for publication", [t.get_text() for t in fig.axes[0].texts])
+
+    def test_guard_bridge_is_the_copy_of_weavesuite(self):
+        """hogweave_modules/weaveguard.py = weavesuite/bridge.py, byte by byte; compared with the origin where it is on this machine"""
+        own = LM._md5(WG.__file__)
+        self.assertEqual(own, BRIDGE_MD5)
+        origin = os.environ.get("WEAVESUITE_ROOT", "")
+        if origin:
+            self.assertEqual(own, LM._md5(os.path.join(origin, "weavesuite", "bridge.py")))
 
 
 class Stored(unittest.TestCase):

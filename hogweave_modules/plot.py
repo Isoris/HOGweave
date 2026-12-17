@@ -101,15 +101,24 @@ def cmd_arraypath(a):
     return 0
 
 
+def _per_hap(items):
+    bad = [x for x in items if "=" not in x]
+    if bad:
+        raise SystemExit("write <haplotype>=<file>: %s" % bad)
+    return dict(x.split("=", 1) for x in items)
+
+
 def cmd_tiptracks(a):
     from . import locusmap as LM, tiptracks as TT
     MT.announce("plot", "tiptracks")
     _gate(a)
     res = TT.render(a.leaves, a.nodes, a.tree_id, a.architecture, a.instances, a.call_basis, [r[a.set_column] for r in LM.read_table(a.set)], a.set_label, a.out, share=a.share,
-                    root_edge=tuple(int(x) for x in a.root_edge.split(",")) if a.root_edge else None, dpi=a.dpi, row_mm=a.row_mm)
+                    root_edge=tuple(int(x) for x in a.root_edge.split(",")) if a.root_edge else None, dpi=a.dpi, row_mm=a.row_mm,
+                    tree_proteins=_per_hap(a.tree_proteins), searched_proteins=_per_hap(a.searched_proteins), guard=a.guard_config)
     for f in res["files"]:
         print("written", f)
     print("shown", res["n"])
+    print("guard:", res["mark"])
     return 0
 
 
@@ -154,6 +163,9 @@ def add_subparser(subparsers):
     tt.add_argument("--share", type=float, default=0.85, help="displayed clade = smallest clade with at least this share of the set")
     tt.add_argument("--root-edge", default="", help="parent,child node index: display root on this branch (default: root as stored)")
     tt.add_argument("--row-mm", type=float, default=2.45)
+    tt.add_argument("--tree-proteins", nargs="*", default=[], metavar="HAP=FASTA", help="proteins of the tree; with --searched-proteins a leaf whose domain search read another protein is marked")
+    tt.add_argument("--searched-proteins", nargs="*", default=[], metavar="HAP=FASTA", help="proteins that the domain search read (ids as in seq_id of the architecture table)")
+    tt.add_argument("--guard-config", default="", help="weave_guard.json of the identity guard, or none; default: WEAVE_GUARD_CONFIG, or the file above the working or output folder")
     tt.add_argument("--dpi", type=int, default=1200)
     tt.add_argument("--min-free-mb", type=float, default=1200)
     tt.set_defaults(func=cmd_tiptracks)

@@ -3,6 +3,14 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-17, `plot tiptracks`: resolved labels, guard mark, protein check (WL135 renderer step)
+
+- Tips print the label of the identity guard (`hogweave_modules/weaveguard.py`, byte-identical copy of `weavesuite/bridge.py`; started as a
+  separate program). Without a guard, or with an object it does not know, the page carries `RAW / UNBOUND` and publication is blocked.
+- `--tree-proteins` / `--searched-proteins`: a leaf whose domain search read another protein than the tree says `different protein in the
+  tree`; compared by sequence. Without both inputs the page says that they were not compared (`not checked`).
+- New columns `object_key`, object id and states, `protein_check`. Tree, groups and domain intervals are the same as before.
+
 ## 2026-12-17, `plot tiptracks` on `feat/weave-seqfeat-2026-12-17` (WL135 increment 2)
 
 - `hogweave_modules/tiptracks.py`: a clade of a stored gene tree with observed tracks at its leaves (tree group, declared set of copies,

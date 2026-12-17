@@ -103,7 +103,7 @@ class Planted(unittest.TestCase):
             for x in recs:
                 if x["source"] == "braker3":
                     x["strand"] = "-"
-        self.assertEqual(SR.joining_models(r), [])
+        self.assertEqual(SR.joining_models(r, SR.coding_loci(r, None, c)), [])
 
     def test_the_two_haplotypes_are_never_mixed(self):
         m = self.by["Mac:A"]
@@ -172,6 +172,118 @@ class Refusals(unittest.TestCase):
             self.assertEqual(SR.annotation_genes({"Gar": p}), {("Gar", "g1"): [("c1", 10, 20, "+")]})
 
 
+def rec(cid, src, rid, gene, s, e, strand="+", blocks=(), role="core", kind=None, hap="Gar", contig="c1"):
+    """a source record as records_of_graph writes it (0-based half-open)"""
+    return dict(copy_id=cid, haplotype=hap, source=src, kind=kind or ("gene_model" if src == "lifton" else "de_novo_model"), source_record_id=rid, source_gene_id=gene, contig=contig,
+                start0=s, end=e, strand=strand, blocks=list(blocks), coding_bp=sum(y - x for x, y in blocks) or "none: no coding blocks in the record", role=role)
+
+
+def row(cid, s0, e, strand="+", hap="Gar", contig="c1", unit="TOY", model="yes"):
+    return dict(copy_id=cid, gene_id=cid.split(":")[1], haplotype=hap, chromosome=contig, start=str(s0 + 1), end=str(e), strand=strand, family_unit=unit, has_gene_model=model,
+                source_table="B4_end_to_end_" + unit)
+
+
+def built(rows, recs, **more):
+    return {"TOY": ({r["copy_id"]: dict(hap=r["haplotype"], chrom=r["chromosome"], start=r["start"], end=r["end"], strand=r["strand"], copy_class="x", excluded="no", **more) for r in rows}, recs)}
+
+
+def result(T, text):
+    return next(c for c in T["checks"] if text in c["check"])
+
+
+class Edges(unittest.TestCase):
+    """fix round of 17 Dec 2026: one test per change the independent check could make without a test failing"""
+    def test_interval_arithmetic(self):
+        self.assertEqual(SR.merge([(5, 9), (0, 5)]), [(0, 9)])
+        self.assertEqual(SR.overlap_bp([(0, 5), (8, 12)], [(3, 5), (6, 10)]), 4)
+        self.assertEqual([SR.strands_ok(*x) for x in (("+", "."), (".", "-"), ("+", "+"), ("+", "-"))], [True, True, True, False])
+
+    def test_wider_at_one_end_only_is_still_an_envelope(self):
+        r = SR.describe(row("Gar:A", 100, 300), [rec("Gar:A", "lifton", "t", "A", 100, 200), rec("Gar:A", "braker3", "b.t1", "b", 100, 300)])
+        self.assertEqual((r["interval_basis"], r["extension_low_bp"], r["extension_high_bp"]), (SR.BASIS_WIDER, 0, 100))
+
+    def test_annotation_line_on_another_contig_is_not_used(self):
+        r = SR.describe(dict(row("Gar:A", 100, 300), source_table="catalogue membership"), SR.NOT_KEPT, {("Gar", "A"): [("c2", 100, 300, "+")]})
+        self.assertTrue(str(r["gene_model_start0"]).startswith("not assessed: the gene line is on another contig"))
+
+    def test_touching_is_not_overlapping(self):
+        def pairs(a, b):
+            mk = lambda n, iv, gm: dict(copy_id=n, haplotype="Gar", contig="c1", start0=iv[0], end=iv[1], gene_model_start0=gm[0], gene_model_end=gm[1])
+            return SR.mark_extension_overlaps([mk("a", *a), mk("b", *b)])
+        self.assertEqual(pairs(((0, 10), (0, 5)), ((10, 20), (15, 20))), [])                   # the copies touch: no shared bp
+        self.assertEqual(pairs(((0, 12), (0, 10)), ((8, 20), (10, 20))), [("a", "b")])         # the copies overlap, the gene models only touch
+
+    def test_joining_needs_two_loci_and_finds_a_long_gene_that_starts_far_before(self):
+        loci = {("Gar", "c1"): [(0, 5000, "Gar:L", [(0, 10), (4000, 5000)], "+"), (6000, 6100, "Gar:S", [(6000, 6100)], "+")]}
+        one = {"Gar:L": [rec("Gar:L", "braker3", "b1", "b", 4000, 4500, blocks=[(4000, 4500)])]}
+        two = {"Gar:L": [rec("Gar:L", "braker3", "b1", "b", 4900, 6100, blocks=[(4900, 5000), (6000, 6100)])]}
+        self.assertEqual(SR.joining_models(one, loci), [])
+        self.assertEqual([j["copies"] for j in SR.joining_models(two, loci)], ["Gar:L; Gar:S"])
+
+    def test_linked_record_never_sets_an_end_and_never_enters_the_envelope(self):
+        rows = [row("Gar:A", 100, 200)]
+        T = SR.build_tables(rows, built(rows, {"Gar:A": [rec("Gar:A", "lifton", "t", "A", 100, 200), rec("Gar:A", "braker3", "b", "b", 100, 900, role="linked")]}))
+        self.assertEqual([(r["role"], r["sets_copy_start"]) for r in T["records"]], [("core", "yes"), ("linked", "no")])
+        self.assertEqual(result(T, "outer envelope")["result"], "pass")
+
+    def test_envelope_check_fails_when_the_records_do_not_span_the_copy(self):
+        rows = [row("Gar:A", 100, 250)]
+        self.assertEqual(result(SR.build_tables(rows, built(rows, {"Gar:A": [rec("Gar:A", "lifton", "t", "A", 100, 200)]})), "outer envelope")["result"], "FAIL")
+
+    def test_two_gene_models_in_one_copy_are_stated_and_mixed_strands_are_not_chosen(self):
+        r = SR.describe(row("Gar:A", 100, 300), [rec("Gar:A", "lifton", "t", "A", 100, 200), rec("Gar:A", "lifton", "u", "B", 200, 300)])
+        self.assertIn("holds 2 gene models (A, B)", r["gene_model_start0"])
+        r = SR.describe(row("Gar:A", 100, 300), [rec("Gar:A", "lifton", "t", "A", 100, 200), rec("Gar:A", "lifton", "u", "A", 200, 300, "-")])
+        self.assertEqual(r["gene_model_strand"], ".")
+
+    def test_gene_on_two_contigs_is_not_equal_to_one_gene_line(self):
+        rows = [row("Gar:A", 100, 200), row("Gar:A2", 100, 200, contig="c2")]
+        recs = {"Gar:A": [rec("Gar:A", "lifton", "t", "A", 100, 200)], "Gar:A2": [rec("Gar:A2", "lifton", "u", "A", 100, 200, contig="c2")]}
+        self.assertEqual(result(SR.build_tables(rows, built(rows, recs), {("Gar", "A"): [("c1", 100, 200, "+")]}), "equal the gene line")["result"], "FAIL")
+
+    def test_nothing_attached_or_wrong_columns_never_pass(self):
+        rows = [dict(row("Gar:A", 100, 200), source_table="catalogue membership")]
+        c = result(SR.build_tables(rows, built(rows, {})), "units given that have rows")
+        self.assertEqual((c["result"], c["detail"]), ("FAIL", "TOY"))
+        for bad in ([], [{k: v for k, v in rows[0].items() if k != "source_table"}]):
+            with self.assertRaises(SystemExit):
+                SR.build_tables(bad, built(rows, {}))
+
+    def test_copy_with_linked_records_only_is_not_attached(self):
+        rows = [row("Gar:A", 100, 200)]
+        T = SR.build_tables(rows, built(rows, {"Gar:A": [rec("Gar:A", "braker3", "b", "b", 100, 200, role="linked")]}))
+        self.assertEqual((T["intervals"][0]["source_records_state"], T["counts"]["attached"], result(T, "same contig")["result"]), (SR.NO_CORE, 0, "FAIL"))
+
+    def test_coding_bp_and_strand_checks(self):
+        rows = [row("Gar:A", 100, 200, "-")]
+        T = SR.build_tables(rows, built(rows, {"Gar:A": [dict(rec("Gar:A", "lifton", "t", "A", 100, 200, "+", [(100, 160)]), coding_bp=61)]}))
+        self.assertEqual((result(T, "coding bp")["observed"], result(T, "other strand")["detail"]), (1, "Gar:A"))
+
+    def test_joining_sees_left_out_copies_and_genes_without_a_row(self):
+        rows = [row("Gar:A", 100, 200)]
+        all_rows = rows + [row("Gar:B", 300, 400)]
+        recs = {"Gar:A": [rec("Gar:A", "lifton", "t", "A", 100, 200, blocks=[(100, 200)]),
+                          rec("Gar:A", "braker3", "b1", "b", 100, 600, role="linked", blocks=[(150, 200), (300, 310), (500, 600)])],
+                "Gar:B": [rec("Gar:B", "lifton", "u", "B", 300, 400, blocks=[(300, 400)])]}
+        cod = {("Gar", "C"): [("c1", "+", [(550, 700)])], ("Gar", "A"): [("c1", "+", [(0, 900)])], ("Mac", "D"): [("c1", "+", [(0, 900)])]}
+        T = SR.build_tables(rows, built(all_rows, recs, n_candidate_records=0), None, cod)
+        j = T["joins"][0]
+        self.assertEqual((len(T["joins"]), j["copies"], j["coding_overlap_bp"], j["n_copies"], j["n_in_copy_table"]),
+                         (1, "Gar:A; Gar:B (not in the copy table); Gar:C (not in the copy table)", "50; 10; 50", 3, 1))
+        x = T["extra"][0]
+        self.assertEqual((x["copy_id"], x["n_core_records"], x["core_records"], x["gene_ids"], x["coding_bp"], x["n_candidate_records"]), ("Gar:B", 1, "lifton u", "B", 100, 0))
+        self.assertIn(SR.NO_CANDIDATE, x["reason"])
+
+    def test_annotation_coding_joins_cds_to_the_gene_and_reads_a_byte_order_mark(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "a.gff3")
+            with open(p, "w", encoding="utf-8-sig") as fh:
+                fh.write("c1\tx\tgene\t11\t90\t.\t+\t.\tID=gene-g1\nc1\tx\tmRNA\t11\t90\t.\t+\t.\tID=rna-1;Parent=gene-g1\nc1\tx\tCDS\t11\t20\t.\t+\t0\tID=cds-1;Parent=rna-1\n"
+                         "c1\tx\tCDS\t21\t30\t.\t+\t0\tID=cds-1;Parent=rna-1\nc1\tx\tCDS\t51\t60\t.\t+\t0\tID=cds-9;Parent=rna-9\n")
+            self.assertEqual(SR.annotation_coding({"Gar": p}), {("Gar", "g1"): [("c1", "+", [(10, 30)])]})
+            self.assertEqual(SR.annotation_genes({"Gar": p}), {("Gar", "g1"): [("c1", 10, 90, "+")]})
+
+
 class Command(unittest.TestCase):
     """the family input folder that is in the repository (NLR), through the command line"""
     @classmethod
@@ -208,6 +320,47 @@ class Command(unittest.TestCase):
             rc, _, o = self.call(d, rows)
             self.assertEqual(rc, 1)
             self.assertEqual([r["copy_id"] for r in K.read_tsv(os.path.join(o, "rebuilt_not_in_copies.tsv"))], [left])
+
+    def test_nothing_is_overwritten(self):
+        rows = table(self.copies, "NLR")
+        for name in SR.OUTPUTS:
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "o"))
+                f = os.path.join(d, "o", name)
+                with open(f, "w", encoding="utf-8") as fh:
+                    fh.write("kept")
+                with self.assertRaises(SystemExit) as e:
+                    self.call(d, rows)
+                self.assertIn(name, str(e.exception))
+                with open(f, encoding="utf-8") as fh:
+                    self.assertEqual(fh.read(), "kept")
+
+    def test_a_copy_table_changed_during_the_run_fails(self):
+        rows, keep = table(self.copies, "NLR"), SR.build_tables
+        with tempfile.TemporaryDirectory() as d:
+            p = write(os.path.join(d, "copies.tsv"), rows)
+
+            def touch(*a):
+                with open(p, "a", encoding="utf-8") as fh:
+                    fh.write("\n")
+                return keep(*a)
+            SR.build_tables = touch
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    rc = CLI.main(["export", "source-records", "--copies", p, "--family-inputs", "NLR=" + self.fix, "--out", os.path.join(d, "o"), "--min-free-mb", "0"])
+            finally:
+                SR.build_tables = keep
+            self.assertEqual(rc, 1)
+
+    def test_one_folder_for_two_units_and_a_unit_without_rows(self):
+        rows = table(self.copies, "NLR")
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                self.call(d, rows, "--family-inputs", "TRIM=" + self.fix)
+            rc, _, o = self.call(d, table(self.copies, "OTHER"))
+            self.assertEqual(rc, 1)
+            prov = K.read_tsv(os.path.join(o, "copy_intervals.tsv"), with_meta=True)[2]
+            self.assertTrue(prov["parameters"]["engine"].endswith("L08_copy_catalogue_hog_graph/code"))
 
     def test_dry_run_and_bad_arguments(self):
         rows = table(self.copies, "NLR")

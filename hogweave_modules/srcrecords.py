@@ -9,13 +9,16 @@ gene model, nor which record made it wider.
 This command is ADDITIVE. copies.tsv is read and never written (other tools pin its md5). It writes beside it:
   copy_source_records.tsv      one row per copy and source record, with the original coordinates of the record
   copy_intervals.tsv           one row per row of copies.tsv: stored interval, interval of the gene model, basis, who set each end
-  models_joining_copies.tsv    records whose coding blocks fall in the gene models of two or more copies (for review; nothing is split)
-  rebuilt_not_in_copies.tsv    copies of the rebuild that the copy table does not hold (listed, never added)
+  models_joining_copies.tsv    records whose coding blocks fall in the gene models of two or more loci (for review; nothing is split).
+                               Loci = the gene models of the rebuilt catalogues, also those the copy table does not hold, and, with
+                               --annotation, every other gene of the annotation, with or without a row in copies.tsv
+  rebuilt_not_in_copies.tsv    copies of the rebuild that the copy table does not hold (listed with their records, never added)
   CHECKS.tsv, EXPORT_MANIFEST.tsv
 
 How: the family catalogue is rebuilt in memory by the gfcgraph code of this repository from the family input folder. A record is
 attached to a copy ONLY when the rebuilt copy has the same id, contig, interval and strand as the row of copies.tsv; any other row
-gets a state in words and the command fails its check. Ids are matched within one haplotype, never by gene name or symbol.
+gets a state in words and the command fails its check. A unit without any row in the copy table, and a run that attaches nothing, fail too.
+Nothing is overwritten: a folder that already holds one of the files above is refused. Ids are matched within one haplotype, never by gene name or symbol.
 
 Coordinates: copies.tsv and the GFF files are 1-based closed; every table written here is 0-based half-open."""
 import bisect
@@ -35,7 +38,9 @@ MODEL_SOURCE = "lifton"                       # source of the gene models of rec
 NOT_KEPT = "not assessed: source records are kept for the copies of a family unit only; this row comes from the catalogue membership table"
 REBUILD_DIFFERS = "not assessed: the rebuilt catalogue does not hold this copy with the same contig, interval and strand"
 NO_INPUTS = "not assessed: no family input folder was given for this unit"
+NO_CORE = "not assessed: the rebuilt catalogue gives this copy no core record"
 NO_MODEL = "none: no gene model"
+NO_CANDIDATE = "no candidate record of the family input maps to it, and the copy table holds only copies with one {definition}"
 BASIS_EQUAL = "equal to the gene model"
 BASIS_WIDER = "envelope of several records, wider than the gene model"
 BASIS_OTHER = "differs from the gene model, not an envelope of it"
@@ -50,9 +55,12 @@ RECORD_COLS = ["copy_id", "haplotype", "source", "kind", "source_record_id", "so
 INTERVAL_COLS = ["copy_id", "haplotype", "contig", "start0", "end", "strand", "family_unit", "gene_model_id", "gene_model_start0", "gene_model_end", "gene_model_strand",
                  "gene_model_from", "gene_model_scope", "interval_basis", "extension_low_bp", "extension_high_bp", "low_end_set_by", "high_end_set_by", "n_core_records", "n_linked_records",
                  "overlaps_only_through_extension", "n_overlaps_only_through_extension", "models_joining_this_copy", "source_records_state", "source_table"]
-JOIN_COLS = ["source", "source_record_id", "source_gene_id", "haplotype", "contig", "start0", "end", "strand", "assigned_to_copy", "role", "n_copies", "copies", "coding_overlap_bp",
+JOIN_COLS = ["source", "source_record_id", "source_gene_id", "haplotype", "contig", "start0", "end", "strand", "assigned_to_copy", "role", "n_copies", "n_in_copy_table", "copies", "coding_overlap_bp",
              "share_of_copy_coding", "state"]
-EXTRA_COLS = ["copy_id", "haplotype", "contig", "start0", "end", "strand", "copy_class", "excluded", "reason"]
+EXTRA_COLS = ["copy_id", "haplotype", "contig", "start0", "end", "strand", "unit", "copy_class", "excluded", "n_core_records", "core_records", "gene_ids", "coding_bp", "n_candidate_records", "reason"]
+OUTPUTS = ["copy_source_records.tsv", "copy_intervals.tsv", "models_joining_copies.tsv", "rebuilt_not_in_copies.tsv", "CHECKS.tsv", "EXPORT_MANIFEST.tsv"]
+COPY_COLS = ["copy_id", "gene_id", "haplotype", "chromosome", "start", "end", "strand", "family_unit", "has_gene_model", "source_table"]      # columns of the copy table this command reads
+NOT_IN_TABLE = " (not in the copy table)"
 
 
 # ------------------------------------------------------------------ intervals
@@ -183,37 +191,57 @@ def mark_extension_overlaps(rows):
     return pairs
 
 
-def joining_models(attached):
-    """records (not gene models of record) whose coding blocks overlap the coding blocks of the gene models of >= 2 copies.
-    Every overlap of 1 bp or more counts; the bp and the share are written so that a reader can judge. No threshold, no decision."""
-    coding = collections.defaultdict(list)
-    for cid, recs in attached.items():
+def coding_loci(records, coding=None, in_table=()):
+    """gene-model loci the records are compared with: {(haplotype, contig): [(start0, end, name, blocks, strand)]}.
+    records: {copy id: [record]} of the rebuilt catalogues; coding: {(haplotype, gene id): [(contig, strand, blocks)]} of the annotation
+    (annotation_coding), used for the genes that no rebuilt copy holds. A name outside the copy table says so."""
+    out, held, table = collections.defaultdict(list), set(), set(in_table)
+    for cid, recs in records.items():
         ms = [r for r in recs if r["role"] == "core" and r["kind"] == "gene_model" and r["source"] == MODEL_SOURCE and r["blocks"]]
+        held |= {(r["haplotype"], r["source_gene_id"]) for r in ms}
         if ms:
             b = merge([x for r in ms for x in r["blocks"]]); st = {r["strand"] for r in ms}
-            coding[(ms[0]["haplotype"], ms[0]["contig"])].append((b[0][0], b[-1][1], cid, b, st.pop() if len(st) == 1 else "."))
-    for v in coding.values():
+            out[(ms[0]["haplotype"], ms[0]["contig"])].append((b[0][0], b[-1][1], cid if cid in table else cid + NOT_IN_TABLE, b, st.pop() if len(st) == 1 else "."))
+    for (hap, gene), places in (coding or {}).items():
+        if (hap, gene) in held:
+            continue
+        name = hap + ":" + gene
+        for contig, strand, b in places:
+            out[(hap, contig)].append((b[0][0], b[-1][1], name if name in table else name + NOT_IN_TABLE, b, strand))
+    for v in out.values():
         v.sort(key=lambda t: t[:3])
-    longest = {k: max(t[1] - t[0] for t in v) for k, v in coding.items()}
+    return dict(out)
+
+
+def joining_models(records, loci):
+    """records (not gene models of record) whose coding blocks overlap the coding blocks of >= 2 loci (coding_loci).
+    Every overlap of 1 bp or more counts; the bp and the share are written so that a reader can judge. No threshold, no decision."""
+    longest = {k: max(t[1] - t[0] for t in v) for k, v in loci.items()}
+    assigned = collections.defaultdict(set)
+    for c, recs in records.items():
+        for x in recs:
+            assigned[(x["haplotype"], x["source"], x["source_record_id"])].add((c, x["role"]))
     out, done = [], set()
-    for cid in sorted(attached):
-        for r in attached[cid]:
+    for cid in sorted(records):
+        for r in records[cid]:
             key = (r["haplotype"], r["source"], r["source_record_id"])
             if not r["blocks"] or (r["kind"] == "gene_model" and r["source"] == MODEL_SOURCE) or key in done:
                 continue
             done.add(key)
-            v = coding.get((r["haplotype"], r["contig"]), [])
+            at = (r["haplotype"], r["contig"])
+            v = loci.get(at, [])
             lo, hi = r["blocks"][0][0], r["blocks"][-1][1]
             hits = []
-            for t in v[bisect.bisect_left(v, (lo - longest.get((r["haplotype"], r["contig"]), 0),)):]:
+            for t in v[bisect.bisect_left(v, (lo - longest.get(at, 0),)):]:
                 if t[0] >= hi:
                     break
                 bp = overlap_bp(r["blocks"], t[3]) if strands_ok(r["strand"], t[4]) else 0
                 if bp:
                     hits.append((t[2], bp, bp / sum(e - s for s, e in t[3])))
             if len(hits) > 1:
-                asg = sorted((c, x["role"]) for c in attached for x in attached[c] if (x["haplotype"], x["source"], x["source_record_id"]) == key)
-                out.append(dict(r, assigned_to_copy="; ".join(a for a, _ in asg), role="; ".join(b for _, b in asg), n_copies=len(hits), copies="; ".join(h[0] for h in hits),
+                asg = sorted(assigned[key])
+                out.append(dict(r, assigned_to_copy="; ".join(a for a, _ in asg), role="; ".join(b for _, b in asg), n_copies=len(hits),
+                                n_in_copy_table=sum(not h[0].endswith(NOT_IN_TABLE) for h in hits), copies="; ".join(h[0] for h in hits),
                                 coding_overlap_bp="; ".join(str(h[1]) for h in hits), share_of_copy_coding="; ".join("%.3f" % h[2] for h in hits), state=REVIEW))
     return out
 
@@ -236,6 +264,23 @@ def engine_dir():
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lanes", "L08_copy_catalogue_hog_graph", "code")
 
 
+def candidate_copies(graph, crec):
+    """{copy id: candidate records of the family input that map to it}, by the rule of b2_family_repertoire.run_family (candidate
+    record -> physical copy). The B4 tables, and so copies.tsv, hold the copies with at least one."""
+    n = collections.Counter()
+    for c in crec:
+        if c["gene_id"]:
+            cid = graph.resolve(c["hap"], c["gene_id"])
+        else:
+            src = "lifton_pseudogene" if c["row"].get("copy_kind") == "pseudogene record" else "wl06_h1" if c["record"].startswith("H1|") else "candidate"
+            ev = "EV|%s|%s|%s" % (c["hap"], src, c["record"])
+            core = graph.targets(ev, "evidence_of") if ev in graph.nodes else []
+            cid = core[0] if core else ""
+        if cid:
+            n[cid] += 1
+    return n
+
+
 def rebuild(family, folder, engine=""):
     """the catalogue of one family unit, built by gfcgraph in memory -> (copies {id: row}, records {id: [record]}, version, digest)"""
     code = os.path.abspath(engine or engine_dir())
@@ -249,13 +294,16 @@ def rebuild(family, folder, engine=""):
         raise SystemExit("gfcgraph was already loaded from another folder: %s" % os.path.dirname(G.__file__))
     if family not in B2.FAMILIES:
         raise SystemExit("family %s has no definition file in %s" % (family, os.path.join(code, "families")))
-    graph, _, _ = B2.build_family(family, folder)
+    graph, crec, _ = B2.build_family(family, folder)
     blocks = {}
     for hap in ("Gar", "Mac"):
         for src, kind in (("lifton", "gene_model"), ("braker3", "de_novo_model")):
             for r in G.load_gff_models(os.path.join(folder, file_of(src, hap)), hap, src, kind):
                 blocks[(hap, src, r.source_id)] = [K.from_1based_closed(*b) for b in r.blocks]
-    copies = {r["copy_id"]: r for r in GB.copies_table(graph)}
+    copies = {r["copy_id"]: dict(r) for r in GB.copies_table(graph)}
+    mapped = candidate_copies(graph, crec)
+    for cid, r in copies.items():
+        r["n_candidate_records"] = mapped.get(cid, 0)
     recs = records_of_graph(graph, GB.evidence_table(graph), blocks)
     ver = importlib.import_module("gfcgraph.version").__version__
     return copies, recs, ver, graph.digest()[:16]
@@ -268,9 +316,9 @@ def annotation_genes(paths):
     """{haplotype: GFF3} -> {(haplotype, gene id): [(contig, start0, end, strand)]}; gene lines only, 'gene-' prefix of the ID removed"""
     out = collections.defaultdict(list)
     for hap, p in paths.items():
-        with open(p, encoding="utf-8") as fh:
+        with open(p, encoding="utf-8-sig") as fh:
             for line in fh:
-                f = line.rstrip("\n").split("\t")
+                f = line.rstrip("\r\n").split("\t")
                 if len(f) < 9 or f[2] not in ("gene", "pseudogene"):
                     continue
                 m = _ID.search(f[8])
@@ -280,17 +328,53 @@ def annotation_genes(paths):
     return dict(out)
 
 
+_PARENT = re.compile(r"(?:^|;)\s*Parent=([^;]+)")
+
+
+def annotation_coding(paths):
+    """{haplotype: GFF3} -> {(haplotype, gene id): [(contig, strand, merged CDS blocks)]}: CDS lines joined to their gene over the
+    Parent ids of the file; one entry per contig and strand. A CDS line whose gene is not in the file is left out."""
+    out = {}
+    for hap, p in paths.items():
+        parent, gene, cds = {}, {}, collections.defaultdict(list)
+        with open(p, encoding="utf-8-sig") as fh:
+            for line in fh:
+                f = line.rstrip("\r\n").split("\t")
+                if len(f) < 9:
+                    continue
+                i, q = _ID.search(f[8]), _PARENT.search(f[8])
+                if f[2] in ("gene", "pseudogene") and i:
+                    g = i.group(1).strip()
+                    gene[g] = g[5:] if g.startswith("gene-") else g
+                elif f[2] == "CDS" and q:
+                    for x in q.group(1).split(","):
+                        cds[(x.strip(), f[0], f[6])].append(K.from_1based_closed(f[3], f[4]))
+                elif i and q:
+                    parent[i.group(1).strip()] = q.group(1).split(",")[0].strip()
+        place = collections.defaultdict(list)
+        for (t, contig, strand), b in cds.items():
+            g = t if t in gene else parent.get(t)
+            if g in gene:
+                place[(gene[g], contig, strand)].extend(b)
+        for (g, contig, strand), b in sorted(place.items()):
+            out.setdefault((hap, g), []).append((contig, strand, merge(b)))
+    return out
+
+
 # ------------------------------------------------------------------ assembly of the tables
 def same_interval(stored, built):
     return (stored["chromosome"], int(stored["start"]), int(stored["end"]), stored["strand"]) == (built["chrom"], int(built["start"]), int(built["end"]), built["strand"])
 
 
-def build_tables(copies, rebuilt, annotation=None):
-    """copies: rows of copies.tsv; rebuilt: {unit: (copies, records)}. -> dict(records, intervals, joins, extra, checks, counts)"""
+def build_tables(copies, rebuilt, annotation=None, coding=None):
+    """copies: rows of copies.tsv; rebuilt: {unit: (copies, records)}; annotation: annotation_genes(); coding: annotation_coding(). -> dict(records, intervals, joins, extra, checks, counts)"""
+    miss = [c for c in COPY_COLS if copies and c not in copies[0]]
+    if not copies or miss:
+        raise SystemExit("the copy table has no rows" if not copies else "the copy table has no column %s" % ", ".join(miss))
     ids = collections.Counter(r["copy_id"] for r in copies)
     if any(n > 1 for n in ids.values()):
         raise SystemExit("the copy table lists a copy id more than once: %s" % ", ".join(sorted(c for c, n in ids.items() if n > 1)[:5]))
-    attached, rows, rec_rows, failed, n_unit = {}, [], [], [], 0
+    attached, rows, rec_rows, failed, n_unit = {}, [], [], [], collections.Counter()
     for c in copies:
         m = re.match(r"^B4_end_to_end_(.+)$", c.get("source_table", ""))
         if not m:
@@ -299,12 +383,16 @@ def build_tables(copies, rebuilt, annotation=None):
         if m.group(1) not in rebuilt:
             rows.append(describe(c, NO_INPUTS, annotation))
             continue
-        n_unit += 1
+        n_unit[m.group(1)] += 1
         built, recs = rebuilt[m.group(1)]
         b = built.get(c["copy_id"])
         if b is None or not same_interval(c, b) or not recs.get(c["copy_id"]):
             failed.append(c["copy_id"])
             rows.append(describe(c, REBUILD_DIFFERS, annotation))
+            continue
+        if not any(r["role"] == "core" for r in recs[c["copy_id"]]):
+            failed.append(c["copy_id"])
+            rows.append(describe(c, NO_CORE, annotation))
             continue
         attached[c["copy_id"]] = recs[c["copy_id"]]
         rows.append(describe(c, recs[c["copy_id"]], annotation))
@@ -331,7 +419,12 @@ def build_tables(copies, rebuilt, annotation=None):
             iv = [x for v in pl.values() for x in v]
             whole[c["copy_id"]] = (iv[0][0], min(x[1] for x in iv), max(x[2] for x in iv)) if len({x[0] for x in iv}) == 1 else None
     pairs = mark_extension_overlaps(rows)
-    joins = joining_models(attached)
+    everything = {}
+    for unit in rebuilt:                                                    # the same gene in two units: the copy of the table first
+        for cid, recs in rebuilt[unit][1].items():
+            if recs and (cid not in everything or cid in attached):
+                everything[cid] = attached.get(cid, recs)
+    joins = joining_models(everything, coding_loci(everything, coding, ids))
     touching = collections.defaultdict(list)
     for j in joins:
         for c in j["copies"].split("; "):
@@ -346,14 +439,28 @@ def build_tables(copies, rebuilt, annotation=None):
         for cid, b in sorted(rebuilt[unit][0].items()):
             if cid not in ids:
                 s, e = K.from_1based_closed(b["start"], b["end"])
-                extra.append(dict(copy_id=cid, haplotype=b["hap"], contig=b["chrom"], start0=s, end=e, strand=b["strand"], copy_class=b["copy_class"], excluded=b["excluded"],
-                                  reason="in the rebuilt catalogue of unit %s, not in the copy table; the cause is not assessed here" % unit))
+                core = [r for r in rebuilt[unit][1].get(cid, []) if r["role"] == "core"]
+                bp = sum(y - x for x, y in merge([z for r in core for z in r["blocks"]]))
+                nc = b.get("n_candidate_records", "not assessed")
+                why = NO_CANDIDATE if nc == 0 else "the cause is not assessed here"
+                extra.append(dict(copy_id=cid, haplotype=b["hap"], contig=b["chrom"], start0=s, end=e, strand=b["strand"], unit=unit, copy_class=b["copy_class"], excluded=b["excluded"],
+                                  n_core_records=len(core), core_records="; ".join("%s %s" % (r["source"], r["source_record_id"]) for r in core) or "none",
+                                  gene_ids="; ".join(sorted({r["source_gene_id"] for r in core if r["kind"] == "gene_model"})) or NO_MODEL, coding_bp=bp or "none: no coding blocks in the records",
+                                  n_candidate_records=nc, reason="in the rebuilt catalogue of unit %s, not in the copy table; %s" % (unit, why)))
     env = [cid for cid, recs in attached.items() if (min(r["start0"] for r in recs if r["role"] == "core"), max(r["end"] for r in recs if r["role"] == "core")) != (by[cid]["start0"], by[cid]["end"])]
-    counts = dict(copies=len(copies), unit_copies=n_unit, attached=len(attached), records=len(rec_rows), joins=len(joins), extension_pairs=len(pairs), rebuilt_not_in_table=len(extra),
+    total = sum(n_unit.values())
+    counts = dict(copies=len(copies), unit_copies=total, attached=len(attached), records=len(rec_rows), joins=len(joins), extension_pairs=len(pairs), rebuilt_not_in_table=len(extra),
                   by_basis=dict(collections.Counter((r["family_unit"] if r["copy_id"] in attached else "other rows") + " | " + r["interval_basis"] for r in rows)))
     checks = [check_row("one interval row per row of the copy table", "partition invariant", len(copies), len(rows)),
-              check_row("copies of the units given that the rebuild returns with the same contig, interval and strand", "external known answer", n_unit, len(attached), ", ".join(failed[:5])),
+              check_row("copies of the units given that the rebuild returns with the same contig, interval and strand", "external known answer", total, len(attached), ", ".join(failed[:5])),
               check_row("stored interval = outer envelope of the core records", "by construction", 0, len(env), ", ".join(env[:5]))]
+    if rebuilt:
+        none = sorted(u for u in rebuilt if not n_unit[u])
+        checks.append(check_row("units given that have rows in the copy table (source_table = B4_end_to_end_<unit>)", "partition invariant", len(rebuilt), len(rebuilt) - len(none), ", ".join(none)))
+    off = sorted({"%s %s" % (r["source"], r["source_record_id"]) for v in attached.values() for r in v if r["blocks"] and r["coding_bp"] != sum(y - x for x, y in r["blocks"])})
+    checks.append(check_row("records whose coding bp differ from the sum of their coding blocks", "partition invariant", 0, len(off), ", ".join(off[:5])))
+    turned = sorted(r["copy_id"] for r in rows if isinstance(r["gene_model_start0"], int) and not strands_ok(r["strand"], r["gene_model_strand"]))
+    checks.append(check_row("copies whose gene model lies on the other strand", "external known answer", 0, len(turned), ", ".join(turned[:5])))
     if annotation is not None:
         bad = [c for c, iv in whole.items() if [iv] != [h[:3] for h in annotation.get((by[c]["haplotype"], by[c]["gene_model_id"]), [])]]
         part = sorted(c for c in whole if by[c]["gene_model_scope"] != WHOLE_GENE)
@@ -381,8 +488,15 @@ def cmd_source_records(a):
     fams, gffs = _pairs(a.family_inputs, "--family-inputs"), _pairs(a.annotation, "--annotation")
     if not fams:
         raise SystemExit("--family-inputs is needed at least once: without it no source record can be attached")
-    if os.path.abspath(a.out) == os.path.dirname(os.path.abspath(a.copies)) and not a.beside_copies:
+    if os.path.normcase(os.path.realpath(a.out)) == os.path.dirname(os.path.normcase(os.path.realpath(a.copies))) and not a.beside_copies:
         raise SystemExit("--out is the folder of the copy table: add --beside-copies to write the new tables there (copies.tsv itself is never written)")
+    real = lambda p: os.path.normcase(os.path.realpath(p))
+    twice = [f for f, n in collections.Counter(real(p) for p in fams.values()).items() if n > 1]
+    if twice:
+        raise SystemExit("--family-inputs: one folder is given for two units: %s" % twice[0])
+    there = [n for n in OUTPUTS if os.path.lexists(os.path.join(a.out, n))]
+    if there:
+        raise SystemExit("--out already holds %s: nothing is overwritten, choose a new folder" % ", ".join(there))
     bad = set(gffs) - {"Gar", "Mac"}
     if bad:
         raise SystemExit("--annotation: unknown haplotype %s" % ", ".join(sorted(bad)))
@@ -405,16 +519,16 @@ def cmd_source_records(a):
                 if (f, fn) not in hashes:
                     hashes[(f, fn)] = md5(os.path.join(p, fn))
                 r["source_file"], r["source_file_md5"] = f + ":" + fn, hashes[(f, fn)]
-    T = build_tables(copies, rebuilt, annotation_genes(gffs) if gffs else None)
+    T = build_tables(copies, rebuilt, annotation_genes(gffs) if gffs else None, annotation_coding(gffs) if gffs else None)
     prov = K.provenance("source records of the copies", module="export", inputs=[a.copies] + list(fams.values()) + list(gffs.values()),
-                        parameters=dict(copies_md5=before, gfcgraph_version=vers, catalogue_digest=digests, family_input_md5={"%s:%s" % k: v for k, v in sorted(hashes.items())}))
+                        parameters=dict(copies_md5=before, engine=os.path.abspath(a.engine or engine_dir()).replace("\\", "/"), join_scope="gene models of the rebuilt catalogues" + (" and every other gene of the annotation" if gffs else "; no annotation given: other genes are not assessed"), gfcgraph_version=vers, catalogue_digest=digests, family_input_md5={"%s:%s" % k: v for k, v in sorted(hashes.items())}))
     W = MT.Writer(a.out, row)
     note = ["additive: the copy table is read and not changed; `start` / `end` there are 1-based closed, here 0-based half-open"]
     out = lambda n: os.path.join(a.out, n)
     W(out("copy_source_records.tsv"), T["records"], RECORD_COLS, prov, note + ["one row per copy and source record with the ORIGINAL interval of the record; role core = the record is part of the copy, other roles = linked, not part of its interval"])
     W(out("copy_intervals.tsv"), T["intervals"], INTERVAL_COLS, prov, note + ["one row per row of the copy table; low / high = smaller / larger coordinate, not 5' / 3'; text in a number column = not assessed or no gene model, never zero"])
-    W(out("models_joining_copies.tsv"), T["joins"], JOIN_COLS, prov, note + ["records whose coding blocks overlap the gene models of two or more copies by 1 bp or more; a list for review, nothing is split or merged"])
-    W(out("rebuilt_not_in_copies.tsv"), T["extra"], EXTRA_COLS, prov, note)
+    W(out("models_joining_copies.tsv"), T["joins"], JOIN_COLS, prov, note + ["records whose coding blocks overlap the gene models of two or more loci by 1 bp or more; a list for review, nothing is split or merged; loci: see join_scope in the provenance line"])
+    W(out("rebuilt_not_in_copies.tsv"), T["extra"], EXTRA_COLS, prov, note + ["copies of the rebuild that the copy table does not hold; listed, never added; n_candidate_records = candidate records of the family input that map to the copy"])
     checks = T["checks"] + [check_row("the copy table is unchanged (md5)", "by construction", before, md5(a.copies))]
     W(out("CHECKS.tsv"), checks, CHECK_COLS, prov)
     W.finish(prov)

@@ -3,6 +3,16 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-17, `export source-records`: fix round after the independent check (WL126)
+
+The numbers of the first run were confirmed. Changed:
+
+- Nothing is overwritten. `--out` with one of the six output files in it is refused (before: an existing file could be replaced).
+- A unit without rows in the copy table, an empty copy table and missing columns stop or fail the command (before: exit code 0).
+- Joining models are compared with the gene models of every rebuilt copy, also the ones copies.tsv leaves out, and with `--annotation` with every other gene. On the stored run 22 models join two or three loci (before 17 {definition: only attached copies were compared}). New column `n_in_copy_table`.
+- `rebuilt_not_in_copies.tsv` names the records, the gene ids, the coding bp and the number of candidate records. On the stored run all 207 have none: copies.tsv holds only copies that a candidate record maps to {definition}.
+- New checks: units with rows, coding bp against the coding blocks, strand of the gene model against the copy. The engine folder and the scope of the join are in the provenance line. One folder for two units is refused. A copy without a core record is not attached. GFF3 files with a byte order mark are read.
+
 ## 2026-12-17, `export source-records` on `feat/source-records-2026-12-17` (WL126)
 
 - `hogweave_modules/srcrecords.py`: the source records of every copy with their original coordinates, and the interval of the gene

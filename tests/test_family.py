@@ -178,6 +178,69 @@ class Clusters(unittest.TestCase):
         self.assertEqual((s["equal"], s["only in the record"], s["only in the new call"]), (1, 1, 0))
 
 
+class VerifyFixes(unittest.TestCase):
+    """the planted inputs of the independent verify of 18 Dec (WL142_TOOLS_ATTACKS_2026-12-18.tsv, planted_hw), copied here as text"""
+    HEAD = "# coordinates: 0-based half-open\ncopy_id\thaplotype\trecord_id\tunit_ids\tcontig\tstart0\tend\tstrand\tcount_eligible\n"
+
+    def test_same_copy_id_twice_refused(self):
+        # planted_hw/cat_same_copy_twice.tsv: Gar:a twice made a cluster of 3 from 2 copies
+        with tempfile.TemporaryDirectory() as d:
+            p = write(os.path.join(d, "cat.tsv"), self.HEAD + "Gar:a\tGar\ta\tU1\tLG1\t0\t1000\t+\tyes\nGar:a\tGar\ta\tU1\tLG1\t0\t1000\t+\tyes\n"
+                                                              "Gar:d\tGar\td\tU1\tLG1\t9000\t10000\t+\tyes\n")
+            with self.assertRaises(F.FamilyError) as e:
+                F.read_catalogue(p)
+            self.assertIn("Gar:a", str(e.exception))
+            rc, out = run(["family", "clusters", "--catalogue", p, "--out", os.path.join(d, "o")] + NOGUARD)
+            self.assertEqual(rc, F.EXIT_REFUSED, out)
+            self.assertIn("Gar:a", out)
+            self.assertFalse(os.path.isfile(os.path.join(d, "o", "clusters.tsv")))
+
+    def test_empty_key_list_is_raw_everywhere(self):
+        # planted_hw/cat_empty.tsv + fake_guard.json: a config naming a folder with weavesuite/bridge.py but no guard; nothing is asked
+        with tempfile.TemporaryDirectory() as d:
+            suite = os.path.join(d, "fake_suite", "weavesuite")
+            write(os.path.join(suite, "__init__.py"), "")
+            write(os.path.join(suite, "bridge.py"), "# no guard\n")
+            g = write(os.path.join(d, "fake_guard.json"), json.dumps(dict(weavesuite=os.path.join(d, "fake_suite"))))
+            p = write(os.path.join(d, "cat_empty.tsv"), self.HEAD)
+            o = os.path.join(d, "o")
+            rc, out = run(["family", "clusters", "--catalogue", p, "--out", o, "--guard-config", g])
+            self.assertEqual(rc, 0, out)
+            m = json.load(open(os.path.join(o, "GUARD_MANIFEST_clusters.json"), encoding="utf-8"))
+            self.assertEqual(m["mark"], "RAW / UNBOUND")
+            for f in ("clusters.tsv", "cluster_members.tsv", "copies_outside_clusters.tsv", "loci.tsv", "MANIFEST_clusters.tsv"):
+                _, _, prov, com = K.read_tsv(os.path.join(o, f), with_meta=True)
+                self.assertEqual(prov["guard"], "RAW / UNBOUND", f)
+                self.assertFalse(any("IDENTITY BOUND" in c for c in com), f)
+            got = {x["file"]: x["md5"] for x in m["outputs"]}
+            for f, h in got.items():
+                self.assertEqual(h, F.md5(os.path.join(o, f)), "guard manifest md5 of %s is not the file written" % f)
+
+    def test_page_mark_empty_key_list(self):
+        from hogweave_modules import weaveguard as WG
+        pg = WG.Page(".", "none")
+        pg.why = ""                     # even with a guard that answered, no object asked = nothing bound
+        self.assertEqual(pg.mark, "RAW / UNBOUND")
+
+    def test_identical_coordinates_count_once(self):
+        # hw01 two_copies_same_coordinates: two ids at one interval + one more copy = 2 distinct positions
+        cat = cat_rows([("a", "G", "U", "c", 0, 1000), ("b", "G", "U", "c", 0, 1000), ("d", "G", "U", "c", 9000, 10000)])
+        cl, _, outside = F.call_clusters(cat, 500_000, 3)
+        self.assertEqual(cl, [])
+        self.assertTrue(all(o["state"].startswith("below minimum (distinct intervals 2 of 3 ids)") for o in outside))
+        cl, _, _ = F.call_clusters(cat, 500_000, 3, min_counts="ids")
+        self.assertEqual([(c["n_members"], c["n_distinct_intervals"], c["identical_interval_members"]) for c in cl], [(3, 2, "G:a+G:b")])
+        cat.append(dict(cat[2], copy_id="G:e", start0=20000, end=21000))
+        cl, _, _ = F.call_clusters(cat, 500_000, 3)
+        self.assertEqual([(c["n_members"], c["n_distinct_intervals"], c["identical_interval_members"]) for c in cl], [(4, 3, "G:a+G:b")])
+        with tempfile.TemporaryDirectory() as d:
+            p = write(os.path.join(d, "cat.tsv"), self.HEAD + "".join("%s\tG\t%s\tU\tc\t%d\t%d\t+\tyes\n" % (r["copy_id"], r["copy_id"][2:], r["start0"], r["end"]) for r in cat[:3]))
+            rc, out = run(["family", "clusters", "--catalogue", p, "--min-counts", "ids", "--out", os.path.join(d, "o")] + NOGUARD)
+            self.assertEqual(rc, 0, out)
+            rows, _, prov, _ = K.read_tsv(os.path.join(d, "o", "clusters.tsv"), with_meta=True)
+            self.assertEqual((len(rows), prov["parameters"]["min_counts"]), (1, "ids"))
+
+
 class RunAndExport(unittest.TestCase):
     def planted_b4(self, d):
         """the planted B4 run folder of the repository (tests/fixtures/b4_planted; MANUAL section 3.3 gives its format)"""

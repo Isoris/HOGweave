@@ -63,7 +63,8 @@ EXIT_REFUSED = 3
 CAT_COLS = ["copy_id", "haplotype", "record_id", "unit_ids", "contig", "start0", "end", "strand", "layer", "count_eligible", "count_why",
             "source", "source_record", "source_feature_type", "source_file_md5", "other_source_records", "model_transcript", "model_source",
             "cds_bp", "exon_bp", "n_exons", "n_transcripts"] + WG.IDENTITY_COLS
-CLUSTER_COLS = ["cluster_id", "unit_id", "haplotype", "contig", "start0", "end", "n_members", "rank_in_unit_haplotype", "members", "rule"]
+CLUSTER_COLS = ["cluster_id", "unit_id", "haplotype", "contig", "start0", "end", "n_members", "n_distinct_intervals", "identical_interval_members",
+                "rank_in_unit_haplotype", "members", "rule"]
 MEMBER_COLS = ["cluster_id", "unit_id", "copy_id", "rank_in_cluster", "contig", "start0", "end"]
 OUTSIDE_COLS = ["unit_id", "copy_id", "haplotype", "contig", "start0", "end", "state", "run_size"]
 LOCUS_COLS = ["locus_id", "haplotype", "contig", "start0", "end", "n_clusters", "cluster_ids", "unit_ids", "rule"]
@@ -184,23 +185,43 @@ class Step:
         return self.page
 
     def head(self):
-        h = ["guard: %s%s" % (self.page.mark, (" (" + self.page.banner + ")") if self.page.banner else (" (" + self.page.why + ")" if self.page.why else ""))]
+        why = self.page.banner or self.page.why or ("" if self.page.answers else "no object was asked of the guard")
+        h = ["guard: %s%s" % (self.page.mark, (" (" + why + ")") if why else "")]
         if self.label_seeded:
             h.append(LABEL_NOTE)
         return h
 
     def write(self, name, rows, cols, comments=()):
         p = os.path.join(self.out, name)
-        prov = dict(self.prov, guard=self.page.mark, label_seeded=self.label_seeded)
-        self.writer(p, rows, cols, prov, self.head() + list(comments))
+        rows = [dict(r) for r in rows]
+        self._written = getattr(self, "_written", []) + [(p, rows, list(cols), list(comments))]
+        self._put(p, rows, cols, comments)
         self.files.append(p)
         return p
 
-    def finish(self):
+    def _put(self, p, rows, cols, comments):
+        prov = dict(self.prov, guard=self.page.mark, label_seeded=self.label_seeded)
+        self.writer(p, rows, cols, prov, self.head() + list(comments))
+
+    def _manifest(self):
         self.writer.finish(dict(self.prov, guard=self.page.mark))
-        os.replace(os.path.join(self.out, "EXPORT_MANIFEST.tsv"), os.path.join(self.out, "MANIFEST_%s.tsv" % self.step))
-        self.files.append(os.path.join(self.out, "MANIFEST_%s.tsv" % self.step))
+        man = os.path.join(self.out, "MANIFEST_%s.tsv" % self.step)
+        os.replace(os.path.join(self.out, "EXPORT_MANIFEST.tsv"), man)
+        return man
+
+    def finish(self):
+        """tables, MANIFEST and GUARD_MANIFEST carry one mark: when the guard export changes the mark (a guard that fails at export),
+        every table and the MANIFEST are written again with the final mark and the guard export is repeated on the new files"""
+        written_mark = self.page.mark
+        man = self._manifest()
+        self.files.append(man)
         side = self.page.export(self.step, [f for f in self.files if os.path.isfile(f)])
+        if self.page.mark != written_mark:
+            self.writer = MT.Writer(self.out, self.row)
+            for p, rows, cols, comments in getattr(self, "_written", []):
+                self._put(p, rows, cols, comments)
+            self._manifest()
+            side = self.page.export(self.step, [f for f in self.files if os.path.isfile(f)])
         print("guard %s: %s; %s" % (self.step, self.page.mark, os.path.basename(side[-1]) if side else "no manifest"))
         return self.page.mark
 
@@ -296,6 +317,10 @@ def read_catalogue(path):
         r["start0"], r["end"] = to_half_open(base, r["start0"] if "start0" in r else r["start"], r["end"])
     if "copy_id" not in cols or "unit_ids" not in cols:
         raise FamilyError("%s: not a catalogue of `family catalogue` (copy_id, unit_ids)" % path)
+    seen = collections.Counter(r["copy_id"] for r in rows)
+    dup = sorted(k for k, n in seen.items() if n > 1)
+    if dup:                                     # verifier WL135 attack: one id twice made a cluster of 3 from 2 copies
+        raise FamilyError("%s: copy id %s is listed %d times (%d duplicated ids); one row per copy, refused" % (path, dup[0], seen[dup[0]], len(dup)))
     return rows, prov or {}
 
 
@@ -437,9 +462,28 @@ def read_bed(path):
     return d
 
 
-def call_clusters(cat, gap=500_000, min_members=3, mask=None, eligible_only=True):
+MIN_COUNTS = ("distinct-intervals", "ids")
+
+
+def _distinct(run):
+    return len({(m["contig"], int(m["start0"]), int(m["end"])) for m in run})
+
+
+def _identical(run):
+    by = collections.defaultdict(list)
+    for m in run:
+        by[(m["contig"], int(m["start0"]), int(m["end"]))].append(m["copy_id"])
+    return ";".join("+".join(v) for v in by.values() if len(v) > 1)
+
+
+def call_clusters(cat, gap=500_000, min_members=3, mask=None, eligible_only=True, min_counts="distinct-intervals"):
     """-> (clusters, members, outside). Cluster per unit and haplotype; cluster id <unit>_<Hap>_C<nn>, numbered by size (largest first),
-    then contig, then start (the numbering of the table of record)."""
+    then contig, then start (the numbering of the table of record).
+    min_counts: what the minimum counts: 'distinct-intervals' (default since the verify of 18 Dec: two ids at identical coordinates are one
+    position) or 'ids' (every copy id; the earlier behaviour). Copies at identical intervals are listed in identical_interval_members."""
+    if min_counts not in MIN_COUNTS:
+        raise FamilyError("min_counts must be one of %s" % ", ".join(MIN_COUNTS))
+    size = _distinct if min_counts == "distinct-intervals" else len
     by = collections.defaultdict(list)
     outside = []
     for c in cat:
@@ -454,20 +498,21 @@ def call_clusters(cat, gap=500_000, min_members=3, mask=None, eligible_only=True
                 continue
             by[(u, c["haplotype"])].append(c)
     clusters, members = [], []
-    rule = "gap <= %d bp from the running maximum end, >= %d members, per unit and haplotype" % (gap, min_members)
+    rule = "gap <= %d bp from the running maximum end, >= %d members (%s), per unit and haplotype" % (gap, min_members, "distinct intervals" if min_counts == "distinct-intervals" else "copy ids")
     for (u, h) in sorted(by):
         runs = gap_runs(by[(u, h)], gap)
-        keep = sorted([r for r in runs if len(r) >= min_members], key=lambda r: (-len(r), r[0]["contig"], min(int(m["start0"]) for m in r)))
+        keep = sorted([r for r in runs if size(r) >= min_members], key=lambda r: (-len(r), r[0]["contig"], min(int(m["start0"]) for m in r)))
         for r in runs:
-            if len(r) < min_members:
+            if size(r) < min_members:
                 for m in r:
                     outside.append(dict(unit_id=u, copy_id=m["copy_id"], haplotype=h, contig=m["contig"], start0=m["start0"], end=m["end"],
-                                        state="single" if len(r) == 1 else "below minimum", run_size=len(r)))
+                                        state="single" if len(r) == 1 else ("below minimum" + (" (distinct intervals %d of %d ids)" % (_distinct(r), len(r)) if _distinct(r) != len(r) else "")),
+                                        run_size=len(r)))
         for k, r in enumerate(keep, 1):
             cid = "%s_%s_C%02d" % (u, h, k)
             s0, e = min(int(m["start0"]) for m in r), max(int(m["end"]) for m in r)
-            clusters.append(dict(cluster_id=cid, unit_id=u, haplotype=h, contig=r[0]["contig"], start0=s0, end=e, n_members=len(r),
-                                 rank_in_unit_haplotype=k, members=";".join(m["copy_id"] for m in r), rule=rule))
+            clusters.append(dict(cluster_id=cid, unit_id=u, haplotype=h, contig=r[0]["contig"], start0=s0, end=e, n_members=len(r), n_distinct_intervals=_distinct(r),
+                                 identical_interval_members=_identical(r), rank_in_unit_haplotype=k, members=";".join(m["copy_id"] for m in r), rule=rule))
             for i, m in enumerate(r, 1):
                 members.append(dict(cluster_id=cid, unit_id=u, copy_id=m["copy_id"], rank_in_cluster=i, contig=m["contig"], start0=m["start0"], end=m["end"]))
     return clusters, members, outside
@@ -823,10 +868,10 @@ def cmd_clusters(a):
     except FamilyError as e:
         return _fail(e)
     inputs = [a.catalogue] + [x for x in (a.units, a.exclude_intervals, a.anchors, a.locus_units) if x]
-    params = dict(gap=a.gap, min_members=a.min_members, locus_merge_gap=a.locus_merge_gap, locus_clusters=a.locus_clusters,
+    params = dict(gap=a.gap, min_members=a.min_members, min_counts=a.min_counts, locus_merge_gap=a.locus_merge_gap, locus_clusters=a.locus_clusters,
                   locus_units_on_every_haplotype=a.locus_units_on_every_haplotype, locus_units=a.locus_units)
     S = Step(a.out, "clusters", a.guard_config, seeded, inputs, params)
-    cl, mem, outside = call_clusters(cat, a.gap, a.min_members, mask)
+    cl, mem, outside = call_clusters(cat, a.gap, a.min_members, mask, min_counts=a.min_counts)
     S.ask([c["copy_id"] for c in cat])
     subset = None
     if a.locus_units:
@@ -954,6 +999,7 @@ def cmd_run(a):
     steps.append(("levels", ["family", "levels", "--catalogue", cat] + lv + common))
     c = cfg.get("clusters", {})
     cmd = ["family", "clusters", "--catalogue", cat, "--gap", str(c.get("gap", 500000)), "--min-members", str(c.get("min_members", 3)),
+           "--min-counts", c.get("min_counts", "distinct-intervals"),
            "--locus-merge-gap", str(c.get("locus_merge_gap", 0)), "--locus-clusters", c.get("locus_clusters", "all")] + common
     if c.get("exclude_intervals"):
         cmd += ["--exclude-intervals", P(c["exclude_intervals"])]
@@ -1021,6 +1067,8 @@ def add_subparser(subparsers):
     k.add_argument("--units", default="", help="another unit table for the same catalogue (default: unit_ids of the catalogue)")
     k.add_argument("--gap", type=int, default=500000)
     k.add_argument("--min-members", type=int, default=3)
+    k.add_argument("--min-counts", choices=list(MIN_COUNTS), default="distinct-intervals",
+                   help="what --min-members counts: distinct intervals (default; two ids at identical coordinates are one position) or copy ids")
     k.add_argument("--exclude-intervals", default="", help="BED of excluded assembly intervals (0-based half-open by the format)")
     k.add_argument("--locus-merge-gap", type=int, default=0)
     k.add_argument("--locus-clusters", choices=["all", "largest"], default="all")

@@ -15,7 +15,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from hogweave_modules import locusmap as LM, tiptracks as TT, weaveguard as WG  # noqa: E402
 
-BRIDGE_MD5 = "4014378bc568f75f3fbefd64333c6ab2"
+BRIDGE_MD5 = "713b72e3152adac8913a93ac16e8ff4c"   # 18 Dec: Page.mark = RAW for an empty key list; weavesuite/bridge.py needs the same change
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
 B4 = os.environ.get("HOGWEAVE_B4_TRIM", "E:/_WL88_HOGweave_rootrule_2026-12-08/B4/AUTHOR_RULE_NO_OUTGROUP_T1_17taxa_gfc077_2026-12-08")

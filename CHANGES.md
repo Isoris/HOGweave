@@ -5,6 +5,12 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- Verify fixes of 18 Dec (WL142_TOOLS_ATTACKS, planted inputs turned into `tests/test_family.py::VerifyFixes`):
+  `family` catalogue reader refuses a copy id listed twice (names the id); `weaveguard.Page.mark` = RAW / UNBOUND when no object
+  was asked (the WeaveSuite rule; `weavesuite/bridge.py` needs the same one-line change, `BRIDGE_MD5` updated); `family.Step.finish`
+  rewrites tables and MANIFEST when the guard export changes the mark, so header, MANIFEST and GUARD_MANIFEST agree; `family clusters`
+  counts the minimum on distinct intervals (new `--min-counts`, columns `n_distinct_intervals`, `identical_interval_members`);
+  table of record: 652 clusters under both rules, 0 changed, 2 clusters hold identical-interval members.
 - `hogweave_modules/portcommon.py`: the reviewer-proof defaults of every ported command (scope line, sampling line, locus confounders
   computed from the inputs, declared confounders, counts raw and stratified side by side, unresolved beside resolved, one scheme per run).
 - `hogweave_modules/newick.py`: Newick reader with rerooting (moved from the WL52 / L28 lane helpers).

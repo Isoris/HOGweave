@@ -58,7 +58,11 @@ copy listed twice in one unit are refused (exit code 3); nothing is repaired. Co
 
 **Cluster rule** (the rule of record, `gfcrank.legacy_gap_clusters`, ported to 0-based half-open): per unit and haplotype, copies
 sorted by contig, start, end, id; a new run starts on another contig or when `start0 - running maximum end > --gap` (bases between
-them); a run with at least `--min-members` copies is a cluster; ids `<unit>_<Hap>_C<nn>`, numbered by size, then contig, then start.
+them); a run with at least `--min-members` distinct intervals is a cluster (`--min-counts ids` counts copy ids instead, the behaviour
+before 18 Dec; on the table of record both give the same 652 clusters); copies at identical coordinates are listed in
+`identical_interval_members` and `n_distinct_intervals` stands beside `n_members`; a catalogue that lists one copy id twice is refused;
+ids `<unit>_<Hap>_C<nn>`, numbered by size, then contig, then start. Tables, MANIFEST and GUARD_MANIFEST carry one guard mark; a step
+that asks the guard for no object is RAW / UNBOUND.
 **Locus** = cluster spans merged per haplotype when they overlap or lie within `--locus-merge-gap`; `--locus-clusters largest` uses the
 largest cluster per unit and haplotype; `--locus-units FILE` (column `unit_id`) or `--locus-units-on-every-haplotype` restrict the units.
 **Components** only from anchors: an anchor with `dependency_class` circular (through transferred records or equal gene ids) is never used;

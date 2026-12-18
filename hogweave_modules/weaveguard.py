@@ -83,7 +83,7 @@ class Page:
 
     @property
     def mark(self):
-        return RAW if self.why or self.banner.startswith(RAW) else "IDENTITY BOUND" if not self.banner else self.banner.split(":")[0]
+        return RAW if self.why or not self.answers or self.banner.startswith(RAW) else "IDENTITY BOUND" if not self.banner else self.banner.split(":")[0]
 
     def _call(self, cmd, tmp, ok=(0,)):
         env = dict(os.environ, PYTHONPATH=self.suite, PYTHONIOENCODING="utf-8")

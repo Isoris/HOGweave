@@ -64,7 +64,7 @@ downstream. The k-mer code it calls (`aamultik`) lives in the sister repository 
 
 ## Method in pictures
 
-![From alike proteins to ancestral genes](docs/method_figures/method_network.png)
+![Eight steps, from copies to clusters](docs/method_figures/method_eight_steps.png)
 
 Explanation, numbers and limits: [docs/method_figures](docs/method_figures/README.md).
 

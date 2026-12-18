@@ -464,5 +464,39 @@ class SubLoci(unittest.TestCase):
             self.assertEqual([x["locus_class"] for x in sorted(al, key=lambda x: int(x["start0"]))], ["d1", "d1", "d2", "unassigned"])
 
 
+
+class DupModes(unittest.TestCase):
+    def test_one_pair_per_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            gl = "# coordinates: 0-based half-open\ngene_id\tcontig\tstart0\tend\tintrons\tcds_len\n"
+            for c in ("c1", "c2"):
+                for i in range(12):
+                    gl += "%s_g%d\t%s\t%d\t%d\t3\t900\n" % (c, i, c, i * 1000, i * 1000 + 500)
+            gl += "c3_g0\tc3\t0\t500\t0\t900\nc3_g1\tc3\t1000\t1500\t3\t900\n"
+            g = write(os.path.join(d, "genes.tsv"), gl)
+            pr = "gene_a\tgene_b\tweight\tdS\n" + "".join("c1_g%d\tc2_g%d\t100\t2.0\n" % (i, i) for i in range(6))
+            pr += "c1_g8\tc1_g9\t90\t0.05\nc1_g8\tc1_g11\t80\t0.3\nc1_g7\tc3_g0\t70\t0.4\nc1_g10\tc3_g1\t60\t\n"
+            p = write(os.path.join(d, "pairs.tsv"), pr)
+            og = write(os.path.join(d, "og_genes.tsv"), "# coordinates: 0-based half-open\ngene_id\tcontig\tstart0\tend\n" + "".join("o_g%d\to1\t%d\t%d\n" % (i, i * 1000, i * 1000 + 500) for i in range(8)))
+            op = write(os.path.join(d, "og_pairs.tsv"), "gene_a\tgene_b\n" + "".join("c1_g%d\to_g%d\n" % (i, i) for i in range(8)))
+            o = os.path.join(d, "dm")
+            rc, log = run(["family", "dup-modes", "--genes", g, "--pairs", p, "--outgroup", "O=" + op, "--outgroup-genes", "O=" + og, "--split-ds", "0.13",
+                           "--null-reps", "2", "--sweep", "prox=1;min_anchors=8", "--out", o] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            gr, _, _, _ = table(os.path.join(o, "dup_mode_genes.tsv"))
+            m = {r["gene_id"]: (r["mode"], r["sub_mode"], r["is_transposed_copy"]) for r in gr}
+            self.assertEqual(m["c1_g0"], ("collinear", "old collinear", "no"))
+            self.assertEqual((m["c1_g8"][0], m["c1_g9"][0], m["c1_g11"][0]), ("tandem", "tandem", "proximal"))
+            self.assertEqual(m["c3_g0"], ("transposed", "retro (intronless copy)", "yes"))
+            self.assertEqual((m["c1_g7"][0], m["c1_g10"][0], m["c3_g1"][0], m["c1_g6"][0]), ("transposed", "dispersed", "dispersed", "single-copy (no paralog pair)"))
+            sw, _, _, _ = table(os.path.join(o, "dup_mode_sweep.tsv"))
+            s = {r["setting"]: r for r in sw}
+            self.assertEqual((s["DEFAULT"]["genes_collinear"], s["prox=1"]["genes_proximal"], s["min_anchors=8"]["genes_collinear"]), ("12", "0", "0"))
+            pr2, _, _, _ = table(os.path.join(o, "dup_mode_pairs.tsv"))
+            t = [r for r in pr2 if r["mode"] == "tandem"][0]
+            self.assertEqual(t["age"], "younger than reference")
+            self.assertTrue(os.path.exists(os.path.join(o, "dup_mode_null.tsv")))
+
+
 if __name__ == "__main__":
     unittest.main()

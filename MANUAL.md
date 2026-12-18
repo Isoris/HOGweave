@@ -380,6 +380,20 @@ python -B -X utf8 hogweave_cli.py comparative anchor-loci --loci SUB/miniprot_su
 - `anchor-loci`: the locus class of each sub-locus from declared flanking anchor genes (table query, locus_class) searched with miniprot:
   >= 2 anchors of a class on the same sequence within the window; ties ambiguous; none unassigned.
 
+#### 3.6.13 `family dup-modes` (port of WL05 night lane D1, duplication modes) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family dup-modes --genes GENES.tsv --pairs PAIRS.tsv --outgroup OG1=OG1_PAIRS.tsv --outgroup-genes OG1=OG1_GENES.tsv --counterparts CROSSWALK.tsv --split-ds 0.13 --exclude-bed ASSEMBLY_DUPLICATES.bed --out MODES
+```
+
+- DupGen_finder-style modes with precedence collinear > tandem > proximal > transposed > dispersed, per pair and per gene (highest
+  precedence among its pairs). Collinearity = MCScanX-style dynamic programming over gene order (own implementation, the lane's
+  collinear.py). Transposed = one gene collinear with an outgroup, the other not; retro sub-class from introns and CDS length.
+- Old / young collinear by the block median dS (`--old-ds`): no whole-genome event is assumed (the lane's '3R' label is not used).
+- Age and polarity only when declared (`--split-ds`, `--counterparts` id table); otherwise the columns say 'not assessed'.
+- One-factor sweeps (`--sweep`) and a collinearity null (gene positions shuffled; anchor pairs real vs null).
+- The pair universe (e.g. DIAMOND top-5 self hits) and dS (e.g. yn00) are made outside and declared; state them with `--sampling`.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

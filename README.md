@@ -62,6 +62,12 @@ downstream. The k-mer code it calls (`aamultik`) lives in the sister repository 
 | HOGweave | OG/HOG integration, copy recovery and physical cluster characterization |
 | KWeave | Multi-k similarity, containment and diagnostic marker discovery |
 
+## Method in pictures
+
+![From alike proteins to ancestral genes](docs/method_figures/method_network.png)
+
+Explanation, numbers and limits: [docs/method_figures](docs/method_figures/README.md).
+
 ## Layout
 
 | path | role |

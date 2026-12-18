@@ -2,6 +2,18 @@
 
 *Gar* = haplotype of *Clarias gariepinus*, *Mac* = haplotype of *C. macrocephalus*, both from one F1 hybrid assembly (fClaHyb). Results are COMPUTED on unpublished data and may change with the next gene-family catalogue.
 
+## Eight steps, from copies to clusters
+
+![Eight steps, from copies to clusters](method_eight_steps.png)
+
+Steps and counts of one run (1 December 2026) on the TRIM16-like and related copies (purple) and the C-type lectins (green). The pictures in steps 2, 4, 5 and 6 show the hatching enzymes; step 3 is a drawing.
+
+Step 3 counts the matches supported by neighbouring genes. Step 4 counts include residual groups (22 of 99 and 26 of 90), which may hold more than one ancestral gene. Step 6 counts the links between cluster loci that share a tree group.
+
+**Limit.** The counts change when the gene-family catalogue is rebuilt. No gain or loss is inferred from one assembly per species.
+
+Source: `make_hog_eight_steps.py` of the slide folder (18 Dec 2026), md5 `3f715f75332b2633acc815c497b4a71a`.
+
 ## From alike proteins to ancestral genes
 
 ![From alike proteins to ancestral genes](method_network.png)

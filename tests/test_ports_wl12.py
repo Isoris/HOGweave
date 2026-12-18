@@ -313,5 +313,54 @@ class SignTest(unittest.TestCase):
             self.assertIn("dependent, not independent", " ".join(com))
 
 
+ARCHCAT = _cat_rows([("Ga", "a", "U1", "c1", 0), ("Ga", "b", "U1", "c1", 2000), ("Ga", "c", "U1", "c1", 4000),
+                     ("Mb", "a", "U1", "d1", 0), ("Mb", "b", "U1", "d1", 2000), ("Mb", "c", "U1", "d1", 4000)]).replace("c1\t4000\t5000\t+", "c1\t4000\t5000\t-").replace("d1\t4000\t5000\t+", "d1\t4000\t5000\t-")
+
+
+class Arch(unittest.TestCase):
+    def test_classes_chaining(self):
+        from hogweave_modules import archcompare as AX
+        I = {("a", "b"): 0.95, ("b", "c"): 0.95, ("a", "c"): 0.6}
+        I.update({(y, x): v for (x, y), v in list(I.items())})
+        C = {k: 1.0 for k in I}
+        lab, rows, aud = AX.classes(["a", "b", "c", "d"], I, C, {"a", "b", "c"}, 0.9, 0.5)
+        self.assertEqual((lab["a"], lab["b"], lab["c"], lab["d"]), ("A", "A", "B", "uA"))
+        self.assertEqual((aud["n_classes_complete"], aud["n_classes_single_linkage"], aud["single_linkage_classes_with_failing_pair"]), (2, 1, 1))
+        lab, _, _ = AX.classes(["a", "b", "c"], I, C, {"a", "b", "c"}, 0.5, 0.5)
+        self.assertEqual(len(set(lab.values())), 1)
+
+    def test_compare_paths_by_hand(self):
+        from hogweave_modules import archcompare as AX
+        r = AX.compare_paths(["A+", "A+", "B-"], ["B+", "A-", "A-"])
+        self.assertEqual((r["orientation_used"], r["d_signed"], r["correspondence_state"]), ("reversed", 0.0, "unique"))
+        r = AX.compare_paths(["A+", "B+"], ["A+", "B+", "B+"])
+        self.assertAlmostEqual(r["d_signed"], 1 / 3)
+        self.assertAlmostEqual(r["part_copy_number"], 1 / 3)
+        self.assertAlmostEqual(r["part_class_turnover"] + r["part_reordering"] + r["part_orientation"], 0.0)
+        self.assertEqual(r["correspondence_state"], "alternates (2 co-optimal alignments)")
+        r = AX.compare_paths(["A+", "B+"], ["A+", "B-"])
+        self.assertAlmostEqual(r["part_orientation"], 0.5)
+
+    def test_cli_chain(self):
+        with tempfile.TemporaryDirectory() as d:
+            cat = write(os.path.join(d, "cat.tsv"), ARCHCAT)
+            A, B = ["Ga:a", "Ga:b", "Mb:a", "Mb:b"], ["Ga:c", "Mb:c"]
+            sim = "copy_a\tcopy_b\tidentity\tcoverage\n" + "".join("%s\t%s\t1\t1\n" % (x, x) for x in A + B)
+            sim += "".join("%s\t%s\t0.95\t1\n" % (x, y) for grp in (A, B) for i, x in enumerate(grp) for y in grp[i + 1:])
+            sim += "".join("%s\t%s\t0.3\t1\n" % (x, y) for x in A for y in B)
+            sp = write(os.path.join(d, "sim.tsv"), sim)
+            o1 = os.path.join(d, "ac")
+            rc, log = run(["family", "arch-classes", "--catalogue", cat, "--similarity", sp, "--identity", "0.9", "--out", o1] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            cl = write(os.path.join(d, "cl.tsv"), "cluster_id\tunit_id\tmembers\nCA\tU1\tGa:a;Ga:b;Ga:c\nCB\tU1\tMb:a;Mb:b;Mb:c\n")
+            pr = write(os.path.join(d, "pairs.tsv"), "cluster_A\tcluster_B\tclass\nCA\tCB\tconcordant counterpart\n")
+            o2 = os.path.join(d, "ax")
+            rc, log = run(["family", "arch-compare", "--clusters", cl, "--catalogue", cat, "--classes", os.path.join(o1, "arch_classes.tsv"), "--identity", "0.9",
+                           "--pairs", pr, "--pair-filter", "class=concordant counterpart", "--out", o2] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, _ = table(os.path.join(o2, "arch_compare.tsv"))
+            self.assertEqual((rows[0]["path_A"], rows[0]["path_B"], rows[0]["d_signed"], rows[0]["orientation_used"]), ("A+ A+ B-", "A+ A+ B-", "0", "as given"))
+
+
 if __name__ == "__main__":
     unittest.main()

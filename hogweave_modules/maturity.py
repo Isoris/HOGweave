@@ -135,6 +135,12 @@ STEPS = [
     _r("family", "sign-test: sign test of copy-number differences of shared groups between two genomes, with locus, contig-block, flip and leave-one-contig-out versions", "CLI step", EXPERIMENTAL,
        "port of lane L86 / WL12 s1_sign_test_dependence.py (2 Dec; lane reproduced the three printed tests). Exact binomial checked against the three printed P values; "
        "planted copies with hand-computed loci, flips and LOCO; parity on the lane inputs not run (see PORT_LEDGER)", "sign_tests.tsv; sign_test_groups.tsv"),
+    _r("family", "arch-classes: sequence classes per unit by complete linkage over a grid of identity / coverage cut-offs, chaining audit", "CLI step", EXPERIMENTAL,
+       "port of lane L21 / WL12 gfcarch seqclass.classes (lane: 38 tests, self-test 30 checks, 'not validation, no number of record'). Planted similarity with "
+       "a chaining case by hand; scipy linkage replaced by a stdlib agglomeration (ties by copy order); parity not run (see PORT_LEDGER)", "arch_classes.tsv; arch_classes_audit.tsv"),
+    _r("family", "arch-compare: architecture distance of declared homologous cluster pairs on signed class paths (copy number, turnover, reordering, orientation)", "CLI step", EXPERIMENTAL,
+       "port of lane L21 / WL12 gfcarch homolog.compare_paths (unchanged formulae; numpy removed). Planted paths with hand-computed distances; parity not run (see PORT_LEDGER)",
+       "arch_compare.tsv"),
     _r("comparative", "cafe-branches: CAFE5 outputs read per family and declared branch (change, branch P, BH q over every family), declared rule over runs", "CLI step", EXPERIMENTAL,
        "port of lane L78 / WL12 a03_read_cafe.py (lane state unknown; WL55 uses the same chain, state computed). Planted CAFE5 folder with hand-computed q values and rule; "
        "parity not run (see PORT_LEDGER)", "cafe_models.tsv; cafe_family_branches.tsv; cafe_branch_summary.tsv; cafe_rule.tsv"),

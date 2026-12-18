@@ -332,6 +332,22 @@ python -B -X utf8 hogweave_cli.py family sign-test --copies COPIES.tsv --haploty
   loci, else `--draws` with `--seed`); leave-one-contig-out min-max. All side by side, none chosen; they share the groups (dependent).
 - Steps (`--step-col`, `--step-order`, `--cumulative`) reproduce counting rounds such as annotated / + disrupted / + unannotated copies.
 
+#### 3.6.10 `family arch-classes` and `family arch-compare` (port of L21 gfcarch, classes and homologous comparison) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family arch-classes --catalogue RUN/catalogue.tsv --similarity PAIRS.tsv --similarity-source "local SW, BLOSUM62" --identity 0.5,0.7,0.9 --out AC
+python -B -X utf8 hogweave_cli.py family arch-compare --clusters RUN/clusters.tsv --catalogue RUN/catalogue.tsv --classes AC/arch_classes.tsv --identity 0.7 --pairs CORR/correspondence_pairs.tsv --pair-filter "class=concordant counterpart" --out AX
+```
+
+- `arch-classes`: classes of the copies of each unit (genomes pooled) by complete linkage: every pair of a class passes identity AND
+  coverage; every cut-off of the grid side by side; a copy without a protein is its own flagged class; chaining audit (single-linkage
+  classes holding a failing pair). The similarity table (`copy_a, copy_b, identity, coverage`, self rows) is made by any local aligner.
+- `arch-compare`: signed class paths (class + strand in genomic order) of DECLARED homologous cluster pairs; distance = edit distance /
+  longer path, minimised over reversal with sign inversion; split into copy number, class turnover, reordering and orientation; co-optimal
+  alignments counted; retained copies, neighbours and relative orientation kept.
+- The rest of gfcarch (path features, modules and periodicity, shape model, additions, controls, figures) is the architecture layer of
+  ArchWeave (which loads those lane modules); it is not repeated here.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

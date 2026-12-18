@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family arch-classes` and `family arch-compare` (`hogweave_modules/archcompare.py`): port of the L21 gfcarch class step (complete linkage
+  over a cut-off grid with chaining audit, similarity table as input) and of the homologous-cluster comparison (signed class paths, split of
+  the distance). The other gfcarch layers stay with ArchWeave (which loads them from the lane folder); not ported here.
 - `family sign-test` (`hogweave_modules/signtest.py`): port of L86 (group-level sign test beside locus-collapsed, contig-block, locus-flip
   and leave-one-contig-out versions; steps declared as a column; scipy / numpy replaced by an exact binomial and stdlib random).
 - New built-in module `comparative` (`hogweave_modules/comparative.py`; `family.Step` takes a module name): `cafe-branches` (port of L78

@@ -168,7 +168,7 @@ def add_subparser(subparsers):
     tt.add_argument("--guard-config", default="", help="weave_guard.json of the identity guard, or none; default: WEAVE_GUARD_CONFIG, or the file above the working or output folder")
     tt.add_argument("--dpi", type=int, default=1200)
     tt.add_argument("--min-free-mb", type=float, default=1200)
-    tt.set_defaults(func=cmd_tiptracks)
+    tt.set_defaults(func=cmd_tiptracks, guarded_by_step=True)          # asks the guard itself (weaveguard.Page)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p
 

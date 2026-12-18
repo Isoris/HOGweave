@@ -346,9 +346,19 @@ def cmd_aggregate(a):
     return 0
 
 
+MEMBER_COLS = ["feature_id", "member_id", "member_level"]
+
+
 def cmd_members(a):
-    for x in members(a.feature, K.read_tsv(a.links), a.level or None):
+    """the features below one feature; printed, and with --out written as members.tsv (feature_id, member_id, member_level)"""
+    got = members(a.feature, K.read_tsv(a.links), a.level or None)
+    for x in got:
         print(x)
+    if a.out:
+        rows = [dict(feature_id=a.feature, member_id=x, member_level=K.level_of(x)) for x in got]
+        K.write_tsv(os.path.join(a.out, "members.tsv"), rows, MEMBER_COLS,
+                    K.provenance("members of a feature", module="export", inputs=[a.links], parameters=dict(feature=a.feature, level=a.level)),
+                    ["one row per feature below %s, down the links" % a.feature])
     return 0
 
 
@@ -379,6 +389,7 @@ def add_subparser(subparsers):
     m.add_argument("--links", required=True)
     m.add_argument("--feature", required=True)
     m.add_argument("--level", default="")
+    m.add_argument("--out", default="", help="also write members.tsv (feature_id, member_id, member_level) to this folder; the guard manifest stands beside it")
     m.set_defaults(func=cmd_members)
     from . import sets as _sets                              # variant set files and domain mapping (imported here: sets imports this module)
     _sets.add_commands(sub)

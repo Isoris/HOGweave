@@ -3,8 +3,10 @@
   modules                      list the registered modules and what each offers
   maturity                     the maturity label of every step, export and feature ([TESTED] / [EXPERIMENTAL] / [METHOD NOT YET CORRECT])
   selftest                     run the planted checks of every module that has them (no project data)
-  <module> <command> ...       the commands of one module (igh, export, transcripts; multispecies when registered)
-The family runs of hogweave 0.1 / 0.2 (run_hogweave.py) are not started from here: see MANUAL.md."""
+  <module> <command> ...       the commands of one module (family, igh, export, transcripts, plot; multispecies when registered)
+  family <step> ...            the family run for a declared unit table: units, catalogue, import-b4, levels, clusters, compare-clusters, trees, export, run
+Every command passes the identity guard (guardroute.py): GUARD_MANIFEST_<command>.json beside its outputs; RAW / UNBOUND without a configuration.
+The lane script run_hogweave.py of hogweave 0.1 / 0.2 is replaced by `family run` for new runs (MANUAL.md, section on the family run)."""
 import argparse
 import sys
 
@@ -12,6 +14,7 @@ from . import NAME, VERSION, DATE
 from . import plugin as P
 from . import maturity as MT
 from . import contract as K
+from . import guardroute as GR
 
 
 def cmd_modules(a):
@@ -88,6 +91,8 @@ def cmd_maturity(a):
 
 def build_parser():
     ap = argparse.ArgumentParser(prog="hogweave", description="%s %s (%s)" % (NAME, VERSION, DATE))
+    ap.add_argument("--guard-config", dest="top_guard_config", default="",
+                    help="weave_guard.json of the identity guard for every command (default: WEAVE_GUARD_CONFIG, then above the working and the output folder; 'none' = no guard)")
     sub = ap.add_subparsers(dest="module")
     sub.add_parser("modules", help="list the registered modules").set_defaults(func=cmd_modules)
     m = sub.add_parser("maturity", help="the maturity label of every step, export and documented feature")
@@ -110,4 +115,4 @@ def main(argv=None):
     if not getattr(a, "func", None):
         ap.print_help()
         return 2
-    return a.func(a) or 0
+    return GR.run(a, getattr(a, "top_guard_config", ""))          # every command passes the identity guard (guardroute.py)

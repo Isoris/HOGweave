@@ -155,6 +155,47 @@ python -B tools/compare_b4_runs.py --a <stored run folder> --b E:/<run>/B4/<labe
 
 About 7 to 13 min per family (one python process, existing trees, no tree inference). `--out-root` is required, so nothing is written into the lane folder. `compare_b4_runs.py` compares groups as member sets and writes counts, state transitions, the changed copies and the groups of each run.
 
+### 3.6 Commands ported from lane code (lane WL142, item MS25, 18 Dec 2026)
+
+These `family` commands hold methods that existed only as lane scripts. Each one takes the declared unit table (section 3) and level
+columns; no family label, species, chromosome name or path is in the code. Every one writes, by default (PORT_RULES rule 11):
+
+- the scope line: "two haplotypes of one individual" unless `--scope` declares a cohort or a second assembly;
+- the sampling line from `--sampling` (table `what`, `value`), else "sampling not declared";
+- locus confounders per copy: `length_bp`; `gc_fraction`, `gap_bases_window` and `dist_contig_end_bp` with `--genome HAP=FASTA`;
+  `repeat_share` with `--repeats HAP=BED`; `gene_density_per_mb` with `--genes HAP=GFF3|BED`; `annotation_source` from the catalogue
+  (the model source; the one that matters most when the records of one haplotype are transfers from the other). A missing input gives
+  `not assessed: <input>`; declared confounders come from `--confounders` (keyed by copy_id; a copy missing there reads `not declared`);
+  none declared -> "confounders not declared" in the header;
+- a `*_stratified.tsv`: the counts raw and in every stratum of every confounder (numeric ones in `--confounder-bins` quantile bins), side by
+  side, and a `*_confounder_association.tsv` (descriptive; no test);
+- the unresolved / not-assessed count beside every resolved count.
+
+Common options: `--out`, `--guard-config`, `--allow-label-seeded` (as the other `family` steps: GUARD_MANIFEST_<step>.json, maturity line).
+
+#### 3.6.1 `family subfamilies` (port of WL52, s10 layer 1) [EXPERIMENTAL]
+
+One subfamily source per run; two given are refused:
+
+```text
+python -B -X utf8 hogweave_cli.py family subfamilies --units U.tsv --catalogue RUN/catalogue.tsv --levels RUN/levels.tsv --tree-groups RUN/tree_groups.tsv --out SUB
+python -B -X utf8 hogweave_cli.py family subfamilies --units U.tsv --reference-tree REF.nwk --leaf-map LEAVES.tsv --references REFS.tsv --outgroup-class OUTGROUP --architecture ARCH.tsv --class-requires REQ.tsv --out SUB
+python -B -X utf8 hogweave_cli.py family subfamilies --units U.tsv --declared D.tsv --declared-col subfamily --out SUB
+```
+
+- `--tree-groups`: the tree group is the subfamily; a residual group is `unresolved: residual group`; one tree-group scheme (the
+  gfcgraph version of the provenance line, or `--scheme-col`) per run, mixed schemes refused.
+- `--reference-tree`: rule R1-R2 of WL52: root on the edge above the `--outgroup-class` clade (or above `--outgroup-fallback-leaf` when
+  that class is not monophyletic); per copy leaf the first ancestor with a reference; deeper than `--max-clade-fraction` (0.5) of the
+  leaves -> unresolved; support (`--support-index` of an `a/b` label) below `--min-support` (0.80) -> unresolved; references of one
+  declared class -> that class. The class is a column of the reference table, never a name compared by the code.
+- `--architecture` + `--class-requires`: tokens (accessions) compared whole; consistent / differs / not assessable; evidence tier
+  `tree + architecture`, `tree only`, `sequence-similarity candidate (no branch position)` (with `--placement`), `none`.
+- `subfamily_by_level.tsv` marks a subfamily that spans several orthogroups / HOGs / units, or a group that holds several subfamilies
+  (a label such as an old "TRIM16-like" can cut across orthogroups and tree groups; the tables show it instead of assuming a family).
+- Not ported: the member hypothesis of WL52 (product names); the C-type lectin architecture groups of WL52 (keywords over domain names)
+  enter as a `--declared` column made upstream.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

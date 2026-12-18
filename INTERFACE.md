@@ -33,6 +33,7 @@ python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out 
 python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
 python hogweave_cli.py plot locusmap | check-links | alluvial | arraypath | tiptracks   (figures from tables; MANUAL.md section 7a)
 python hogweave_cli.py family units | catalogue | import-b4 | levels | clusters | compare-clusters | trees | export | run   (family run; MANUAL.md section 3)
+python hogweave_cli.py family subfamilies | repertoire | dup-ages | imbalance   (ported from lane code, WL142 MS25; MANUAL.md section 3.6; columns: section 11 below)
 python hogweave_cli.py --guard-config <weave_guard.json | none> <module> <command> ...   (identity guard of every command; MANUAL.md section 3.4)
 ```
 
@@ -194,3 +195,16 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | CR-88-6 words in id cells | done in the exports |
 | CR-88-7 IgH at level `segment` | done |
 | CR-88-8 BED note | not done (hogweave_export, lane L93) |
+
+## 11. Columns of the commands ported from lane code (WL142 MS25)
+
+Every table also carries the locus confounder columns (`length_bp`, `gc_fraction`, `repeat_share`, `gap_bases_window`, `dist_contig_end_bp`,
+`gene_density_per_mb`, `annotation_source`, then `declared:<column>` of `--confounders`) where it has one row per copy, and the header lines
+scope / sampling / confounders. Long stratified tables: `confounder, stratum, outcome, group, n, n_unresolved_in_group, n_group_in_stratum`
+(confounder `(raw)` first). Association tables: `confounder, group, n, n_assessed, summary`.
+
+| Command | Table | Columns |
+|---|---|---|
+| family subfamilies | subfamily_per_copy.tsv | copy_id, unit_ids, haplotype, contig, start0, end, subfamily, subfamily_state, subfamily_source, scheme, clade_leaves, clade_support, clade_reference_classes, architecture_check, evidence_tier, orthogroup, hog, network, confounders, identity columns |
+| family subfamilies | subfamily_table.tsv | unit_id, haplotype, subfamily, n_copies, n_unresolved_or_not_assessed_in_unit_haplotype, n_copies_in_unit_haplotype |
+| family subfamilies | subfamily_by_level.tsv | subfamily, level (orthogroup / hog / unit), group, n_copies, n_groups_of_level_in_subfamily, n_subfamilies_in_group, cuts_across |

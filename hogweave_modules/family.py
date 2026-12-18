@@ -1061,7 +1061,24 @@ def add_subparser(subparsers):
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     for x in (u, c, b, lv, k, q, t, e, r):
         x.set_defaults(guarded_by_step=True)
+    # commands ported from lane code (WL142 MS25): each module adds its subcommands with the same common options and the same guard
+    from . import subfamily as SF
+    for mod in PORTED_MODULES(SF):
+        mod.add_commands(sub, common)
     return p
+
+
+def PORTED_MODULES(*first):
+    """the modules of the ported family commands, in the order of the port ledger"""
+    import importlib
+    out = list(first)
+    for n in ("repertoire", "dupages", "imbalance"):
+        try:
+            out.append(importlib.import_module("." + n, __package__))
+        except ModuleNotFoundError as e:
+            if e.name != "%s.%s" % (__package__, n):
+                raise
+    return out
 
 
 def selftest():

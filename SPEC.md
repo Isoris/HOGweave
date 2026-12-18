@@ -115,3 +115,11 @@ See INTERFACE.md, sections 5 and 6: contract tables (`features`, `links`, `cross
 - The lane family run (`run_hogweave.py`) reads lane folders by absolute path; the launcher family run (`family`) reads only what its arguments name, but it builds no trees, calls no matched clusters without anchors and does not build the units (MANUAL.md section 3).
 - The object graph (`hogweave_graph`) is not yet fed by a family run and lacks the levels `hog` at a node, `copy_slot` and `segment`.
 - One assembly per haplotype: every count is an assembly-level count.
+
+## 10. Commands ported from lane code (WL142 MS25, 18 Dec 2026)
+
+The lane state is the ceiling of the label; a port without parity is [EXPERIMENTAL]. Parity numbers: PORT_LEDGER_HOGweave.tsv of the lane.
+
+| Command | Lane (state in the lane) | Label | Basis |
+|---|---|---|---|
+| family subfamilies | WL52 s10 layer 1 (verified, V2.1) | [EXPERIMENTAL] | planted trees; parity of the reference rule with the 862 TRIM copies of the lane (175 resolved calls equal); tree-group and declared sources planted only; not verified by a second agent |

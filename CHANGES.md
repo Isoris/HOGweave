@@ -3,6 +3,15 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
+
+- `hogweave_modules/portcommon.py`: the reviewer-proof defaults of every ported command (scope line, sampling line, locus confounders
+  computed from the inputs, declared confounders, counts raw and stratified side by side, unresolved beside resolved, one scheme per run).
+- `hogweave_modules/newick.py`: Newick reader with rerooting (moved from the WL52 / L28 lane helpers).
+- `family subfamilies` (`hogweave_modules/subfamily.py`): port of WL52 s10 layer 1; subfamily from tree groups, a reference tree or a
+  declared column; architecture check by whole tokens. Not ported: member names (NameWeave), CTL keyword groups (declared column).
+- Additive: no file under `lanes/` is changed. Tests: `tests/test_ports.py`.
+
 ## 2026-12-17, `plot tiptracks`: resolved labels, guard mark, protein check (WL135 renderer step)
 
 - Tips print the label of the identity guard (`hogweave_modules/weaveguard.py`, byte-identical copy of `weavesuite/bridge.py`; started as a

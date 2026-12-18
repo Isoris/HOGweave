@@ -102,6 +102,11 @@ STEPS = [
     _r("family", "run: the chain from a JSON configuration", "CLI step", EXPERIMENTAL,
        "planted run end to end; TRIM and CTL from the stored run folder (regression); not yet run for a new family from model sources and a name-free unit table (MS05 open)",
        "RUN_RECORD.tsv + the files of every step"),
+    _r("family", "subfamilies: subfamily per copy and unit x subfamily x haplotype tables from one source (tree groups, reference tree, declared column)", "CLI step", EXPERIMENTAL,
+       "port of lane WL52 s10 layer 1 (lane state verified, V2.1). Planted trees with hand-written answers; parity of the reference-tree rule with the TRIM calls of "
+       "the lane (see PORT_LEDGER). The CTL architecture group rule of the lane (keywords over domain names) is not ported: such a group enters as a declared column. "
+       "Member hypothesis (product names) not ported (NameWeave)",
+       "subfamily_per_copy.tsv; subfamily_table.tsv; subfamily_by_level.tsv; subfamily_stratified.tsv; subfamily_confounder_association.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

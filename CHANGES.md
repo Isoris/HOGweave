@@ -5,6 +5,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family sign-test` (`hogweave_modules/signtest.py`): port of L86 (group-level sign test beside locus-collapsed, contig-block, locus-flip
+  and leave-one-contig-out versions; steps declared as a column; scipy / numpy replaced by an exact binomial and stdlib random).
 - New built-in module `comparative` (`hogweave_modules/comparative.py`; `family.Step` takes a module name): `cafe-branches` (port of L78
   a03_read_cafe: CAFE5 tables per family x declared branch, BH over every family, declared multi-run rule) and `miniprot-loci` (port of L78
   b03_read_miniprot: counted hits, loci, intact, annotated / new loci). Panel, branches, focus families and thresholds are declared, not coded.

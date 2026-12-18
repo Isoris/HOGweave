@@ -321,6 +321,17 @@ python -B -X utf8 hogweave_cli.py comparative miniprot-loci --gff Gar=Gar.all.gf
   on one target; intact = a hit with coverage >= `--intact-cov`, no frameshift, no stop; annotated / new from the genome's own species
   (`--genome-species`); genes overlapped from `--annotated-genes`. A locus is a candidate copy; not found is never absent.
 
+#### 3.6.9 `family sign-test` (port of L86) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family sign-test --copies COPIES.tsv --haplotypes Gar,Mac --group-col hog --step-col step --step-order annotated,disrupted,unannotated --cumulative --out SIGN
+```
+
+- Shared groups (copies in both genomes), d = A minus B; group-level exact two-sided sign test; the same with groups joined into physical
+  loci (`--gap` single linkage in either genome, union-find) and into contig blocks; the locus-level sign flip (exact up to `--exact-max`
+  loci, else `--draws` with `--seed`); leave-one-contig-out min-max. All side by side, none chosen; they share the groups (dependent).
+- Steps (`--step-col`, `--step-order`, `--cumulative`) reproduce counting rounds such as annotated / + disrupted / + unannotated copies.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

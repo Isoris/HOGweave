@@ -279,5 +279,39 @@ class Comparative(unittest.TestCase):
             self.assertEqual([(x["target"], x["start0"], x["end"], x["annotated"]) for x in lo], [("t1", "100", "1100", "yes"), ("t1", "5000", "5900", "no")])
 
 
+SIGNCOPIES = "# coordinates: 0-based half-open\ngroup\thaplotype\tcontig\tstart0\tend\tstep\n" + "".join("%s\t%s\t%s\t%d\t%d\t%s\n" % (g, h, c, s, s + 1000, st) for g, h, c, s, st in [
+    ("G1", "A", "c1", 0, "a"), ("G1", "A", "c1", 100_000, "a"), ("G1", "A", "c1", 200_000, "a"), ("G1", "B", "b1", 0, "a"),
+    ("G2", "A", "c1", 300_000, "a"), ("G2", "A", "c1", 400_000, "a"), ("G2", "B", "b1", 900_000, "a"),
+    ("G3", "A", "c2", 0, "a"), ("G3", "B", "b2", 0, "a"), ("G3", "B", "b2", 100_000, "a"),
+    ("G4", "A", "c3", 0, "a"), ("G4", "B", "b3", 0, "a"), ("G5", "A", "c4", 0, "a"),
+    ("G4", "B", "b3", 50_000, "b")])
+
+
+class SignTest(unittest.TestCase):
+    def test_binomial_known_answers(self):
+        from hogweave_modules import signtest as ST
+        # the three printed sign tests that the lane reproduced (111 vs 65 P = 0.00065; 138 vs 107 P = 0.055; 150 vs 175 P = 0.18)
+        self.assertAlmostEqual(ST.binom_p(111, 176), 0.00065, delta=0.00001)
+        self.assertAlmostEqual(ST.binom_p(138, 245), 0.055, delta=0.001)
+        self.assertAlmostEqual(ST.binom_p(150, 325), 0.18, delta=0.005)
+
+    def test_planted_loci_flip_loco(self):
+        with tempfile.TemporaryDirectory() as d:
+            cp = write(os.path.join(d, "c.tsv"), SIGNCOPIES)
+            out = os.path.join(d, "o")
+            rc, log = run(["family", "sign-test", "--copies", cp, "--haplotypes", "A,B", "--group-col", "group", "--step-col", "step", "--step-order", "a,b",
+                           "--cumulative", "--out", out] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, com = table(os.path.join(out, "sign_tests.tsv"))
+            a = rows[0]
+            self.assertEqual((a["shared_groups"], a["groups_only_in_one_genome"], a["equal_groups"], a["groups_A_more"], a["groups_B_more"]), ("4", "1", "1", "2", "1"))
+            self.assertEqual((a["joined_loci"], a["loci_A_more"], a["loci_B_more"], a["P_groups"], a["P_loci"]), ("2", "1", "1", "1", "1"))
+            self.assertEqual((a["P_flip_loci"], a["flip_method"]), ("1", "exact"))
+            self.assertEqual((a["LOCO_groups_P_min"], a["LOCO_groups_P_min_contig"], a["LOCO_groups_P_max_contig"]), ("0.5", "c2", "c1"))
+            b = rows[1]                                           # step b adds one B copy of G4: G4 becomes B more
+            self.assertEqual((b["equal_groups"], b["groups_B_more"]), ("0", "2"))
+            self.assertIn("dependent, not independent", " ".join(com))
+
+
 if __name__ == "__main__":
     unittest.main()

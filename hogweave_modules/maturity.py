@@ -132,6 +132,9 @@ STEPS = [
        "port of the data layer of lane L22 / WL12 (fc10 0.3.x regions, _partner_window, locus_pairs; lane: 54 fixture tests, no main example chosen). Planted windows "
        "computed by hand (found, not found, reversed); parity not run (see PORT_LEDGER). The page is drawn by plot locusmap",
        "locus_pairs.tsv; locus_pairs_units.tsv; locus_pairs_stratified.tsv"),
+    _r("family", "sign-test: sign test of copy-number differences of shared groups between two genomes, with locus, contig-block, flip and leave-one-contig-out versions", "CLI step", EXPERIMENTAL,
+       "port of lane L86 / WL12 s1_sign_test_dependence.py (2 Dec; lane reproduced the three printed tests). Exact binomial checked against the three printed P values; "
+       "planted copies with hand-computed loci, flips and LOCO; parity on the lane inputs not run (see PORT_LEDGER)", "sign_tests.tsv; sign_test_groups.tsv"),
     _r("comparative", "cafe-branches: CAFE5 outputs read per family and declared branch (change, branch P, BH q over every family), declared rule over runs", "CLI step", EXPERIMENTAL,
        "port of lane L78 / WL12 a03_read_cafe.py (lane state unknown; WL55 uses the same chain, state computed). Planted CAFE5 folder with hand-computed q values and rule; "
        "parity not run (see PORT_LEDGER)", "cafe_models.tsv; cafe_family_branches.tsv; cafe_branch_summary.tsv; cafe_rule.tsv"),

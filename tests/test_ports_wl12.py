@@ -183,5 +183,42 @@ class Correspondence(unittest.TestCase):
         self.assertEqual(rc, 3)
 
 
+def _cat_rows(rows):
+    return "# coordinates: 0-based half-open\ncopy_id\thaplotype\trecord_id\tunit_ids\tcontig\tstart0\tend\tstrand\n" + "".join(
+        "%s:%s\t%s\t%s\t%s\t%s\t%d\t%d\t+\n" % (h, r, h, r, u, c, s, s + 1000) for h, r, u, c, s in rows)
+
+
+LPCAT = _cat_rows([("Ga", "a1", "U1", "ca", 1_000_000), ("Ga", "a2", "U1", "ca", 1_050_000), ("Ga", "a3", "U1", "ca", 1_100_000),
+                   ("Mb", "b1", "U1", "cb", 5_000_000), ("Mb", "b2", "U1", "cb", 5_050_000),
+                   ("Ga", "c1", "U2", "ca", 8_000_000), ("Ga", "c2", "U2", "ca", 8_010_000), ("Ga", "c3", "U2", "ca", 8_020_000),
+                   ("Ga", "d1", "U3", "ca", 3_000_000), ("Ga", "d2", "U3", "ca", 3_010_000), ("Ga", "d3", "U3", "ca", 3_020_000)])
+LPPAIRS = "# coordinates: 0-based half-open\n" + "\t".join(["a_copy", "b_copy", "a_contig", "a_start0", "a_end", "b_contig", "b_start0", "b_end", "supported"]) + "\n" + "".join(
+    "Ga:n%d\tMb:n%d\tca\t%d\t%d\tcb\t%d\t%d\tyes\n" % (i, i, a, a + 1000, b, b + 1000) for i, (a, b) in enumerate(
+        [(500_000, 4_500_000), (700_000, 4_700_000), (900_000, 4_900_000), (1_300_000, 5_300_000), (1_500_000, 5_500_000),
+         (2_800_000, 7_200_000), (2_900_000, 7_100_000), (3_200_000, 6_800_000)]))
+
+
+class LocusPairs(unittest.TestCase):
+    def test_windows_by_hand(self):
+        with tempfile.TemporaryDirectory() as d:
+            cat = write(os.path.join(d, "cat.tsv"), LPCAT)
+            pr = write(os.path.join(d, "pairs.tsv"), LPPAIRS)
+            out = os.path.join(d, "o")
+            rc, log = run(["family", "locus-pairs", "--catalogue", cat, "--haplotypes", "Ga,Mb", "--pairs", pr, "--out", out] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, com = table(os.path.join(out, "locus_pairs.tsv"))
+            by = {r["unit_id"]: r for r in rows}
+            u1 = by["U1"]
+            self.assertEqual((u1["Ga_contig"], u1["Ga_start0"], u1["Ga_end"]), ("ca", "850000", "1251000"))
+            self.assertEqual((u1["Mb_contig"], u1["Mb_start0"], u1["Mb_end"]), ("cb", "4550000", "5451000"))
+            self.assertEqual((u1["reversed"], u1["n_neighbour_pairs"], u1["Mb_copies"], u1["state"]), ("no", "3", "2", "corresponding locus found from one-to-one neighbours"))
+            self.assertEqual(by["U2"]["state"], "no corresponding locus found from one-to-one neighbours")
+            self.assertEqual(by["U2"]["Mb_copies"], "not assessed: no window")
+            self.assertEqual(by["U3"]["reversed"], "yes")
+            un, _, _, _ = table(os.path.join(out, "locus_pairs_units.tsv"))
+            self.assertEqual({r["unit_id"]: r["copies_in_regions_below_minimum"] for r in un}["U1"], "2")
+            self.assertIn("never from the unit's own copies", " ".join(com))
+
+
 if __name__ == "__main__":
     unittest.main()

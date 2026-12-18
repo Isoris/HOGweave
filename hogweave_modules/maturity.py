@@ -128,6 +128,10 @@ STEPS = [
        "port of lane L20 / WL12 (fc05_controls; lane: fixtures, regression against the W32 table of record, not of record). Planted known-answer tests "
        "(concordant, relocated, one-to-many, composition-only, shuffles, plants, grid side by side); parity not run (see PORT_LEDGER)",
        "correspondence_pairs.tsv; correspondence_settings.tsv; correspondence_controls.tsv; correspondence_clusters.tsv; correspondence_stratified.tsv"),
+    _r("family", "locus-pairs: corresponding locus windows of two genomes per unit region from the supported one-to-one pairs of the neighbours", "CLI step", EXPERIMENTAL,
+       "port of the data layer of lane L22 / WL12 (fc10 0.3.x regions, _partner_window, locus_pairs; lane: 54 fixture tests, no main example chosen). Planted windows "
+       "computed by hand (found, not found, reversed); parity not run (see PORT_LEDGER). The page is drawn by plot locusmap",
+       "locus_pairs.tsv; locus_pairs_units.tsv; locus_pairs_stratified.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

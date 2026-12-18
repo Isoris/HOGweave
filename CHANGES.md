@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family locus-pairs` (`hogweave_modules/locuspairs.py`): port of the L22 fc10 data layer that finds corresponding locus windows of two genomes
+  from one-to-one neighbour pairs (constants as options; genomes declared). The fc10 renderers (`render.py`, `ms.py`) are not ported: `plot
+  locusmap` (WL121) draws the same page from tables. Labels from gene symbols / descriptions (`_label`) are not ported (name based).
 - `family correspondence` (`hogweave_modules/correspondence.py`): port of L20 fc05_controls (rule M126 with its constants as a parameter grid,
   written side by side; C017 shuffled partners and C016 in-silico relocation / exchange on the given evidence; genomes declared, not Gar / Mac;
   dependency class of the B and C1 lines declared). Synthetic fixture generator and the gfcgraph bridge not ported. Parity not run.

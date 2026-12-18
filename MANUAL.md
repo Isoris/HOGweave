@@ -289,6 +289,20 @@ python -B -X utf8 hogweave_cli.py family correspondence --clusters RUN/clusters.
   alone (POS- >= 0.80, NEG- <= 0.05), Wilson intervals; a move inside the tolerance is 'not judged'.
 - `correspondence_clusters.tsv`: outcome per cluster with locus confounders; stratified and association tables beside it.
 
+#### 3.6.7 `family locus-pairs` (port of the L22 fc10 data layer) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family locus-pairs --catalogue RUN/catalogue.tsv --haplotypes Gar,Mac --pairs ONE_TO_ONE.tsv --out LP
+```
+
+- Regions of each unit per genome and contig (gap rule, `--region-gap`, `--region-min`); for each leading region the window of the other
+  genome is taken from the supported one-to-one pairs of its NEIGHBOURS (`--reach`, `--inner`, `--min-neighbours`), reversed when the rank
+  correlation of the neighbour positions is negative, widened over regions of the same unit nearby (`--merge-margin`, `--cap-extra`) and
+  padded (`--pad-min`, `--pad-frac`). Never from the unit's own copies or from group membership.
+- One-to-one table: `a_copy, b_copy, a_contig, a_start0, a_end, b_contig, b_start0, b_end, supported` with a stated coordinate base.
+- A region without a window keeps the state 'no corresponding locus found from one-to-one neighbours' (not 'absent'); per unit, found / not
+  found and the copies in regions below the minimum are counted. The page is drawn by `plot locusmap` from tables.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

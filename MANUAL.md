@@ -450,6 +450,24 @@ python -B -X utf8 hogweave_cli.py family trees --catalogue RUN/catalogue.tsv --t
 - Outputs: `tree_groups.tsv` (as before; `tree_group` at the first level), `tree_group_levels.tsv` (every level) and `tree_folder_trees.tsv`.
 - In the `family run` configuration: `"trees": {"tree_folder", "leaf_map", "species_tree", "levels", "scratch" [, "support", "tree_suffix"]}`.
 
+#### 3.6.17 `family tree-figure`: one gene tree with its duplication and speciation nodes [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family tree-figure --tree U01.treefile --leaf-map LEAVES.tsv --species-tree SPECIES.nwk --tree-groups RUN/tree_group_levels.tsv --level N12 --select old_label=FAM1 --before-label "one label" --group-name "Ancestral gene" --out FIG
+```
+
+- How a node is called: a duplication leaves copies of the SAME species on two sides of the node; a speciation leaves different species on the two sides. This is read on the
+  full tree with the code that makes the groups (`reconcile.Rooted`), not on the drawn copies and not from positions in the genome.
+- Roots: the rule of `family trees` (every fewest-duplication root, ties kept) or a declared root (`--root given | midpoint | outgroup:SPECIES`). A node whose event changes with the tied
+  root is `not assessed` (diamond). The figure is drawn under the first tied root; `drawn_copies_below_over_roots` shows where another tied root puts other copies below a node.
+- Support: the branch above the node against `--support`. It never changes the event; a node below the cuts or without a value is drawn white with a grey edge.
+- Selection: `--copies` (ids or a table) or `--select COLUMN=VALUE` on the leaf map; default every copy. A node whose event on the drawn copies differs from the full tree keeps the symbol
+  of the full tree, gets an asterisk and is listed in the header, the node table and the caption.
+- Leaf map: every leaf with species; optional `species_label` (short name on the page) and `colour` (#RRGGBB). Nothing about an organism or family is in the code.
+- `--later auto`: in a dense clade of one species only the first later duplication has a symbol; the page says how many have none. `all` and `first` force one way.
+- Copies of one species that stand together can mean later duplication or gene conversion between older copies. The tree alone does not separate them; the page and the caption say so.
+- matplotlib is needed for the figure only; `--no-figure` writes the tables and the caption.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

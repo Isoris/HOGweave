@@ -473,5 +473,88 @@ class TreeFolder(Base):
         self.ok(self.a())
 
 
+class TreeFigure(Base):
+    """family tree-figure: events by hand. Species tree ((S1,S2)N1,S3)N0. POS tree: one duplication at the root of two clades that each hold S1, S2 and S3, and a
+    later duplication inside S1 of the first clade; every other node is a speciation. It has one fewest-duplication root."""
+    POS = "((((a1:1,a3:1)99/100:1,a2:1)99/100:1,x1:2)99/100:1,((b1:1,b2:1)10/50:1,x2:2)99/100:1);\n"
+    SP = dict(a1="S1", a3="S1", a2="S2", b1="S1", b2="S2", x1="S3", x2="S3")
+
+    def a(self, tree, sp, *extra, figure=False, lead=""):
+        """leaf map, catalogue and groups (from `family trees`) of a planted tree -> arguments of tree-figure"""
+        folder = os.path.join(self.d, "tf%d" % self.n)
+        tree_file = write(os.path.join(folder, "t.treefile"), tree)
+        lm = self.w("tree_id\ttip_id\tspecies\tcopy_id\told\n" + "".join("t\t%s\t%s\t%s\t%s\n" % (x, s, "" if s == "S3" else s + ":" + x, "L" if x in ("a1", "b2") else "M") for x, s in sp.items()))
+        cat = self.w("# coordinates: 0-based half-open\ncopy_id\thaplotype\tunit_ids\tcontig\tstart0\tend\tstrand\n"
+                     + "".join("%s:%s\t%s\tU1\tc1\t%d\t%d\t+\n" % (s, x, s, i * 100, i * 100 + 50) for i, (x, s) in enumerate(sp.items()) if s != "S3"))
+        st = self.w("((S1,S2)N1,S3)N0;\n", ".nwk")
+        self.ok(["family", "trees", "--catalogue", cat, "--tree-folder", folder, "--leaf-map", lm, "--species-tree", st, "--levels", "N1", "--scratch", os.path.join(self.d, "s%d" % self.n)])
+        return ["family", "tree-figure", "--tree", tree_file, "--leaf-map", lm, "--species-tree", st, "--tree-groups", os.path.join(self.o, "tree_group_levels.tsv"), "--level", "N1"] + (
+            [] if figure else ["--no-figure"]) + list(extra)
+
+    def nodes(self):
+        """{tips below in the full tree are not in the table: (species sides, leaves below): row}"""
+        return [r for r in self.t("tree_figure_nodes.tsv")]
+
+    def test_pos_known_events(self):
+        self.ok(self.a(self.POS, self.SP))
+        n = self.nodes()
+        self.assertEqual(sorted((r["event"], r["leaves_below"], r["shared_species"]) for r in n),
+                         [("duplication", "2", "S1"), ("duplication", "7", "S1,S2,S3"), ("speciation", "2", ""), ("speciation", "3", ""), ("speciation", "3", ""), ("speciation", "4", "")])
+        drawn = [r for r in n if r["drawn"] == "yes"]
+        self.assertEqual(len(drawn), 4)                                  # the two nodes above x1 and x2 hold one drawn side only
+        self.assertEqual(sorted(r["drawn_class"].split(",")[0] for r in drawn), ["later duplication", "older duplication", "speciation", "speciation"])
+        self.assertEqual({r["events_differ"] for r in drawn}, {"no"})
+        low = [r for r in n if r["support_meets_cutoffs"] == "no"]
+        self.assertEqual([(r["support"], r["event"]) for r in low], [("10/50", "speciation")])
+        self.assertEqual([b["copies_per_species"] for b in self.t("tree_figure_blocks.tsv")], ["2 S1, 1 S2", "1 S1, 1 S2"])
+        with open(os.path.join(self.o, "tree_figure_caption.txt"), encoding="utf-8") as fh:
+            self.assertIn("gene conversion", fh.read())
+
+    def test_neg_single_copy_tree(self):
+        self.ok(self.a("((a1:1,a2:1)99/100:1,x1:2);\n", {k: self.SP[k] for k in ("a1", "a2", "x1")}))
+        self.assertEqual({r["event"] for r in self.nodes()}, {"speciation"})
+        self.assertIn("events that differ between full and drawn tree: 0", self.ok(self.a("((a1:1,a2:1)99/100:1,x1:2);\n", {k: self.SP[k] for k in ("a1", "a2", "x1")})))
+
+    def test_tied_roots_change_the_event(self):
+        # S1, S1, S2 around one node: one duplication under each of the three roots, but the inner node is the duplication under one root only
+        sp = dict(a1="S1", a3="S1", a2="S2")
+        self.ok(self.a("(a1:1,a3:1,a2:1);\n", sp, "--support", "none"))
+        n = self.nodes()
+        self.assertEqual({r["event"] for r in n}, {"not assessed"})
+        self.assertEqual(sorted((r["roots_duplication"], r["roots_speciation"]) for r in n), [("1", "2"), ("2", "1")])
+        self.ok(self.a("(a1:1,a3:1,a2:1);\n", sp, "--support", "none", "--root", "outgroup:S2"))           # a declared root settles it
+        self.assertEqual(sorted(r["event"] for r in self.nodes()), ["duplication", "speciation"])
+
+    def test_selection_changes_the_event(self):
+        log = self.ok(self.a(self.POS, self.SP, "--select", "old=L"))                         # a1 (S1) and b2 (S2): paralogs that look like a speciation
+        self.assertIn("events that differ between full and drawn tree: 1", log)
+        r = [r for r in self.nodes() if r["drawn"] == "yes"]
+        self.assertEqual([(x["event"], x["event_on_drawn_copies"], x["events_differ"]) for x in r], [("duplication", "speciation", "yes")])
+        self.assertIn("1 of 1 drawn nodes differ: ", self.head("tree_figure_nodes.tsv"))
+
+    def test_refusals(self):
+        self.refused(self.a(self.POS, self.SP, "--copies", "S1:a1,S1:zz"), "unknown copy", "S1:zz")
+        self.refused(self.a(self.POS, self.SP, "--copies", "S1:a1"), "at least two")
+        self.refused(self.a(self.POS, self.SP, "--select", "nocol=L"), "--select")
+        arg = self.a(self.POS, self.SP)
+        arg[arg.index("--level") + 1] = "N9"
+        self.refused(arg, "unknown level", "N9")
+        other = self.a("(a1:1,a3:1,a2:1);\n", dict(a1="S1", a3="S1", a2="S2"), "--support", "none")
+        other[other.index("--tree-groups") + 1] = arg[arg.index("--tree-groups") + 1]
+        self.refused(other, "tied roots")
+
+    def test_figure_files(self):
+        try:
+            import matplotlib                                            # noqa: F401
+        except ImportError:
+            self.skipTest("matplotlib is optional")
+        self.ok(self.a(self.POS, self.SP, "--before-label", "one label", "--show-copy-ids", figure=True))
+        with open(os.path.join(self.o, "tree_figure.png"), "rb") as fh:
+            self.assertEqual(fh.read(4), b"\x89PNG")
+        with open(os.path.join(self.o, "tree_figure.pdf"), "rb") as fh:
+            self.assertEqual(fh.read(4), b"%PDF")
+        self.assertEqual({r["symbol_drawn"] for r in self.nodes() if r["drawn"] == "yes"}, {"yes"})
+
+
 if __name__ == "__main__":
     unittest.main()

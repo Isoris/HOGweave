@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family tree-figure` (`hogweave_modules/treefigure.py`, new command, not a port): one gene tree with its duplication and speciation nodes and the tree groups as blocks.
+  Events are called on the full tree by the grouping code under every tied root, then the selected copies are drawn; nodes whose event differs on the drawn copies, changes
+  with the root or lacks support are marked and listed. PNG (300 dpi), PDF, node / copy / block tables, caption draft. matplotlib stays optional (`--no-figure`).
 - Second independent check of the ported commands, defects fixed (class `Recheck` and two tests in `TreeFolder`, one test per defect): arch-classes names classes that no compared
   pair tells apart (`classes_not_told_apart`) and arch-compare then gives no distance; a blank row is never a declared no-hit; group ids of `family trees` are checked on the
   ids really used (member_id, else copy_id) and a tree file with two trees is refused; state texts refused as copy_id (every catalogue reader), gene_id and member_id;

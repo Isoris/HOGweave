@@ -144,6 +144,10 @@ STEPS = [
     _r("family", "comembership: share of bootstrap replicate trees in which two copies share a root-stable group per species-tree level, per-copy stability, duplication-node recovery", "CLI step",
        EXPERIMENTAL, "port of lane WL22 C01 (lane computed, POS / NEG controls; group cutting = L08 Rooted.hogs rule re-implemented on the package reconcile). Planted trees with "
        "hand-derived groups; parity not run (see PORT_LEDGER)", "comembership_info.tsv; comembership_pairs.tsv; comembership_per_copy.tsv; comembership_duplication_nodes.tsv; comembership_controls.tsv"),
+    _r("family", "tree-figure: one gene tree with duplication / speciation nodes called on the full tree, tree groups as blocks, selected copies drawn", "CLI step (figure)", EXPERIMENTAL,
+       "new command (WL142; layout after a slide figure of 18 Dec 2026). Planted trees by hand: known duplications and speciations, a single-copy tree without duplication, tied roots that "
+       "change the event, a selection that changes the event; on one stored unit the node counts of the slide figure come back. No independent check",
+       "tree_figure.png; tree_figure.pdf; tree_figure_nodes.tsv; tree_figure_values_shown.tsv; tree_figure_blocks.tsv; tree_figure_caption.txt"),
     _r("family", "dup-modes: DupGen_finder-style duplication modes per pair and gene (collinear, tandem, proximal, transposed, dispersed), MCScanX-style collinearity, sweeps, null", "CLI step",
        EXPERIMENTAL, "port of lane WL05 night lane D1 (collinear.py, s04, s04b, s06; lane computed, 'annotation-based = provisional', D3 did not support the Gar excess genome-wide). "
        "Planted genome with one pair of each mode by hand; parity not run (see PORT_LEDGER)", "dup_mode_pairs.tsv; dup_mode_genes.tsv; dup_mode_blocks.tsv; dup_mode_sweep.tsv; dup_mode_null.tsv"),

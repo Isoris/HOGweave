@@ -111,6 +111,11 @@ STEPS = [
        "port of lane WL54 CTL-01 (lane state verified, V3). Planted sets with hand-written answers; parity with the counts of the lane crosswalk (see PORT_LEDGER). "
        "Reasons of absence come from states, not from labels (the lane named catalogue labels): those reason texts differ by definition",
        "repertoire_crosswalk.tsv; repertoire_counts.tsv; repertoire_nesting.tsv; repertoire_stratified.tsv; repertoire_confounder_association.tsv"),
+    _r("family", "dup-ages: speciation-bracketed duplication nodes under a root ensemble, candidate age brackets per locus, organisation profiles and permutation tests", "CLI step", EXPERIMENTAL,
+       "port of lane L28 / WL12 (l28_lib.py, l28_run.py; run of record 1 Dec). Planted trees with hand-written brackets; parity of node states and age classes with the "
+       "lane node table (see PORT_LEDGER). Dates only as candidate brackets from a declared calibration; the lane's wording of age classes is replaced by declared "
+       "split and genome names {definition}",
+       "dup_trees_read.tsv; dup_nodes.tsv; dup_locus_ages.tsv; dup_profiles.tsv; dup_tests.tsv; dup_nodes_stratified.tsv; dup_confounder_association.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

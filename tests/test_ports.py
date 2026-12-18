@@ -206,3 +206,111 @@ class Repertoire(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SP_TREE = "(((Asp,Bsp)N2,Csp)N1,Dsp)N0;\n"
+DUP_TREES = {
+    # S1: duplication before the split N2 (both genomes on both sides), supported -> BRACKETED, after N1 / before N2
+    "S1": "((((a1:0.1,b1:0.1)100/100:0.1,(a2:0.1,b2:0.1)100/100:0.1)100/100:0.1,c1:0.3):0.1,d1:0.5);",
+    # S2: duplication in the Gar lineage after the split -> ONE_SIDED_TIP, after N2 / present
+    "S2": "((((a3:0.1,a4:0.1)100/100:0.1,b3:0.2)100/100:0.1,c2:0.3):0.1,d2:0.5);",
+    # S3: the same shape as S1 with a weak duplication branch -> UNRESOLVED_SUPPORT
+    "S3": "((((a5:0.1,b5:0.1)100/100:0.1,(a6:0.1,b6:0.1)100/100:0.1)50/50:0.1,c3:0.3):0.1,d3:0.5);",
+    # S4: no Mac leaf: the split N2 is not sampled -> age class NOT_ASSESSABLE
+    "S4": "(((a7:0.1,a8:0.1)100/100:0.1,c4:0.3):0.1,d4:0.5);",
+}
+DUP_SPECIES = dict(a="Asp", b="Bsp", c="Csp", d="Dsp")
+DUP_HAP = dict(a="Gar", b="Mac")
+
+
+class DupAges(unittest.TestCase):
+    """family dup-ages (port of L28): brackets, one-sided brackets, support, split not sampled, calibration, root sets, refusals"""
+
+    def inputs(self, d):
+        lm = ["subset_id\tleaf_id\tspecies\tcopy_id"]
+        units = ["unit_id\tcopy_id\tmembership_basis"]
+        cat = ["# coordinates: 0-based half-open", "copy_id\thaplotype\trecord_id\tunit_ids\tcontig\tstart0\tend\tstrand\tsource"]
+        for sid, t in DUP_TREES.items():
+            write(os.path.join(d, "trees", "%s_x.treefile" % sid), t + "\n")
+            import re
+            for leaf in re.findall(r"[(,]([a-d][0-9]+)", t):
+                h = DUP_HAP.get(leaf[0], "")
+                cid = "%s:%s" % (h, leaf) if h else ""
+                lm.append("%s\t%s\t%s\t%s" % (sid, leaf, DUP_SPECIES[leaf[0]], cid))
+                if h:
+                    units.append("U1\t%s\torthogroup:OG1" % cid)
+                    k = int(leaf[1:])
+                    cat.append("%s\t%s\t%s\tU1\t%s\t%d\t%d\t+\tsrc_%s" % (cid, h, leaf, "LG%d" % (1 if k in (3, 4) else k + 10), 1000 * k, 1000 * k + 500, h))
+        p = dict(lm=write(os.path.join(d, "leaves.tsv"), "\n".join(lm) + "\n"), units=write(os.path.join(d, "units.tsv"), "\n".join(units) + "\n"),
+                 cat=write(os.path.join(d, "cat.tsv"), "\n".join(cat) + "\n"), sp=write(os.path.join(d, "sp.nwk"), SP_TREE),
+                 cal=write(os.path.join(d, "cal.tsv"), "node\tage_ma\tsource\nN1\t50\tplanted\nN2\t10\tplanted\n"))
+        return p
+
+    def argv(self, p, d, out, *extra):
+        return (["family", "dup-ages", "--units", p["units"], "--catalogue", p["cat"], "--species-tree", p["sp"], "--split-node", "N2",
+                 "--genome-species", "Gar=Asp", "--genome-species", "Mac=Bsp", "--leaf-map", p["lm"], "--trees-dir", os.path.join(d, "trees"),
+                 "--permutations", "19", "--neg-datasets", "2", "--neg-permutations", "9", "--out", os.path.join(d, out)] + list(extra) + NOGUARD)
+
+    def test_planted_brackets(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.inputs(d)
+            rc, out = run(self.argv(p, d, "o", "--roots", "outgroup:Dsp", "--root-sets", "loss_aware", "--calibration", p["cal"]))
+            self.assertEqual(rc, 0, out)
+            rows, cols, prov, com = table(os.path.join(d, "o", "dup_nodes.tsv"))
+            by = {(r["subset_id"], r["copies"]): r for r in rows if int(r["n_leaves"]) == len(r["copies"].split(";"))}   # clade of exactly these copies
+            s1 = by[("S1", "Gar:a1;Gar:a2;Mac:b1;Mac:b2")]
+            self.assertEqual((s1["state"], s1["M"], s1["older_bound"], s1["younger_bound"]), ("BRACKETED", "N2", "N1", "N2"))
+            self.assertEqual(s1["age_class"], "before the split N2 (Gar | Mac)")
+            self.assertEqual(s1["candidate_date_bracket"], "candidate: between 10 and 50 Ma (after N1, before N2)")
+            s2 = by[("S2", "Gar:a3;Gar:a4")]
+            self.assertEqual((s2["state"], s2["older_bound"], s2["younger_bound"], s2["age_class"]),
+                             ("ONE_SIDED_TIP", "N2", "(present: tip species)", "after the split, Gar lineage"))
+            self.assertEqual(s2["local_amplification"], "yes")
+            self.assertEqual(s2["concerted_evolution_note"], PC.CONCERTED_NOTE)
+            self.assertEqual(by[("S3", "Gar:a5;Gar:a6;Mac:b5;Mac:b6")]["state"], "UNRESOLVED_SUPPORT")
+            self.assertEqual(by[("S3", "Gar:a5;Gar:a6;Mac:b5;Mac:b6")]["candidate_date_bracket"], "no date: node not stable")
+            s4 = by[("S4", "Gar:a7;Gar:a8")]
+            self.assertTrue(s4["age_class"].startswith("NOT_ASSESSABLE (the split N2 is not sampled"), s4["age_class"])
+            self.assertEqual((s4["state"], s4["older_bound"]), ("ONE_SIDED_TIP", "N1"))      # Bsp pruned: N2 collapses, parent of Asp = N1
+            self.assertTrue(any(c.lstrip("# ").startswith("CANDIDATE ages") for c in com))
+            self.assertTrue(any("concerted evolution" in c for c in com))
+            tr = {r["subset_id"]: r for r in table(os.path.join(d, "o", "dup_trees_read.tsv"))[0]}
+            self.assertEqual(tr["S4"]["split_state"], "NOT_ASSESSABLE")
+            self.assertEqual(tr["S4"]["species_removed_by_pruning"], "Bsp")
+            for f in ("dup_locus_ages.tsv", "dup_profiles.tsv", "dup_tests.tsv", "dup_nodes_stratified.tsv", "dup_confounder_association.tsv", "MANIFEST_dup-ages.tsv"):
+                self.assertTrue(os.path.isfile(os.path.join(d, "o", f)), f)
+
+    def test_no_calibration_no_date(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.inputs(d)
+            rc, out = run(self.argv(p, d, "o", "--roots", "outgroup:Dsp", "--root-sets", "loss_aware"))
+            self.assertEqual(rc, 0, out)
+            rows = table(os.path.join(d, "o", "dup_nodes.tsv"))[0]
+            self.assertEqual({r["candidate_date_bracket"] for r in rows}, {"no calibration declared"})
+
+    def test_root_sets_side_by_side(self):
+        # S1 under the min_dup ensemble: fewest-duplication roots include a root inside the duplicated clade, so the clade is not stable there
+        with tempfile.TemporaryDirectory() as d:
+            p = self.inputs(d)
+            rc, out = run(self.argv(p, d, "o", "--roots", "min_dup,outgroup:Dsp", "--root-sets", "min_dup,loss_aware,full"))
+            self.assertEqual(rc, 0, out)
+            rows = table(os.path.join(d, "o", "dup_nodes.tsv"))[0]
+            s1 = {r["root_set"]: r["state"] for r in rows if r["subset_id"] == "S1" and r["copies"] == "Gar:a1;Gar:a2;Mac:b1;Mac:b2" and r["n_leaves"] == "4"}
+            self.assertEqual(sorted(s1), ["full", "loss_aware", "min_dup"])
+            self.assertEqual(s1["loss_aware"], "BRACKETED")
+            self.assertEqual(s1["min_dup"], s1["full"])
+            self.assertTrue(s1["full"].startswith("UNRESOLVED_ROOT"), s1)
+
+    def test_refusals(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.inputs(d)
+            rc, out = run(self.argv(p, d, "o1", "--root-sets", "min_dup,bogus"))
+            self.assertEqual(rc, 3, out)
+            rc, out = run([x if x != "N2" else "N9" for x in self.argv(p, d, "o2")])
+            self.assertEqual(rc, 3, out)
+            self.assertIn("N9", out)
+            rc, out = run([x if x != "N2" else "N0" for x in self.argv(p, d, "o3")])
+            self.assertEqual(rc, 3, out)
+            write(p["lm"], "subset_id\tleaf_id\tspecies\n")
+            rc, out = run(self.argv(p, d, "o4"))
+            self.assertEqual(rc, 3, out)

@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family dup-ages` (`hogweave_modules/dupages.py`, `hogweave_modules/reconcile.py`): port of L28 (speciation-bracketed duplication nodes under a
+  root ensemble, root sets side by side, candidate date brackets only from a declared calibration, organisation, locus ages, permutation tests
+  with NEG control). Reconciliation moved from L08 gfcgraph.reconcile. Parity: 1,427 / 1,427 lane nodes equal (both root sets).
 - Verify fixes of 18 Dec (WL142_TOOLS_ATTACKS, planted inputs turned into `tests/test_family.py::VerifyFixes`):
   `family` catalogue reader refuses a copy id listed twice (names the id); `weaveguard.Page.mark` = RAW / UNBOUND when no object
   was asked (the WeaveSuite rule; `weavesuite/bridge.py` needs the same one-line change, `BRIDGE_MD5` updated); `family.Step.finish`

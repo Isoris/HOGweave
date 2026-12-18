@@ -213,6 +213,29 @@ python -B -X utf8 hogweave_cli.py family repertoire --units U.tsv --catalogue RU
 - `reason_absent_from_set` is built from states (catalogue layer, protein record, tier), never from labels.
 - `repertoire_nesting.tsv`: containment of the unit and every set (equal / inside / overlap / disjoint).
 
+#### 3.6.3 `family dup-ages` (port of L28 / WL12) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family dup-ages --units U.tsv --catalogue RUN/catalogue.tsv --species-tree SP.nwk --split-node N12 --genome-species Gar=Clarias_gariepinus --genome-species Mac=Clarias_macrocephalus --leaf-map LEAVES.tsv --trees-dir TREES --tree-glob "{subset}_17taxa_T1.treefile" --roots min_dup,min_dup_min_loss,midpoint,outgroup:Trichomycterus_rosablanca --root-sets full,loss_aware --calibration CAL.tsv --genes Gar=Gar.gff3 --genes Mac=Mac.gff3 --out AGES
+```
+
+- Every gene tree (`--leaf-map`: `subset_id, leaf_id, species, copy_id`; trees from `--trees-dir` + `--tree-glob` or `--tree SUBSET=FILE`) is
+  reconciled with the declared species tree (named internal nodes) under the root ensemble `--roots`; a clade called duplication or
+  unresolved in one reading is a node row. Per root set (`--root-sets`: `full` every reading, `min_dup` every fewest-duplication root,
+  `loss_aware` min_dup_min_loss + outgroup, `midpoint`; reported side by side) the state is BRACKETED / ONE_SIDED_TIP / ONE_SIDED_ROOT
+  (supported duplication in every reading, one mapped node M) or UNRESOLVED_SUPPORT / UNRESOLVED_ROOT.
+- Bracket: after the speciation at parent(M), before the speciation at M; age class relative to `--split-node` and the genomes of
+  `--genome-species`; NOT_ASSESSABLE when the split is not sampled in the tree. All ages are CANDIDATE ages.
+- A date is printed only beside its bracket: with `--calibration` (`node, age_ma` or `age_min_ma, age_max_ma`, `source`) a stable node gets
+  "candidate: between X and Y Ma (after A, before B)" and the source; without it "no calibration declared".
+- Organisation (with `--catalogue`; `--genes` for intervening genes, `--regions`, `--sd-groups`, `--positional-pairs`, `--pair-ds`): closest
+  same-genome pair across the children, tandem / same region / same contig / other contigs, local amplification (every leaf a copy of one genome in
+  one region: written with the note that this pattern is also expected under concerted evolution), conversion flag.
+- `dup_locus_ages.tsv`: per locus unit (declared `--locus-pairs`, else regions) the oldest stable node separating its copies with the unresolved
+  count beside, locus establishment at the split, local amplification nodes.
+- `dup_tests.tsv`: after - before the split per organisation statistic, weighted and unweighted, label permutation across nodes (`--permutations`,
+  `--seed`), BH over the run, NEG control (`--neg-datasets` label-shuffled data sets of `--neg-permutations`).
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

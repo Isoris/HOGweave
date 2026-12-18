@@ -1,3 +1,8 @@
 lane	command (run in the package folder)	tests_run	result	time_and_memory	log	note
 L19	python -B -W error -m unittest discover -s tests	35	OK	4.3 s; free before 1821 MB	test_logs\TEST_L19_1_2026-12-18.log	
 WL65	python -B -X utf8 -W ignore -m unittest tests.test_review_fixes tests.test_levels tests.test_followup tests.test_p5_p6	41	OK	9.4 s; free before 1869 MB	test_logs\TEST_WL65_1_2026-12-18.log	hogweave 0.2.x levels
+L08	python -B -W error -m unittest discover -s tests	345	FAILED (failures=7, errors=15, skipped=1)	295.9 s; free before 1736 MB	test_logs\TEST_L08_1_2026-12-18.log	needs aamultik (KWeave, lane L07) on PYTHONPATH; second command = self-test
+L08	python -B gfc_graph.py		SKIPPED	free memory 356 MB < 1400 MB		needs aamultik (KWeave, lane L07) on PYTHONPATH; second command = self-test
+WL58	python -B -m unittest discover -s tests	4	OK	1.4 s; free before 1765 MB	test_logs\TEST_WL58_1_2026-12-18.log	object graph
+WL68	python -B -W error -m unittest discover -s tests/multispecies	38	OK	12.2 s; free before 1587 MB	test_logs\TEST_WL68_1_2026-12-18.log	multispecies module
+L08root	python -B -W error -m unittest tests.test_root_rule_review	12	OK	94.8 s; free before 1590 MB	test_logs\TEST_L08root_1_2026-12-18.log	root rule by name (no real-data fixture needed)

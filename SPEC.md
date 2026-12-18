@@ -27,7 +27,7 @@ Levels are complementary classifications of the same copies, not one nested hier
 | HOG | hierarchical orthogroup at a named species-tree node: HOG17r (reconstructed from the duplication table of the 17-species run) and HOG7 (N-level files of the 7-species run); two sources, never merged | hoglayer | HOG7 [TESTED]; HOG17r [EXPERIMENTAL] |
 | phylogenetic subset | the sequences of one ML tree | gfcgraph subsets | [TESTED] |
 | tree group | group of a reconciled ML tree at the ancestor of the two haplotypes, identical under every fewest-duplication root; kind `hog`, `singleton` or `residual` (may hold more than one ancestral gene) | gfcgraph B4 | 0.7.7 code [TESTED] (planted cells); rerun tables of 8 Dec 2026 [EXPERIMENTAL]; tables made before 8 Dec 2026 (loss-aware roots as the primary set) and everything built from them [METHOD NOT YET CORRECT] |
-| cluster | physical locus of at least three copies of a family within 500 kb on one haplotype | hogweave views | [TESTED] |
+| cluster | physical locus of at least three copies of a family within 500 kb on one haplotype | hogweave views; `family clusters` (any declared unit; parity 652 of 652 with the table of record) | [TESTED] |
 | component | matched clusters across haplotypes (positional evidence) | hogweave graph layer | [TESTED] |
 | family | catalogue label of the gene family | catalogue | [TESTED] |
 | segment | one V / D / J / C gene segment of a complex locus | IgH module | section 5 |
@@ -57,12 +57,16 @@ lanes/WL65  hogweave 0.2.x  = 0.1.1 + levels (hoglayer, seqnet, levels): the per
 lanes/WL58  hogweave_graph  biological object graph (many-to-many; OG x locus native)
 lanes/L93   hogweave_export standard output tree of a run
 lanes/WL68  multispecies    correspondence across species and haplotypes (module)
-hogweave_modules/           portable layer: contract, plugin, maturity, transcripts, rootrule, exports, sets, complexlocus, igh
+hogweave_modules/           portable layer: contract, plugin, maturity, transcripts, rootrule, exports, sets, complexlocus, igh,
+                            plot (locusmap, alluvial, arraypath, tiptracks), family (family run for a declared unit table),
+                            guardroute + weaveguard (identity guard of every command)
 hogweave_cli.py             one launcher for the portable layer and the registered modules
 config/                     modules.json, igh_fclahyb.json, igh_ms1_expected.json
 ```
 
-Data flow: catalogue and trees (gfcgraph) -> B4 tables -> `run_hogweave.py` (matrices, network, levels) -> `levels_per_copy` -> `hogweave export annotate` -> contract tables -> WeaveSuite and the other tools.
+Data flow of the stored runs: catalogue and trees (gfcgraph) -> B4 tables -> `run_hogweave.py` (matrices, network, levels) -> `levels_per_copy` -> `hogweave export annotate` -> contract tables -> WeaveSuite and the other tools.
+
+Data flow of a new run (18 Dec 2026): declared unit table -> `family catalogue` (round 0, model sources) -> `family levels` -> `family clusters` -> B4 (trees outside the tool) -> `family trees` -> `family export` -> contract tables; every step guarded. MANUAL.md section 3.
 
 ## 5. Complex families: the IgH module
 
@@ -108,6 +112,6 @@ See INTERFACE.md, sections 5 and 6: contract tables (`features`, `links`, `cross
 
 - The rerun of TRIM16-like and C-type lectin under the author's root rule stops at the B4 tables: the matrices, levels, standard output tree, figures and manuscript numbers were not rebuilt from it and still rest on the stored scheme.
 - The NLR tables used here are a check run (loss-aware scheme) with a family definition that is a proposal.
-- The family run reads lane folders by absolute path.
+- The lane family run (`run_hogweave.py`) reads lane folders by absolute path; the launcher family run (`family`) reads only what its arguments name, but it builds no trees, calls no matched clusters without anchors and does not build the units (MANUAL.md section 3).
 - The object graph (`hogweave_graph`) is not yet fed by a family run and lacks the levels `hog` at a node, `copy_slot` and `segment`.
 - One assembly per haplotype: every count is an assembly-level count.

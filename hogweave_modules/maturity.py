@@ -63,6 +63,8 @@ STEPS = [
     _r("export", "source-records: original source records and gene-model interval of every copy, beside copies.tsv", "CLI step + export", EXPERIMENTAL,
        "planted records with hand-written answers pass; on the stored run the rebuild is compared with copies.tsv row by row and the gene models with the annotation GFF3 (CHECKS.tsv). "
        "Not yet verified by a second person or agent", "copy_source_records.tsv; copy_intervals.tsv; models_joining_copies.tsv; rebuilt_not_in_copies.tsv"),
+    _r("export", "members: the features below one feature, down the links (screen; members.tsv with --out)", "CLI step", TESTED,
+       "planted links with hand-written answers (tests.test_modules: orthogroup, component and IgH family members)", "members.tsv"),
     _r("transcripts", "model: model transcript per gene; copy - transcript crosswalk", "CLI step + export", TESTED,
        "planted cases of each rule step (answers by hand, the cases of the WL71 tests); port of genearch.choose_transcript, whose rule held for 236 of 236 copies in the WL71 verification",
        "model_transcripts.tsv; copy_transcript_crosswalk.tsv"),

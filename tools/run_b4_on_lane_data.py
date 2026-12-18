@@ -2,7 +2,7 @@
 
 Why: the family cuts, subset tables and network tables of TRIM16-like and C-type lectin are in the lane folder
 (F:\\data\\_WL_GFC_SD_closure_2026-11-29\\L08_copy_catalogue_hog_graph), which the repository does not hold (real-data
-fixtures are left out by rule). The lane copy of gfcgraph is the code of 0.7.5; the repository holds 0.7.6 (root rule).
+fixtures are left out by rule). The lane copy of gfcgraph is the code of 0.7.5; the repository holds 0.7.7 (root rule of 0.7.6; outgroup root as a sensitivity root since 0.7.7).
 
 What it does
   1. compares the lane copy with the repository copy, file by file (line ends ignored): every gfcgraph module and the three

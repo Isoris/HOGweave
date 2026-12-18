@@ -20,7 +20,7 @@
 
 | what | where | read first |
 |---|---|---|
-| one launcher: `python hogweave_cli.py modules / maturity / selftest / export / transcripts / igh / multispecies` | `hogweave_cli.py`, `hogweave_modules/` | `MANUAL.md` |
+| one launcher: `python hogweave_cli.py modules / maturity / selftest / export / transcripts / igh / multispecies / plot` (and `family` since 18 Dec) | `hogweave_cli.py`, `hogweave_modules/` | `MANUAL.md` |
 | inputs, outputs, ids, exports for GWAS / QTL tables, change requests of the integration lane | | `INTERFACE.md` |
 | specification with the maturity table ([TESTED] / [EXPERIMENTAL] / [METHOD NOT YET CORRECT]) | `docs/MATURITY.tsv` | `SPEC.md` |
 | findings of the review, tests, open author questions | | `REVIEW.md` |
@@ -34,6 +34,17 @@
 
 Tests of this branch: `python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root`. On this branch the rule "nothing in `lanes/` is edited in this repository" has exceptions, each named in `CHANGES.md` and protected from the sync by `keep_repo` in `tools/sync_from_lanes.py`: gfcgraph 0.7.7 (`gfcgraph/b4.py`, `gfcgraph/version.py`, two validation scripts, five test files), `hogweave/hoglayer.py`, `hogweave/__init__.py`, `hogweave/universe.py` and `run_hogweave.py` of the 0.2.x copy (0.2.2), `hogweave/universe.py` and `run_hogweave.py` of the 0.1.1 copy (record gate), and `hogweave_graph/__init__.py` (version label 0.2.0). B4 tables made before 8 Dec 2026 hold the loss-aware root scheme; they and every matrix, level table and figure built from them are labelled [METHOD NOT YET CORRECT]. The rerun under the author's rule is on `E:\_WL88_HOGweave_rootrule_2026-12-08\` ([EXPERIMENTAL]; no downstream table is built from it yet).
 <!-- REVIEW:END -->
+
+<!-- WL142:BEGIN -->
+**Branch `feat/integration-wl142-2026-12-18` (18 Dec 2026; not released, no tag).** One version of HOGweave: the launcher version printed by
+`python -B hogweave_cli.py --help` (0.3.0.dev0); 0.1.1-pre is the published record of 3 Dec 2026 and keeps its name until a release; the
+components keep their own version strings (table in `MANUAL.md` section 11.1). Added: the family run as launcher commands for any declared
+unit table (`hogweave_cli.py family units | catalogue | import-b4 | levels | clusters | compare-clusters | trees | export | run`, MANUAL
+section 3), the identity guard on every launcher command (MANUAL section 3.4), a planted B4 run folder (`tests/fixtures/b4_planted`).
+The lane script `run_hogweave.py` stays for the stored runs. What runs on a clone alone: MANUAL section 11.2. Tests of 18 Dec 2026:
+portable layer 144 OK, self-test 37 checks, L19 35 OK, WL65 41 OK, L08 345 run (22 failures and errors, all in real-data or lane-folder
+classes), WL58 4 OK, WL68 38 OK, L08root 12 OK; `docs/TEST_RESULTS_2026-12-18.tsv`.
+<!-- WL142:END -->
 
 **HOGweave = "Evolutionary and genomic characterization of multicopy gene-family clusters".**
 
@@ -69,12 +80,14 @@ editing a line. Package and module names are unchanged.
 
 ## Components
 
-State is copied from the lane receipts and ledger (`LEDGER.tsv` of WL12); nothing here is upgraded. "Check run" = run on
-real data with a CHECK / TEST label; no component has a run of record yet.
+State of the snapshot of 3 Dec 2026, copied from the lane receipts and ledger (`LEDGER.tsv` of WL12); nothing here is upgraded.
+"Check run" = run on real data with a CHECK / TEST label. Since then: the export of record RECORD_L14_T1_17taxa_gfc071_2026-12-01
+(3 Dec) exists; gfcgraph is 0.7.7 (author root rule, 8 Dec); the per-item maturity labels are in `docs/MATURITY.tsv` and SPEC.md
+section 8, and they hold where this table differs. Current versions: MANUAL.md section 11.1.
 
 | package | lane of origin | version | what it does | state (from the receipts) |
 |---|---|---|---|---|
-| `gfcgraph` (+ `gfc_graph.py`, `validation/`) | L08 copy catalogue + HOG graph | 0.7.1 | physical-copy catalogue (LiftOn, BRAKER3, miniprot, candidates); typed family / OG / HOG graph, views R1-R7, invariant gate; evidence adapter; tree import, reconciliation and nested HOGs; stability; OG-relationship network; B4 per-copy assignment | tested on fixtures; bounded validation on TRIM and C-type lectin cuts; B4 check runs only; no run of record. Fix round 0.7.1 finished about 07:10 (lane: 266 tests OK); the Opus verifier was still running at the snapshot |
+| `gfcgraph` (+ `gfc_graph.py`, `validation/`) | L08 copy catalogue + HOG graph | 0.7.1 at the snapshot; 0.7.7 on the review branch | physical-copy catalogue (LiftOn, BRAKER3, miniprot, candidates); typed family / OG / HOG graph, views R1-R7, invariant gate; evidence adapter; tree import, reconciliation and nested HOGs; stability; OG-relationship network; B4 per-copy assignment | tested on fixtures; bounded validation on TRIM and C-type lectin cuts; B4 check runs only; no run of record. Fix round 0.7.1 finished about 07:10 (lane: 266 tests OK); the Opus verifier was still running at the snapshot |
 | `gfcrank` (+ `run_fc04.py`) | L19 F-C04 rank-first clusters | 0.1.0 | rank-first gene-family cluster and tandem-array caller; rank-gap x minimum-size sweep; known-array and shuffle controls; legacy crosswalk | 35 tests; sweep on the pre-freeze copy universe (check run); no rule chosen (author decisions AD042 / AD043) |
 | `fc05_controls` (+ `run_fc05_controls.py`) | L20 F-C05 correspondence controls | no version string | correspondence controls: planted relocation / swap (POS-), shuffled partners (NEG-), tolerance sweep | run on fixtures, on the legacy W32 calls and on the F-C04 calls; not of record |
 | `gfcarch` (+ `gfc_arch.py`, `tools/`) | L21 F-C09 cluster architecture | no version string | unsupervised internal architecture of gene clusters: class paths, modules, periodicity, fingerprints, clustering or continuum, controls | 38 tests, self-test 30 checks; first runs on 4 cluster tables; receipt: "not validation, no number of record"; an additions round was running at the snapshot |
@@ -113,14 +126,15 @@ each package's `fixtures/` or tests.
 
 ## Limits
 
-- **Not portable yet**: 182 lines in 44 files hold absolute paths (`F:\`, `D:\`), listed in `docs/ABSOLUTE_PATHS.md`. Some
+- **Portable layer, lane packages not yet**: the launcher and `hogweave_modules` (every command of `hogweave_cli.py`, including the
+  family run) run on a clone (MANUAL.md section 11.2). The lane packages are not portable yet: 182 lines in 44 files hold absolute paths (`F:\`, `D:\`), listed in `docs/ABSOLUTE_PATHS.md`. Some
   packages import a sibling lane by absolute path (L20 -> L08, L35 -> L08 / L19 / L22 / L20, L28 -> L08), so on this machine
   those imports still reach the lane folders, not this copy. Example: the L35 tests above imported `gfcgraph` from the L08
   lane folder, not from `lanes/L08...` of this repository.
 - **Real-data fixtures left out** (cuts of the unpublished assemblies: annotation, protein sequences, trees): the L08 tests
   that read `fixtures/family_trim`, `family_ctl`, `family_chitinase`, `real_layout` fail or skip here. See
   `docs/PRE_PUBLICATION_CHECK.md`.
-- No component has a run of record; every number produced so far carries a CHECK / TEST label in the lanes.
+- At the snapshot of 3 Dec no component had a run of record; the export of record of 3 Dec and the review-branch labels are described in SPEC.md and docs/MATURITY.tsv.
 
 ## Provenance
 

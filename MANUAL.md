@@ -1,6 +1,6 @@
 # HOGweave: manual
 
-Branch `review-2026-12-08`, 8 Dec 2026. What each command does, what it needs, what it writes. Specification: SPEC.md. Ids and tables: INTERFACE.md.
+Branch `review-2026-12-08`, 8 Dec 2026; family run, guard route and reference section added on `feat/integration-wl142-2026-12-18` (18 Dec 2026). What each command does, what it needs, what it writes. Specification: SPEC.md. Ids and tables: INTERFACE.md.
 
 ## 1. Requirements
 
@@ -12,29 +12,139 @@ Branch `review-2026-12-08`, 8 Dec 2026. What each command does, what it needs, w
 
 ```text
 cd F:\data\HOGweave
-python -B hogweave_cli.py modules        # export, igh, transcripts, multispecies: state "loaded"
-python -B hogweave_cli.py selftest       # planted checks, no project data
+python -B hogweave_cli.py modules        # export, family, igh, multispecies, plot, transcripts: state "loaded"
+python -B hogweave_cli.py selftest       # planted checks, no project data (37 checks on 18 Dec 2026)
 python -B hogweave_cli.py maturity       # one label per step, export and feature
 ```
 
 Every command prints its maturity label. A step labelled [METHOD NOT YET CORRECT] prints a caution on the error stream, and its files open with a caution line: do not use their numbers as results.
 
-## 3. A family run (levels table)
+## 3. The family run (launcher command `family`) [lane WL142, 18 Dec 2026]
 
-The family run is started from its lane folder, not from the launcher. It reads an existing B4 run folder (trees are not built here).
+The family run is a launcher command for ANY declared unit table; it replaces the lane script for new runs. Every step is one
+command with stated inputs and outputs, prints its maturity label, writes the provenance line, `# coordinates: 0-based half-open`
+and `# guard: <mark>` in every table, and `GUARD_MANIFEST_<step>.json` beside them (section 3.4).
+
+```text
+python -B -X utf8 hogweave_cli.py family units      --units U.tsv --out OUT
+python -B -X utf8 hogweave_cli.py family catalogue  --units U.tsv --round 0 --model lifton=Gar=<Gar.gff3> --model lifton=Mac=<Mac.gff3> --out OUT
+python -B -X utf8 hogweave_cli.py family levels     --catalogue OUT/catalogue.tsv --level orthogroup=<OG.tsv> --level hog=<HOG.tsv> --out OUT
+python -B -X utf8 hogweave_cli.py family clusters   --catalogue OUT/catalogue.tsv --gap 500000 --min-members 3 [--exclude-intervals MASK.bed] [--anchors A.tsv] --out OUT
+python -B -X utf8 hogweave_cli.py family trees      --catalogue OUT/catalogue.tsv --b4-dir <B4 run folder> --family <FAM> --b4-coordinates "1-based closed" --out OUT
+python -B -X utf8 hogweave_cli.py family export     --run-dir OUT
+python -B -X utf8 hogweave_cli.py family run        --config run.json --out OUT          # all steps in order; RUN_RECORD.tsv
+python -B -X utf8 hogweave_cli.py family import-b4  --b4-dir <B4 run folder> --family <FAM> --b4-coordinates "1-based closed" --out OUT     # regression reader
+python -B -X utf8 hogweave_cli.py family compare-clusters --clusters OUT/clusters.tsv --members OUT/cluster_members.tsv --record <table> --record-coordinates "1-based closed" ... --out OUT/compare
+```
+
+**Unit table** (the only way a family enters): `unit_id`, `copy_id` (`<Hap>:<record id>`), `membership_basis` (`<kind>:<id>`;
+kinds `orthogroup`, `n0_group`, `n0_architecture`, `sequence_network`, `domain_architecture`, `tree`, `recovered_by_query`,
+`collapse_row`). A label is never a basis: `legacy_label:` and `stored_unit:` rows are refused unless `--allow-label-seeded`
+is given, and then every output says "label-seeded: parity and regression only". Free text, a copy id without a haplotype and a
+copy listed twice in one unit are refused (exit code 3); nothing is repaired. Copies are joined by the copy id only, never by a name.
+
+| step | reads | writes | maturity |
+|---|---|---|---|
+| `units` | unit table | `units_checked.tsv` (with the identity columns of the guard), `units_refused.tsv` | [TESTED] |
+| `catalogue --round 0` | unit table; model sources `--model SOURCE=HAP=GFF3` in the order of preference (gene, pseudogene, ncRNA_gene, transposable_element_gene lines; ID without `--id-prefix`, default `gene-`, = record id) | `catalogue.tsv` (one row per copy: interval, layer, source record, file md5, model transcript by the rule of section 5, identity columns), `not_in_model_source.tsv` | [EXPERIMENTAL] |
+| `catalogue --round N` (N >= 1) | `--previous` catalogue, `--recovered` intervals (`copy_id, unit_id, contig, start0 or start, end, strand, query_set_id`, base stated) | the catalogue of round N; the loop never removes a copy | [EXPERIMENTAL] |
+| `import-b4` | a stored B4 run folder (section 3.3) | `units.tsv` (basis `stored_unit:`), `catalogue.tsv`, `level_orthogroup.tsv`, `level_hog.tsv` | [TESTED] |
+| `levels` | catalogue; long tables `copy_id, group` per level (`orthogroup`, `hog`, `network`) | `levels.tsv`: a copy without a group has a state text (`not assessed: ...`, `not found: ...`), never a group and never 0 | [TESTED] |
+| `clusters` | catalogue (or `--units`), `--exclude-intervals` BED, `--anchors` (`copy_a, copy_b, evidence, dependency_class`) | `clusters.tsv`, `cluster_members.tsv`, `copies_outside_clusters.tsv` (state `single`, `below minimum`, `excluded: ...`), `loci.tsv`, `components.tsv` (only with anchors), `outputs_not_produced.tsv` | [TESTED] |
+| `compare-clusters` | the new call and a table of record (wide: members in one column; long: `--record-members`) | `cluster_parity.tsv`, `cluster_parity_summary.tsv`; exit 1 when one cluster differs | [TESTED] |
+| `trees` | catalogue, a given B4 folder (trees are not built here) | `tree_groups.tsv`: every catalogue copy has a row (group and kind, or the state with its reason) | [EXPERIMENTAL] |
+| `export` | the run folder | `export/features.tsv`, `links.tsv`, `crosswalk.tsv`, `feature_annotation.tsv` (relations as in section 4.1) | [TESTED] |
+| `run` | `run.json` (keys `units`, `models` [{source, haplotype, gff3}], `round`, `allow_label_seeded`, `import_b4`, `levels`, `clusters` {gap, min_members, locus_merge_gap, locus_clusters, exclude_intervals, anchors}, `trees`, `guard_config`) | every file above, `RUN_RECORD.tsv` (step, command, exit code, seconds, maturity, guard mark); stops at the first failing step | [EXPERIMENTAL] |
+
+**Cluster rule** (the rule of record, `gfcrank.legacy_gap_clusters`, ported to 0-based half-open): per unit and haplotype, copies
+sorted by contig, start, end, id; a new run starts on another contig or when `start0 - running maximum end > --gap` (bases between
+them); a run with at least `--min-members` copies is a cluster; ids `<unit>_<Hap>_C<nn>`, numbered by size, then contig, then start.
+**Locus** = cluster spans merged per haplotype when they overlap or lie within `--locus-merge-gap`; `--locus-clusters largest` uses the
+largest cluster per unit and haplotype; `--locus-units FILE` (column `unit_id`) or `--locus-units-on-every-haplotype` restrict the units.
+**Components** only from anchors: an anchor with `dependency_class` circular (through transferred records or equal gene ids) is never used;
+without `--anchors` no component is called (positional anchors are item MS03).
+
+Parity (COMPUTED 18 Dec 2026): the W33 membership of the 140 old labels as a label-seeded unit table, catalogue round 0 from the
+LiftOn GFF3 and the v1.0.2 mask give 652 clusters (Gar 350, Mac 302), 652 of 652 equal in members and span to the cluster table of
+record, and 489 loci. The 264 largest clusters of the 132 labels merged within 100 kb give 228 loci; the manuscript prints 230, which
+no merge gap between 0 and 500 kb gives (240 at 0, 231 at 50 kb, 228 at 100 kb) {data version: the printed number is older than the
+cluster table of 3 Dec; its producer is not found}. The TRIM and C-type lectin runs from the stored folder of record reproduce
+38 / 38 and 43 / 43 unit clusters and, per copy, cluster, orthogroup and tree group of the export of record (572 and 715 copies).
+
+What the family run cannot do without new inputs: build trees (item MS09; `trees` reads a given folder), call matched clusters without
+anchors (MS03), fill the network column without a KWeave `aamultik` run, choose between two gene models of one locus (MS02), and build
+the units themselves (MS05).
+
+### 3.2 The lane family run (hogweave 0.2.2, for the stored runs)
+
+The run of the stored tables is the lane script; it is not started by the launcher.
 
 ```text
 cd lanes\WL65_hogweave_levels_0.2.1\code
 python -B -X utf8 gate.py 1200 30 <log prefix> . run_hogweave.py --run-dir <B4 run folder> --families NLR --out <bulk folder> --summary-out <summary folder>
 ```
 
-- `--run-dir` names the B4 run (it holds `B4_end_to_end_<FAM>.tsv`). `--families TRIM,CTL` is the default.
-- `--no-levels` skips the levels step; `--og-pairs OGa:OGb` names orthogroup pairs for the pair tests; `--scratch` names the scratch folder.
-- Outputs (prefix `levels_`): `per_copy` (the lookup table: copy id, gene id, coordinates, every level), `focal_node_verification`, `network_nodes`, `network_components_by_k`, `network_community_runs`, `crosswalk_long`, `crosswalk_summary`, `orthogroup_pair_tests`, `orthogroup_species_composition`, `HOG17r_rule_external_check`, `checks`. A failure of the levels step leaves the base tables and writes `levels_NOT_PRODUCED.txt`.
+- `gate.py <min free MB> <max wait min> <log prefix> <workdir> <script> [args ...]` is a memory gate for ONE python process: it waits
+  (polled every 20 s, at most `<max wait min>` minutes) until `<min free MB>` are free and no WSL machine is busy (`GATE_WAIT_WSL=0`
+  switches that off), then runs `<script>` with the same interpreter and `-B -X utf8` in `<workdir>`, writes stdout / stderr to
+  `<log prefix>.stdout.txt` / `.stderr.txt` and records the pid and the peak working set. Exit code 3 when the memory never frees. It never stops another process. Needs `psutil`.
+- `run_hogweave.py` without arguments runs the check folder `L14_CHECK_T1_17taxa_2026-12-01` for TRIM and CTL and labels every output CHECK.
+  `--run-dir` names the B4 run (it holds `B4_end_to_end_<FAM>.tsv`); `--families TRIM,CTL` is the default; `--of-record` labels the outputs
+  RECORD and is refused for test / check folders; `--date` sets the date in the file names (default today); `--no-rank` skips the rank-first
+  sensitivity views; `--no-levels` skips the levels step; `--og-pairs OGa:OGb` names orthogroup pairs for the pair tests; `--scratch` names the scratch folder.
+- Outputs of the levels step (prefix `levels_`): `per_copy` (the lookup table: copy id, gene id, coordinates, every level), `focal_node_verification`, `network_nodes`, `network_components_by_k`, `network_community_runs`, `crosswalk_long`, `crosswalk_summary`, `orthogroup_pair_tests`, `orthogroup_species_composition`, `HOG17r_rule_external_check`, `checks`. A failure of the levels step leaves the base tables and writes `levels_NOT_PRODUCED.txt`.
+  Columns of `levels_per_copy` read by `export annotate` (from `exports.build`; 1-based closed): required `copy_id, gene_id, hap, chrom, start, end`; read when present
+  `strand, count_eligible (yes / no), membership_state, copy_class, description, family, panel_protein_id, subset, community, component, OG, HOG17r, HOG17r_kind, HOG7, HOG7_kind,
+  locus, locus_kind, locus_n_members, locus_component, tree_group, tree_group_kind, tree_group_level`.
+- Outputs of the matrix and network step, one file per product `<product>_<FAM>_<label>_<run>_<date>.tsv`:
+
+| product | one row per | columns |
+|---|---|---|
+| `locus_membership` (O1) | eligible copy x view | `copy_id, hap, chrom, start, end, strand, view_id, view, view_preset, locus_rule, R4_locus, R4_locus_kind, R4_n_members, R4_physical_locus, rank_all, R5_component, R5_state, R5_component_W32_only, R5_component_oto_only, MUDR, dispersed_with_positional_relation, evidence, W32_cluster_ids, W32_n_hits, L22_locus_pair_id, copy_class, membership_state, annotated, OG, OG_revised, HOG, HOG_kind, HOG_parent_N0, residual_class, tree_axis, assignment_state, assignment_cause` |
+| `cluster_correspondence` (O2) | typed positional edge between two cluster loci, or an unmatched cluster locus | `view, locus_a, locus_b, hap_a, hap_b, evidence_type, source, support_metric, value, orientation, method_version, uncertainty, component_id, component_multiplicity, component_shape, component_id_W32_only, component_id_oto_only, verdict, verdict_reason` |
+| `cluster_network_nodes` (O7) | locus of a view | `view, node, node_kind, hap, chrom, start, end, n_copies, component_id, r5_state, composition_HOG, composition_OG, n_unresolved_HOG, unresolved_fraction_HOG, W32_cluster_ids, residual_groups_HOG, n_residual_groups_HOG` |
+| `cluster_network_edges` (O7) | positional or shared-composition edge | `view, edge_type, node_a, node_b, evidence_type, support, orientation, multiplicity, state, shared_groups, n_shared, jaccard, source` |
+| `matrix_sizes` | view x stage x level | `view, stage, level, rows, cluster_rows, group_columns, residual_group_columns, residual_class_columns` (the wide cluster x group matrices are in the folder `wide/`) |
+| `group_locus_occupancy_summary` | view x stage x level x haplotype x group class x measure | `view, stage, level, hap, group_class, measure, n_groups, median, q1, q3, min, max, mean, sd, called, tested` |
+| also | | `ACCEPTANCE`, `ACCEPTANCE_by_check_kind`, `pilot_summary`, `cluster_network`, `cluster_components_summary`, `copies_outside_count_eligible_views`, `neighbour_windows`, `network_edge_classes`, `NEG_occupancy_label_shuffle`, `species_only_tally_two_candidate_definitions`, `GFC09_*` (spatial decomposition T = M + U + D + R: M matched, U unmatched with a callable absence (0 by decision), D dispersed, R remainder) |
+
 - Paths of the OrthoFinder runs and the species tree: environment variables `HOGWEAVE_OF17`, `HOGWEAVE_OF7`, `HOGWEAVE_ASTRAL17`; gene cache: `HOGWEAVE_GENE_CACHE`.
 - Root rule of a B4 run (gfcgraph 0.7.7): the default is the author's rule (every fewest-duplication root, ties kept; the outgroup, loss-aware and midpoint roots are run as sensitivity roots). `validation/b4_rebuilt_trees.py --root-rule H19_loss_aware_2026-12-01` runs the earlier loss-aware scheme for a comparison. A run folder names its rule in `B4_run_info_<FAM>.json` (`root_rule`, `root_set`) and in every scheme id.
 
-### 3.1 B4 run of this repository on the lane data
+### 3.3 B4 tree folder and B4 run folder
+
+**Tree folder** (input of `validation/b4_rebuilt_trees.py --trees-dir DIR`): per phylogenetic subset `<subset_id>*.treefile` (IQ-TREE
+ML tree; leaves = the leaf ids of the subset FASTA; two support values per branch, SH-aLRT / UFBoot) and optionally `<subset_id>*.contree`
+(UFBoot consensus, read with UFBoot >= 95 only) and `<prefix>.iqtree` (report, read for the substitution model when the tree file beside
+it has the md5 of the tree read; else `not_recorded`). The leaf ids are mapped to copies through the subset leaf map of the family cut
+(`subsets/` of the b2 step); a leaf id outside the map stops the run. The family cuts and subset tables of TRIM and C-type lectin are lane
+data and are not in this repository, so the full B4 command cannot be repeated from a clone; the B4 core (root ensemble, nested groups,
+stored scheme, stability, figure data) is repeated from a clone on the synthetic tree of `lanes/L08_copy_catalogue_hog_graph/code/fixtures`
+(`python -B -W error -m unittest tests.test_b4` in that folder).
+
+**Run folder** (output of B4, input of `family import-b4` and `family trees`): `B4_end_to_end_<FAM>.tsv` (one row per catalogue copy;
+1-based closed; read columns: `copy_id, hap, chrom, start, end, strand, membership_state, excluded_interval, copy_class,
+evidence_sources, original_orthogroup, hog_7sp_N2, subset_id, leaf_id, group, group_kind, group_N0, assignment_state, assignment_cause,
+reason_code, tree_state`), `B4_copy_states_<FAM>.tsv` (same states, read first when present), `B4_run_info_<FAM>.json`
+(`gfcgraph_version`, `root_rule`, `root_set`), and the tables `B4_copies, B4_trees, B4_views, B4_stability_groups, B4_group_provenance,
+B4_level_assessability, B4_root_set_sensitivity, B4_residual_scopes, B4_scheme_comparison_at_nodes, B4_figure_leaves, B4_figure_nodes,
+B4_figure_colour_keys`. A planted run folder with these columns: `tests/fixtures/b4_planted/` (answers in `tests/test_family.py`).
+`family trees` writes the groups of a folder older than gfcgraph 0.7.6 with the caution [METHOD NOT YET CORRECT].
+
+### 3.4 Identity guard on every command
+
+Every command of the launcher passes the guard of WeaveSuite through `hogweave_modules/weaveguard.py` (a byte copy of
+`weavesuite/bridge.py`; WeaveSuite MANUAL section 8). The `family` steps and `plot tiptracks` ask the guard before writing; every
+other command is checked after it ran (`hogweave_modules/guardroute.py`): the copy ids of the tables it wrote (`copy_id`,
+`object_key`, feature ids of level copy) go to the guard in one call and `GUARD_MANIFEST_<command>.json` stands beside the outputs.
+Configuration: `--guard-config weave_guard.json` (top-level option, or per `family` step), else `WEAVE_GUARD_CONFIG`, else a
+`weave_guard.json` above the working or the output folder; `none` = no guard. The file needs the key `weavesuite` (folder of the
+WeaveSuite package) besides the `nameweave` block. Marks: IDENTITY BOUND; RAW / UNBOUND (an object without an identity answer, or no
+configuration: publication blocked, exit code unchanged); NO OBJECTS (the command wrote no table with a key column). Exempt:
+`modules`, `maturity`, `selftest`, `plot check-links` (no biological object written). Copies without a registry object (recovered
+intervals, BRAKER3 records) stay `not found`, so a family run with them is RAW / UNBOUND until item MS01 gives them objects.
+
+### 3.5 B4 run of this repository on the lane data
 
 The family cuts and subset tables are in the lane folder, not in the repository. `tools/run_b4_on_lane_data.py` runs the gfcgraph of this branch on them without editing the lane copy: it first checks, file by file, that the lane copy and the repository copy differ only in the files of the 0.7.6 change, then imports the package from the lane folder with those files taken from the repository.
 
@@ -55,7 +165,7 @@ python -B -X utf8 hogweave_cli.py export annotate --levels <levels_per_copy.tsv>
 
 Writes `features.tsv`, `links.tsv`, `crosswalk.tsv`, `feature_annotation.tsv`, `sets/<level>.tsv`, `CHECKS.tsv`, `EXPORT_MANIFEST.tsv`. With `--b4` the tree-group columns follow the rule "unresolved over loss-minimised groups" and the column `interval_source` is filled. `--hog-source HOG7` takes the 7-species HOG as the `hog` column (default HOG17r); `--domain-databases Pfam,SMART` chooses the databases.
 
-Read the output: `tree_group_reading` says whether a copy is in a root-stable group, in a residual group, unresolved because its group depends on the root, unresolved, or not assessed. The command prints the tally.
+Read the output: `tree_group_reading` has six values (`hogweave_modules/rootrule.py`, READINGS): `root_stable_group`, `residual_group`, `unresolved_root_dependent`, `unresolved`, `not_assessed`, `root_set_not_recorded` (the B4 table does not record its root set). The command prints the tally. `--family` names the family feature of every copy (default: the column `family` of the levels table; without both, no family feature is written). Relations of `links.tsv`: `copy_of_gene`, `member_of_family`, `located_in_cluster`, `cluster_of_component`, `member_of_OG`, `member_of_HOG`, `member_of_tree_group`, `member_of_residual_group`, `domain_of_copy`.
 
 ### 4.2 Domains on the genome
 
@@ -71,6 +181,8 @@ Each domain row gets the CDS blocks of the model transcript of its gene (`attrib
 python -B hogweave_cli.py export sets --variants <cohort.vcf.gz> --features <features.tsv> --links <links.tsv> --out <dir> [--levels domain,copy,gene,hog,family]
 ```
 
+`--levels` takes any contract level (`variant, domain, segment, copy, gene, cluster, component, tree_group, hog, copy_slot, orthogroup, family, locus`; default all); only features with an interval (`domain, segment, copy, cluster, locus`) take variants directly, group levels take them through the links. `variant_feature.tsv`: `variant_id, contig, pos1, ref, alt, feature_id, feature_level, via` (pos1 = VCF POS, 1-based); `set_names.tsv`: `set_name, feature_id, feature_level, n_variants`.
+
 Writes `variant_feature.tsv`, `set_names.tsv`, `regenie/<level>.setlist`, `regenie/annotations.tsv`, `regenie/masks.txt`, `saige/<level>.group`, `plink/<level>.set`. One set = one feature; one annotation = one level. Variant names are `<contig>:<pos>:<ref>:<alt>`; give `--variant-name-column` when the genotype file names its variants in another way.
 
 ### 4.4 Aggregating per-fish values
@@ -79,7 +191,7 @@ Writes `variant_feature.tsv`, `set_names.tsv`, `regenie/<level>.setlist`, `regen
 python -B hogweave_cli.py export aggregate --values <values.tsv> --links <links.tsv> --out <group_values.tsv> [--stat sum|mean] [--levels gene,cluster,hog,family]
 ```
 
-A group gets a number only when every member copy has one for that fish. Otherwise the state is `NOT_ASSESSED`, the reason counts the members per state, and the partial number is in `raw_value`.
+`--child-level` names the level of the rows of `--values` (default `copy`; e.g. `segment` for IgH values). A group gets a number only when every member has one for that fish. Otherwise the state is `NOT_ASSESSED`, the reason counts the members per state, and the partial number is in `raw_value`.
 
 ### 4.5 Reissue of candidate ids (prepared)
 
@@ -96,13 +208,15 @@ The first command changes no table: it lists the candidate ids whose embedded co
 python -B -X utf8 hogweave_cli.py export source-records --copies <tables/copies.tsv> --family-inputs TRIM=<family input folder> --family-inputs CTL=<family input folder> --annotation Gar=<gff3> --annotation Mac=<gff3> --out <dir> [--dry-run]
 ```
 
-Use it before any measurement of overlap, gaps or nesting. The command rebuilds the catalogue of each family unit in memory from its input folder (folder of `Gar.lifton.cut.gff3`, `L13_candidates.cut.tsv`, ...; the TRIM and CTL folders are not in this repository) and attaches records only to copies that come back with the same id, contig, interval and strand; every other row gets a state in words and the command ends with exit code 1. copies.tsv is never written. Output is 0-based half-open; copies.tsv is 1-based closed. `low` / `high` are the smaller and larger coordinate, not 5' and 3'.
+Use it before any measurement of overlap, gaps or nesting. The command rebuilds the catalogue of each family unit in memory from its input folder (folder of `Gar.lifton.cut.gff3`, `L13_candidates.cut.tsv`, ...; the TRIM and CTL folders are not in this repository) and attaches records only to copies that come back with the same id, contig, interval and strand; every other row gets a state in words and the command ends with exit code 1. copies.tsv is never written. `--engine` names the folder with gfcgraph and `validation/` (default: lane L08 of this repository); `--beside-copies` allows `--out` to be the folder of the copy table (refused otherwise). Output is 0-based half-open; copies.tsv is 1-based closed. `low` / `high` are the smaller and larger coordinate, not 5' and 3'.
 
 ### 4.7 Up and down
 
 ```text
-python -B hogweave_cli.py export members --links <links.tsv> --feature orthogroup:OG0000412 --level copy
+python -B hogweave_cli.py export members --links <links.tsv> --feature orthogroup:OG0000412 --level copy [--out <dir>]
 ```
+
+Prints the feature ids below the feature (down the links), one per line; `--level` keeps one level. With `--out` it also writes `<dir>/members.tsv` (`feature_id, member_id, member_level`) and the guard manifest beside it. [TESTED] (planted links of `tests.test_modules`).
 
 ## 5. Model transcripts
 
@@ -110,7 +224,7 @@ python -B hogweave_cli.py export members --links <links.tsv> --feature orthogrou
 python -B hogweave_cli.py transcripts model --gff <annotation.gff3> --haplotype Gar --out <dir>
 ```
 
-`model_transcripts.tsv`: one row per gene (one copy) with the model transcript, the rule step that decided (`decided_by`), CDS and exon lengths, and the transcript another rule would take (`other_rule_transcript`, `rules_agree`). `copy_transcript_crosswalk.tsv`: every transcript of every copy.
+`model_transcripts.tsv`: one row per gene (one copy) with the model transcript, the rule step that decided (`decided_by`), CDS and exon lengths, and the transcript another rule would take (`other_rule_transcript`, `rules_agree`). `copy_transcript_crosswalk.tsv`: every transcript of every copy. `decided_by` is one of `single transcript`, `longest CDS`, `longest exon sum`, `smallest transcript id`, `fallback` (no transcript line: exon lines or span of the gene; `model_source` says which). Two rules exist in the repository (this one and the rule of the NLR follow-up scripts); which one is the rule of record is open (author question Q3, section 11.5).
 
 ## 6. IgH module
 
@@ -118,7 +232,7 @@ python -B hogweave_cli.py transcripts model --gff <annotation.gff3> --haplotype 
 python -B -X utf8 hogweave_cli.py igh build --config config/igh_fclahyb.json --out <dir>
 ```
 
-About 2 min. Reads the germline scan tables named in the configuration; writes the tables of INTERFACE.md, section 7. The command prints the summary numbers, every check with its kind and the NEG- controls, and returns 1 when a check or a control does not pass.
+About 2 min. `--no-controls` skips the NEG- controls (class-label and order permutations): use it only for a quick look, a result needs them. Reads the germline scan tables named in the configuration; writes the tables of INTERFACE.md, section 7. The command prints the summary numbers, every check with its kind and the NEG- controls, and returns 1 when a check or a control does not pass.
 
 - Expected numbers: `config/igh_ms1_expected.json` (each with its place in manuscript MS1). A changed scan table that no longer gives these numbers makes the run fail on purpose.
 - Another complex family or another assembly: copy the configuration, change the paths, the class, `locus_pairs`, `c_roles` and the expected file. Table columns needed: V calls `hap chrom start end strand cls best_ref functionality segment locus rss protein`; C calls `hap chrom start end strand cls gene bits`; J calls `hap region chrom pos strand length best_IMGT_IGHJ`; deletion calls `id s e size n00 n01 n11 D01 nV depth_supported`; genotype matrix `CHROM POS END ID SVLEN <fish>...`.
@@ -126,7 +240,7 @@ About 2 min. Reads the germline scan tables named in the configuration; writes t
 
 ## 7. Multispecies module
 
-`python -B hogweave_cli.py multispecies build --config lanes/WL68_multispecies_correspondence/code/config/fclahyb_17sp.json --out <dir> --controls --validate`, then `query`, `export`, `annotate-variants`. Manual of the module: `docs/multispecies/MANUAL.md`.
+`python -B hogweave_cli.py multispecies build --config lanes/WL68_multispecies_correspondence/code/config/fclahyb_17sp.json --out <dir> --controls --validate`, then `query`, `export`, `annotate-variants`. `build --seed` sets the seed of the controls and window nulls (default 20261208); `--min-free-gb` is its memory gate; `annotate-variants --levels` names the levels written (comma separated). The configuration named here is a project configuration: copy it and change the paths for another project. Manual of the module: `docs/multispecies/MANUAL.md`.
 
 ## 7a. Plotting module `plot` (locus maps, alluvials, array paths) [EXPERIMENTAL]
 
@@ -140,7 +254,10 @@ python -B -X utf8 hogweave_cli.py plot locusmap    --spec PAGE.json --out BASE [
 python -B -X utf8 hogweave_cli.py plot check-links --links LINKS.tsv --registry evidence_registry.tsv
 python -B -X utf8 hogweave_cli.py plot alluvial    --members M.tsv --title T --out BASE [--gar-locus LG02 --gar-span 2.65 ...]
 python -B -X utf8 hogweave_cli.py plot arraypath   --loci L.tsv --paths P.tsv --copies C.tsv --metrics M.json [--elements E.tsv] --out BASE
+python -B -X utf8 hogweave_cli.py plot tiptracks   --leaves B4_figure_leaves_FAM.tsv --nodes B4_figure_nodes_FAM.tsv --tree-id <tree> --architecture architecture.tsv --instances domain_instance.tsv --call-basis <basis> --set SET.tsv --set-label <text> --out BASE [--guard-config weave_guard.json]
 ```
+
+Every plot command takes `--min-free-mb` (memory gate, default 1,200) and `--dpi` (figures).
 
 **Locus map** (`hogweave_modules/locusmap.py`). A page spec (JSON) holds `width_mm`, `height_mm`, `banners`, `tables`
 (paths, relative to the spec), `gene_classes` (colour, key, fill, tall), `link_styles`, `panels` (letter, title, subtitle, left,
@@ -184,7 +301,11 @@ species teal, one species its colour, no usable sequence grey; a tick for an ele
 (total, excess) and paired per-species violins of any per-copy metric (dot median, line IQR, `n=k` below 5 copies). Generic for
 tandem gene arrays and tandem repeat arrays. The copy-versus-consensus diagram is in ArchWeave (`archweave.suite copydiagram`).
 
-Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (32 tests, under 10 s).
+**Tip tracks** (`tiptracks.py`, [EXPERIMENTAL]): a clade of a stored gene tree with observed tracks at its leaves (tree-group strip, mark of a declared copy set, domain architecture). Inputs: `--leaves` / `--nodes` = the B4 figure tables of the tree (`node_index, parent_index, is_leaf, label_as_given` in the node table; `leaf_id, leaf_label, node_index, species, hap, copy_id` and the group columns in the leaf table); `--architecture` / `--instances` = the ArchWeave domain atlas tables, filtered on `--call-basis`; `--set` = a table whose `--set-column` (default `copy_id`) holds full copy ids; `--share` (default 0.85) = the smallest clade with this share of the set is drawn; `--root-edge parent,child` roots for display only; `--tree-proteins` / `--searched-proteins` HAP=FASTA mark a leaf whose domain search read another protein. Labels come from the identity guard; without it the page is RAW / UNBOUND. Writes `<base>.png/.pdf`, `_LEAF_STATE.tsv`, `_VALUES_SHOWN.tsv`, `_AUDIT.tsv` and the guard files.
+
+**Array path inputs**: `loci` = `locus_id, label, section, n_Gar, n_Mac, n_shared_classes, n_Gar_only_classes, n_Mac_only_classes, path_distance, path_distance_excess` [, `mac_reversed, n_Gar_used, n_Mac_used, mark`]; `paths` = `locus_id, haplotype, path` (class tokens separated by `.`, or one character each; `|` = no usable sequence); `elements` (optional) = `locus_id, haplotype, position` (1-based along the path), `no_counterpart` (yes / no); `copies` = `locus_id, haplotype, <metric columns>`; `--metrics` = a JSON list of panels `{column, title, subtitle, lim, ticks}` (one violin panel per metric column).
+
+Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (39 tests on 18 Dec 2026, under 10 s).
 
 ## 8. Adding a module
 
@@ -197,11 +318,18 @@ Tests: `python -B -X utf8 -m unittest tests.test_plot -v` (32 tests, under 10 s)
 
 ```text
 python -B -X utf8 -W ignore -m unittest tests.test_modules                 # 43 tests, about 1 min
-python -B -X utf8 -W ignore -m unittest tests.test_srcrecords              # 18 tests, about 10 s
+python -B -X utf8 -W ignore -m unittest tests.test_srcrecords              # 35 tests, about 15 s
+python -B -X utf8 -W ignore -m unittest tests.test_tiptracks               # 11 tests, about 15 s
+python -B -X utf8 -W ignore -m unittest tests.test_plot                    # 39 tests, under 10 s
+python -B -X utf8 -W ignore -m unittest tests.test_family                  # 16 tests, under 10 s (family run, guard route, cluster parity)
 python -B tests/run_package_tests.py MODULES WL65 WL58 WL68 L08root        # the suites of this branch, one at a time
 ```
 
-The classes named REAL read the scan tables of the author's disks and are skipped when those are not found.
+The classes named REAL read tables of the author's disks and are skipped when those are not found. Counts of 18 Dec 2026 (COMPUTED,
+this branch): portable layer 144 tests OK (1 skipped), self-test 37 planted checks pass; L19 35 OK; WL65 41 OK; L08 345 run with
+7 failures and 15 errors, all in classes that read the real-data fixtures or lane folders left out of the repository (family cuts,
+real layout, inventory rows) {missing runtime dependency}; WL58 4 OK; WL68 (multispecies) 38 OK; L08root 12 OK (`docs/TEST_RESULTS_2026-12-18.tsv`).
+Older counts in other documents are of their date (REVIEW.md section 5: 8 Dec; CHANGES.md: the date of each entry).
 
 ## 10. Troubleshooting
 
@@ -212,3 +340,68 @@ The classes named REAL read the scan tables of the author's disks and are skippe
 | `levels_NOT_PRODUCED.txt` | an input of the levels step was not found | the file names it; the base tables are kept |
 | IgH check FAIL with "external known answer" | the scan tables differ from those behind MS1 | compare the table dates; do not edit the expected file to make it pass |
 | a group has `NOT_ASSESSED` after `aggregate` | a member copy has no value for that fish | read `missing_reason`; the partial number is in `raw_value` |
+
+## 11. Reference (lane WL142, 18 Dec 2026)
+
+### 11.1 Versions
+
+There is one version of HOGweave on a branch: the version of the launcher, `hogweave_modules/__init__.py` VERSION, printed by
+`hogweave_cli.py --help` (0.3.0.dev0 on this branch; not released, no tag). The published record is 0.1.1-pre (Zenodo, 3 Dec 2026);
+its name stays until a release. The components keep their own version strings, read from the code:
+
+| component | where | version |
+|---|---|---|
+| launcher and portable layer (`hogweave_modules`) | `hogweave_modules/__init__.py` | 0.3.0.dev0 |
+| family run module | `hogweave_modules/family.py` | 0.1.0 |
+| gfcgraph (catalogue, graph, B4 tree groups) | `lanes/L08_copy_catalogue_hog_graph/code/gfcgraph/version.py` | 0.7.7 |
+| hogweave levels (lane family run) | `lanes/WL65_hogweave_levels_0.2.1/code/hogweave/__init__.py` | 0.2.2 (folder name keeps 0.2.1) |
+| hogweave matrices and network | `lanes/L35_HOGweave_cluster_matrices_network/code/hogweave/__init__.py` | 0.1.1 |
+| object graph | `lanes/WL58_hogweave_graph_object_layer/code/hogweave_graph/__init__.py` | 0.2.0 |
+| output layout (export of record) | `lanes/L93_hogweave_output_layout/code/hogweave_export/__init__.py` | 0.1.1 |
+| multispecies module | `lanes/WL68_multispecies_correspondence/code/multispecies/__init__.py` | 0.1.0.dev0 |
+| contract written | `hogweave_modules/__init__.py` CONTRACT | weave-contract 0.1.0 (defined in WeaveSuite `weavesuite/contract.py`; local copy `hogweave_modules/contract.py`, compared by a test) |
+
+### 11.2 What runs on a clone alone
+
+The launcher and every `hogweave_modules` command run on a clone with the standard library (plus `psutil` for the memory gate,
+`matplotlib` for figures, `parasail` optional): `modules`, `maturity`, `selftest`, `family *`, `export *`, `transcripts model`,
+`plot *`, `igh build` (with its scan tables), and the tests of section 9 (REAL classes skip). The lane packages under `lanes/` still
+read lane folders by absolute path (`docs/ABSOLUTE_PATHS.md`): the lane family run of section 3.2, the B4 command of section 3.5 and
+the multispecies configuration need the author's tables. `aamultik` (sequence network, levels step of 3.2, gfcgraph network) is in
+the sister repository KWeave (`lanes/L07_multik_protein_matcher/code`): clone KWeave beside HOGweave and put that folder on
+`PYTHONPATH`; there is no install step.
+
+### 11.3 `-X utf8`
+
+On Windows, use `python -B -X utf8` for every command: tables and labels hold non-ASCII signs (the guard signs, `‡`, mm and degree
+signs) and a console in another code page stops the print. Elsewhere the flag changes nothing. Commands without it in other documents
+are the same command.
+
+### 11.4 Values of state columns (from the code)
+
+| column | values | source |
+|---|---|---|
+| `membership_state` (B4, catalogue) | `supported`, `candidate`, `rejected` | gfcgraph L08 |
+| `copy_class` (B4) | `annotated protein-coding`, `pseudogene record`, `de novo model only`, `unannotated candidate` | gfcgraph L08 |
+| `count_eligible` | `yes` (in the universe and membership supported or candidate), `no` | WL65 levels, exports, family catalogue |
+| `assignment_state` (B4) | `assigned_root_stable_group`, `in_residual_group`, `unresolved_after_analysis`, `leaf_excluded_from_assignment`, `not_in_tree`, `analysis_not_completed` | `gfcgraph/b4.py` ASSIGNMENT_STATES |
+| `assignment_cause` (B4) | empty, `unresolved_by_root`, `gar_mac_level_not_assessable`, `not_grouped_at_this_level`, `unresolved_duplication_inside_group_support_below_rule`, `excluded_copy`, `no_tree_file_delivered_for_the_subset`, `no_requested_level_assessable`, `see_reason_code` | ASSIGNMENT_CAUSES |
+| `tree_group_reading` (export annotate) | six values, section 4.1 | `rootrule.py` READINGS |
+| `cluster_state` (export annotate) | `cluster`, `single locus (not a cluster)`, a state text of the locus, `not assessed: no locus recorded` | `exports.build` |
+| `domain_state` (export annotate) | `<n> domain rows`, `no domain row of the chosen databases (protein in the domain table)`, `not assessed: ...` | `exports.build` |
+| `decided_by` (transcripts) | section 5 | `transcripts.decided_by` |
+| `state` (family copies_outside_clusters) | `single`, `below minimum`, `excluded: overlaps an excluded interval` | `family.call_clusters` |
+
+### 11.5 Normal order of use, and what stays open
+
+Order for a family: declared unit table -> `family units` -> `family catalogue --round 0` -> `transcripts model` (model transcript; the
+catalogue carries it) -> `family levels` -> `family clusters` (with anchors when MS03 delivers them) -> trees outside the tool, B4 ->
+`family trees` -> `family export` -> `export sets` / `export aggregate` -> `plot`. `family run` runs the chain from one configuration.
+The paths in sections 3.2, 3.5, 6 and 7 name the author's folders and project configurations: copy the configuration and change the
+paths for another project.
+
+Open author decisions, not decided here (REVIEW.md section 7): Q3 one model-transcript rule (two rules in the repository); Q4 IgH
+(D segments, one model statement, the mirror arrangement, cohort 216 against 226 genotype columns); Q5 the NLR family definition
+(a proposal); Q7 per-segment presence per fish for IgH (a new measurement). Change requests not done: CR-ALL-6, CR-88-8, CR-88-4
+(INTERFACE.md section 10). Downstream tables were not rebuilt from the rerun under the author's root rule; set files were not read by
+REGENIE, SAIGE-GENE, PLINK or GCTA; no independent verifier has tried to defeat the review-branch code or the family run yet.

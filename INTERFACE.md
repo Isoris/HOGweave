@@ -31,9 +31,12 @@ python hogweave_cli.py export source-records --copies <copies.tsv> --family-inpu
 python hogweave_cli.py transcripts model --gff <gff3> --haplotype Gar --out <dir>
 python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out <dir>
 python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
+python hogweave_cli.py plot locusmap | check-links | alluvial | arraypath | tiptracks   (figures from tables; MANUAL.md section 7a)
+python hogweave_cli.py family units | catalogue | import-b4 | levels | clusters | compare-clusters | trees | export | run   (family run; MANUAL.md section 3)
+python hogweave_cli.py --guard-config <weave_guard.json | none> <module> <command> ...   (identity guard of every command; MANUAL.md section 3.4)
 ```
 
-The family run that makes the levels table is not started from this launcher: `lanes/WL65_hogweave_levels_0.2.1/code/run_hogweave.py` (MANUAL.md, section 3).
+The family run for any declared unit table is `family` (since 18 Dec 2026). The lane script `lanes/WL65_hogweave_levels_0.2.1/code/run_hogweave.py` makes the levels table of the stored runs and is not started from this launcher (MANUAL.md, section 3.2). `export members --out <dir>` writes `members.tsv` (`feature_id, member_id, member_level`). Every command writes `GUARD_MANIFEST_<command>.json` beside its outputs (mark IDENTITY BOUND, RAW / UNBOUND or NO OBJECTS); `modules`, `maturity`, `selftest` and `plot check-links` are exempt (no biological object).
 
 ## 3. Inputs
 
@@ -165,6 +168,11 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | hogweave 0.2.x: network components as groups | [METHOD NOT YET CORRECT] |
 | hogweave_graph object graph | [EXPERIMENTAL] |
 | multispecies module | per item in `multispecies/maturity.py` (build, query, export [TESTED]; variant set files [EXPERIMENTAL]) |
+| `plot locusmap`, `alluvial`, `arraypath`, `tiptracks` | [EXPERIMENTAL] |
+| `family units`, `import-b4`, `levels`, `clusters`, `compare-clusters`, `export` | [TESTED] |
+| `family catalogue`, `trees`, `run`; `clusters` components from anchors | [EXPERIMENTAL] |
+| `export members` | [TESTED] |
+| `modules`, `maturity`, `selftest` | not a step: lists and planted checks (no label) |
 
 ## 10. Change requests of WL90: state
 

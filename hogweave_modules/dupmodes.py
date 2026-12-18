@@ -152,6 +152,7 @@ def read_genes(path, exclude=None):
     base = F.stated_base(path, prov, com)
     if not {"gene_id", "contig", "end"} <= set(cols):
         raise PC.PortError("%s: gene table needs gene_id, contig, start0|start, end" % path)
+    PC.real_ids([r["gene_id"] for r in rows], path, "gene_id")
     G, excluded = {}, set()
     for r in rows:
         if r["gene_id"] in G:
@@ -193,6 +194,8 @@ def read_pairs(path, genes, excluded=(), drop=None, blank_ds="not-assessed"):
     PC.need_rows(rows, path, "pair table")
     if not {"gene_a", "gene_b"} <= set(rows[0]):
         raise PC.PortError("%s: pair table needs gene_a, gene_b [, weight, dS]" % path)
+    if blank_ds == "saturated" and "dS" not in rows[0]:
+        raise PC.PortError("%s: --blank-ds saturated declares what a blank dS means, but the pair table has no column dS; nothing was computed, so nothing is saturated" % path)
     PC.unique([(min(r["gene_a"], r["gene_b"]), max(r["gene_a"], r["gene_b"])) for r in rows], path, "gene pair (in either order)")
     P, skipped, lost = {}, 0, collections.Counter()
     drop = drop if drop is not None else PC.Dropped()
@@ -226,7 +229,7 @@ def read_pairs(path, genes, excluded=(), drop=None, blank_ds="not-assessed"):
 
 # ------------------------------------------------------------------------------------------------ classification
 def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts, outgroups=True):
-    """-> pair rows, gene modes {gene: (mode, sub)}"""
+    """-> pair rows, gene modes {gene: (mode, sub, is transposed copy, (block, sub, median dS, anchors, dS values, saturated) or None)}"""
     anchor_of = {}
     for bi, b in enumerate(self_blocks):
         ps = [P[(min(x, y), max(x, y))] for x, y in b["anchors"] if (min(x, y), max(x, y)) in P]
@@ -238,7 +241,7 @@ def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts, outgroup
         else:
             sub = "old collinear" if ((med is not None and med >= cfg["old_ds"]) or nsat > 0.5 * len(ps)) else "young collinear"
         for x, y in b["anchors"]:
-            anchor_of[(min(x, y), max(x, y))] = (bi, sub, med)
+            anchor_of[(min(x, y), max(x, y))] = (bi, sub, med, len(ps), len(known), nsat)
     rows, gl = [], collections.defaultdict(list)
     for (a, b) in sorted(P):
         ga, gb = G[a], G[b]
@@ -290,13 +293,13 @@ def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts, outgroup
                  block_median_dS="" if not blk or blk[2] is None else round(blk[2], 4), outgroups_a=na, outgroups_b=nb,
                  transposed_copy=(b if anc_a else a) if mode == "transposed" else "", age=age, polarity=pol)
         rows.append(r)
-        gl[a].append((RANK[mode], mode, sub, r["transposed_copy"] == a))
-        gl[b].append((RANK[mode], mode, sub, r["transposed_copy"] == b))
+        gl[a].append((RANK[mode], mode, sub, r["transposed_copy"] == a, blk))
+        gl[b].append((RANK[mode], mode, sub, r["transposed_copy"] == b, blk))
     gm = {}
     for g, lst in gl.items():
         lst.sort(key=lambda t: (t[0], t[2]))
         top = lst[0]
-        gm[g] = (top[1], top[2], top[1] == "transposed" and any(t[3] for t in lst if t[1] == "transposed"))
+        gm[g] = (top[1], top[2], top[1] == "transposed" and any(t[3] for t in lst if t[1] == "transposed"), top[4])
     return rows, gm
 
 
@@ -369,9 +372,11 @@ def cmd_dup_modes(a):
     sb, rows, gm = run_setting(G, P, out_pos, cfg, a.split_ds, counterparts)
     genes_rows = []
     for g in sorted(G):
-        m = gm.get(g) or (("not assessed: partner not in the gene table", "", False) if lost[g] else (SINGLE, "", False))
+        m = gm.get(g) or (("not assessed: partner not in the gene table", "", False, None) if lost[g] else (SINGLE, "", False, None))
+        blk = m[3] or ("",) * 6
         genes_rows.append(dict(gene_id=g, contig=G[g]["contig"], start0=G[g]["start0"], end=G[g]["end"], mode=m[0], sub_mode=m[1], is_transposed_copy=m[2],
-                               n_partners=sum(1 for r in rows if g in (r["gene_a"], r["gene_b"])), pairs_lost_unknown_partner=lost[g]))
+                               n_partners=sum(1 for r in rows if g in (r["gene_a"], r["gene_b"])), pairs_lost_unknown_partner=lost[g],
+                               block=blk[0], block_anchors=blk[3], block_dS_values=blk[4], block_dS_saturated=blk[5]))
     brows = [dict(block=i, contig_a=b["chromA"], contig_b=b["chromB"], orient=b["orient"], n_anchors=len(b["anchors"]), start_order_a=b["startA"], end_order_a=b["endA"],
                   start_order_b=b["startB"], end_order_b=b["endB"], anchors=";".join("%s|%s" % x for x in b["anchors"])) for i, b in enumerate(sb)]
     modes = list(RANK) + [SINGLE]
@@ -425,7 +430,8 @@ def cmd_dup_modes(a):
         "'collinear' is not a claim of a whole-genome duplication; old / young by the block median dS against --old-ds"])
     S.write("dup_mode_pairs.tsv", rows, ["gene_a", "gene_b", "contig_a", "contig_b", "genes_between", "bp_between", "weight", "dS", "mode", "sub_mode", "block", "block_median_dS",
                                          "outgroups_a", "outgroups_b", "transposed_copy", "age", "polarity"], head)
-    S.write("dup_mode_genes.tsv", genes_rows, ["gene_id", "contig", "start0", "end", "mode", "sub_mode", "is_transposed_copy", "n_partners", "pairs_lost_unknown_partner"], head + ["coordinates: 0-based half-open"])
+    S.write("dup_mode_genes.tsv", genes_rows, ["gene_id", "contig", "start0", "end", "mode", "sub_mode", "is_transposed_copy", "n_partners", "pairs_lost_unknown_partner", "block", "block_anchors", "block_dS_values", "block_dS_saturated"],
+            head + ["coordinates: 0-based half-open", "a collinear gene: sub_mode rests on block_dS_values anchors with a dS value and block_dS_saturated saturated ones, of block_anchors anchors of that block"])
     S.write("dup_mode_blocks.tsv", brows, ["block", "contig_a", "contig_b", "orient", "n_anchors", "start_order_a", "end_order_a", "start_order_b", "end_order_b", "anchors"], head)
     S.write("dup_mode_sweep.tsv", sw, list(sw[0].keys()), head)
     if null:

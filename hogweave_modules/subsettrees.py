@@ -231,6 +231,7 @@ def check_trees(trees, cutoffs, support_index):
     out, top = {}, None
     for tid, nwk in trees:
         info = {}
+        PC.one_tree(nwk, "tree %s" % tid)
         splits_of(nwk, None, support_index, info)
         if not info["leaves"]:
             raise PC.PortError("tree %s has no leaf" % tid)
@@ -518,7 +519,7 @@ def cmd_comembership(a):
                 raise PC.PortError("%s: leaf %s without a copy id or species" % (a.leaf_map, r["leaf_id"]))
         lm = {r["leaf_id"]: r for r in lrows}
         with open(a.species_tree, encoding="utf-8") as fh:
-            full = R.SpeciesTree(fh.read())
+            full = R.SpeciesTree(PC.one_tree(fh.read(), "species tree %s" % a.species_tree))
         levels = [x.strip() for x in a.levels.split(",") if x.strip()]
         bad = [X for X in levels if X not in full.mask]
         if bad:
@@ -534,7 +535,7 @@ def cmd_comembership(a):
         if a.control_level:
             PC.known([a.control_level], levels, "level of --control-level", "--levels")
         with open(a.ml_tree, encoding="utf-8") as fh:
-            ml_text = fh.read().strip()
+            ml_text = PC.one_tree(fh.read(), "ML tree %s" % a.ml_tree).strip()
         boots = PC.need_rows(read_newick_lines(a.replicates), a.replicates, "replicate-tree file")
         infos = check_trees([("ML", ml_text)] + [("replicate %d" % (i + 1), t) for i, t in enumerate(boots)], [], 0)
         ml_set = set(infos["ML"]["leaves"])

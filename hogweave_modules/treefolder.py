@@ -112,7 +112,8 @@ def read_leaf_map(path, trees, cat_ids):
             raise PC.PortError("%s: leaf %s has no tree or no species" % (path, r[lc]))
     PC.unique([(r["_tree"], r[lc]) for r in rows], path, "tree / leaf")
     PC.unique([r["copy_id"] for r in rows if r["copy_id"]], path, "copy (one leaf per copy)")
-    PC.unique([r["member_id"] for r in rows if r["copy_id"] and r.get("member_id")], path, "member id of a catalogue copy")
+    PC.real_ids([r["member_id"] for r in rows if r["copy_id"] and r.get("member_id")], path, "member_id of a catalogue copy")
+    PC.unique([r.get("member_id") or r["copy_id"] for r in rows if r["copy_id"]], path, "id used for the group ids (member_id, else copy_id)")
     PC.known({r["copy_id"] for r in rows if r["copy_id"]}, cat_ids, "copy of the leaf map", "the catalogue; a panel leaf has a blank copy_id")
     PC.known({r["_tree"] for r in rows}, trees, "tree of the leaf map", "the tree folder")
     PC.known(trees, {r["_tree"] for r in rows}, "tree of the tree folder", "the leaf map")
@@ -151,7 +152,7 @@ def cmd_tree_folder(a):
         trees = find_trees(a.tree_folder, a.tree_suffix)
         leaves = read_leaf_map(a.leaf_map, trees, {c["copy_id"] for c in cat})
         with open(a.species_tree, encoding="utf-8") as fh:
-            full = R.SpeciesTree(fh.read())
+            full = R.SpeciesTree(PC.one_tree(fh.read(), "species tree %s" % os.path.basename(a.species_tree)))
         levels = [x.strip() for x in a.levels.split(",") if x.strip()]
         PC.need_rows(levels, "--levels", "level list")
         PC.unique(levels, "--levels", "level")
@@ -164,7 +165,7 @@ def cmd_tree_folder(a):
         rows, info, reused, sp_md5 = [], [], 0, _md5(a.species_tree)
         for tid, path in trees.items():
             with open(path, encoding="utf-8") as fh:
-                text = fh.read()
+                text = PC.one_tree(fh.read(), "tree file %s" % os.path.basename(path))
             here = _check_supports(tid, text, support)
             PC.known(here, leaves[tid], "leaf of tree %s" % tid, "the leaf map")
             PC.known(leaves[tid], here, "leaf of the leaf map", "tree %s" % tid)

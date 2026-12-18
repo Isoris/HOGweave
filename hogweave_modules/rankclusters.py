@@ -539,7 +539,7 @@ def cmd_rank_clusters(a):
         for r in PC.association(crow, col, conf + ["rank_basis"]):
             assoc.append(dict(r, setting="delta_r <= %d, >= %d members" % (d, mn)))
     params = dict(delta_r=d_grid, min_size=m_grid, null_replicates=a.null_replicates, seed=a.seed, rank_type=a.rank_type or ["gene"],
-                  id_prefix=a.id_prefix or ["gene-"], rank_id_col=a.rank_id_col, eligible_only=a.eligible_only, version=__version__)
+                  id_prefix=a.id_prefix or ["gene-"], rank_id_col=a.rank_id_col, eligible_only=a.eligible_only, skip_contigs_without_genes=a.skip_contigs_without_genes, version=__version__)
     inputs = [a.catalogue] + list(uni.values()) + [x for x in (a.exclude_intervals, a.known_arrays, a.compare, a.confounders, a.sampling) if x]
     S = F.Step(a.out, "rank-clusters", a.guard_config, False, inputs, params)
     S.ask(sorted({m["copy_id"] for m in members}))
@@ -555,7 +555,9 @@ def cmd_rank_clusters(a):
         ("null (NEG control) sampling: unit = ranked locus; per (haplotype, contig) the loci are shuffled among the rank positions of that contig, unit labels stay on "
          "their loci; n = %d replicates; seed %d (Python random.Random, Fisher-Yates); ranked members only; descriptive background, no P value" % (a.null_replicates, a.seed))
         if a.null_replicates else "null: not run (--null-replicates 0)",
-        "orientation is described (strand pattern, switches), never used for membership; bp gaps are descriptors (bases between members; negative = overlap)", drop.line()])
+        "orientation is described (strand pattern, switches), never used for membership; bp gaps are descriptors (bases between members; negative = overlap)",
+        "copies on a contig without any gene of the rank universe: %s" % ("--skip-contigs-without-genes was given: %d copies left out as not assessed (%s)" % (len(no_genes), PC.short_list(no_genes) or "none")
+                                                                         if a.skip_contigs_without_genes else "none (they stop the run; --skip-contigs-without-genes not given)"), drop.line()])
     S.write("rank_table.tsv", rank_rows, ["lane", "hap", "contig", "start0", "end", "strand", "gene_id", "rank", "ranked", "not_ranked_reason", "n_ranked_left",
                                           "rank_tie", "tie_size", "overlaps_previous_ranked", "nested_in"], head)
     S.write("rank_clusters.tsv", clusters, CLUSTER_COLS, head)

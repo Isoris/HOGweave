@@ -171,7 +171,7 @@ def cmd_sign_test(a):
         PC.option_range(a, ["exact_max", "gap"], 0)
         PC.known(haps, {r[a.hap_col] for r in rows}, "haplotype", "column %s of the copy table" % a.hap_col)
         copies, skipped, keys = [], 0, []
-        drop = PC.Dropped()
+        drop, places = PC.Dropped(), collections.defaultdict(set)
         for r in rows:
             s0, e = F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
             name = r.get("copy_id") or "%s:%s:%d-%d" % (r[a.hap_col], r["contig"], s0, e)
@@ -188,6 +188,8 @@ def cmd_sign_test(a):
                 raise PC.PortError("%s: copy %s has no counting step (%s)" % (a.copies, name, st or "blank"))
             keys.append(r["copy_id"] if r.get("copy_id") else (g, r[a.hap_col], r["contig"], s0, e))
             copies.append(dict(group=g, haplotype=r[a.hap_col], contig=r["contig"], start0=s0, end=e, step=st))
+            if r.get("copy_id"):
+                places[(r[a.hap_col], r["contig"], s0, e)].add(r["copy_id"])
         PC.unique(keys, a.copies, "copy")
         for h in haps:
             if not any(c["haplotype"] == h for c in copies):
@@ -216,11 +218,14 @@ def cmd_sign_test(a):
                   draws=a.draws, seed=a.seed, version=__version__)
     S = F.Step(a.out, "sign-test", a.guard_config, False, [a.copies] + [x for x in (a.sampling,) if x], params)
     S.ask([])
+    double = sorted((k, v) for k, v in places.items() if len(v) > 1)
     head = PC.standard_header(set(haps), a, [], [
         "d = %s minus %s per shared group; groups with copies in one genome only and equal groups are counted, not tested" % tuple(haps),
         "tests side by side, none chosen; they use the SAME groups and differ in the unit of independence (group, joined physical locus, contig block): dependent, not independent evidence",
         "flip sampling: unit = joined locus (all its groups flip together); exact enumeration up to %d loci, else %d draws, seed %d (Python random)" % (a.exact_max, a.draws, a.seed),
         "copies without a group (empty or a state text) left out: %d" % skipped, drop.line(),
+        "places that carry two or more copy ids (same haplotype, contig, start and end; every id is counted as a copy): %s" % (
+            "not assessed, no copy_id column" if "copy_id" not in cols else "%d%s" % (len(double), " (%s)" % PC.short_list(["%s:%s:%d-%d %s" % (*k, "+".join(sorted(v))) for k, v in double]) if double else "")),
         "steps %s (%s)" % (", ".join(steps), "cumulative: each step adds the copies of the steps before" if a.cumulative else "each step alone")])
     S.write("sign_tests.tsv", out, list(out[0].keys()) if out else ["step"], head)
     S.write("sign_test_groups.tsv", det, ["step", "group", "d_A_minus_B", "joined_locus", "contig_block", "main_contig_A"], head)

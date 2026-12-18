@@ -5,6 +5,11 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- Second independent check of the ported commands, defects fixed (class `Recheck` and two tests in `TreeFolder`, one test per defect): arch-classes names classes that no compared
+  pair tells apart (`classes_not_told_apart`) and arch-compare then gives no distance; a blank row is never a declared no-hit; group ids of `family trees` are checked on the
+  ids really used (member_id, else copy_id) and a tree file with two trees is refused; state texts refused as copy_id (every catalogue reader), gene_id and member_id;
+  `not_assessed` is a state text; infinite numbers refused; `--blank-ds saturated` refused without a dS column; dup-modes shows how many dS values a block call rests on;
+  sign-test counts places with two copy ids; miniprot record columns are not assessed without records; the skip / allow options are named in the headers.
 - `family trees --tree-folder` (`hogweave_modules/treefolder.py`): second entry of the tree step from a tree folder, a leaf map and the catalogue, with a required `--scratch`;
   the B4 entry is unchanged. Equal to the stored MS09 groups in 158 of 158 copy x level rows of four units.
 - Input rules of the ported commands, coded once in `portcommon.py` after an independent check with 105 planted inputs: duplicate keys refused by name, state texts never a

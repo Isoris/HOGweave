@@ -135,7 +135,8 @@ class Family(Base):
         au = self.t("arch_classes_audit.tsv")[0]
         self.assertEqual((au["n_classes_complete"], au["n_copies_not_compared"]), ("1", "4"))
         self.ok(a(sim, "--absent-pairs", "no-hit"))                      # declared all-against-all search: the lane's reading
-        self.assertEqual(self.t("arch_classes_audit.tsv")[0]["n_classes_complete"], "5")
+        au = self.t("arch_classes_audit.tsv")[0]
+        self.assertEqual((au["n_classes_complete"], au["n_copies_not_compared"]), ("3", "2"))     # Mb:a / Mb:b: a blank row stays not assessed
         self.ok(a(self._sim([("Ga:a", "Ga:b", "0.95")], ())))
         self.assertTrue({x["copy_id"]: x for x in self.t("arch_classes.tsv")}["Ga:c"]["class_label"].startswith("not assessed"))
         self.refused(a(self._sim([("Ga:a", "Ga:b", "95")])), "percent", "Ga:a / Ga:b")
@@ -310,6 +311,101 @@ class Comparative(Base):
         self.refused(a(hd + rows("L1", 1, 1, 1, None)), "unknown genome", "F")
 
 
+class Recheck(Base):
+    """the breaking inputs of the second independent check (18 Dec 2026), one test per defect"""
+    SELF = ("Ga:a", "Ga:b", "Ga:c", "Mb:a", "Mb:b", "Mb:c")
+
+    def classes(self, pairs, *extra, selfs=SELF):
+        sim = self.w("copy_a\tcopy_b\tidentity\tcoverage\n" + "".join("%s\t%s\t1\t1\n" % (x, x) for x in selfs) + "".join("%s\t%s\t%s\t1\n" % p for p in pairs))
+        self.ok(["family", "arch-classes", "--catalogue", self.w(W.ARCHCAT), "--similarity", sim, "--identity", "0.9"] + list(extra))
+        return os.path.join(self.o, "arch_classes.tsv"), {r["copy_id"]: r for r in self.t("arch_classes.tsv")}
+
+    def compare(self, cls):
+        self.ok(["family", "arch-compare", "--clusters", self.w("cluster_id\tunit_id\tmembers\nCA\tU1\tGa:a;Ga:b\nCB\tU1\tMb:a;Mb:b\n"), "--catalogue", self.w(W.ARCHCAT),
+                 "--classes", cls, "--identity", "0.9", "--pairs", self.w("cluster_A\tcluster_B\nCA\tCB\n")])
+        return self.t("arch_compare.tsv")[0]
+
+    def test_1_groups_never_compared_with_each_other(self):
+        two = [("Ga:a", "Ga:b", "0.95"), ("Mb:a", "Mb:b", "0.95")]
+        cls, r = self.classes(two)
+        self.assertEqual((r["Ga:a"]["classes_not_told_apart"], r["Mb:a"]["classes_not_told_apart"]), ("B", "A"))
+        self.assertEqual(self.t("arch_classes_audit.tsv")[0]["n_class_pairs_not_told_apart"], "1")
+        x = self.compare(cls)
+        self.assertTrue(x["correspondence_state"].startswith("not assessed: classes A / B"), x)
+        self.assertEqual((x["d_signed"], x["part_class_turnover"], x["n_cooptimal_alignments"]), ("", "", ""))
+        cls, r = self.classes(two + [("Ga:a", "Mb:a", "0.2")])                         # one compared pair that fails tells them apart
+        self.assertEqual(r["Ga:a"]["classes_not_told_apart"], "")
+        self.assertEqual(self.compare(cls)["d_signed"], "1")
+        cls, r = self.classes(two, "--absent-pairs", "no-hit")                         # declared all against all
+        self.assertEqual(self.compare(cls)["d_signed"], "1")
+        cls, r = self.classes(two + [("Ga:a", "Mb:a", "0.95")])                        # the compared pair passes: still not told apart
+        self.assertTrue(self.compare(cls)["correspondence_state"].startswith("not assessed: classes"))
+        old = self.w("unit_id\tcopy_id\tclass_label\tidentity_cutoff\tcoverage_cutoff\tflags\n" + "".join("U1\t%s\t%s\t0.9\t0.5\tpairs_not_compared\n" % (c, l) for c, l in (
+            ("Ga:a", "A"), ("Ga:b", "A"), ("Mb:a", "B"), ("Mb:b", "B"))))               # a class table of the earlier version
+        self.assertIn("rerun arch-classes", self.compare(old)["correspondence_state"])
+
+    def test_2_blank_identity_is_not_a_declared_no_hit(self):
+        _, r = self.classes([("Ga:a", "Ga:b", "")], "--absent-pairs", "no-hit", selfs=("Ga:a", "Ga:b"))
+        for c in ("Ga:a", "Ga:b"):
+            self.assertTrue(r[c]["class_label"].startswith("not assessed"), r[c])
+            self.assertEqual(r[c]["pairs_not_compared"], "1")
+        _, r = self.classes([], "--absent-pairs", "no-hit", selfs=("Ga:a", "Ga:b"))
+        self.assertEqual((r["Ga:a"]["class_label"], r["Ga:a"]["pairs_not_compared"]), ("A", "0"))
+
+    def test_5_options_named_in_the_header(self):
+        cat = self.w(W.RCAT + "Gar:y\tGar\ty\tU1\tcZ\t0\t100\t+\tx\nGar:z\tGar\tz\tU1\tcZ\t500\t600\t+\tx\n")
+        self.ok(["family", "rank-clusters", "--catalogue", cat, "--genes", "Gar=" + self.w(W.GENES_BED, ".bed"), "--null-replicates", "0", "--skip-contigs-without-genes"])
+        self.assertIn("--skip-contigs-without-genes was given: 2 copies left out", self.head("rank_clusters.tsv"))
+        loci = self.w("# coordinates: 0-based half-open\ngenome\ttarget\tstart0\tend\nG1\tt1\t1000\t2000\n")
+        self.ok(["comparative", "anchor-loci", "--loci", loci, "--anchors", self.w("query\tlocus_class\nb1\td2\nb2\td2\n"), "--anchor-gff", "G1=" + self.w(W.ANC_GFF, ".gff"),
+                 "--window", "2500", "--allow-undeclared-queries"])
+        self.assertIn("--allow-undeclared-queries was given", self.head("anchor_locus_classes.tsv"))
+
+    def test_6_state_texts_are_no_ids(self):
+        self.assertTrue(PC.no_group("not_assessed") and PC.no_group("Not_Assessed: x"))
+        for t in ("not assessed", "not_assessed", "NA"):
+            self.refused(["family", "rank-clusters", "--catalogue", self.w(W.RCAT.replace("Gar:a\t", t + "\t")), "--genes", "Gar=" + self.w(W.GENES_BED, ".bed")], "copy id", t)
+            g = self.w("# coordinates: 0-based half-open\ngene_id\tcontig\tstart0\tend\n%s\tc1\t0\t10\ng2\tc1\t20\t30\n" % t)
+            self.refused(["family", "dup-modes", "--genes", g, "--pairs", self.w("gene_a\tgene_b\n%s\tg2\n" % t)], "gene_id", t)
+
+    def test_7_infinite_copies(self):
+        for v in ("inf", "-inf", "1e999"):
+            self.refused(["comparative", "locus-outcomes", "--counts", self.w("locus_id\tgenome\tcopies\n" + "".join("L7\t%s\t%s\n" % (g, x) for g, x in zip("GMAF", (v, 4, 4, 4)))),
+                          "--focal", "G,M", "--sister", "G=A", "--sister", "M=F"], "locus L7 in G", v)
+
+    def test_8_9_dup_modes_ds(self):
+        g = self.w("# coordinates: 0-based half-open\ngene_id\tcontig\tstart0\tend\n" + "".join("%s_g%d\t%s\t%d\t%d\n" % (c, i, c, i * 1000, i * 1000 + 500) for c in ("c1", "c2") for i in range(12)))
+
+        def a(pairs, *extra):
+            return ["family", "dup-modes", "--genes", g, "--pairs", self.w(pairs), "--null-reps", "0", "--sweep", ""] + list(extra)
+        self.refused(a("gene_a\tgene_b\tweight\n" + "".join("c1_g%d\tc2_g%d\t100\n" % (i, i) for i in range(6)), "--blank-ds", "saturated"), "no column dS")
+        self.ok(a("gene_a\tgene_b\tdS\n" + "".join("c1_g%d\tc2_g%d\t%s\n" % (i, i, d) for i, d in enumerate(["0.01", "0.01", "0.01", "saturated", "", ""])) + "c1_g8\tc1_g9\t0.1\n"))
+        r = {x["gene_id"]: x for x in self.t("dup_mode_genes.tsv")}
+        k = ("block", "block_anchors", "block_dS_values", "block_dS_saturated")
+        self.assertEqual(tuple(r["c1_g0"][x] for x in k), ("0", "6", "3", "1"))
+        self.assertEqual(tuple(r["c1_g8"][x] for x in k), ("", "", "", ""))
+
+    def test_9_sign_test_places_with_two_ids(self):
+        hd = "# coordinates: 0-based half-open\ncopy_id\tgroup\thaplotype\tcontig\tstart0\tend\n"
+        self.ok(["family", "sign-test", "--haplotypes", "A,B", "--group-col", "group", "--copies", self.w(hd + "x1\tG1\tA\tc1\t0\t10\nx2\tG1\tA\tc1\t0\t10\nx3\tG1\tB\tb1\t0\t10\n")])
+        h = self.head("sign_tests.tsv")
+        self.assertIn("every id is counted as a copy): 1 (A:c1:0-10 x1+x2)", h)
+
+    def test_9_miniprot_records_not_assessed(self):
+        g, q = self.w(W.SUB_GFF, ".gff"), self.w(W.SUB_Q)
+        a = ["comparative", "miniprot-subloci", "--gff", "G1=" + g, "--queries", q]
+        for extra in ([], ["--genome-species", "G1=SpA", "--annotated-records", self.w("genome\torthogroup\tprotein_id\nG9\tOG1\tA1\n")]):
+            self.ok(a + extra)
+            r = self.t("miniprot_reconciled_counts.tsv")[0]
+            for k in ("annotated_records", "matched_records", "records_not_recovered", "duplicate_record_candidates", "subloci_without_record"):
+                self.assertTrue(r[k].startswith("not assessed"), (k, r[k]))
+            self.assertEqual((r["subloci"], r["reconciled_primary"]), ("4", "4"))
+        self.ok(["comparative", "miniprot-loci", "--gff", "G1=" + g, "--queries", q])
+        r = self.t("miniprot_counts.tsv")[0]
+        for k in ("annotated_loci_matched", "loci_without_own_protein_ge", "new_loci_intact"):
+            self.assertTrue(r[k].startswith("not assessed"), (k, r[k]))
+
+
 class TreeFolder(Base):
     """family trees --tree-folder: groups by hand. Species tree ((S1,S2)N1,S3)N0. Tree t1: two supported pairs under a supported duplication, so every
     fewest-duplication root gives {S1:a,S2:a} and {S1:b,S2:b} at N1; tree t2: the same shape with low support -> residual."""
@@ -353,6 +449,28 @@ class TreeFolder(Base):
         self.refused(self.a(self.LEAVES.replace("S2:b", "S2:a")), "listed twice", "S2:a")
         self.refused(self.a(self.LEAVES.replace("t2", "t9")), "unknown tree", "t9")
         self.refused(self.a(None, True, "--support", "0.8,0.95"), "two scales")
+
+    def member(self, **of):
+        """the leaf map with a member_id column; of: copy id (':' written as '_') -> member id"""
+        hd, *rows = self.LEAVES.rstrip("\n").split("\n")
+        return "\n".join([hd + "\tmember_id"] + [r + "\t" + of.get(r.split("\t")[3].replace(":", "_"), "") for r in rows]) + "\n"
+
+    def test_3_ids_used_for_the_groups_are_unique(self):
+        self.refused(self.a(self.member(S1_a="S1:b", S2_a="S2:b")), "listed twice", "S1:b", "S2:b")        # member_id of one copy = fallback copy_id of another
+        self.ok(self.a(self.member(S1_a="m1", S2_a="m2")))
+        r = {x["copy_id"]: x["tree_group"] for x in self.t("tree_groups.tsv")}
+        self.assertNotEqual(r["S1:a"], r["S1:b"])
+        self.refused(self.a(self.member(S1_a="not assessed")), "member_id", "not assessed")
+
+    def test_4_two_trees_in_one_file(self):
+        p = os.path.join(self.folder, "t1.treefile")
+        with open(p, encoding="utf-8") as fh:
+            one = fh.read()
+        for text in (one + one, one.strip().rstrip(";") + "\n" + one):
+            write(p, text)
+            self.refused(self.a(), "t1.treefile", "2 Newick trees")
+        write(p, one)
+        self.ok(self.a())
 
 
 if __name__ == "__main__":

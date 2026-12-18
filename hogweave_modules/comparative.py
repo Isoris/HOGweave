@@ -473,8 +473,8 @@ def cmd_miniprot_loci(a):
                              genome=g, species=sp or "not declared", orthogroup=o, annotated_members=n_ann, loci=len(L), loci_intact=sum(1 for r in L if r["intact"]),
                              annotated_loci_found=sum(1 for r in L if r["annotated"]) if sp else "not assessed: no species of the genome",
                              own_members_whose_best_hit_failed_rule=own_lost if sp else "not assessed: no species of the genome",
-                             new_loci=len(new) if sp else "not assessed: no species of the genome", new_loci_intact=sum(1 for r in new if r["intact"]) if sp else "",
-                             annotated_loci_matched=len(match), loci_without_own_protein_ge=sum(1 for r in L if not r["own_protein_ge"]),
+                             new_loci=len(new) if sp else "not assessed: no species of the genome", new_loci_intact=sum(1 for r in new if r["intact"]) if sp else "not assessed: no species of the genome",
+                             annotated_loci_matched=len(match) if sp else "not assessed: no species of the genome", loci_without_own_protein_ge=sum(1 for r in L if not r["own_protein_ge"]) if sp else "not assessed: no species of the genome",
                              loci_best_identity_ge_cut=sum(1 for r in L if r["best_identity"] >= a.identity_report),
                              loci_best_identity_lt_cut=sum(1 for r in L if r["best_identity"] < a.identity_report),
                              new_loci_overlapping_other_annotated_gene=sum(1 for r in new if isinstance(r["n_genes_overlapped"], int) and r["n_genes_overlapped"] > 0) if ok_ann else no_genes,
@@ -494,7 +494,7 @@ def cmd_miniprot_loci(a):
             "intact locus: >= 1 counted hit with coverage >= %g, no frameshift, no in-frame stop; annotated locus = holds the best hit of a protein of the genome's own species (declared --genome-species)" % a.intact_cov,
             "own proteins matched one-to-one to loci where they align with identity >= %g and coverage >= %g (maximum bipartite matching)" % (a.own_identity, a.own_cov),
             "a locus is a candidate copy, not a gene: 'new' = no own protein's best hit in it; 'not found' is never 'absent' (every genome x orthogroup has a row; search_state says whether anything was read)",
-            "hits of queries not in the query table: %s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items()) if kv[1]) or "none"), drop.line()]
+            "hits of queries not in the query table: %s%s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items()) if kv[1]) or "none", " (left out: --allow-undeclared-queries was given)" if a.allow_undeclared_queries else ""), drop.line()]
     S.write("miniprot_counts.tsv", rows, [k for k in rows[0] if k != "search_state"] + ["search_state"], head)
     drop.write(S, "miniprot_loci", head)
     lcols = ["genome", "orthogroup", "locus", "target", "start0", "end", "strand", "best_query", "best_cov", "best_identity", "intact", "n_queries", "annotated",

@@ -415,6 +415,10 @@ the `comparative` commands:
 - a blank or nan is `not assessed`, never 0, 1, single-copy, new or q = 1; an unknown haplotype, species, contig, query, tip or run stops the command and is named;
 - an empty table is refused; a row left out is counted in the header and listed in `*_dropped_rows.tsv` (input, key, reason);
 - a value outside its scale is refused (identity in percent, support 0-100 against a cut-off of 0-1, negative copies, `--draws 0`).
+- a state text is never an id either (copy_id of a catalogue, gene_id, member_id); an infinite number is refused; a file that must hold one tree and holds two is refused;
+- two classes of arch-classes are told apart only by a compared pair that fails. Classes without such a pair, and with a pair that was not compared, stand in
+  `classes_not_told_apart`; arch-compare gives no distance for a cluster pair that holds both. A row with a blank identity stays not compared under `--absent-pairs no-hit`;
+- `--blank-ds saturated` needs a dS column; `block_dS_values` and `block_dS_saturated` say what the old / young call of a gene rests on.
 
 Options that declare the other reading (defaults in brackets):
 

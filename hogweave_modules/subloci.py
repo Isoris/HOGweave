@@ -211,6 +211,12 @@ def cmd_miniprot_subloci(a):
                                           "agrees" if nsub == expected else "annotation undercount" if nsub > expected else "annotation overcount"),
                                  reconciled_primary=max(nsub, len(match)), reconciled_intact=nint,
                                  duplicate_records=";".join(dup), records_not_recovered_ids=";".join(not_found)))
+            if not has_rec:                                     # nothing that rests on the records is assessed without them
+                for k in ("matched_records", "duplicate_record_candidates", "records_not_recovered", "subloci_without_record", "subloci_without_record_intact",
+                          "duplicate_records", "records_not_recovered_ids"):
+                    rec_rows[-1][k] = no_rec
+                for r in S:
+                    r["annotated_record"] = r["record_candidates"] = no_rec
             if not hits_of[g]:
                 for k in rec_rows[-1]:
                     if k not in ("search_state", "genome", "species", "orthogroup", "annotated_records", "verdict"):
@@ -225,9 +231,9 @@ def cmd_miniprot_subloci(a):
             "sub-locus: hits linked when the overlap is >= %g of the longer interval; a group > %g x longer than a group it overlaps is spanning and attached to it" % (a.link_overlap, a.span_factor),
             "class: intact (cov >= %g, no frameshift / stop) / pseudogenic (>= 2 queries from >= 2 species, all full-length hits disrupted) / partial / unresolved; every class counted, none dropped" % a.intact_cov,
             "records: own-species proteins with identity >= %g and coverage >= %g matched one-to-one; a sub-locus is a candidate copy, not a gene; 'not found' is never 'absent'" % (a.own_identity, a.own_cov),
-            "reconciled_intact = intact sub-loci only (no minimum-1 floor); reconciled_primary = max(sub-loci, matched records)",
+            "reconciled_intact = intact sub-loci only (no minimum-1 floor); reconciled_primary = max(sub-loci, matched records); without records of the genome it is the sub-loci alone and every record column is not assessed",
             "every genome x orthogroup has a row; search_state says whether anything was read: a genome without any hit is not assessed",
-            "hits of queries not in the query table: %s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items()) if kv[1]) or "none"), drop.line()]
+            "hits of queries not in the query table: %s%s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items()) if kv[1]) or "none", " (left out: --allow-undeclared-queries was given)" if a.allow_undeclared_queries else ""), drop.line()]
     S_.write("miniprot_reconciled_counts.tsv", rec_rows, [k for k in rec_rows[0] if k != "search_state"] + ["search_state"], head)
     drop.write(S_, "miniprot_subloci", head)
     S_.write("miniprot_subloci.tsv", sub_rows, ["genome", "orthogroup", "sublocus", "target", "start0", "end", "strand", "merged_locus", "best_query", "best_identity", "best_cov",
@@ -319,14 +325,15 @@ def cmd_anchor_loci(a):
         row.update({"anchors_" + c: ",".join(n[c]) for c in classes})
         row["locus_class"] = cls
         out.append(row)
-    params = dict(window=a.window, min_anchors=a.min_anchors, anchor_identity=a.anchor_identity, classes=classes, version=__version__)
+    params = dict(window=a.window, min_anchors=a.min_anchors, anchor_identity=a.anchor_identity, classes=classes, allow_undeclared_queries=a.allow_undeclared_queries, version=__version__)
     S = F.Step(a.out, "anchor-loci", a.guard_config, False, [a.loci, a.anchors] + list(gffs.values()) + [x for x in (a.sampling,) if x], params, module="comparative")
     S.ask([])
     cnt = collections.Counter(r["locus_class"] for r in out)
     head = [PC.sampling_line(a.sampling),
             "anchor = best Rank=1 miniprot hit per anchor query with identity >= %g; class when >= %d anchors of that class hit the same sequence within %d bp of the locus midpoint" % (a.anchor_identity, a.min_anchors, a.window),
             "anchor classes are declared in the anchor table (never read from names); ties = ambiguous; none near although every class has >= %d anchors somewhere in the genome = unassigned; else not assessed; genome without anchor search = anchors_not_searched" % a.min_anchors,
-            "anchors found per genome and class: %s" % ("; ".join("%s %s" % (g, " ".join("%s %d" % (c, found[g][c]) for c in classes)) for g in sorted(found)) or "no genome searched"), drop.line(),
+            "anchors found per genome and class: %s" % ("; ".join("%s %s" % (g, " ".join("%s %d" % (c, found[g][c]) for c in classes)) for g in sorted(found)) or "no genome searched"),
+            "anchor hits of queries not in the anchor table: %s" % ("left out, counted and listed: --allow-undeclared-queries was given" if a.allow_undeclared_queries else "none (they stop the run; --allow-undeclared-queries not given)"), drop.line(),
             "counts: %s" % ", ".join("%s %d" % kv for kv in sorted(cnt.items()))]
     S.write("anchor_locus_classes.tsv", out, list(cols) + ["n_anchors_" + c for c in classes] + ["anchors_" + c for c in classes] + ["locus_class"], head)
     drop.write(S, "anchor_loci", head)

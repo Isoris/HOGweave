@@ -31,6 +31,7 @@ import time
 from . import VERSION as PKG_VERSION, CONTRACT
 from . import contract as K
 from . import maturity as MT
+from . import portcommon as PC
 from . import transcripts as TX
 from . import weaveguard as WG
 
@@ -317,6 +318,9 @@ def read_catalogue(path):
         r["start0"], r["end"] = to_half_open(base, r["start0"] if "start0" in r else r["start"], r["end"])
     if "copy_id" not in cols or "unit_ids" not in cols:
         raise FamilyError("%s: not a catalogue of `family catalogue` (copy_id, unit_ids)" % path)
+    bad = [r["copy_id"] for r in rows if PC.no_group(r["copy_id"])]
+    if bad:
+        raise FamilyError("%s: copy id %r is a state text or blank, not an id (%d rows); refused" % (path, bad[0], len(bad)))
     seen = collections.Counter(r["copy_id"] for r in rows)
     dup = sorted(k for k, n in seen.items() if n > 1)
     if dup:                                     # verifier WL135 attack: one id twice made a cluster of 3 from 2 copies

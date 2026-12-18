@@ -13,6 +13,7 @@ A control variable is not a null model: nothing here tests; it describes and str
 Standard library only. Coordinates: 0-based half-open."""
 import collections
 import os
+import re
 import statistics
 
 from . import contract as K
@@ -35,14 +36,40 @@ class PortError(RuntimeError):
 # One rule for every ported command: a duplicate key is refused by name; a state text is never a unit, group or class; a blank is "not
 # assessed", never 0, 1 or a class; an unknown name stops the run; an empty table is refused; a dropped row is counted and listed; a
 # value outside its scale is refused.
-NO_GROUP_TEXT = {"", "-", "--", ".", "?", "na", "n/a", "nan", "none", "null", "ungrouped", "unassigned", "unplaced", "unresolved", "unknown", "singleton (no group)"}
+NO_GROUP_TEXT = {"", "-", "--", ".", "?", "na", "n/a", "nan", "none", "null", "ungrouped", "unassigned", "unplaced", "unresolved", "unknown", "singleton (no group)", "not_assessed"}
 MISSING_TEXT = {"", "-", ".", "na", "n/a", "nan", "none", "null"}
 
 
 def no_group(v):
     """True when the text is a state or a no-group word, and therefore never a unit, group or class"""
     s = "" if v is None else str(v).strip()
-    return s.lower() in NO_GROUP_TEXT or K.is_state(s) or K.is_state(s.lower())
+    return s.lower() in NO_GROUP_TEXT or s.lower().startswith("not_assessed") or K.is_state(s) or K.is_state(s.lower())
+
+
+def real_ids(ids, path, what):
+    """an id that is a state text or blank is refused with its text: it names no object"""
+    bad = sorted({"%r" % ("" if x is None else x) for x in ids if no_group(x)})
+    if bad:
+        raise PortError("%s: %s is a state text or blank, not an id: %s" % (path, what, short_list(bad)))
+
+
+def one_tree(text, name):
+    """the text of a file that must hold ONE Newick tree; a second tree is refused, never left unread"""
+    s = re.sub(r"'[^']*'", "Q", re.sub(r"\[[^\]]*\]", "", text)).strip()
+    depth, tops = 0, 0
+    for ch in s:
+        if ch == "(":
+            tops += depth == 0
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+    parts = [x for x in s.split(";") if x.strip()]
+    n = max(tops, len(parts))
+    if n > 1:
+        raise PortError("%s holds %d Newick trees (or text after the first tree): one tree is expected; refused, the others would not be read" % (name, n))
+    if not parts:
+        raise PortError("%s holds no tree" % name)
+    return text
 
 
 def short_list(xs, n=5):
@@ -88,6 +115,8 @@ def number(v, what, lo=None, hi=None, integer=False):
         raise PortError("%s: %r is not a number" % (what, s))
     if x != x:
         return None
+    if x in (float("inf"), float("-inf")):
+        raise PortError("%s: %s is not a finite number" % (what, s))
     if (lo is not None and x < lo) or (hi is not None and x > hi):
         raise PortError("%s: %s is outside the scale %s to %s%s" % (what, s, "-inf" if lo is None else "%g" % lo, "inf" if hi is None else "%g" % hi,
                                                                  "; a share is expected, not percent" if hi == 1 and x > 1 else ""))

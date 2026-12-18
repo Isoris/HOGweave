@@ -432,6 +432,20 @@ a branch declared with one tip as its terminal branch. The miniprot commands wri
 orientation fields `not assessed` when a copy has no strand. topo-weights counts internal branches of length 0 (still read as resolved, as in the lane).
 locus-outcomes keeps the lane tolerance (0 against 1 copy is SIMILAR) and writes `presence_absence` and `single_copy_presence_absence` beside it.
 
+#### 3.6.16 `family trees` from a tree folder (core of WL142 MS09) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family trees --catalogue RUN/catalogue.tsv --tree-folder TREES --leaf-map LEAVES.tsv --species-tree SPECIES.nwk --levels N12,N0 --support 80,95 --scratch SCRATCH --out RUN
+```
+
+- A second entry beside `--b4-dir`: gene trees `<tree_id>.treefile` (or `<tree_id>/<tree_id>.treefile`), a leaf map (tree_id, leaf_id | tip_id, species, copy_id, optional
+  member_id; a panel leaf has a blank copy_id) and the catalogue. No family file and no fixed path. Trees are read, never built.
+- Rule: every fewest-duplication root, ties kept; a duplication counts only when every support value reaches its cut; groups at each level over the catalogue copies;
+  a copy whose member set changes with the root is `unresolved_by_root`. The stability layers of B4 (other panels, other topologies) are not run.
+- `--scratch` is required: one file per finished tree; a rerun takes unchanged trees from it and computes the others. It must lie outside `--out` and the tree folder.
+- Outputs: `tree_groups.tsv` (as before; `tree_group` at the first level), `tree_group_levels.tsv` (every level) and `tree_folder_trees.tsv`.
+- In the `family run` configuration: `"trees": {"tree_folder", "leaf_map", "species_tree", "levels", "scratch" [, "support", "tree_suffix"]}`.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

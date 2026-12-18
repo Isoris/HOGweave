@@ -390,11 +390,11 @@ def cmd_topo_weights(a):
 
 # ------------------------------------------------------------------------------------------------ co-membership (C01)
 def hogs(rd, X):
-    """groups at species-tree node X of one rooted reading (the L08 Rooted.hogs rule) -> list of dict(anchor, kind, leaves)"""
+    """groups at species-tree node X of one rooted reading (the L08 Rooted.hogs rule) -> list of dict(anchor, kind, flags, leaves)"""
     st = rd.st
     mx = st.mask[X]
     grp = {}
-    todo = [("root", "root")]
+    todo = [("root", "root", frozenset())]
 
     def below(k):
         out, s = [], [k]
@@ -404,29 +404,34 @@ def hogs(rd, X):
             s.extend(rd.kids[x])
         return out
     while todo:
-        k, anchor = todo.pop()
+        k, anchor, fl = todo.pop()
         if not rd.mask[k] & mx:
             continue
         ch = rd.kids[k]
         M = rd.M[k]
         above = bool(ch) and M is not None and st.at_or_above(M, X)
         if ch and rd.call[k] == "duplication" and above:
-            todo.extend((c, c) for c in ch)
+            todo.extend((c, c, fl | ({"polytomy"} if len(ch) > 2 else frozenset())) for c in ch)
             continue
         if ch and rd.call[k] == "speciation" and above and M != X:
-            todo.extend((c, c) for c in ch)
+            inx = [c for c in ch if rd.mask[c] & mx]
+            todo.extend((c, c, fl | ({"discordant"} if len(inx) > 1 else frozenset())) for c in ch)
             continue
-        d = grp.setdefault(anchor, dict(leaves=[], unresolved=False))
+        d = grp.setdefault(anchor, dict(leaves=[], flags=set(), unresolved=False))
+        d["flags"] |= fl
         if ch and rd.call[k] == "unresolved" and above:
             d["unresolved"] = True
-            todo.extend((c, anchor) for c in ch)
+            todo.extend((c, anchor, fl) for c in ch)
             continue
         d["leaves"] += [i for i in rd.leaves(k) if st.bit.get(rd.gt.leaf[i], 0) & mx]
+        if any(rd.kids[x] and rd.call[x] == "unresolved" for x in below(k)):
+            d["flags"].add("low_support_inside")
     out = []
     for anchor, d in grp.items():
         if d["leaves"]:
             kind = "residual" if d["unresolved"] else ("singleton" if len(d["leaves"]) == 1 else "hog")
-            out.append(dict(anchor=anchor, kind=kind, leaves=sorted(d["leaves"])))
+            flags = d["flags"] | ({"unresolved_node_inside", "low_support_inside"} if d["unresolved"] else set())
+            out.append(dict(anchor=anchor, kind=kind, flags=sorted(flags), leaves=sorted(d["leaves"])))
     return sorted(out, key=lambda g: g["leaves"])
 
 

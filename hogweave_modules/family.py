@@ -930,7 +930,12 @@ def cmd_compare(a):
 
 
 def cmd_trees(a):
+    if a.tree_folder or not a.b4_dir:
+        from . import treefolder
+        return treefolder.cmd_tree_folder(a)
     try:
+        if not a.family:
+            raise FamilyError("--b4-dir needs --family")
         cat, prov = read_catalogue(a.catalogue)
         rows, p, ver = tree_groups(cat, a.b4_dir, a.family, a.b4_coordinates)
     except FamilyError as e:
@@ -1008,7 +1013,15 @@ def cmd_run(a):
     steps.append(("clusters", cmd))
     if cfg.get("trees"):
         t = cfg["trees"]
-        steps.append(("trees", ["family", "trees", "--catalogue", cat, "--b4-dir", P(t["b4_dir"]), "--family", t["family"], "--b4-coordinates", t["b4_coordinates"]] + common))
+        if t.get("tree_folder"):
+            cmd = ["family", "trees", "--catalogue", cat, "--tree-folder", P(t["tree_folder"]), "--leaf-map", P(t["leaf_map"]), "--species-tree", P(t["species_tree"]),
+                   "--levels", t["levels"], "--scratch", P(t["scratch"])] + common
+            for k in ("support", "tree_suffix"):
+                if t.get(k):
+                    cmd += ["--" + k.replace("_", "-"), t[k]]
+            steps.append(("trees", cmd))
+        else:
+            steps.append(("trees", ["family", "trees", "--catalogue", cat, "--b4-dir", P(t["b4_dir"]), "--family", t["family"], "--b4-coordinates", t["b4_coordinates"]] + common))
     steps.append(("export", ["family", "export", "--run-dir", out] + (["--guard-config", gc] if gc else [])))
     from . import cli
     rec = []
@@ -1093,11 +1106,13 @@ def add_subparser(subparsers):
     q.add_argument("--unit-map", action="append", help="RECORD_UNIT=UNIT")
     q.add_argument("--units-of-new-call-only", action="store_true", help="compare only the units that the new call holds (a record of several families)")
     q.set_defaults(func=cmd_compare)
-    t = common(sub.add_parser("trees", help="tree groups of every catalogue copy from a GIVEN B4 tree folder (trees are not built here)"))
+    t = common(sub.add_parser("trees", help="tree groups of every catalogue copy from a GIVEN tree folder + leaf map, or from a B4 folder (trees are not built here)"))
     t.add_argument("--catalogue", required=True)
-    t.add_argument("--b4-dir", required=True)
-    t.add_argument("--family", required=True)
+    t.add_argument("--b4-dir", default="", help="B4 run folder (with --family); or give --tree-folder")
+    t.add_argument("--family", default="")
     t.add_argument("--b4-coordinates", default="")
+    from . import treefolder
+    treefolder.add_arguments(t)
     t.set_defaults(func=cmd_trees)
     e = common(sub.add_parser("export", help="contract tables (features, links, crosswalk, feature annotation) of a family run folder"), out=False)
     e.add_argument("--run-dir", required=True)

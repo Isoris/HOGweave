@@ -5,6 +5,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family trees --tree-folder` (`hogweave_modules/treefolder.py`): second entry of the tree step from a tree folder, a leaf map and the catalogue, with a required `--scratch`;
+  the B4 entry is unchanged. Equal to the stored MS09 groups in 158 of 158 copy x level rows of four units.
 - Input rules of the ported commands, coded once in `portcommon.py` after an independent check with 105 planted inputs: duplicate keys refused by name, state texts never a
   unit, group or class, blanks `not assessed`, unknown names stop the run, empty tables refused, left-out rows counted and listed (`*_dropped_rows.tsv`), scales checked.
   New options `--skip-contigs-without-genes`, `--absent-pairs`, `--blank-ds`, `--allow-undeclared-queries`, `--family-p-cut`; new columns in INTERFACE. Valid inputs give the

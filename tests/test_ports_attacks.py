@@ -310,5 +310,50 @@ class Comparative(Base):
         self.refused(a(hd + rows("L1", 1, 1, 1, None)), "unknown genome", "F")
 
 
+class TreeFolder(Base):
+    """family trees --tree-folder: groups by hand. Species tree ((S1,S2)N1,S3)N0. Tree t1: two supported pairs under a supported duplication, so every
+    fewest-duplication root gives {S1:a,S2:a} and {S1:b,S2:b} at N1; tree t2: the same shape with low support -> residual."""
+    LEAVES = ("tree_id\tleaf_id\tspecies\tcopy_id\nt1\ta1\tS1\tS1:a\nt1\ta2\tS2\tS2:a\nt1\tb1\tS1\tS1:b\nt1\tb2\tS2\tS2:b\nt1\tx\tS3\t\n"
+              "t2\tc1\tS1\tS1:c\nt2\tc2\tS2\tS2:c\nt2\td1\tS1\tS1:d\nt2\td2\tS2\tS2:d\nt2\ty\tS3\t\n")
+
+    def setUp(self):
+        super().setUp()
+        self.folder = os.path.join(self.d, "trees")
+        write(os.path.join(self.folder, "t1.treefile"), "((a1:1,a2:1)99/100:1,(b1:1,b2:1)99/100:1,x:3);\n")
+        write(os.path.join(self.folder, "t2", "t2.treefile"), "((c1:1,c2:1)10/50:1,(d1:1,d2:1)10/50:1,y:3);\n")
+        ids = [s + ":" + c for c in "abcd" for s in ("S1", "S2")] + ["S1:e"]
+        self.cat = self.w("# coordinates: 0-based half-open\ncopy_id\thaplotype\tunit_ids\tcontig\tstart0\tend\tstrand\n"
+                          + "".join("%s\t%s\tU1\tc1\t%d\t%d\t+\n" % (x, x[:2], i * 100, i * 100 + 50) for i, x in enumerate(ids)))
+        self.st = self.w("((S1,S2)N1,S3)N0;\n", ".nwk")
+        self.scratch = os.path.join(self.d, "scratch")
+
+    def a(self, leaves=None, scratch=True, *extra):
+        return ["family", "trees", "--catalogue", self.cat, "--tree-folder", self.folder, "--leaf-map", self.w(leaves or self.LEAVES), "--species-tree", self.st,
+                "--levels", "N1,N0"] + (["--scratch", self.scratch] if scratch else []) + list(extra)
+
+    def test_groups_by_hand_and_rerun(self):
+        log = self.ok(self.a())
+        self.assertIn("0 taken from the scratch", log)
+        r = {x["copy_id"]: x for x in self.t("tree_groups.tsv")}
+        self.assertEqual(len(r), 9)
+        self.assertEqual(r["S1:a"]["tree_group"], r["S2:a"]["tree_group"])
+        self.assertNotEqual(r["S1:a"]["tree_group"], r["S1:b"]["tree_group"])
+        self.assertEqual((r["S1:a"]["group_kind"], r["S1:a"]["assignment_state"]), ("hog", "assigned_root_stable_group"))
+        self.assertNotEqual(r["S1:c"]["group_kind"], "hog")                # low support never gives a clean group
+        self.assertTrue(r["S1:e"]["state"].startswith("not assessed"))
+        self.assertIn("2 taken from the scratch", self.ok(self.a()))
+        self.assertEqual({x["copy_id"]: x for x in self.t("tree_groups.tsv")}, r)
+        self.assertIn("0 taken from the scratch", self.ok(self.a(None, True, "--support", "5,40")))      # other settings: computed again
+        self.assertEqual({x["copy_id"]: x for x in self.t("tree_groups.tsv")}["S1:c"]["group_kind"], "hog")
+
+    def test_refusals(self):
+        self.refused(self.a(None, False), "--scratch is required")
+        self.refused(self.a(self.LEAVES.replace("S2:b", "S2:zz")), "unknown copy", "S2:zz")
+        self.refused(self.a(self.LEAVES.replace("t1\tb2\tS2\tS2:b\n", "")), "unknown leaf", "b2")
+        self.refused(self.a(self.LEAVES.replace("S2:b", "S2:a")), "listed twice", "S2:a")
+        self.refused(self.a(self.LEAVES.replace("t2", "t9")), "unknown tree", "t9")
+        self.refused(self.a(None, True, "--support", "0.8,0.95"), "two scales")
+
+
 if __name__ == "__main__":
     unittest.main()

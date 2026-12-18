@@ -236,6 +236,22 @@ python -B -X utf8 hogweave_cli.py family dup-ages --units U.tsv --catalogue RUN/
 - `dup_tests.tsv`: after - before the split per organisation statistic, weighted and unweighted, label permutation across nodes (`--permutations`,
   `--seed`), BH over the run, NEG control (`--neg-datasets` label-shuffled data sets of `--neg-permutations`).
 
+#### 3.6.4 `family imbalance` (port of WL62) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family imbalance --units U.tsv --copies COPIES.tsv --copy-key "{hap}:{gene_id}" --hap-col hap --haplotypes Gar,Mac --group-col group --group-kind-col group_kind --category-col spatial_category --category-kind-col spatial_kind --focal-col largest --group-system orthogroups_only=group_og --only-kind "tree_groups_only=tree group" --source-col source --catalogue RUN/catalogue.tsv --out IMB
+```
+
+- Per unit: N (net), G1 (groups inside the focal copies), G2 (groups, complete repertoire), G3 (spatial categories), G4 (group x category);
+  copies without a group are never imputed (`*_resolved` leaves them out, the plain value keeps them as one explicit category, a lower bound).
+- Two declared variants, written side by side, neither chosen (author decision pending): v10A = the focal scope (`A_*`, G1) on its own
+  denominator (`*_norm_own`) and on the unit denominator; v10B = the complete repertoire (`B_*`, G2-G4) on the unit-wide denominator; the group
+  column may mix systems, so every `--group-system` and `--only-kind` value stands beside G2. `imbalance_variants.tsv` lists the two.
+- Controls (`--controls`, default 99, `--seed`): haplotype labels shuffled among the copies of a unit; median and 95 % range beside G1-G4.
+- `imbalance_stratified.tsv`: the measures within each stratum of the annotation source (`--source-col`), of `--stratify-col` columns and of the
+  computed / declared confounders (`--catalogue`, `--genome`, `--repeats`, `--genes`, `--confounders`).
+- A copy listed twice for one unit, or placed in two cells, is refused. Counts only: no value is a gain or a loss.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

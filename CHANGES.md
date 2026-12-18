@@ -8,6 +8,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 - `family dup-ages` (`hogweave_modules/dupages.py`, `hogweave_modules/reconcile.py`): port of L28 (speciation-bracketed duplication nodes under a
   root ensemble, root sets side by side, candidate date brackets only from a declared calibration, organisation, locus ages, permutation tests
   with NEG control). Reconciliation moved from L08 gfcgraph.reconcile. Parity: 1,427 / 1,427 lane nodes equal (both root sets).
+- `family imbalance` (`hogweave_modules/imbalance.py`): port of WL62 (N, G1-G4 per unit, resolved and explicit, normalised); variants v10A and
+  v10B side by side, neither chosen; haplotype-label shuffle controls; strata by annotation source and confounders. Parity: 8,844 / 8,844 lane values.
 - Verify fixes of 18 Dec (WL142_TOOLS_ATTACKS, planted inputs turned into `tests/test_family.py::VerifyFixes`):
   `family` catalogue reader refuses a copy id listed twice (names the id); `weaveguard.Page.mark` = RAW / UNBOUND when no object
   was asked (the WeaveSuite rule; `weavesuite/bridge.py` needs the same one-line change, `BRIDGE_MD5` updated); `family.Step.finish`

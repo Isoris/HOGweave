@@ -116,6 +116,10 @@ STEPS = [
        "lane node table (see PORT_LEDGER). Dates only as candidate brackets from a declared calibration; the lane's wording of age classes is replaced by declared "
        "split and genome names {definition}",
        "dup_trees_read.tsv; dup_nodes.tsv; dup_locus_ages.tsv; dup_profiles.tsv; dup_tests.tsv; dup_nodes_stratified.tsv; dup_confounder_association.tsv"),
+    _r("family", "imbalance: net and gross copy-number imbalance per unit (N, G1-G4), declared variants v10A and v10B side by side", "CLI step", EXPERIMENTAL,
+       "port of lane WL62 (family_imbalance.py 0.1.0 + build_family_matrix.py). The lane tests (author example: net 0, G_evo 10, G_spatial 20, G_combined 20) "
+       "carried over; parity with FAMILY_IMBALANCE_DECOMPOSITION.tsv (see PORT_LEDGER). Variants v10A / v10B both written, neither chosen (author decision pending)",
+       "imbalance_units.tsv; imbalance_variants.tsv; imbalance_cells.tsv; imbalance_recovery.tsv; imbalance_stratified.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

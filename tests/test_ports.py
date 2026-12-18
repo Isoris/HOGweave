@@ -314,3 +314,105 @@ class DupAges(unittest.TestCase):
             write(p["lm"], "subset_id\tleaf_id\tspecies\n")
             rc, out = run(self.argv(p, d, "o4"))
             self.assertEqual(rc, 3, out)
+
+
+from hogweave_modules import imbalance as IM  # noqa: E402
+
+
+def _cells_from_deltas(d):
+    return [(g, c, max(v, 0) + 3, max(-v, 0) + 3) for (g, c), v in d.items()]
+
+
+class ImbalanceMeasures(unittest.TestCase):
+    """the WL62 lane tests, carried over unchanged in substance (tests/test_family_imbalance.py of the lane)"""
+    D = {("HOG1", "cluster 1"): 8, ("HOG1", "cluster 2"): -3, ("HOG1", "elsewhere"): 0,
+         ("HOG2", "cluster 1"): 2, ("HOG2", "cluster 2"): -5, ("HOG2", "elsewhere"): 0,
+         ("HOG3", "cluster 1"): 0, ("HOG3", "cluster 2"): -2, ("HOG3", "elsewhere"): 0}
+    ROWS = [("h1", "c1", 5, 2), ("h2", "c1", 1, 3), (IM.UNRESOLVED, "c1", 0, 4), (IM.UNRESOLVED, "dispersed", 3, 0), ("h1", "dispersed", 0, 1)]
+
+    def test_author_example(self):
+        m = IM.decompose(_cells_from_deltas(self.D))
+        self.assertEqual((m["net"], m["G_evo_resolved"], m["G_spatial"], m["G_combined_resolved"]), (0, 10, 20, 20))
+        self.assertEqual((m["cancellation_evo"], m["cancellation_spatial"], m["cancellation_combined"]), (10, 20, 20))
+        m = IM.decompose([("g", "cluster 1", 30, 20), ("g", "cluster 2", 15, 25), ("g", "elsewhere", 5, 5)])
+        self.assertEqual((m["copies_a"], m["copies_b"], m["net"], m["G_spatial"], m["G_evo_resolved"]), (50, 50, 0, 20, 0))
+        self.assertEqual((IM.decompose(_cells_from_deltas(self.D), focal=["cluster 2"])["net_focal"],), (-10,))
+
+    def test_unresolved_kept_apart(self):
+        m = IM.decompose(self.ROWS)
+        self.assertEqual((m["net"], m["net_resolved"], m["net_unresolved"]), (-1, 0, -1))
+        self.assertEqual((m["G_evo_resolved"], m["G_evo_explicit"], m["G_spatial"]), (4, 5, 5))
+        self.assertEqual((m["G_combined_resolved"], m["G_combined_explicit"]), (6, 13))
+
+    def test_inequalities_random(self):
+        import random
+        rnd = random.Random(20261207)
+        for _ in range(300):
+            rows = [(rnd.choice(["h1", "h2", "h3", IM.UNRESOLVED]), rnd.choice(["c1", "c2", "dispersed"]), rnd.randint(0, 9), rnd.randint(0, 9)) for _ in range(rnd.randint(1, 14))]
+            m = IM.decompose(rows, focal=["c1"])
+            self.assertGreaterEqual(m["G_evo_explicit"], abs(m["net"]))
+            self.assertGreaterEqual(m["G_combined_explicit"], max(m["G_evo_explicit"], m["G_spatial"]))
+            self.assertEqual(m["net"], m["net_resolved"] + m["net_unresolved"])
+
+    def test_bad_input(self):
+        with self.assertRaises(PC.PortError):
+            IM.decompose([("h", "c", -1, 0)])
+        with self.assertRaises(PC.PortError):
+            IM.check_unique([("x", "h", "c1"), ("x", "h", "c2")])
+
+
+class ImbalanceCommand(unittest.TestCase):
+    """family imbalance on a planted unit: the author example as copies; variants v10A / v10B side by side; controls; strata; refusals"""
+
+    def planted(self, d):
+        rows, n = ["hap\tgene_id\tgroup\tgroup_kind\tcat\tcat_kind\tlargest\tsrc\tog"], 0
+        units = ["unit_id\tcopy_id\tmembership_basis"]
+        for (g, c), v in ImbalanceMeasures.D.items():
+            for h, k in (("Gar", max(v, 0) + 3), ("Mac", max(-v, 0) + 3)):
+                for _ in range(k):
+                    n += 1
+                    rows.append("%s\tg%d\t%s\ttree group\t%s\t%s\t%s\t%s\tOG1" % (h, n, g, c, "dispersed" if c == "elsewhere" else "matched component",
+                                                                            "True" if c == "cluster 1" else "False", "lifton" if h == "Mac" else "refseq"))
+                    units.append("F1\t%s:g%d\torthogroup:OG1" % (h, n))
+        rows.append("Gar\tx1\t\t\tcluster 1\tmatched component\tTrue\trefseq\tOG1")            # no group: explicit category
+        units.append("F1\tGar:x1\torthogroup:OG1")
+        return write(os.path.join(d, "copies.tsv"), "\n".join(rows) + "\n"), write(os.path.join(d, "units.tsv"), "\n".join(units) + "\n")
+
+    def argv(self, d, cp, u, out, *extra):
+        return ["family", "imbalance", "--units", u, "--copies", cp, "--copy-key", "{hap}:{gene_id}", "--hap-col", "hap", "--haplotypes", "Gar,Mac",
+                "--group-col", "group", "--group-kind-col", "group_kind", "--category-col", "cat", "--category-kind-col", "cat_kind", "--focal-col", "largest",
+                "--group-system", "orthogroups_only=og", "--only-kind", "tree_groups_only=tree group", "--source-col", "src", "--controls", "19",
+                "--out", os.path.join(d, out)] + list(extra) + NOGUARD
+
+    def test_planted_unit(self):
+        with tempfile.TemporaryDirectory() as d:
+            cp, u = self.planted(d)
+            rc, out = run(self.argv(d, cp, u, "o"))
+            self.assertEqual(rc, 0, out)
+            rows, cols, prov, com = table(os.path.join(d, "o", "imbalance_units.tsv"))
+            r = rows[0]
+            # author example + one ungrouped Gar copy in cluster 1: net 1; G2 explicit 10 + 1; G2 resolved 10; G3 |11| + |-10| + 0 = 21; G4 20 + 1
+            self.assertEqual((r["B_net_raw"], r["G2_raw"], r["G2_resolved_raw"], r["G3_raw"], r["G4_raw"], r["G4_resolved_raw"]), ("1", "11", "10", "21", "21", "20"))
+            # v10A: focal = cluster 1 (HOG1 11/3, HOG2 5/3, HOG3 3/3, no group 1/0): A_net 11, G1 11, resolved 10; own denominator 14 + 8 + 6 + 1 = 29
+            self.assertEqual((r["A_net_raw"], r["G1_raw"], r["G1_resolved_raw"], r["A_denominator_own"]), ("11", "11", "10", "29"))
+            self.assertEqual((r["G2_orthogroups_only_raw"], r["G2_tree_groups_only_raw"]), ("1", "10"))
+            self.assertEqual((r["G3_matched_component_raw"], r["G3_dispersed_raw"]), ("21", "0"))
+            self.assertIn("G2_control_median", cols)
+            self.assertTrue(any("neither chosen" in c for c in com))
+            v = {x["variant"]: x for x in table(os.path.join(d, "o", "imbalance_variants.tsv"))[0]}
+            self.assertEqual(sorted(v), ["v10A", "v10B"])
+            self.assertEqual((v["v10A"]["raw"], v["v10B"]["raw"]), ("11", "11"))
+            st = table(os.path.join(d, "o", "imbalance_stratified.tsv"))[0]
+            self.assertEqual({(s["confounder"], s["stratum"]) for s in st}, {("source", "lifton"), ("source", "refseq")})   # source is one haplotype each: the strata show it
+            self.assertTrue(all(int(s["copies_Gar"]) == 0 or int(s["copies_Mac"]) == 0 for s in st))
+
+    def test_refusals(self):
+        with tempfile.TemporaryDirectory() as d:
+            cp, u = self.planted(d)
+            rc, out = run([x if x != "Gar,Mac" else "Gar" for x in self.argv(d, cp, u, "o1")])
+            self.assertEqual(rc, 3, out)
+            with open(cp, "a", encoding="utf-8") as fh:
+                fh.write("Gar\tg1\tHOG2\ttree group\tcluster 2\tmatched component\tFalse\trefseq\tOG1\n")
+            rc, out = run(self.argv(d, cp, u, "o2"))
+            self.assertEqual(rc, 3, out)
+            self.assertIn("Gar:g1", out)

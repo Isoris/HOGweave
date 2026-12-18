@@ -365,6 +365,21 @@ python -B -X utf8 hogweave_cli.py family comembership --ml-tree ML.treefile --re
   per-copy stability against the ML tree cut by the same rule, recovery of the ML duplication nodes, POS (ML repeated) and NEG (labels
   shuffled) controls. No support threshold on replicate trees; the rule of record on the ML tree (`--record-support`) is reported beside.
 
+#### 3.6.12 `comparative miniprot-subloci` and `comparative anchor-loci` (port of WL55, genome validation of expansions) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py comparative miniprot-subloci --gff G1=G1.all.gff --gff G2=G2.all.gff --queries QUERIES.tsv --genome-species G1=Species_one --out SUB
+python -B -X utf8 hogweave_cli.py comparative anchor-loci --loci SUB/miniprot_subloci.tsv --anchors ANCHORS.tsv --anchor-gff G1=anchors_G1.gff --window 3000000 --out ANC
+```
+
+- `miniprot-subloci`: the counted hits of `miniprot-loci` split to array resolution (hits linked when they overlap by half of the longer
+  interval; a group more than twice as long as a group it overlaps is a spanning alignment and is attached, never creating or merging a
+  copy). Candidate class per sub-locus (intact / pseudogenic / partial / unresolved; every class counted), one-to-one matching of the
+  genome's own records, duplicate-record candidates, records not recovered, verdict against the annotation (agrees / undercount /
+  overcount), reconciled counts (primary, intact only). Queries of role posctl / negctl give the control table.
+- `anchor-loci`: the locus class of each sub-locus from declared flanking anchor genes (table query, locus_class) searched with miniprot:
+  >= 2 anchors of a class on the same sequence within the window; ties ambiguous; none unassigned.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

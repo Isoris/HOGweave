@@ -421,5 +421,48 @@ class SubsetTrees(unittest.TestCase):
             self.assertTrue(ct[0]["judged"].startswith("PASS"), ct)
 
 
+
+def _paf(q, qlen, qs, qe, t, ts, te, ident, fs=0, st=0, AS=100):
+    return ("##PAF\t%s\t%d\t%d\t%d\t+\t%s\t100000\t%d\t%d\t0\t0\t0\tAS:i:%d\tfs:i:%d\tst:i:%d\n"
+            "%s\tminiprot\tmRNA\t%d\t%d\t%d\t+\t.\tID=x;Rank=1;Identity=%.4f;Target=%s 1 %d\n" % (q, qlen, qs, qe, t, ts, te, AS, fs, st, t, ts + 1, te, AS, ident, q, qlen))
+
+
+SUB_GFF = (_paf("qA1", 100, 0, 100, "t1", 1000, 2000, 1.0, AS=500) + _paf("qB1", 100, 5, 95, "t1", 1000, 2000, 0.8) + _paf("qA2", 100, 0, 100, "t1", 3000, 4000, 0.99, AS=500)
+           + _paf("qC1", 100, 5, 95, "t1", 1000, 4000, 0.7, AS=50) + _paf("qB1", 100, 0, 95, "t1", 6000, 7000, 0.8, fs=1) + _paf("qC1", 100, 5, 95, "t1", 6000, 7000, 0.75, st=1)
+           + _paf("qB1", 100, 0, 60, "t1", 9000, 9500, 0.8) + _paf("P1", 100, 0, 100, "t2", 100, 200, 1.0))
+SUB_Q = ("query\torthogroup\tquery_species\tprotein_id\trole\nqA1\tOG1\tSpA\tA1\tmember\nqA2\tOG1\tSpA\tA2\tmember\nqB1\tOG1\tSpB\tB1\tmember\n"
+         "qC1\tOG1\tSpC\tC1\tmember\nP1\tOGP\tSpB\tP1\tposctl\nN1\tOGN\tSpB\tN1\tnegctl\n")
+ANC_GFF = "".join("t1\tminiprot\tmRNA\t%d\t%d\t90\t+\t.\tID=%s;Rank=1;Identity=0.9;Target=%s 1 50\n" % (s + 1, s + 100, q, q)
+                  for q, s in (("a1", 1000), ("a2", 2000), ("b1", 6000), ("b2", 6900)))
+
+
+class SubLoci(unittest.TestCase):
+    def test_subloci_classes_records_anchors(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(os.path.join(d, "g1.gff"), SUB_GFF)
+            q = write(os.path.join(d, "q.tsv"), SUB_Q)
+            o = os.path.join(d, "sub")
+            rc, log = run(["comparative", "miniprot-subloci", "--gff", "G1=" + g, "--queries", q, "--genome-species", "G1=SpA", "--out", o] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, _ = table(os.path.join(o, "miniprot_reconciled_counts.tsv"))
+            r = rows[0]
+            self.assertEqual((r["merged_loci"], r["subloci"], r["matched_records"], r["verdict"]), ("3", "4", "2", "annotation undercount"))
+            self.assertEqual((r["class_intact"], r["class_pseudogenic"], r["class_partial"], r["class_unresolved"]), ("2", "1", "1", "0"))
+            sl, _, _, _ = table(os.path.join(o, "miniprot_subloci.tsv"))
+            first = [x for x in sl if x["start0"] == "1000"][0]
+            self.assertEqual((first["end"], first["annotated_record"], first["spanning_hits_attached"]), ("2000", "A1", "1"))
+            ct, _, _, _ = table(os.path.join(o, "miniprot_controls.tsv"))
+            c = {x["role"]: x for x in ct}
+            self.assertEqual((c["posctl"]["exactly_one_locus"], c["posctl"]["intact_proteins"], c["negctl"]["with_locus"]), ("1", "1", "0"))
+            ag = write(os.path.join(d, "anc.gff"), ANC_GFF)
+            at = write(os.path.join(d, "anc.tsv"), "query\tlocus_class\na1\td1\na2\td1\nb1\td2\nb2\td2\n")
+            o2 = os.path.join(d, "anc")
+            rc, log = run(["comparative", "anchor-loci", "--loci", os.path.join(o, "miniprot_subloci.tsv"), "--anchors", at, "--anchor-gff", "G1=" + ag,
+                           "--window", "2500", "--out", o2] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            al, _, _, _ = table(os.path.join(o2, "anchor_locus_classes.tsv"))
+            self.assertEqual([x["locus_class"] for x in sorted(al, key=lambda x: int(x["start0"]))], ["d1", "d1", "d2", "unassigned"])
+
+
 if __name__ == "__main__":
     unittest.main()

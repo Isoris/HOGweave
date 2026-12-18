@@ -447,8 +447,8 @@ def add_subparser(subparsers):
     m.add_argument("--span-flag", type=int, default=20_000)
     m.add_argument("--identity-report", type=float, default=0.70)
     m.set_defaults(func=cmd_miniprot_loci)
-    from . import subsettrees
-    for mod in EXTRA + [subsettrees]:
+    from . import subsettrees, subloci
+    for mod in EXTRA + [subsettrees, subloci]:
         (getattr(mod, "add_comparative", None) or mod.add_commands)(sub, _common)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p

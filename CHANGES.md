@@ -5,6 +5,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `comparative miniprot-subloci` and `comparative anchor-loci` (`hogweave_modules/subloci.py`): port of WL55 w04 (sub-loci at array resolution,
+  candidate classes, record reconciliation, protein controls) and w14 (locus classes from declared anchor genes).
 - `comparative topo-weights` and `family comembership` (`hogweave_modules/subsettrees.py`): port of WL22 topology weighting (own exact
   weighting, unresolved apart, regions and NEG control) and of the bootstrap co-membership of root-stable groups (group cutting = L08
   Rooted.hogs rule on the package reconcile; the lane imported gfcgraph from the lane folder).

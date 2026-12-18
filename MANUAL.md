@@ -394,6 +394,18 @@ python -B -X utf8 hogweave_cli.py family dup-modes --genes GENES.tsv --pairs PAI
 - One-factor sweeps (`--sweep`) and a collinearity null (gene positions shuffled; anchor pairs real vs null).
 - The pair universe (e.g. DIAMOND top-5 self hits) and dS (e.g. yn00) are made outside and declared; state them with `--sampling`.
 
+#### 3.6.14 `comparative locus-outcomes` (port of WL06 EVOL registry C6, polarised locus outcomes) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py comparative locus-outcomes --counts COUNTS.tsv --focal G,M --sister G=A --sister M=F --out OUT
+```
+
+- Counts table: locus_id, genome, copies (a non-number = not placed; never read as 0). Species tree assumed: ((M, F), (G, A)).
+- Outcome per locus: SIMILAR, <G>_LINEAGE_GAIN / LOSS, <M>_LINEAGE_GAIN / LOSS, BOTH_LINEAGES, BETWEEN_CLADES_UNPOLARISED, UNRESOLVED, with
+  the kind (NEW, LOST, EXPANDED, CONTRACTED). Three tolerances side by side (exact, +-1, max(1, 20 % of the larger) primary) and a flag
+  whether the outcome is stable over them.
+- Copy counting and locus placement in the four genomes are done before (KWeave / CopyWeave, `anchor-loci`); this command applies the rule.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

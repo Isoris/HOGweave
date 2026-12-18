@@ -5,6 +5,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `comparative locus-outcomes` (`hogweave_modules/locusoutcomes.py`): port of the WL06 EVOL v02 outcome rule (polarised locus outcomes from
+  copy counts of two focal genomes and their sisters, three tolerances).
 - `family dup-modes` (`hogweave_modules/dupmodes.py`): port of WL05 night lane D1 (DupGen_finder-style duplication modes with an MCScanX-style
   collinearity caller, outgroup-polarised transposed copies, sweeps, collinearity null).
 - `comparative miniprot-subloci` and `comparative anchor-loci` (`hogweave_modules/subloci.py`): port of WL55 w04 (sub-loci at array resolution,

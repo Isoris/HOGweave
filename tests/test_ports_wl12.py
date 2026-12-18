@@ -498,5 +498,27 @@ class DupModes(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(o, "dup_mode_null.tsv")))
 
 
+
+class LocusOutcomes(unittest.TestCase):
+    def test_rule_by_hand(self):
+        from hogweave_modules import locusoutcomes as LO
+        eq = LO.eqf("tol", 0.2)
+        self.assertEqual(LO.outcome(3, 3, 1, 1, eq, "G", "M"), ("SIMILAR", ""))
+        self.assertEqual(LO.outcome(4, 1, 1, 1, eq, "G", "M"), ("G_LINEAGE_GAIN", "EXPANDED"))
+        self.assertEqual(LO.outcome(2, 0, 2, 2, eq, "G", "M"), ("M_LINEAGE_LOSS", "LOST"))
+        self.assertEqual(LO.outcome(5, 1, 5, 1, eq, "G", "M"), ("BETWEEN_CLADES_UNPOLARISED", ""))
+        self.assertEqual(LO.outcome(4, 1, None, 1, eq, "G", "M"), ("UNRESOLVED", ""))
+        self.assertEqual(LO.outcome(5, 2, 0, 9, eq, "G", "M"), ("UNRESOLVED", ""))
+        with tempfile.TemporaryDirectory() as d:
+            c = write(os.path.join(d, "c.tsv"), "locus_id\tgenome\tcopies\nL1\tG\t11\nL1\tM\t10\nL1\tA\t10\nL1\tF\t10\nL2\tG\t3\nL2\tM\t1\nL2\tA\tnot placed\nL2\tF\t1\n")
+            o = os.path.join(d, "lo")
+            rc, log = run(["comparative", "locus-outcomes", "--counts", c, "--focal", "G,M", "--sister", "G=A", "--sister", "M=F", "--out", o] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, _ = table(os.path.join(o, "locus_outcomes.tsv"))
+            r = {x["locus_id"]: x for x in rows}
+            self.assertEqual((r["L1"]["outcome"], r["L1"]["outcome_exact"], r["L1"]["stable_over_tolerances"]), ("SIMILAR", "G_LINEAGE_GAIN", "no"))
+            self.assertEqual((r["L2"]["outcome"], r["L2"]["copies_A"]), ("UNRESOLVED", "not placed"))
+
+
 if __name__ == "__main__":
     unittest.main()

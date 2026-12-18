@@ -358,8 +358,13 @@ def crosswalk(a, b):
     return rows
 
 
-def pos_recovery(positive, clusters):
-    """positive: set of copy ids of ONE known array; clusters: [(id, set)] of kind cluster"""
+def pos_recovery(positive, clusters, called=None):
+    """positive: set of copy ids of ONE known array; clusters: [(id, set)] of kind cluster; called: copy ids that entered the call (a known copy
+    outside them cannot be recovered or missed: not assessed)"""
+    miss = sorted(positive - called) if called is not None else []
+    if miss:
+        return dict(n_positive=len(positive), state="not assessed: %d known copies are not among the called copies" % len(miss), n_clusters_hit="",
+                    positives_in_clusters="", best_cluster="", best_cluster_size="", extra_members_in_best="", copies_not_called=";".join(miss))
     hit = sorted(((len(positive & s), cid, s) for cid, s in clusters if positive & s), key=lambda t: (-t[0], t[1]))
     inside = len(positive & set().union(*[s for _, _, s in hit])) if hit else 0
     if not hit:
@@ -371,7 +376,7 @@ def pos_recovery(positive, clusters):
     else:
         state = "partly_recovered"
     return dict(n_positive=len(positive), state=state, n_clusters_hit=len(hit), positives_in_clusters=inside, best_cluster=hit[0][1] if hit else "",
-                best_cluster_size=len(hit[0][2]) if hit else 0, extra_members_in_best=len(hit[0][2] - positive) if hit else 0)
+                best_cluster_size=len(hit[0][2]) if hit else 0, extra_members_in_best=len(hit[0][2] - positive) if hit else 0, copies_not_called="")
 
 
 # --------------------------------------------------------------------------------------------- command
@@ -395,12 +400,15 @@ def cmd_rank_clusters(a):
     try:
         cat, _ = F.read_catalogue(a.catalogue)
         d_grid, m_grid = _ints(a.delta_r, "--delta-r"), _ints(a.min_size, "--min-size")
+        PC.need_rows(cat, a.catalogue, "catalogue")
+        PC.option_range(a, ["null_replicates"], 0)
         uni = PC.parse_hap_paths(a.genes, "--genes")
         if not uni:
             raise PC.PortError("--genes HAP=GFF3|BED is required: it is the rank universe (every gene of the genome)")
+        PC.known(uni, {c["haplotype"] for c in cat}, "haplotype of --genes", "the catalogue")
         genes = []
         for h, p in sorted(uni.items()):
-            genes += read_universe(p, h, tuple(a.id_prefix or ["gene-"]), tuple(a.rank_type or ["gene"]))
+            genes += PC.need_rows(read_universe(p, h, tuple(a.id_prefix or ["gene-"]), tuple(a.rank_type or ["gene"])), p, "rank universe (types %s)" % ",".join(a.rank_type or ["gene"]))
         excluded = []
         if a.exclude_intervals:
             for c, v in PC.read_bed_intervals(a.exclude_intervals).items():
@@ -413,32 +421,59 @@ def cmd_rank_clusters(a):
             kr, kc, _, _ = K.read_tsv(a.known_arrays, with_meta=True)
             if "positive_id" not in kc or "copy_id" not in kc:
                 raise PC.PortError("%s: known-array table needs positive_id, copy_id" % a.known_arrays)
+            PC.need_rows(kr, a.known_arrays, "known-array table")
+            PC.unique([(r["positive_id"], r["copy_id"]) for r in kr], a.known_arrays, "known array / copy")
             for r in kr:
+                if PC.no_group(r["positive_id"]):
+                    raise PC.PortError("%s: known array %r of copy %s is a state text, not an array id" % (a.known_arrays, r["positive_id"], r["copy_id"]))
                 known[r["positive_id"]].add(r["copy_id"])
         other = []
         if a.compare:
             orows, ocols, _, _ = K.read_tsv(a.compare, with_meta=True)
             if a.compare_members_col not in ocols or a.compare_id_col not in ocols:
                 raise PC.PortError("%s: comparison table needs %s and %s" % (a.compare, a.compare_id_col, a.compare_members_col))
+            PC.need_rows(orows, a.compare, "comparison table")
+            PC.unique([r[a.compare_id_col] for r in orows], a.compare, "cluster id")
             other = [(r[a.compare_id_col], set(x for x in r[a.compare_members_col].split(a.member_sep) if x)) for r in orows]
-    except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
-        return F._fail(e)
-    haps_in_universe = set(uni)
-    by = collections.defaultdict(list)
-    no_universe = 0
-    for c in cat:
-        if a.eligible_only and c.get("count_eligible", "yes") != "yes":
-            continue
-        if c["haplotype"] not in haps_in_universe:
-            no_universe += 1
-            continue
-        for u in c["unit_ids"].split(";"):
-            if u:
+        haps_in_universe = set(uni)
+        by = collections.defaultdict(list)
+        no_universe = 0
+        drop = PC.Dropped()
+        contigs_ranked = {(r["hap"], r["contig"]) for r in rank_rows}
+        no_genes = []
+        called = []
+        for c in cat:
+            if a.eligible_only and c.get("count_eligible", "yes") != "yes":
+                drop.add("catalogue", c["copy_id"], "not count-eligible (--eligible-only)")
+                continue
+            if c["haplotype"] not in haps_in_universe:
+                no_universe += 1
+                drop.add("catalogue", c["copy_id"], "haplotype %s has no rank universe" % c["haplotype"])
+                continue
+            us = PC.units_of(c, drop)
+            if not us:
+                continue
+            if (c["haplotype"], c["contig"]) not in contigs_ranked:
+                no_genes.append("%s:%s (%s)" % (c["haplotype"], c["contig"], c["copy_id"]))
+                drop.add("catalogue", c["copy_id"], "not assessed: no gene of the rank universe on contig %s:%s, ranks unknown there" % (c["haplotype"], c["contig"]))
+                continue
+            called.append(c)
+            for u in us:
                 by[(u, c["haplotype"])].append(dict(copy_id=c["copy_id"], haplotype=c["haplotype"], contig=c["contig"], start0=int(c["start0"]),
                                                     end=int(c["end"]), strand=c.get("strand", "."), record_id=c.get(a.rank_id_col, "") or c["copy_id"],
                                                     source=c.get("model_source") or c.get("source", "")))
-    if not by:
-        return F._fail(PC.PortError("no catalogue copy of a haplotype of the rank universe (%s)" % ", ".join(sorted(uni))))
+        if no_genes and not a.skip_contigs_without_genes:
+            raise PC.PortError("unknown contig: %d copies lie on a contig without any gene of the rank universe: %s; check the contig names, or give --skip-contigs-without-genes "
+                               "(those copies are then listed as not assessed)" % (len(no_genes), PC.short_list(no_genes)))
+        PC.unique([(c["haplotype"], c.get(a.rank_id_col, "") or c["copy_id"]) for c in called], a.catalogue, "two copies on one locus: %s" % a.rank_id_col)
+        if not by:
+            raise PC.PortError("no catalogue copy of a haplotype of the rank universe (%s)" % ", ".join(sorted(uni)))
+    except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
+        return F._fail(e)
+    called_ids = {c["copy_id"] for c in called}
+    for oid, s in other:
+        for x in sorted(s - called_ids):
+            drop.add("comparison table", "%s / %s" % (oid, x), "member not among the called copies (it still counts in n_other)")
     mn = min(m_grid)
     clusters, members, gaps = [], [], []
     for (u, h) in sorted(by):
@@ -476,7 +511,7 @@ def cmd_rank_clusters(a):
         for d in d_grid:
             for m in m_grid:
                 cs = [(c["cluster_id"], set(c["members"].split(";"))) for c in clusters if c["delta_r_max"] == d and c["n_members"] >= m]
-                pos.append(dict(positive_id=pid, delta_r_max=d, min_size=m, **pos_recovery(known[pid], cs)))
+                pos.append(dict(positive_id=pid, delta_r_max=d, min_size=m, **pos_recovery(known[pid], cs, called_ids)))
     xw = []
     if other:
         for d in d_grid:
@@ -520,7 +555,7 @@ def cmd_rank_clusters(a):
         ("null (NEG control) sampling: unit = ranked locus; per (haplotype, contig) the loci are shuffled among the rank positions of that contig, unit labels stay on "
          "their loci; n = %d replicates; seed %d (Python random.Random, Fisher-Yates); ranked members only; descriptive background, no P value" % (a.null_replicates, a.seed))
         if a.null_replicates else "null: not run (--null-replicates 0)",
-        "orientation is described (strand pattern, switches), never used for membership; bp gaps are descriptors (bases between members; negative = overlap)"])
+        "orientation is described (strand pattern, switches), never used for membership; bp gaps are descriptors (bases between members; negative = overlap)", drop.line()])
     S.write("rank_table.tsv", rank_rows, ["lane", "hap", "contig", "start0", "end", "strand", "gene_id", "rank", "ranked", "not_ranked_reason", "n_ranked_left",
                                           "rank_tie", "tie_size", "overlaps_previous_ranked", "nested_in"], head)
     S.write("rank_clusters.tsv", clusters, CLUSTER_COLS, head)
@@ -530,11 +565,12 @@ def cmd_rank_clusters(a):
                                       "members_in_runs_ranked_only", "null_runs_median", "null_runs_95range", "null_replicates_at_or_above_observed"], head)
     if known:
         S.write("rank_pos_recovery.tsv", pos, ["positive_id", "delta_r_max", "min_size", "n_positive", "state", "n_clusters_hit", "positives_in_clusters",
-                                               "best_cluster", "best_cluster_size", "extra_members_in_best"], head + ["POS control: declared known arrays (%s)" % a.known_arrays])
+                                               "best_cluster", "best_cluster_size", "extra_members_in_best", "copies_not_called"], head + ["POS control: declared known arrays (%s)" % a.known_arrays])
     if other:
         S.write("rank_crosswalk.tsv", xw, ["delta_r_max", "min_size", "id_rank", "id_other", "n_rank", "n_other", "n_shared", "jaccard", "class_rank", "class_other"],
                 head + ["other call: %s; matched by shared copy ids, never by cluster id" % a.compare])
     S.write("rank_stratified.tsv", strat, ["setting"] + PC.RS_COLS, head + ["raw row = confounder '(raw)'; the same counts within every stratum of every confounder beside it"])
+    drop.write(S, "rank", head)
     S.write("rank_confounder_association.tsv", assoc, ["setting"] + PC.ASSOC_COLS, head + ["descriptive association of 'in run' with each confounder; no test"])
     S.finish()
     print("rank-clusters: %d units x haplotypes; %d settings; %d run rows" % (len(by), len(d_grid) * len(m_grid), len(clusters)))
@@ -551,6 +587,7 @@ def add_commands(sub, common):
     s.add_argument("--min-size", default="2,3,5", help="grid of minimum run sizes (comma list); every value written")
     s.add_argument("--exclude-intervals", default="", help="BED of excluded assembly intervals: loci there are not ranked")
     s.add_argument("--eligible-only", action="store_true", help="only catalogue rows with count_eligible = yes")
+    s.add_argument("--skip-contigs-without-genes", action="store_true", help="copies on a contig without any gene of the rank universe are listed as not assessed (default: refused by name)")
     s.add_argument("--null-replicates", type=int, default=20, help="NEG control replicates (0 = none; the lane used 200)")
     s.add_argument("--seed", type=int, default=20261130)
     s.add_argument("--known-arrays", default="", help="POS control: table positive_id, copy_id of declared known arrays")

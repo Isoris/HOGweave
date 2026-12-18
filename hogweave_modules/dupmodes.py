@@ -30,7 +30,10 @@ from . import contract as K
 from . import portcommon as PC
 
 __version__ = "0.1.0 (WL05 D1 collinear + s04 + s04b + s06, 10-11 Nov 2026)"
-RANK = {"collinear": 0, "tandem": 1, "proximal": 2, "transposed": 3, "dispersed": 4}
+RANK = {"collinear": 0, "tandem": 1, "proximal": 2, "transposed": 3, "dispersed": 4, "not assessed: dispersed or transposed (no outgroup)": 4}
+NO_OUTGROUP = "not assessed: dispersed or transposed (no outgroup)"
+SINGLE = "single-copy (no paralog pair)"
+SATURATED_TEXT = {"saturated", "inf", "infinity", "undefined (saturated)"}
 
 
 # ------------------------------------------------------------------------------------------------ collinear.py (unchanged logic)
@@ -174,43 +177,66 @@ def _int(v):
         return None
 
 
-def _float(v):
-    try:
-        x = float(v)
-        return x if x == x else None
-    except (TypeError, ValueError):
-        return None
+def _weight(r, what):
+    if "weight" not in r:
+        return 1.0
+    w = PC.number(r["weight"], "weight of " + what, 0)
+    if w is None:
+        raise PC.PortError("weight of %s is blank; leave the column out when there is none" % what)
+    return w
 
 
-def read_pairs(path, genes, symmetric_ok=True):
+def read_pairs(path, genes, excluded=(), drop=None, blank_ds="not-assessed"):
+    """-> {(gene, gene): dict(weight, dS, dS_state)}, n left out, {gene: pairs lost because the partner is not in the gene table}.
+    dS_state: value | saturated (text 'saturated' / 'inf', or a blank when blank_ds = saturated) | not assessed"""
     rows = K.read_tsv(path)
-    if not rows or not {"gene_a", "gene_b"} <= set(rows[0]):
+    PC.need_rows(rows, path, "pair table")
+    if not {"gene_a", "gene_b"} <= set(rows[0]):
         raise PC.PortError("%s: pair table needs gene_a, gene_b [, weight, dS]" % path)
-    P, skipped = {}, 0
+    PC.unique([(min(r["gene_a"], r["gene_b"]), max(r["gene_a"], r["gene_b"])) for r in rows], path, "gene pair (in either order)")
+    P, skipped, lost = {}, 0, collections.Counter()
+    drop = drop if drop is not None else PC.Dropped()
     for r in rows:
         a, b = r["gene_a"], r["gene_b"]
+        name = "%s / %s" % (a, b)
         if a == b:
+            drop.add("pair table", name, "a gene with itself")
             continue
-        if a not in genes or b not in genes:
+        out = [g for g in (a, b) if g not in genes]
+        if out:
             skipped += 1
+            unknown = [g for g in out if g not in excluded]
+            drop.add("pair table", name, "gene not in the gene table" if unknown else "gene in an excluded region")
+            if unknown:
+                for g in (a, b):
+                    if g in genes:
+                        lost[g] += 1
             continue
-        k = (min(a, b), max(a, b))
-        w = _float(r.get("weight")) or 1.0
-        if k not in P or w > P[k]["weight"]:
-            P[k] = dict(weight=w, dS=_float(r.get("dS")))
-    return P, skipped
+        s = str(r.get("dS") or "").strip().lower()
+        if s in SATURATED_TEXT or s.startswith(">"):
+            d, st = None, "saturated"
+        else:
+            d = PC.number(s, "dS of " + name, 0)
+            st = "value" if d is not None else ("saturated" if blank_ds == "saturated" else "not assessed")
+        P[(min(a, b), max(a, b))] = dict(weight=_weight(r, name), dS=d, dS_state=st)
+    if not P:
+        raise PC.PortError("%s: no pair of two genes of the gene table" % path)
+    return P, skipped, lost
 
 
 # ------------------------------------------------------------------------------------------------ classification
-def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts):
+def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts, outgroups=True):
     """-> pair rows, gene modes {gene: (mode, sub)}"""
     anchor_of = {}
     for bi, b in enumerate(self_blocks):
-        ds = [P[(min(x, y), max(x, y))]["dS"] for x, y in b["anchors"] if (min(x, y), max(x, y)) in P]
-        known = [d for d in ds if d is not None]
+        ps = [P[(min(x, y), max(x, y))] for x, y in b["anchors"] if (min(x, y), max(x, y)) in P]
+        known = [q["dS"] for q in ps if q["dS"] is not None]
         med = statistics.median(known) if known else None
-        sat = 1 - len(known) / len(ds) if ds else 1.0
-        sub = "old collinear" if ((med is not None and med >= cfg["old_ds"]) or sat > 0.5) else "young collinear"
+        nsat = sum(1 for q in ps if q["dS_state"] == "saturated")
+        if 2 * (len(known) + nsat) < len(ps) or not ps:
+            sub = "collinear, age not assessed (dS of %d of %d anchors)" % (len(known) + nsat, len(ps))
+        else:
+            sub = "old collinear" if ((med is not None and med >= cfg["old_ds"]) or nsat > 0.5 * len(ps)) else "young collinear"
         for x, y in b["anchors"]:
             anchor_of[(min(x, y), max(x, y))] = (bi, sub, med)
     rows, gl = [], collections.defaultdict(list)
@@ -241,12 +267,12 @@ def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts):
             else:
                 sub = "DNA-level / other"
         else:
-            mode, sub = "dispersed", ""
+            mode, sub = ("dispersed" if outgroups else NO_OUTGROUP), ""
         ds = P[(a, b)]["dS"]
         if split_ds is None:
             age = "not assessed (no reference dS declared)"
         elif ds is None:
-            age = "saturated/undefined"
+            age = "saturated/undefined" if P[(a, b)]["dS_state"] == "saturated" else "not assessed (no dS)"
         else:
             age = "younger than reference" if ds < 0.75 * split_ds else ("older than reference" if ds > 1.25 * split_ds else "around reference")
         if counterparts is None:
@@ -255,6 +281,8 @@ def classify(G, P, self_blocks, ancestral, cfg, split_ds, counterparts):
             pol = "before split (both genes have a counterpart)"
         elif age == "younger than reference":
             pol = "this branch (a gene without counterpart, young)"
+        elif age.startswith("not assessed"):
+            pol = "not assessed (a gene without counterpart; age not assessed)"
         else:
             pol = "unpolarised (a gene without counterpart, not young)"
         r = dict(gene_a=a, gene_b=b, contig_a=ga["contig"], contig_b=gb["contig"], genes_between="" if gd is None else gd, bp_between="" if bd is None else bd,
@@ -281,7 +309,7 @@ def run_setting(G, P, out_pos, cfg, split_ds, counterparts):
         ob = blocks(op, pos, opos, cfg["og_max_gap"], cfg["og_min_anchors"])
         for g in {x for b in ob for x, _ in b["anchors"]}:
             ancestral[g] += 1
-    rows, gm = classify(G, P, sb, ancestral if out_pos else {}, cfg, split_ds, counterparts)
+    rows, gm = classify(G, P, sb, ancestral if out_pos else {}, cfg, split_ds, counterparts, bool(out_pos))
     return sb, rows, gm
 
 
@@ -301,7 +329,11 @@ def cmd_dup_modes(a):
     try:
         excl = PC.read_bed_intervals(a.exclude_bed) if a.exclude_bed else None
         G, excluded = read_genes(a.genes, excl)
-        P, skipped = read_pairs(a.pairs, G)
+        PC.need_rows(G, a.genes, "gene table (after the exclusion BED)")
+        PC.option_range(a, ["null_reps", "old_ds", "split_ds", "max_gap", "min_offset", "prox", "prox_bp"], 0)
+        PC.option_range(a, ["min_anchors", "og_min_anchors", "og_min"], 1)
+        drop = PC.Dropped()
+        P, skipped, lost = read_pairs(a.pairs, G, excluded, drop, a.blank_ds)
         ogp = PC.parse_hap_paths(a.outgroup or [], "--outgroup")
         ogg = PC.parse_hap_paths(a.outgroup_genes or [], "--outgroup-genes")
         if set(ogp) != set(ogg):
@@ -309,11 +341,23 @@ def cmd_dup_modes(a):
         out_pos = {}
         for n in sorted(ogp):
             OG, _ = read_genes(ogg[n])
-            rows = K.read_tsv(ogp[n])
-            out_pos[n] = ([(r["gene_a"], r["gene_b"], _float(r.get("weight")) or 1.0) for r in rows], {g: (d["contig"], d["order"]) for g, d in OG.items()})
+            rows = PC.need_rows(K.read_tsv(ogp[n]), ogp[n], "outgroup pair table")
+            PC.unique([(r["gene_a"], r["gene_b"]) for r in rows], ogp[n], "outgroup pair")
+            use = []
+            for r in rows:
+                name = "%s / %s" % (r["gene_a"], r["gene_b"])
+                if r["gene_a"] not in G or r["gene_b"] not in OG:
+                    drop.add("outgroup %s" % n, name, "gene in an excluded region" if r["gene_a"] in excluded else "gene not in the gene table")
+                    continue
+                use.append((r["gene_a"], r["gene_b"], _weight(r, name)))
+            if not use:
+                raise PC.PortError("%s: no pair of a gene of --genes with a gene of %s" % (ogp[n], ogg[n]))
+            out_pos[n] = (use, {g: (d["contig"], d["order"]) for g, d in OG.items()})
         counterparts = None
         if a.counterparts:
-            counterparts = {r["gene_id"]: r["counterpart_id"] for r in K.read_tsv(a.counterparts) if r.get("counterpart_id")}
+            crows = PC.need_rows(K.read_tsv(a.counterparts), a.counterparts, "counterpart table")
+            PC.unique([r["gene_id"] for r in crows], a.counterparts, "gene")
+            counterparts = {r["gene_id"]: r["counterpart_id"] for r in crows if not PC.no_group(r.get("counterpart_id"))}
         cfg = dict(max_gap=a.max_gap, min_anchors=a.min_anchors, min_offset=a.min_offset, prox=a.prox, prox_bp=a.prox_bp, old_ds=a.old_ds, og_min=a.og_min,
                    og_max_gap=a.og_max_gap, og_min_anchors=a.og_min_anchors, retro_k=a.retro_k)
         sweep = parse_sweep(a.sweep)
@@ -325,12 +369,12 @@ def cmd_dup_modes(a):
     sb, rows, gm = run_setting(G, P, out_pos, cfg, a.split_ds, counterparts)
     genes_rows = []
     for g in sorted(G):
-        m = gm.get(g, ("single-copy (no paralog pair)", "", False))
+        m = gm.get(g) or (("not assessed: partner not in the gene table", "", False) if lost[g] else (SINGLE, "", False))
         genes_rows.append(dict(gene_id=g, contig=G[g]["contig"], start0=G[g]["start0"], end=G[g]["end"], mode=m[0], sub_mode=m[1], is_transposed_copy=m[2],
-                               n_partners=sum(1 for r in rows if g in (r["gene_a"], r["gene_b"]))))
+                               n_partners=sum(1 for r in rows if g in (r["gene_a"], r["gene_b"])), pairs_lost_unknown_partner=lost[g]))
     brows = [dict(block=i, contig_a=b["chromA"], contig_b=b["chromB"], orient=b["orient"], n_anchors=len(b["anchors"]), start_order_a=b["startA"], end_order_a=b["endA"],
                   start_order_b=b["startB"], end_order_b=b["endB"], anchors=";".join("%s|%s" % x for x in b["anchors"])) for i, b in enumerate(sb)]
-    modes = list(RANK) + ["single-copy (no paralog pair)"]
+    modes = list(RANK) + [SINGLE]
     sw = []
     for lab, kw in [("DEFAULT", {})] + [("%s=%s" % (k, v), {k: v}) for k, v in sweep]:
         if kw:
@@ -344,6 +388,7 @@ def cmd_dup_modes(a):
             row["pairs_" + m] = sum(1 for r in r2 if r["mode"] == m)
         row["genes_old_collinear"] = sum(1 for m in g2.values() if m[1] == "old collinear")
         row["genes_young_collinear"] = sum(1 for m in g2.values() if m[1] == "young collinear")
+        row["genes_collinear_age_not_assessed"] = sum(1 for m in g2.values() if m[1].startswith("collinear, age not assessed"))
         row["genes_retro"] = sum(1 for m in g2.values() if m[1] == "retro (intronless copy)")
         row["transposed_copies"] = sum(1 for m in g2.values() if m[2])
         sw.append(row)
@@ -363,7 +408,7 @@ def cmd_dup_modes(a):
         null.append(dict(control="NEG- gene positions shuffled across the genome (contig sizes and homology kept)", replicates=a.null_reps, seed=a.seed,
                          real_blocks=len(sb), real_anchor_pairs=real, null_anchor_pairs_mean=round(sum(na) / len(na), 3), null_anchor_pairs_max=max(na),
                          fdr_proxy=round(sum(na) / len(na) / real, 4) if real else "not defined (no real anchor)"))
-    params = dict(cfg, split_ds=a.split_ds, sweep=a.sweep, null_reps=a.null_reps, seed=a.seed, outgroups=sorted(ogp), version=__version__)
+    params = dict(cfg, split_ds=a.split_ds, blank_ds=a.blank_ds, sweep=a.sweep, null_reps=a.null_reps, seed=a.seed, outgroups=sorted(ogp), version=__version__)
     S = F.Step(a.out, "dup-modes", a.guard_config, False, [a.genes, a.pairs] + list(ogp.values()) + list(ogg.values()) +
                [x for x in (a.counterparts, a.exclude_bed, a.sampling) if x], params)
     S.ask([])
@@ -371,17 +416,21 @@ def cmd_dup_modes(a):
         "one genome; pairs = the declared paralog pair table (pair universe chosen outside this command: state it in --sampling); joined by gene id only",
         "precedence collinear > tandem > proximal > transposed > dispersed; default max_gap %d, min_anchors %d, min_offset %d, prox %s, old_ds %g, og_min %d"
         % (cfg["max_gap"], cfg["min_anchors"], cfg["min_offset"], cfg["prox"] if cfg["prox_bp"] is None else "%s bp" % cfg["prox_bp"], cfg["old_ds"], cfg["og_min"]),
-        "transposed: %s" % ("outgroups %s" % ", ".join(sorted(ogp)) if ogp else "not assessed (no outgroup declared): such pairs fall to dispersed"),
+        "transposed: %s" % ("outgroups %s" % ", ".join(sorted(ogp)) if ogp else "not assessed (no outgroup declared): a pair that is not collinear, tandem or proximal is '%s'" % NO_OUTGROUP),
+        "dS: %d pairs with a value, %d saturated, %d not assessed (a blank dS is %s)" % (tuple(sum(1 for q in P.values() if q["dS_state"] == s) for s in ("value", "saturated", "not assessed"))
+                                                                                          + ("declared saturated" if a.blank_ds == "saturated" else "not assessed",)),
+        drop.line(),
         "genes removed by the exclusion BED: %d (they leave the denominator); pairs with a gene not in the gene table: %d" % (len(excluded), skipped),
         "sweeps one factor at a time from the default (dup_mode_sweep.tsv); collinearity null in dup_mode_null.tsv (seed %d)" % a.seed,
         "'collinear' is not a claim of a whole-genome duplication; old / young by the block median dS against --old-ds"])
     S.write("dup_mode_pairs.tsv", rows, ["gene_a", "gene_b", "contig_a", "contig_b", "genes_between", "bp_between", "weight", "dS", "mode", "sub_mode", "block", "block_median_dS",
                                          "outgroups_a", "outgroups_b", "transposed_copy", "age", "polarity"], head)
-    S.write("dup_mode_genes.tsv", genes_rows, ["gene_id", "contig", "start0", "end", "mode", "sub_mode", "is_transposed_copy", "n_partners"], head + ["coordinates: 0-based half-open"])
+    S.write("dup_mode_genes.tsv", genes_rows, ["gene_id", "contig", "start0", "end", "mode", "sub_mode", "is_transposed_copy", "n_partners", "pairs_lost_unknown_partner"], head + ["coordinates: 0-based half-open"])
     S.write("dup_mode_blocks.tsv", brows, ["block", "contig_a", "contig_b", "orient", "n_anchors", "start_order_a", "end_order_a", "start_order_b", "end_order_b", "anchors"], head)
     S.write("dup_mode_sweep.tsv", sw, list(sw[0].keys()), head)
     if null:
         S.write("dup_mode_null.tsv", null, list(null[0].keys()), head)
+    drop.write(S, "dup_mode", head)
     S.finish()
     c = sw[0]
     print("dup-modes: %d pairs, %d genes in pairs; genes collinear %d, tandem %d, proximal %d, transposed %d, dispersed %d" % (
@@ -398,6 +447,8 @@ def add_commands(sub, common):
     s.add_argument("--counterparts", default="", help="table gene_id, counterpart_id in a second genome (polarity)")
     s.add_argument("--exclude-bed", default="", help="BED of regions whose genes are removed (e.g. known assembly duplicates)")
     s.add_argument("--split-ds", type=float, default=None, help="reference dS of a declared split (age classes); none = age not assessed")
+    s.add_argument("--blank-ds", choices=["not-assessed", "saturated"], default="not-assessed",
+                   help="what a blank dS means: not assessed (default) or saturated (declared: every pair was computed and a blank is a saturated estimate, as in the lane)")
     s.add_argument("--max-gap", type=int, default=25)
     s.add_argument("--min-anchors", type=int, default=5)
     s.add_argument("--min-offset", type=int, default=10)

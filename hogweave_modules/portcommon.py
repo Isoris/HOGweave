@@ -31,6 +31,127 @@ class PortError(RuntimeError):
     """an input is refused; the message says why"""
 
 
+# --------------------------------------------------------------------------------------------- input rules (independent check of 18 Dec 2026)
+# One rule for every ported command: a duplicate key is refused by name; a state text is never a unit, group or class; a blank is "not
+# assessed", never 0, 1 or a class; an unknown name stops the run; an empty table is refused; a dropped row is counted and listed; a
+# value outside its scale is refused.
+NO_GROUP_TEXT = {"", "-", "--", ".", "?", "na", "n/a", "nan", "none", "null", "ungrouped", "unassigned", "unplaced", "unresolved", "unknown", "singleton (no group)"}
+MISSING_TEXT = {"", "-", ".", "na", "n/a", "nan", "none", "null"}
+
+
+def no_group(v):
+    """True when the text is a state or a no-group word, and therefore never a unit, group or class"""
+    s = "" if v is None else str(v).strip()
+    return s.lower() in NO_GROUP_TEXT or K.is_state(s) or K.is_state(s.lower())
+
+
+def short_list(xs, n=5):
+    xs = [str(x) for x in xs]
+    return ", ".join(xs[:n]) + (" and %d more" % (len(xs) - n) if len(xs) > n else "")
+
+
+def need_rows(rows, path, what):
+    """an empty table is refused (0 rows are never a result)"""
+    if not rows:
+        raise PortError("%s: the %s has no row; an empty input is refused, never read as 0" % (path, what))
+    return rows
+
+
+def unique(keys, path, what):
+    """a key listed twice is refused with its name"""
+    seen, dup = set(), []
+    for k in keys:
+        if k in seen and k not in dup:
+            dup.append(k)
+        seen.add(k)
+    if dup:
+        raise PortError("%s: %s listed twice: %s; refused (which row holds is not decided here)" % (
+            path, what, short_list([" / ".join(map(str, k)) if isinstance(k, tuple) else k for k in dup])))
+    return seen
+
+
+def known(names, allowed, what, where):
+    """an unknown name stops the run"""
+    bad = sorted({str(x) for x in names} - {str(x) for x in allowed})
+    if bad:
+        raise PortError("unknown %s: %s (not in %s)" % (what, short_list(bad), where))
+
+
+def number(v, what, lo=None, hi=None, integer=False):
+    """blank / NA / nan -> None (not assessed); other text or a value outside [lo, hi] is refused"""
+    s = "" if v is None else str(v).strip()
+    if s.lower() in MISSING_TEXT:
+        return None
+    try:
+        x = float(s)
+    except ValueError:
+        raise PortError("%s: %r is not a number" % (what, s))
+    if x != x:
+        return None
+    if (lo is not None and x < lo) or (hi is not None and x > hi):
+        raise PortError("%s: %s is outside the scale %s to %s%s" % (what, s, "-inf" if lo is None else "%g" % lo, "inf" if hi is None else "%g" % hi,
+                                                                 "; a share is expected, not percent" if hi == 1 and x > 1 else ""))
+    if integer:
+        if x != int(x):
+            raise PortError("%s: %s is not a whole number" % (what, s))
+        return int(x)
+    return x
+
+
+def option_range(a, names, lo=None, hi=None):
+    """options outside their scale are refused"""
+    for n in names:
+        v = getattr(a, n)
+        if v is not None:
+            number(v, "--" + n.replace("_", "-"), lo, hi)
+
+
+def parse_pairs(items, what):
+    """NAME=VALUE options -> dict; a name given twice is refused"""
+    d = {}
+    for x in items or []:
+        k, sep, v = x.partition("=")
+        if not sep or not k or not v:
+            raise PortError("%s %r is not NAME=VALUE" % (what, x))
+        if k in d:
+            raise PortError("%s: %s given twice" % (what, k))
+        d[k] = v
+    return d
+
+
+class Dropped:
+    """rows left out of a run: counted in the header, listed one by one in <step>_dropped_rows.tsv"""
+    COLS = ["input", "key", "reason"]
+
+    def __init__(self):
+        self.rows = []
+
+    def add(self, source, key, reason):
+        self.rows.append(dict(input=source, key=key, reason=reason))
+
+    def line(self):
+        if not self.rows:
+            return "rows left out of the inputs: 0"
+        c = collections.Counter((r["input"], r["reason"]) for r in self.rows)
+        return "rows left out of the inputs: %d (listed in *_dropped_rows.tsv): %s" % (len(self.rows), "; ".join("%s, %s: %d" % (k[0], k[1], n) for k, n in sorted(c.items())))
+
+    def write(self, S, step, head):
+        if self.rows:
+            S.write(step + "_dropped_rows.tsv", self.rows, self.COLS, head)
+
+
+def units_of(copy, dropped=None):
+    """unit ids of a catalogue row: each once, state texts left out (and listed)"""
+    out = []
+    for u in dict.fromkeys(x.strip() for x in copy["unit_ids"].split(";")):
+        if no_group(u):
+            if dropped is not None:
+                dropped.add("catalogue", copy["copy_id"], "unit is a state text (%s)" % (u or "blank"))
+        else:
+            out.append(u)
+    return out
+
+
 # --------------------------------------------------------------------------------------------- scope and sampling
 def scope_line(haplotypes, declared=""):
     """the scope of a comparison of haplotypes / assemblies"""
@@ -143,6 +264,8 @@ def parse_hap_paths(items, what):
         h, sep, p = x.partition("=")
         if not sep or not h or not p:
             raise PortError("%s %r is not HAP=PATH" % (what, x))
+        if h in d:
+            raise PortError("%s: %s given twice" % (what, h))
         d[h] = p
     return d
 
@@ -224,6 +347,7 @@ def declared_confounders(path, key="copy_id"):
     rows, cols, _, _ = K.read_tsv(path, with_meta=True)
     if key not in cols:
         raise PortError("%s: confounder table without the column %s" % (path, key))
+    unique([r[key] for r in rows], path, key)
     return {r[key]: {c: r[c] for c in cols if c != key} for r in rows}, [c for c in cols if c != key]
 
 

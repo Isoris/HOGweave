@@ -122,28 +122,27 @@ def cmd_miniprot_subloci(a):
     from . import comparative as CP
     from . import family as F
     try:
-        gffs = PC.parse_hap_paths(a.gff, "--gff")
-        if not gffs:
-            raise PC.PortError("--gff GENOME=GFF is required")
-        species = dict(x.split("=", 1) for x in (a.genome_species or []))
-        qr, qcols, _, _ = K.read_tsv(a.queries, with_meta=True)
-        if not {"query", "orthogroup", "query_species", "protein_id"} <= set(qcols):
-            raise PC.PortError("%s: query table needs query, orthogroup, query_species, protein_id [, role]" % a.queries)
-        Q = {r["query"]: r for r in qr}
-        recs = collections.defaultdict(set)
+        gffs, species, qr, Q = CP._miniprot_inputs(a)
+        PC.option_range(a, ["link_overlap"], 0, 1)
+        drop = PC.Dropped()
+        recs, rec_genomes = collections.defaultdict(set), set()
         if a.annotated_records:
-            for r in K.read_tsv(a.annotated_records):
+            ar = PC.need_rows(K.read_tsv(a.annotated_records), a.annotated_records, "annotated-record table")
+            PC.unique([(r["genome"], r["protein_id"]) for r in ar], a.annotated_records, "genome / protein")
+            for r in ar:
+                rec_genomes.add(r["genome"])
                 recs[(r["genome"], r["orthogroup"])].add(r["protein_id"])
+        hits_of, unknown = {}, collections.Counter()
+        for g in sorted(gffs):
+            hits_of[g], unknown[g] = CP._read_declared(g, gffs[g], Q, a.allow_undeclared_queries, drop)
+        all_og = sorted({r["orthogroup"] for r in qr if not a.role or (r.get("role") or "member") == a.role})
     except (PC.PortError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
-    sub_rows, rec_rows, ctl_rows, unknown = [], [], [], collections.Counter()
+    sub_rows, rec_rows, ctl_rows = [], [], []
     for g in sorted(gffs):
         H = []
-        for h in CP.read_hits(gffs[g]):
-            q = Q.get(h["query"])
-            if q is None:
-                unknown[g] += 1
-                continue
+        for h in hits_of[g]:
+            q = Q[h["query"]]
             h.update(og=q["orthogroup"], qsp=q["query_species"], qid=q["protein_id"], role=q.get("role", "member") or "member")
             h["cov"] = (h["qe"] - h["qs"]) / h["qlen"] if h["qlen"] else 0.0
             H.append(h)
@@ -151,6 +150,11 @@ def cmd_miniprot_subloci(a):
         for role in ("posctl", "negctl"):
             proteins = sorted({q["protein_id"] for q in qr if (q.get("role") or "member") == role})
             if not proteins:
+                continue
+            if not hits_of[g]:
+                na = CP.NO_HITS
+                ctl_rows.append(dict(genome=g, role=role, proteins=len(proteins), with_locus=na, exactly_one_locus=na, extra_loci=na, intact_proteins=na,
+                                     full_length_but_frameshift_or_stop=na, partial_only=na))
                 continue
             c = CP.merge_loci(_counted([h for h in H if h["role"] == role], a))
             nper = collections.Counter()
@@ -167,7 +171,9 @@ def cmd_miniprot_subloci(a):
                                  partial_only=len(nper) - intact - disrupted))
         M = [h for h in H if h["role"] == (a.role or h["role"])]
         C = _counted(M, a)
-        for o in sorted({h["og"] for h in M}):
+        has_rec = (g in rec_genomes) if a.annotated_records else bool(sp)
+        no_rec = "not assessed: genome not in --annotated-records" if a.annotated_records else "not assessed: no species of the genome"
+        for o in all_og:
             c = split_subloci(CP.merge_loci([h for h in C if h["og"] == o]), a.link_overlap, a.span_factor)
             ann = sorted(recs[(g, o)]) if a.annotated_records else sorted({q["protein_id"] for q in qr if q["orthogroup"] == o and sp and q["query_species"] == sp})
             by = collections.defaultdict(list)
@@ -194,17 +200,23 @@ def cmd_miniprot_subloci(a):
             nsub, nint = len(S), sum(1 for r in S if r["intact"])
             expected = len(ann) - len(dup)
             cls = collections.Counter(r["candidate_class"] for r in S)
-            rec_rows.append(dict(genome=g, species=sp or "not declared", orthogroup=o, annotated_records=len(ann) if (sp or a.annotated_records) else "not assessed: no species of the genome",
+            rec_rows.append(dict(genome=g, species=sp or "not declared", orthogroup=o, annotated_records=len(ann) if has_rec else no_rec,
                                  matched_records=len(match), duplicate_record_candidates=len(dup), records_not_recovered=len(not_found),
                                  merged_loci=len({h["locus"] for h in c}), subloci=nsub, subloci_intact=nint, subloci_not_intact=nsub - nint,
                                  subloci_without_record=nsub - len(match), subloci_without_record_intact=sum(1 for r in S if r["intact"] and not r["annotated_record"]),
                                  subloci_best_identity_lt_cut=sum(1 for r in S if r["best_identity"] < a.identity_report),
                                  class_intact=cls["intact"], class_partial=cls["partial"], class_pseudogenic=cls["pseudogenic"], class_unresolved=cls["unresolved"],
-                                 verdict=("not assessed: no records" if not (sp or a.annotated_records) else
+                                 search_state=("hits read" if any(h["og"] == o for h in M) else "searched: no hit of this orthogroup") if hits_of[g] else CP.NO_HITS,
+                                 verdict=("not assessed: no records" if not has_rec else "not assessed: no hit of this orthogroup" if not any(h["og"] == o for h in M) else
                                           "agrees" if nsub == expected else "annotation undercount" if nsub > expected else "annotation overcount"),
                                  reconciled_primary=max(nsub, len(match)), reconciled_intact=nint,
                                  duplicate_records=";".join(dup), records_not_recovered_ids=";".join(not_found)))
-    params = {k: getattr(a, k) for k in ("min_cov", "identity_drop", "intact_cov", "own_identity", "own_cov", "link_overlap", "span_factor", "identity_report", "role")}
+            if not hits_of[g]:
+                for k in rec_rows[-1]:
+                    if k not in ("search_state", "genome", "species", "orthogroup", "annotated_records", "verdict"):
+                        rec_rows[-1][k] = "not assessed: no hit in the file"
+                rec_rows[-1]["verdict"] = CP.NO_HITS
+    params = {k: getattr(a, k) for k in ("min_cov", "identity_drop", "intact_cov", "own_identity", "own_cov", "link_overlap", "span_factor", "identity_report", "role", "allow_undeclared_queries")}
     params["version"] = __version__
     S_ = F.Step(a.out, "miniprot-subloci", a.guard_config, False, [a.queries] + list(gffs.values()) + [x for x in (a.annotated_records, a.sampling) if x], params, module="comparative")
     S_.ask([])
@@ -214,8 +226,10 @@ def cmd_miniprot_subloci(a):
             "class: intact (cov >= %g, no frameshift / stop) / pseudogenic (>= 2 queries from >= 2 species, all full-length hits disrupted) / partial / unresolved; every class counted, none dropped" % a.intact_cov,
             "records: own-species proteins with identity >= %g and coverage >= %g matched one-to-one; a sub-locus is a candidate copy, not a gene; 'not found' is never 'absent'" % (a.own_identity, a.own_cov),
             "reconciled_intact = intact sub-loci only (no minimum-1 floor); reconciled_primary = max(sub-loci, matched records)",
-            "hits of queries not in the query table: %s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items())) or "none")]
-    S_.write("miniprot_reconciled_counts.tsv", rec_rows, list(rec_rows[0].keys()) if rec_rows else ["genome"], head)
+            "every genome x orthogroup has a row; search_state says whether anything was read: a genome without any hit is not assessed",
+            "hits of queries not in the query table: %s" % (", ".join("%s %d" % kv for kv in sorted(unknown.items()) if kv[1]) or "none"), drop.line()]
+    S_.write("miniprot_reconciled_counts.tsv", rec_rows, [k for k in rec_rows[0] if k != "search_state"] + ["search_state"], head)
+    drop.write(S_, "miniprot_subloci", head)
     S_.write("miniprot_subloci.tsv", sub_rows, ["genome", "orthogroup", "sublocus", "target", "start0", "end", "strand", "merged_locus", "best_query", "best_identity", "best_cov",
                                                 "intact", "n_queries", "spanning_hits_attached", "candidate_class", "annotated_record", "record_candidates"], head)
     if ctl_rows:
@@ -251,14 +265,33 @@ def cmd_anchor_loci(a):
         need = {"genome", "target", "end"}
         if not need <= set(cols) or not ({"start0", "start"} & set(cols)):
             raise PC.PortError("%s: locus table needs genome, target, start0|start, end" % a.loci)
+        PC.need_rows(rows, a.loci, "locus table")
+        PC.option_range(a, ["anchor_identity"], 0, 1)
+        PC.option_range(a, ["min_anchors"], 1)
+        PC.option_range(a, ["window"], 0)
+        arows = PC.need_rows(K.read_tsv(a.anchors), a.anchors, "anchor table")
+        PC.unique([r["query"] for r in arows], a.anchors, "anchor query (one class per anchor)")
         anc = {}
-        for r in K.read_tsv(a.anchors):
+        for r in arows:
+            if PC.no_group(r["locus_class"]):
+                raise PC.PortError("%s: anchor %s: class %r is a state text" % (a.anchors, r["query"], r["locus_class"]))
             anc[r["query"]] = r["locus_class"]
         classes = sorted(set(anc.values()))
         gffs = PC.parse_hap_paths(a.anchor_gff, "--anchor-gff")
+        PC.known(gffs, {r["genome"] for r in rows}, "genome of --anchor-gff", "the locus table")
+        drop = PC.Dropped()
+        hits, found = {}, {}
+        for g, p in sorted(gffs.items()):
+            h = best_anchor_hits(p, a.anchor_identity)
+            other = sorted(set(h) - set(anc))
+            if other and not a.allow_undeclared_queries:
+                raise PC.PortError("unknown query in the anchor file of genome %s: %s (not in the anchor table); --allow-undeclared-queries leaves them out, counted and listed" % (g, PC.short_list(other)))
+            for q in other:
+                drop.add("anchor file %s" % g, q, "query not in the anchor table")
+            hits[g] = {q: v for q, v in h.items() if q in anc}
+            found[g] = collections.Counter(anc[q] for q in hits[g])
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
-    hits = {g: best_anchor_hits(p, a.anchor_identity) for g, p in gffs.items()}
     out = []
     for r in rows:
         s0, e = F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
@@ -270,7 +303,10 @@ def cmd_anchor_loci(a):
                 if q in anc and seq == r["target"] and abs((hs + he) // 2 - mid) <= a.window:
                     n[anc[q]].append(q)
             ok = {c: len(v) for c, v in n.items() if len(v) >= a.min_anchors}
-            if not ok:
+            short = [c for c in classes if found[g][c] < a.min_anchors]
+            if not ok and short:
+                cls = "not assessed: fewer than %d anchors found in this genome for %s" % (a.min_anchors, ", ".join("%s (%d)" % (c, found[g][c]) for c in short))
+            elif not ok:
                 cls = "unassigned"
             else:
                 top = max(ok.values())
@@ -289,9 +325,11 @@ def cmd_anchor_loci(a):
     cnt = collections.Counter(r["locus_class"] for r in out)
     head = [PC.sampling_line(a.sampling),
             "anchor = best Rank=1 miniprot hit per anchor query with identity >= %g; class when >= %d anchors of that class hit the same sequence within %d bp of the locus midpoint" % (a.anchor_identity, a.min_anchors, a.window),
-            "anchor classes are declared in the anchor table (never read from names); ties = ambiguous; none = unassigned; genome without anchor search = anchors_not_searched",
+            "anchor classes are declared in the anchor table (never read from names); ties = ambiguous; none near although every class has >= %d anchors somewhere in the genome = unassigned; else not assessed; genome without anchor search = anchors_not_searched" % a.min_anchors,
+            "anchors found per genome and class: %s" % ("; ".join("%s %s" % (g, " ".join("%s %d" % (c, found[g][c]) for c in classes)) for g in sorted(found)) or "no genome searched"), drop.line(),
             "counts: %s" % ", ".join("%s %d" % kv for kv in sorted(cnt.items()))]
     S.write("anchor_locus_classes.tsv", out, list(cols) + ["n_anchors_" + c for c in classes] + ["anchors_" + c for c in classes] + ["locus_class"], head)
+    drop.write(S, "anchor_loci", head)
     S.finish()
     print("anchor-loci: %d loci; %s" % (len(out), dict(cnt)))
     return 0
@@ -303,6 +341,7 @@ def add_comparative(sub, common):
     m.add_argument("--queries", required=True, help="table query, orthogroup, query_species, protein_id [, role member|posctl|negctl]")
     m.add_argument("--role", default="member", help="role of the counted queries")
     m.add_argument("--genome-species", action="append", help="GENOME=SPECIES: own species of a genome (records)")
+    m.add_argument("--allow-undeclared-queries", action="store_true", help="hits of queries outside the query table are left out, counted and listed (default: the run stops and names them)")
     m.add_argument("--annotated-records", default="", help="table genome, orthogroup, protein_id (default: own-species queries)")
     m.add_argument("--min-cov", type=float, default=0.50)
     m.add_argument("--identity-drop", type=float, default=0.10)
@@ -318,6 +357,7 @@ def add_comparative(sub, common):
     c.add_argument("--coordinates", default="", help="coordinate base of --loci when the table does not state it")
     c.add_argument("--anchors", required=True, help="table query, locus_class")
     c.add_argument("--anchor-gff", action="append", help="GENOME=miniprot GFF of the anchor queries (repeat)")
+    c.add_argument("--allow-undeclared-queries", action="store_true", help="hits of queries outside the anchor table are left out, counted and listed (default: the run stops and names them)")
     c.add_argument("--window", type=int, default=3_000_000)
     c.add_argument("--min-anchors", type=int, default=2)
     c.add_argument("--anchor-identity", type=float, default=0.50)

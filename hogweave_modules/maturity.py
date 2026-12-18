@@ -157,11 +157,11 @@ STEPS = [
        "port of lane WL55 w14_anchor_locus_class.py (rule fixed before the lane read results). Planted anchors: assigned, ambiguous, unassigned, not searched; parity not run",
        "anchor_locus_classes.tsv"),
     _r("comparative", "locus-outcomes: polarised outcome per locus (similar, lineage gain / loss, both, between clades, unresolved) from copy counts of two focal genomes and their sisters", "CLI step",
-       EXPERIMENTAL, "port of lane WL06 EVOL v02 C6 outcome rule (lane state unknown, no controls seen). Planted counts covering every outcome by hand, three tolerances; parity not run",
+       EXPERIMENTAL, "port of lane WL06 EVOL v02 C6 outcome rule (lane state unknown, no controls seen). Planted counts covering every outcome by hand, three tolerances; parity COMPUTED by an independent checker: 387 of 387 lane loci equal",
        "locus_outcomes.tsv; locus_outcomes_sweep.tsv"),
     _r("comparative", "cafe-branches: CAFE5 outputs read per family and declared branch (change, branch P, BH q over every family), declared rule over runs", "CLI step", EXPERIMENTAL,
        "port of lane L78 / WL12 a03_read_cafe.py (lane state unknown; WL55 uses the same chain, state computed). Planted CAFE5 folder with hand-computed q values and rule; "
-       "parity not run (see PORT_LEDGER)", "cafe_models.tsv; cafe_family_branches.tsv; cafe_branch_summary.tsv; cafe_rule.tsv"),
+       "parity COMPUTED by an independent checker on run base_t1_17: change and q equal for 16,769 of 16,769 families; other runs not compared", "cafe_models.tsv; cafe_family_branches.tsv; cafe_branch_summary.tsv; cafe_rule.tsv"),
     _r("comparative", "miniprot-loci: counted hits, loci, intact, annotated and new loci per genome x orthogroup from miniprot alignments of declared queries", "CLI step", EXPERIMENTAL,
        "port of lane L78 / WL12 b03_read_miniprot.py (thresholds fixed from the lane controls, B0). Planted GFF with hand-written loci; parity not run (see PORT_LEDGER)",
        "miniprot_counts.tsv; miniprot_loci.tsv"),

@@ -36,9 +36,14 @@ def letters(k):
     return s
 
 
-def classes(ids, ident, cov, has_protein, identity_min, coverage_min):
+NOT_COMPARED = "not assessed: "
+
+
+def classes(ids, ident, cov, has_protein, identity_min, coverage_min, absent_is_no_hit=False):
     """ids: copy ids of one unit; ident / cov: {(a, b): value} symmetric; -> labels {id: label}, rows, audit.
-    Complete linkage with distance D = 1 - identity for passing pairs and 1 otherwise, cut at 1 - identity_min (as scipy fcluster)."""
+    Complete linkage with distance D = 1 - identity for passing pairs and 1 otherwise, cut at 1 - identity_min (as scipy fcluster).
+    A pair without a value was not compared: a copy that stays alone while one of its pairs was not compared has no class (state text), unless
+    absent_is_no_hit (declared: the search was all against all, an absent pair is a pair below detection)."""
     ok = [g for g in ids if g in has_protein]
     n = len(ok)
     t = 1.0 - identity_min + 1e-9
@@ -93,6 +98,11 @@ def classes(ids, ident, cov, has_protein, identity_min, coverage_min):
     fail = sum(1 for m in sl.values() if len(m) > 1 and not all(passes(a, b) for i, a in enumerate(m) for b in m[i + 1:]))
     order = sorted(fc, key=lambda c: (-len(c), min(c)))
     labels = {}
+    nc = {g: 0 if absent_is_no_hit else sum(1 for h in ok if h != g and ident.get((g, h)) is None) for g in ok}
+    open_ = {c[0] for c in order if len(c) == 1 and nc[c[0]]}
+    order = [c for c in order if c[0] not in open_ or len(c) > 1]
+    for g in open_:
+        labels[g] = NOT_COMPARED + "%d of %d pairs of this copy in its unit were not compared" % (nc[g], n - 1)
     for r, c in enumerate(order):
         for g in c:
             labels[g] = letters(r)
@@ -103,13 +113,18 @@ def classes(ids, ident, cov, has_protein, identity_min, coverage_min):
             extra += 1
     by = collections.defaultdict(list)
     for g in ok:
-        by[labels[g]].append(g)
+        if g not in open_:
+            by[labels[g]].append(g)
     rows = []
     for g in ids:
         row = dict(copy_id=g, class_label=labels[g], identity_cutoff=identity_min, coverage_cutoff=coverage_min, class_size=1, mean_identity_within="",
-                   best_other_class="", mean_identity_best_other="", margin="", n_outside_pairs_passing=0, flags="")
+                   best_other_class="", mean_identity_best_other="", margin="", n_outside_pairs_passing=0, pairs_not_compared=nc.get(g, ""), flags="")
         if g not in has_protein:
             row["flags"] = "no_protein:own_class"
+            rows.append(row)
+            continue
+        if g in open_:
+            row.update(class_size="", n_outside_pairs_passing="", flags="not_compared:no_class")
             rows.append(row)
             continue
         mine = by[labels[g]]
@@ -130,10 +145,10 @@ def classes(ids, ident, cov, has_protein, identity_min, coverage_min):
             if vals:
                 row["margin"] = round(row["mean_identity_within"] - best, 4)
         row["n_outside_pairs_passing"] = sum(1 for h in ok if h not in mine and passes(g, h))
-        fl = (["singleton_class"] if not oth else []) + (["passes_cutoff_with_copies_of_another_class"] if row["n_outside_pairs_passing"] else [])
+        fl = (["singleton_class"] if not oth else []) + (["passes_cutoff_with_copies_of_another_class"] if row["n_outside_pairs_passing"] else []) + (["pairs_not_compared"] if nc[g] else [])
         row["flags"] = ";".join(fl)
         rows.append(row)
-    audit = dict(n_copies=len(ids), n_with_protein=n, n_classes_complete=len(fc), n_classes_single_linkage=len(sl), single_linkage_classes_with_failing_pair=fail,
+    audit = dict(n_copies=len(ids), n_with_protein=n, n_classes_complete=len(order), n_copies_not_compared=len(open_), n_classes_single_linkage=len(sl), single_linkage_classes_with_failing_pair=fail,
                  n_copies_ambiguous=sum(1 for r in rows if "another_class" in r["flags"]))
     return labels, rows, audit
 
@@ -157,45 +172,68 @@ def cmd_arch_classes(a):
         miss = [c for c in ("copy_a", "copy_b", "identity", "coverage") if c not in cols]
         if miss:
             raise PC.PortError("%s: similarity table without %s" % (a.similarity, ", ".join(miss)))
+        PC.need_rows(cat, a.catalogue, "catalogue")
+        PC.need_rows(rows, a.similarity, "similarity table")
+        PC.unique([(r["copy_a"], r["copy_b"]) for r in rows], a.similarity, "pair")
         ident, cov, prot = {}, {}, set()
+        self_rows = any(r["copy_a"] == r["copy_b"] for r in rows)
+        ids_cat = {c["copy_id"] for c in cat}
+        drop = PC.Dropped()
         for r in rows:
-            x, y, i, c = r["copy_a"], r["copy_b"], float(r["identity"]), float(r["coverage"])
+            x, y = r["copy_a"], r["copy_b"]
+            if x not in ids_cat or y not in ids_cat:
+                drop.add("similarity table", "%s / %s" % (x, y), "copy not in the catalogue")
+                continue
+            i = PC.number(r["identity"], "identity of %s / %s" % (x, y), 0, 1)
+            c = PC.number(r["coverage"], "coverage of %s / %s" % (x, y), 0, 1)
+            prot.add(x)
+            prot.add(y)
             if x == y:
-                prot.add(x)
+                continue
+            if i is None or c is None:
+                drop.add("similarity table", "%s / %s" % (x, y), "not assessed: identity or coverage is blank")
                 continue
             for k in ((x, y), (y, x)):
                 if k in ident and (ident[k], cov[k]) != (i, c):
                     raise PC.PortError("pair %s / %s given twice with different values" % (x, y))
                 ident[k], cov[k] = i, c
         if not prot:
-            prot = {x for x, _ in ident}
+            raise PC.PortError("%s: no pair of two catalogue copies" % a.similarity)
+        by = collections.defaultdict(list)
+        for c in cat:
+            for u in PC.units_of(c, drop):
+                by[u].append(c["copy_id"])
+        if not by:
+            raise PC.PortError("%s: no copy has a unit" % a.catalogue)
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
-    by = collections.defaultdict(list)
-    for c in cat:
-        for u in c["unit_ids"].split(";"):
-            if u:
-                by[u].append(c["copy_id"])
     out, aud = [], []
     for u in sorted(by):
         ids = sorted(set(by[u]))
         for im in ids_grid:
             for cm in cov_grid:
-                _, rr, au = classes(ids, ident, cov, prot, im, cm)
+                _, rr, au = classes(ids, ident, cov, prot, im, cm, a.absent_pairs == "no-hit")
+                if not self_rows:                                # without self rows 'no protein' and 'protein without a hit' cannot be told apart
+                    rr = [dict(r, class_label="not assessed: no row in the similarity table (no protein, or a protein without a hit)", class_size="", flags="no_row:no_class")
+                          if r["flags"].startswith("no_protein") else r for r in rr]
                 out += [dict(r, unit_id=u) for r in rr]
                 aud.append(dict(unit_id=u, identity_cutoff=im, coverage_cutoff=cm, **au))
-    params = dict(identity=ids_grid, coverage=cov_grid, similarity_source=a.similarity_source, version=__version__)
+    params = dict(identity=ids_grid, coverage=cov_grid, similarity_source=a.similarity_source, absent_pairs=a.absent_pairs, version=__version__)
     S = F.Step(a.out, "arch-classes", a.guard_config, False, [a.catalogue, a.similarity] + ([a.sampling] if a.sampling else []), params)
     S.ask(sorted({g for u in by for g in by[u]}))
     haps = {c["haplotype"] for c in cat}
     head = PC.standard_header(haps, a, [], [
         "classes within each unit, copies of every genome pooled; complete linkage (every pair of a class passes identity AND coverage); every cut-off side by side, none is the default",
-        "similarity source (declared): %s; a copy without a self row and without pairs is 'no protein' (own flagged class u...), never merged" % (a.similarity_source or "not declared"),
+        "similarity source (declared): %s; a copy without a self row and without pairs is 'no protein' (own flagged label u..., not a class), never merged" % (a.similarity_source or "not declared"),
+        ("a pair absent from the table counts as no hit (declared: --absent-pairs no-hit)" if a.absent_pairs == "no-hit" else
+         "a pair absent from the table was not compared: a copy left alone with such a pair has no class ('not assessed: ...'); declare --absent-pairs no-hit when the search was all against all"),
+        drop.line(),
         "chaining audit: single-linkage classes that would hold a failing pair are counted per unit and cut-off"])
     S.write("arch_classes.tsv", out, ["unit_id", "copy_id", "class_label", "identity_cutoff", "coverage_cutoff", "class_size", "mean_identity_within", "best_other_class",
-                                     "mean_identity_best_other", "margin", "n_outside_pairs_passing", "flags"], head)
-    S.write("arch_classes_audit.tsv", aud, ["unit_id", "identity_cutoff", "coverage_cutoff", "n_copies", "n_with_protein", "n_classes_complete", "n_classes_single_linkage",
+                                     "mean_identity_best_other", "margin", "n_outside_pairs_passing", "pairs_not_compared", "flags"], head)
+    S.write("arch_classes_audit.tsv", aud, ["unit_id", "identity_cutoff", "coverage_cutoff", "n_copies", "n_with_protein", "n_copies_not_compared", "n_classes_complete", "n_classes_single_linkage",
                                            "single_linkage_classes_with_failing_pair", "n_copies_ambiguous"], head)
+    drop.write(S, "arch_classes", head)
     S.finish()
     print("arch-classes: %d units x %d cut-offs" % (len(by), len(ids_grid) * len(cov_grid)))
     return 0
@@ -243,11 +281,23 @@ def levenshtein(a, b):
     return D[n][m], C[n][m], al[::-1]
 
 
+STRAND_FIELDS = ("edit_distance", "d_signed", "orientation_used", "orientation_tie", "d_as_given", "d_reversed", "part_orientation", "retained_same_strand_share",
+                 "relative_orientation_kept_share")
+
+
 def compare_paths(A, B, max_alternates=1000):
+    """two paths of tokens <class><strand>. A path without members is not compared; a copy without a strand ('?') leaves every field that
+    needs the strand 'not assessed' and the classes are aligned without strand."""
     nA, nB = len(A), len(B)
     mx = max(nA, nB)
-    if mx == 0:
-        return dict(correspondence_state="empty")
+    if min(nA, nB) == 0:
+        return dict(n_a=nA, n_b=nB, correspondence_state="not assessed: cluster without members")
+    n_un = sum(1 for t in list(A) + list(B) if t[-1] not in "+-")
+    if n_un:
+        out = compare_paths([t[:-1] + "." for t in A], [t[:-1] + "." for t in B], max_alternates) if not all(t[-1] == "." for t in list(A) + list(B)) else None
+        if out is not None:
+            out.update({k: "not assessed: %d copies without a strand" % n_un for k in STRAND_FIELDS})
+            return out
     Br = revcomp(B)
     df, cf, alf = levenshtein(A, B)
     dr, cr, alr = levenshtein(A, Br)
@@ -289,11 +339,18 @@ def cmd_arch_compare(a):
         crow, ccols, _, _ = K.read_tsv(a.clusters, with_meta=True)
         if not {"cluster_id", "members"} <= set(ccols):
             raise PC.PortError("%s: cluster table needs cluster_id, members" % a.clusters)
+        PC.need_rows(crow, a.clusters, "cluster table")
+        PC.unique([r["cluster_id"] for r in crow], a.clusters, "cluster id")
         clusters = {r["cluster_id"]: r for r in crow}
+        for cid, r in clusters.items():
+            PC.unique([m for m in r["members"].split(";") if m], a.clusters, "member of cluster %s" % cid)
         lab = {}
-        for r in K.read_tsv(a.classes):
+        for r in PC.need_rows(K.read_tsv(a.classes), a.classes, "class table"):
             if abs(float(r["identity_cutoff"]) - a.identity) < 1e-9 and abs(float(r["coverage_cutoff"]) - a.coverage) < 1e-9:
-                lab[(r["unit_id"], r["copy_id"])] = r["class_label"]
+                k = (r["unit_id"], r["copy_id"])
+                if k in lab:
+                    raise PC.PortError("%s: copy %s of unit %s has two class rows at this cut-off" % (a.classes, k[1], k[0]))
+                lab[k] = "not assessed: no protein" if r.get("flags", "").startswith("no_protein") else r["class_label"]
         if not lab:
             raise PC.PortError("%s: no class at identity %g / coverage %g" % (a.classes, a.identity, a.coverage))
         prow, pcols, _, _ = K.read_tsv(a.pairs, with_meta=True)
@@ -304,6 +361,8 @@ def cmd_arch_compare(a):
             prow = [r for r in prow if r[k] == v]
         if not {a.col_a, a.col_b} <= set(pcols):
             raise PC.PortError("%s: pair table needs %s and %s" % (a.pairs, a.col_a, a.col_b))
+        PC.need_rows(prow, a.pairs, "pair table%s" % (" after --pair-filter" if a.pair_filter else ""))
+        PC.unique([(r[a.col_a], r[a.col_b]) for r in prow], a.pairs, "cluster pair (one setting per run: --pair-filter setting=...)")
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
 
@@ -314,21 +373,26 @@ def cmd_arch_compare(a):
         unit = r.get("unit_id", "")
         mem = [cpos[m] for m in r["members"].split(";") if m in cpos]
         if len(mem) != len([m for m in r["members"].split(";") if m]):
-            return None, unit, "member not in the catalogue"
+            return None, unit, "member not in the catalogue (%s)" % PC.short_list([m for m in r["members"].split(";") if m and m not in cpos])
+        if not mem:
+            return None, unit, "cluster %s has no member" % cid
+        if len({(c["haplotype"], c["contig"]) for c in mem}) > 1:
+            return None, unit, "members of cluster %s lie on %d contigs: no single order" % (cid, len({(c["haplotype"], c["contig"]) for c in mem}))
+        if PC.no_group(unit):
+            return None, unit, "cluster %s has no unit" % cid
         mem.sort(key=lambda c: (c["contig"], int(c["start0"]), int(c["end"]), c["copy_id"]))
         toks = []
         for c in mem:
             lb = lab.get((unit, c["copy_id"]))
             if lb is None:
                 return None, unit, "copy %s without a class at this cut-off" % c["copy_id"]
+            if PC.no_group(lb):
+                return None, unit, "copy %s: %s" % (c["copy_id"], lb)
             toks.append(lb + (c.get("strand") if c.get("strand") in ("+", "-") else "?"))
         return toks, unit, ""
-    out, seen = [], set()
+    out = []
     for r in prow:
         x, y = r[a.col_a], r[a.col_b]
-        if (x, y) in seen:
-            continue
-        seen.add((x, y))
         A, ua, wa = path(x)
         B, ub, wb = path(y)
         row = dict(cluster_A=x, cluster_B=y, unit_id=ua or ub or "")
@@ -337,6 +401,7 @@ def cmd_arch_compare(a):
         else:
             row.update(compare_paths(A, B), path_A=" ".join(A), path_B=" ".join(B))
             if ua != ub:
+                row = dict(cluster_A=x, cluster_B=y, unit_id="%s / %s" % (ua, ub), path_A=" ".join(A), path_B=" ".join(B))
                 row["correspondence_state"] = "not assessed: clusters of two units (%s / %s): class labels are not shared" % (ua, ub)
         out.append(row)
     params = dict(identity=a.identity, coverage=a.coverage, pair_filter=a.pair_filter, version=__version__)
@@ -347,7 +412,7 @@ def cmd_arch_compare(a):
         "homologous pairs are DECLARED (%s%s); the architecture distance never decides homology" % (a.pairs, "; filter " + ", ".join(a.pair_filter) if a.pair_filter else ""),
         "classes at identity %g / coverage %g (one cut-off per call: run once per cut-off of arch-classes to see the sensitivity)" % (a.identity, a.coverage),
         "d = edit distance / longer path, minimised over reversal with sign inversion; parts copy_number + class_turnover + reordering + orientation = d_signed",
-        "pairs not assessed (cluster missing, copy without a class, two units): %d of %d" % (sum(1 for r in out if str(r.get("correspondence_state", "")).startswith("not assessed")), len(out))])
+        "pairs not assessed (cluster missing or empty, copy without a protein or class, two contigs, two units): %d of %d; a copy without a strand leaves the orientation fields not assessed" % (sum(1 for r in out if str(r.get("correspondence_state", "")).startswith("not assessed")), len(out))])
     S.write("arch_compare.tsv", out, COMPARE_COLS, head)
     S.finish()
     print("arch-compare: %d pairs" % len(out))
@@ -361,6 +426,8 @@ def add_commands(sub, common):
     s.add_argument("--similarity-source", default="", help="how the similarity was computed (aligner, version, parameters)")
     s.add_argument("--identity", default="0.5,0.7,0.9", help="identity cut-off grid")
     s.add_argument("--coverage", default="0.5", help="coverage cut-off grid")
+    s.add_argument("--absent-pairs", choices=["not-compared", "no-hit"], default="not-compared",
+                   help="what a pair missing from the similarity table means: not-compared (default; a copy left alone then has no class) or no-hit (all-against-all search, as in the lane)")
     s.add_argument("--scope", default="")
     s.add_argument("--sampling", default="")
     s.set_defaults(func=cmd_arch_classes, guarded_by_step=True)

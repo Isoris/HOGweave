@@ -1,0 +1,314 @@
+"""Planted wrong inputs of the WL142 MS25 ports (from the independent check of 18 Dec 2026): each must be refused by name or read 'not assessed',
+never give a number, a class or a silent rc 0. Planted data only; no project data.
+    python -B -X utf8 -m unittest tests.test_ports_attacks -v          (from the repository root; seconds)
+"""
+import os
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "tests"))
+from test_ports import write, run, table, NOGUARD  # noqa: E402
+import test_ports_wl12 as W  # noqa: E402
+from hogweave_modules import portcommon as PC  # noqa: E402
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.d = self.td.name
+        self.n = 0
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def w(self, text, ext=".tsv"):
+        self.n += 1
+        return write(os.path.join(self.d, "f%03d%s" % (self.n, ext)), text)
+
+    def go(self, argv):
+        self.n += 1
+        self.o = os.path.join(self.d, "o%03d" % self.n)
+        return run(argv + ["--out", self.o] + NOGUARD)
+
+    def ok(self, argv):
+        rc, log = self.go(argv)
+        self.assertEqual(rc, 0, log)
+        return log
+
+    def refused(self, argv, *names):
+        rc, log = self.go(argv)
+        self.assertEqual(rc, 3, log)
+        for x in names:
+            self.assertIn(x, log)
+
+    def t(self, name):
+        return table(os.path.join(self.o, name))[0]
+
+    def head(self, name):
+        return " ".join(table(os.path.join(self.o, name))[3])
+
+
+class Rules(unittest.TestCase):
+    def test_shared_rules(self):
+        for s in ("", "-", "not assessed", "unresolved: two roots", "Unassigned", "ungrouped", "NA", "nan", None):
+            self.assertTrue(PC.no_group(s), s)
+        for s in ("OG1", "U1", "HOG:N1.5", "nano", "Notch"):
+            self.assertFalse(PC.no_group(s), s)
+        self.assertIsNone(PC.number("nan", "x"))
+        self.assertIsNone(PC.number("", "x"))
+        self.assertEqual(PC.number("3.0", "x", 0, None, True), 3)
+        for bad in (("95", 0, 1, False), ("-1", 0, None, True), ("2.5", 0, None, True), ("abc", None, None, False)):
+            self.assertRaises(PC.PortError, PC.number, bad[0], "x", *bad[1:])
+        self.assertRaises(PC.PortError, PC.parse_hap_paths, ["A=x", "A=y"], "--genes")
+        self.assertRaises(PC.PortError, PC.parse_pairs, ["A=x", "A=y"], "--sister")
+
+
+class Family(Base):
+    def test_rank_clusters(self):
+        g, cat = self.w(W.GENES_BED, ".bed"), self.w(W.RCAT)
+        a = ["family", "rank-clusters", "--catalogue", cat, "--genes", "Gar=" + g, "--delta-r", "2", "--min-size", "2", "--null-replicates", "0"]
+        self.refused(["family", "rank-clusters", "--catalogue", self.w(W.RCAT + "Gar:a2\tGar\tg1\tU1\tc1\t0\t100\t+\tlifton\n"), "--genes", "Gar=" + g], "record_id", "g1")
+        z = self.w(W.RCAT + "Gar:z\tGar\tz9\tU1\tcZ\t0\t100\t+\tlifton\nGar:y\tGar\ty9\tnot assessed\tc1\t300\t310\t+\tlifton\n")
+        self.refused(["family", "rank-clusters", "--catalogue", z, "--genes", "Gar=" + g], "unknown contig", "cZ", "Gar:z")
+        self.ok(["family", "rank-clusters", "--catalogue", z, "--genes", "Gar=" + g, "--null-replicates", "0", "--skip-contigs-without-genes"])
+        self.assertEqual({r["unit_id"] for r in self.t("rank_clusters.tsv")}, {"U1"})
+        self.assertEqual(sorted(r["key"] for r in self.t("rank_dropped_rows.tsv")), ["Gar:y", "Gar:z"])
+        self.ok(a + ["--known-arrays", self.w("positive_id\tcopy_id\nP1\tGar:a\nP1\tGar:ZZZ\n")])
+        p = self.t("rank_pos_recovery.tsv")[0]
+        self.assertTrue(p["state"].startswith("not assessed"))
+        self.assertEqual((p["copies_not_called"], p["positives_in_clusters"]), ("Gar:ZZZ", ""))
+
+    def test_correspondence(self):
+        an, cl, og = self.w(W.ANCH), self.w(W.CCL), self.w(W.OGT)
+
+        def a(cl=cl, an=an, og=og):
+            return ["family", "correspondence", "--clusters", cl, "--haplotypes", "Ga,Mb", "--anchors-b", an, "--anchors-b-symmetric", "--anchors-c1", an, "--shuffles", "0"] + (
+                ["--orthogroups", og] if og else [])
+        self.ok(a(og=""))
+        pr = {r["cluster_A"]: r for r in self.t("correspondence_pairs.tsv")}
+        self.assertTrue(pr["A1"]["A_support"].startswith("not assessed"))
+        self.assertIn("orthology not assessed", pr["A1"]["base_class"])
+        self.assertNotIn("<", pr["A1"]["base_class"])
+        self.assertTrue(pr["A1"]["C2_support"].startswith("not assessed"))
+        self.ok(a(og=self.w("copy_id\torthogroup\nGa:u1a\tOG1\nMb:u1a\tOG1\nMb:u1b\tunassigned\nGa:u3a\tOG3\n")))
+        pr = {r["cluster_A"]: r for r in self.t("correspondence_pairs.tsv")}
+        self.assertEqual((pr["A1"]["A_members_A_without_orthogroup"], pr["A1"]["A_members_B_without_orthogroup"], pr["A1"]["A_support"]), ("1", "1", "yes"))
+        self.assertTrue(pr["A3"]["A_support"].startswith("not assessed"))        # one side without any orthogroup: not "below the cut"
+        self.refused(a(an=self.w(W.ANCH.split("\n")[0] + "\n")), "anchor table has no row")
+        self.refused(a(an=self.w(W.ANCH + "Gx\tca\t5\tcb\t5\tn\n")), "unknown haplotype", "Gx")
+        self.refused(a(og=self.w(W.OGT + "Ga:u1a\tOG9\n")), "listed twice", "Ga:u1a")
+        self.refused(a(cl=self.w(W.CCL + "A9\tU1\tGa\tca\t9000000\t9050000\tGa:u1a\n")), "listed twice", "U1 / Ga:u1a")
+
+    def test_sign_test(self):
+        def a(text, haps="A,B", extra=()):
+            return ["family", "sign-test", "--copies", self.w(text), "--haplotypes", haps, "--group-col", "group"] + list(extra)
+        row = "%s\t%s\tc9\t%d\t%d\ta\n"
+        self.ok(a(W.SIGNCOPIES))
+        ref = self.t("sign_tests.tsv")[0]
+        self.ok(a(W.SIGNCOPIES + "".join(row % (g, h, i * 100, i * 100 + 50) for i, (g, h) in enumerate([("-", "A"), ("-", "A"), ("-", "B"), ("ungrouped", "A"), ("ungrouped", "A"), ("ungrouped", "B"), ("nan", "A")]))))
+        self.assertEqual(self.t("sign_tests.tsv")[0], ref)
+        self.assertEqual(len(self.t("sign_test_dropped_rows.tsv")), 7)
+        self.assertIn("rows left out of the inputs: 7", self.head("sign_tests.tsv"))
+        self.refused(a(W.SIGNCOPIES + W.SIGNCOPIES.split("\n")[2] + "\n"), "copy listed twice", "G1")
+        self.refused(a(W.SIGNCOPIES, "A,Bx"), "unknown haplotype", "Bx")
+        self.refused(a("\n".join(W.SIGNCOPIES.split("\n")[:2]) + "\n"), "has no row")
+        self.refused(a(W.SIGNCOPIES, extra=["--draws", "0"]), "--draws")
+
+    def _sim(self, pairs, self_rows=("Ga:a", "Ga:b", "Ga:c", "Mb:a", "Mb:b", "Mb:c")):
+        return self.w("copy_a\tcopy_b\tidentity\tcoverage\n" + "".join("%s\t%s\t1\t1\n" % (x, x) for x in self_rows) + "".join("%s\t%s\t%s\t1\n" % p for p in pairs))
+
+    def test_arch_classes(self):
+        cat = self.w(W.ARCHCAT)
+
+        def a(sim, *extra):
+            return ["family", "arch-classes", "--catalogue", cat, "--similarity", sim, "--identity", "0.9"] + list(extra)
+        sim = self._sim([("Ga:a", "Ga:b", "0.95"), ("Mb:a", "Mb:b", "nan")])
+        self.ok(a(sim))
+        r = {x["copy_id"]: x for x in self.t("arch_classes.tsv")}
+        self.assertEqual((r["Ga:a"]["class_label"], r["Ga:b"]["class_label"], r["Ga:a"]["pairs_not_compared"]), ("A", "A", "4"))
+        for c in ("Ga:c", "Mb:a", "Mb:b"):
+            self.assertTrue(r[c]["class_label"].startswith("not assessed"), r[c])
+        au = self.t("arch_classes_audit.tsv")[0]
+        self.assertEqual((au["n_classes_complete"], au["n_copies_not_compared"]), ("1", "4"))
+        self.ok(a(sim, "--absent-pairs", "no-hit"))                      # declared all-against-all search: the lane's reading
+        self.assertEqual(self.t("arch_classes_audit.tsv")[0]["n_classes_complete"], "5")
+        self.ok(a(self._sim([("Ga:a", "Ga:b", "0.95")], ())))
+        self.assertTrue({x["copy_id"]: x for x in self.t("arch_classes.tsv")}["Ga:c"]["class_label"].startswith("not assessed"))
+        self.refused(a(self._sim([("Ga:a", "Ga:b", "95")])), "percent", "Ga:a / Ga:b")
+        self.refused(a(self._sim([], ())), "has no row")
+        self.refused(a(self._sim([("Ga:a", "Ga:b", "0.95"), ("Ga:a", "Ga:b", "0.5")])), "listed twice")
+
+    def test_arch_compare(self):
+        cat = self.w(W.ARCHCAT)
+        hd = "unit_id\tcopy_id\tclass_label\tidentity_cutoff\tcoverage_cutoff\tflags\n"
+        cls = hd + "".join("U1\t%s:%s\t%s\t0.9\t0.5\t\n" % (h, c, l) for h in ("Ga", "Mb") for c, l in (("a", "A"), ("b", "A"), ("c", "B")))
+        cl = "cluster_id\tunit_id\tmembers\nCA\tU1\tGa:a;Ga:b;Ga:c\nCB\tU1\tMb:a;Mb:b;Mb:c\nCE\tU1\t\n"
+        pr = "cluster_A\tcluster_B\nCA\tCB\nCA\tCE\n"
+
+        def a(cat=cat, cls=cls, cl=cl, pr=pr):
+            return ["family", "arch-compare", "--clusters", self.w(cl), "--catalogue", cat, "--classes", self.w(cls), "--identity", "0.9", "--pairs", self.w(pr)]
+        self.ok(a())
+        r = self.t("arch_compare.tsv")
+        self.assertEqual((r[0]["d_signed"], r[0]["retained_same_strand_share"]), ("0", "1"))
+        self.assertTrue(r[1]["correspondence_state"].startswith("not assessed"))
+        self.assertEqual((r[1]["d_signed"], r[1]["part_class_turnover"]), ("", ""))           # an empty cluster is no turnover
+        self.ok(a(cls=cls.replace("U1\tMb:c\tB\t0.9\t0.5\t\n", "U1\tMb:c\tuA\t0.9\t0.5\tno_protein:own_class\n")))
+        r = self.t("arch_compare.tsv")[0]
+        self.assertIn("no protein", r["correspondence_state"])
+        self.assertEqual(r["d_signed"], "")
+        self.ok(a(cat=self.w(W.ARCHCAT.replace("2000\t3000\t+", "2000\t3000\t."))))
+        r = self.t("arch_compare.tsv")[0]
+        for k in ("retained_same_strand_share", "part_orientation", "d_signed", "orientation_used"):
+            self.assertTrue(r[k].startswith("not assessed"), (k, r[k]))
+        self.assertEqual((r["d_unsigned"], r["retained_copies"]), ("0", "3"))
+        self.refused(a(cls=cls + "U1\tGa:a\tC\t0.9\t0.5\t\n"), "two class rows", "Ga:a")
+        self.refused(a(cl=cl + "CA\tU1\tGa:a\n"), "listed twice", "CA")
+        self.refused(a(pr="cluster_A\tcluster_B\n"), "has no row")
+
+    def test_dup_modes(self):
+        gl = "# coordinates: 0-based half-open\ngene_id\tcontig\tstart0\tend\n" + "".join(
+            "%s_g%d\t%s\t%d\t%d\n" % (c, i, c, i * 1000, i * 1000 + 500) for c in ("c1", "c2", "c3") for i in range(12))
+        g = self.w(gl)
+
+        def a(pairs, *extra):
+            return ["family", "dup-modes", "--genes", g, "--pairs", self.w(pairs), "--null-reps", "0", "--sweep", ""] + list(extra)
+        block = "gene_a\tgene_b\tdS\n" + "".join("c1_g%d\tc2_g%d\t\n" % (i, i) for i in range(6))
+        far = "c1_g10\tc3_g3\t0.1\n"
+        self.ok(a(block + far + "c1_g9\tnoSuchGene\t0.1\n"))
+        m = {r["gene_id"]: r for r in self.t("dup_mode_genes.tsv")}
+        self.assertEqual((m["c1_g0"]["mode"], m["c1_g0"]["sub_mode"]), ("collinear", "collinear, age not assessed (dS of 0 of 6 anchors)"))
+        self.assertTrue(m["c1_g10"]["mode"].startswith("not assessed: dispersed or transposed"))
+        self.assertEqual((m["c1_g9"]["mode"], m["c1_g9"]["pairs_lost_unknown_partner"]), ("not assessed: partner not in the gene table", "1"))
+        self.assertTrue(m["c3_g9"]["mode"].startswith("single-copy"))
+        self.assertEqual([r["key"] for r in self.t("dup_mode_dropped_rows.tsv")], ["c1_g9 / noSuchGene"])
+        self.ok(a(block, "--blank-ds", "saturated", "--split-ds", "0.1"))
+        self.assertEqual({r["sub_mode"] for r in self.t("dup_mode_pairs.tsv")}, {"old collinear"})
+        self.ok(a(block.replace("\tdS", "").replace("\t\n", "\n"), "--split-ds", "0.1"))
+        self.assertEqual({r["age"] for r in self.t("dup_mode_pairs.tsv")}, {"not assessed (no dS)"})
+        self.refused(a(block + far + "c3_g3\tc1_g10\t2.0\n"), "listed twice", "c1_g10 / c3_g3")
+        self.refused(a("gene_a\tgene_b\n"), "has no row")
+
+    def test_comembership(self):
+        st, ml = self.w("((S1,S2)N1,S3)N0;\n", ".nwk"), W.CM_ML
+
+        def a(reps, lm=W.CM_LEAVES, ml=ml, *extra):
+            return ["family", "comembership", "--ml-tree", self.w(ml + "\n", ".nwk"), "--replicates", self.w("\n".join(reps) + "\n", ".nwk"), "--leaf-map", self.w(lm),
+                    "--species-tree", st, "--levels", "N1"] + (list(extra) or ["--focus-species", "S1,S2"])
+        lack = "((L3:1,L4:1):1,L2:1,L5:3);"
+        self.ok(a([ml, ml, W.CM_DISC, lack]))
+        pr = {(r["copy_a"], r["copy_b"]): r for r in self.t("comembership_pairs.tsv")}
+        self.assertEqual((pr[("S1:a", "S2:a")]["share_same_group"], pr[("S1:a", "S2:a")]["trees"]), ("0.6667", "3"))       # not 2 of 4
+        self.assertEqual(self.t("comembership_info.tsv")[0]["replicate_trees_lacking_a_leaf"], "1")
+        self.ok(a([lack]))
+        pr = {(r["copy_a"], r["copy_b"]): r for r in self.t("comembership_pairs.tsv")}
+        self.assertTrue(pr[("S1:a", "S2:a")]["share_same_group"].startswith("not assessed"))
+        self.assertTrue({r["copy_id"]: r for r in self.t("comembership_per_copy.tsv")}["S1:a"]["share_same_group_as_ML"].startswith("not assessed"))
+        self.refused(a([ml], ml="((L1:1,L1:1):1,(L3:1,L4:1):1,L5:3);"), "leaf listed twice", "L1")
+        self.refused(a([ml], lm=W.CM_LEAVES.replace("S1:b", "S1:a")), "copy id", "S1:a")
+        self.refused(a([ml], W.CM_LEAVES, ml, "--focus-species", "S1,S9"), "unknown focus species", "S9")
+        self.refused(a([""]), "has no row")
+
+
+class Comparative(Base):
+    def test_topo_weights(self):
+        def a(trees=W.TW_TREES, tips=W.TW_TIPS, *extra):
+            return ["comparative", "topo-weights", "--trees", self.w(trees), "--tip-groups", self.w(tips), "--groups", "A,B,C,D", "--bootstrap", "10"] + list(extra)
+        self.refused(a(tips=W.TW_TIPS + "a1\tB\n"), "listed twice", "a1")
+        self.refused(a(tips="tip\tgroup\ttree_id\n" + W.TW_TIPS.split("\n", 1)[1].replace("\n", "\t\n") + "a1\tB\tt1\n"), "two groups", "a1")
+        self.refused(a("tree_id\tnewick\nt1\t((a1,b1)50,(c1,d1)60,a2);\n", W.TW_TIPS, "--min-support", "0.9"), "two scales")
+        self.refused(a("tree_id\tnewick\nt1\t((a1,a1),(c1,d1),b1);\n"), "leaf listed twice", "a1")
+        self.ok(a("tree_id\tnewick\nt1\t((a1:1,b1:1):0,(c1:1,d1:1):1,a2:1);\n", W.TW_TIPS, "--min-support", "none,0.9"))
+        r = {x["min_support"]: x for x in self.t("topo_weights_per_tree.tsv")}
+        self.assertEqual((r["none"]["state"], r["none"]["zero_length_internal_branches"]), ("ok", "1"))
+        self.assertTrue(r["0.9"]["state"].startswith("not assessed"))
+
+    def test_cafe_branches(self):
+        run_dir = W.planted_cafe(os.path.join(self.d, "r1"))
+
+        def a(folder=run_dir, br="branch\ttip\nAB\tA\nAB\tB\n", *extra):
+            return ["comparative", "cafe-branches", "--run", "r1=" + folder, "--branches", self.w(br)] + list(extra)
+
+        def edit(name, old, new):
+            self.n += 1
+            d = W.planted_cafe(os.path.join(self.d, "e%03d" % self.n))
+            p = os.path.join(d, name)
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            self.assertIn(old, t)
+            write(p, t.replace(old, new))
+            return d
+        rule = ["--rule-runs", "r1", "--rule-branch", "AB"]
+        f7 = edit("Base_family_results.txt", "F1\t0.01\ty", "F1\t0.07\tn")
+        self.ok(a(f7, "branch\ttip\nAB\tA\nAB\tB\n", "--alpha", "0.10"))
+        self.assertEqual({r["family_id"]: r["branch_q"] for r in self.t("cafe_family_branches.tsv")}["F1"], "1")
+        self.ok(a(f7, "branch\ttip\nAB\tA\nAB\tB\n", "--alpha", "0.10", "--family-p-cut", "0.10"))
+        self.assertEqual({r["family_id"]: r["branch_q"] for r in self.t("cafe_family_branches.tsv")}["F1"], "0.003")
+        self.ok(a(edit("Base_family_results.txt", "F1\t0.01\ty", "F1\t\ty"), "branch\ttip\nAB\tA\nAB\tB\n", *rule))
+        r = {r["family_id"]: r for r in self.t("cafe_family_branches.tsv")}["F1"]
+        self.assertEqual((r["branch_q"], r["q_state"]), ("", "not assessed: family P not read"))
+        self.assertTrue({r["family_id"]: r for r in self.t("cafe_rule.tsv")}["F1"]["supported_expansion"].startswith("not assessed"))
+        self.ok(a(edit("Base_change.tab", "F1\t0\t0\t0\t0\t+2", "F1\t0\t0\t0\t0\t")))
+        self.assertEqual(self.t("cafe_branch_summary.tsv")[0]["significant_change_not_read_q"], "1")
+        self.ok(a(run_dir, "branch\ttip\nAonly\tA\n"))
+        self.assertEqual({r["cafe_node"] for r in self.t("cafe_family_branches.tsv")}, {"A<1>"})
+        self.refused(a(edit("Base_family_results.txt", "F3\t0.001\ty\n", "F3\t0.001\ty\nF1\t0.5\tn\n")), "family listed twice", "F1")
+        self.refused(a(run_dir, "branch\ttip\nAB\tA\nAB\tZZ\n"), "unknown tip", "ZZ")
+
+    def test_miniprot(self):
+        g, e = self.w(W.SUB_GFF, ".gff"), self.w("##gff-version 3\n", ".gff")
+        for cmd, tab, key in (("miniprot-loci", "miniprot_counts.tsv", "loci"), ("miniprot-subloci", "miniprot_reconciled_counts.tsv", "subloci")):
+            def a(q=W.SUB_Q, *extra):
+                return ["comparative", cmd, "--gff", "G1=" + g, "--queries", self.w(q)] + list(extra)
+            self.refused(a(W.SUB_Q, "--genome-species", "G1=SpX"), "unknown species", "SpX")
+            self.refused(a(W.SUB_Q, "--genome-species", "G9=SpA"), "unknown genome", "G9")
+            self.refused(a(W.SUB_Q + "qA1\tOG7\tSpA\tA1\tmember\n"), "query listed twice", "qA1")
+            less = "".join(l for l in W.SUB_Q.splitlines(True) if not l.startswith("qB1"))
+            self.refused(a(less), "unknown query", "qB1")
+            self.ok(a(less, "--allow-undeclared-queries"))
+            self.assertIn("not in the query table: G1 3", self.head(tab))
+            self.ok(a(W.SUB_Q + "qZ\tOGZ\tSpB\tZ1\tmember\n", "--gff", "G2=" + e, "--genome-species", "G1=SpA"))
+            r = {(x["genome"], x["orthogroup"]): x for x in self.t(tab)}
+            self.assertEqual(len(r), 4)
+            self.assertTrue(r[("G2", "OG1")][key].startswith("not assessed"))
+            self.assertEqual((r[("G1", "OGZ")][key], r[("G1", "OGZ")]["search_state"]), ("0", "searched: no hit of this orthogroup"))
+            self.refused(["comparative", cmd, "--gff", "G1=" + g, "--queries", self.w(W.SUB_Q.split("\n")[0] + "\n")], "has no row")
+
+    def test_anchor_loci(self):
+        loci = self.w("# coordinates: 0-based half-open\ngenome\ttarget\tstart0\tend\nG1\tt1\t1000\t2000\nG1\tt1\t90000\t91000\n")
+        an = "query\tlocus_class\na1\td1\na2\td1\nb1\td2\nb2\td2\n"
+
+        def a(an=an, gff=W.ANC_GFF, loci=loci):
+            return ["comparative", "anchor-loci", "--loci", loci, "--anchors", self.w(an), "--anchor-gff", "G1=" + self.w(gff, ".gff"), "--window", "2500"]
+        self.ok(a())
+        self.assertEqual([r["locus_class"] for r in self.t("anchor_locus_classes.tsv")], ["d1", "unassigned"])
+        self.ok(a(gff="##gff-version 3\n"))
+        self.assertTrue(all(r["locus_class"].startswith("not assessed") for r in self.t("anchor_locus_classes.tsv")))
+        self.refused(a(an=an + "a1\td2\n"), "listed twice", "a1")
+        self.refused(a(an="query\tlocus_class\n"), "has no row")
+        self.refused(a(an=an.replace("b2\td2\n", "")), "unknown query", "b2")
+
+    def test_locus_outcomes(self):
+        hd = "locus_id\tgenome\tcopies\n"
+
+        def a(text):
+            return ["comparative", "locus-outcomes", "--counts", self.w(text), "--focal", "G,M", "--sister", "G=A", "--sister", "M=F"]
+
+        def rows(loc, *v):
+            return "".join("%s\t%s\t%s\n" % (loc, g, x) for g, x in zip("GMAF", v) if x is not None)
+        self.ok(a(hd + rows("L1", 4, "3.0", 1, 1) + rows("L2", 1, 0, 1, 1) + rows("L3", "", 2, 2, 2) + rows("L4", 2, 2, "not placed", None)))
+        r = {x["locus_id"]: x for x in self.t("locus_outcomes.tsv")}
+        self.assertEqual(r["L1"]["copies_M"], "3")
+        self.assertEqual((r["L2"]["outcome"], r["L2"]["presence_absence"], r["L2"]["single_copy_presence_absence"]), ("SIMILAR", "only G", "yes"))
+        self.assertEqual((r["L3"]["copies_G"], r["L3"]["outcome"], r["L3"]["presence_absence"]), ("not assessed: blank", "UNRESOLVED", "not assessed"))
+        self.assertEqual((r["L4"]["copies_A"], r["L4"]["copies_F"]), ("not placed", "not assessed: no row"))
+        self.refused(a(hd + rows("L1", -1, 1, 1, 1)), "L1", "-1")
+        self.refused(a(hd + rows("L1", 1, 1, 1, "many")), "many")
+        self.refused(a(hd + rows("L1", 1, 1, 1, None)), "unknown genome", "F")
+
+
+if __name__ == "__main__":
+    unittest.main()

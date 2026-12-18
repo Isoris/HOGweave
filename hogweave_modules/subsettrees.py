@@ -58,8 +58,9 @@ def topo_str(t):
     return " ; ".join("(" + ",".join(s) + ")" for s in sorted(sorted(s) for s in t))
 
 
-def splits_of(text, min_support=None, support_index=0):
-    """light Newick reader -> (leaf set, clade leaf-sets that survive the support filter); internal labels 'a' or 'a/b'"""
+def splits_of(text, min_support=None, support_index=0, info=None):
+    """light Newick reader -> (leaf set, clade leaf-sets that survive the support filter); internal labels 'a' or 'a/b'. info (a dict) gets
+    leaves (list), supports (list, None where an internal branch has none) and zero_length (internal branches of length 0)"""
     s = text.strip().split(";")[0]
     stack, leaves, splits, i, n = [[]], [], [], 0, len(s)
 
@@ -68,12 +69,15 @@ def splits_of(text, min_support=None, support_index=0):
         while j < n and s[j] not in ",():;":
             j += 1
         lab = s[i:j].strip().strip("'")
+        length[0] = ""
         if j < n and s[j] == ":":
             k = j + 1
             while k < n and s[k] not in ",();":
                 k += 1
+            length[0] = s[j + 1:k]
             j = k
         return lab, j
+    length, sups, zero = [""], [], 0
     while i < n:
         ch = s[i]
         if ch == "(":
@@ -91,6 +95,11 @@ def splits_of(text, min_support=None, support_index=0):
                 except (ValueError, IndexError):
                     sup = None
             if len(stack) > 1 or i < n:
+                sups.append((frozenset(members), sup))
+                try:
+                    zero += float(length[0]) == 0
+                except ValueError:
+                    pass
                 if min_support is None or (sup is not None and sup >= min_support):
                     splits.append(frozenset(members))
             stack[-1].extend(members)
@@ -101,6 +110,8 @@ def splits_of(text, min_support=None, support_index=0):
             leaves.append(lab)
             stack[-1].append(lab)
     L = frozenset(leaves)
+    if info is not None:
+        info.update(leaves=leaves, supports=[v for c, v in sups if 1 < len(c) < len(L) - 1], zero_length=zero)
     return L, [c for c in splits if 1 < len(c) < len(L) - 1]
 
 
@@ -215,20 +226,56 @@ def read_trees(path):
     return out
 
 
+def check_trees(trees, cutoffs, support_index):
+    """a leaf twice in one tree is refused; a support cut-off on another scale than the support values is refused; -> {tree id: info}"""
+    out, top = {}, None
+    for tid, nwk in trees:
+        info = {}
+        splits_of(nwk, None, support_index, info)
+        if not info["leaves"]:
+            raise PC.PortError("tree %s has no leaf" % tid)
+        PC.unique(info["leaves"], "tree %s" % tid, "leaf")
+        for v in info["supports"]:
+            if v is not None:
+                if v < 0 or v > 100:
+                    raise PC.PortError("tree %s: support value %g is outside 0 to 100" % (tid, v))
+                top = v if top is None else max(top, v)
+        out[tid] = info
+    for c in cutoffs:
+        if c is not None and top is not None and ((0 < c <= 1 < top) or (c > 1 >= top)):
+            raise PC.PortError("support cut-off %g against support values up to %g: two scales (0 to 1 and 0 to 100)" % (c, top))
+    return out
+
+
 def cmd_topo_weights(a):
     from . import family as F
     try:
         order = [x.strip() for x in a.groups.split(",") if x.strip()]
         if len(order) not in (4, 5) or len(set(order)) != len(order):
             raise PC.PortError("--groups needs 4 or 5 different group names")
-        trees = read_trees(a.trees)
-        tg = K.read_tsv(a.tip_groups)
-        if not tg or not {"tip", "group"} <= set(tg[0]):
+        trees = PC.need_rows(read_trees(a.trees), a.trees, "tree table")
+        tg = PC.need_rows(K.read_tsv(a.tip_groups), a.tip_groups, "tip table")
+        if not {"tip", "group"} <= set(tg[0]):
             raise PC.PortError("%s: tip table needs the columns tip, group (tree_id optional)" % a.tip_groups)
+        sup = [None if x.strip().lower() in ("none", "") else PC.number(x, "--min-support", 0, 100) for x in a.min_support.split(",")]
+        PC.option_range(a, ["support_index", "bootstrap"], 0)
+        PC.option_range(a, ["permutations", "max_combinations"], 1)
+        tinfo = check_trees(trees, sup, a.support_index)
+        PC.unique([(r.get("tree_id", "") or "every tree", r["tip"]) for r in tg], a.tip_groups, "tip (one group per tip)")
+        PC.known({r["tree_id"] for r in tg if r.get("tree_id")}, tinfo, "tree id of the tip table", "the trees")
+        PC.known(order, {r["group"] for r in tg}, "group of --groups", "the tip table")
+        drop = PC.Dropped()
+        in_trees = {t for i in tinfo.values() for t in i["leaves"]}
         per_tree = collections.defaultdict(dict)
-        for r in tg:
-            per_tree[r.get("tree_id", "") or "*"][r["tip"]] = r["group"]
-        sup = [None if x.strip().lower() in ("none", "") else float(x) for x in a.min_support.split(",")]
+        for r in sorted(tg, key=lambda r: bool(r.get("tree_id"))):              # rows for every tree first
+            tid = r.get("tree_id", "") or "*"
+            if tid != "*" and per_tree["*"].get(r["tip"], r["group"]) != r["group"]:
+                raise PC.PortError("%s: tip %s is in two groups in tree %s (%s for every tree, %s for this tree)" % (a.tip_groups, r["tip"], tid, per_tree["*"][r["tip"]], r["group"]))
+            if r["tip"] not in (in_trees if tid == "*" else tinfo[tid]["leaves"]):
+                drop.add("tip table", r["tip"], "tip in no tree" if tid == "*" else "tip not in tree %s" % tid)
+            elif r["group"] not in order:
+                drop.add("tip table", r["tip"], "no group (state text)" if PC.no_group(r["group"]) else "group not compared")
+            per_tree[tid][r["tip"]] = r["group"]
         ref = None
         if a.reference:
             ref = tuple(sorted(x.strip() for x in a.reference.split(",")))
@@ -238,9 +285,14 @@ def cmd_topo_weights(a):
         if a.positions:
             rows, cols, prov, com = K.read_tsv(a.positions, with_meta=True)
             base = F.stated_base(a.positions, prov, com)
+            PC.need_rows(rows, a.positions, "position table")
+            PC.unique([r["tree_id"] for r in rows], a.positions, "tree id")
+            PC.known({r["tree_id"] for r in rows}, tinfo, "tree id of the position table", "the trees")
             for r in rows:
                 pos[r["tree_id"]] = (r["contig"],) + F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
-        regions = PC.read_bed_intervals(a.regions) if a.regions else None
+        regions = PC.need_rows(PC.read_bed_intervals(a.regions), a.regions, "region BED") if a.regions else None
+        if regions and pos and not {v[0] for v in pos.values()} & set(regions):
+            raise PC.PortError("unknown contig: no contig of %s carries a positioned tree (%s)" % (a.regions, PC.short_list(sorted(regions))))
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
     topos = all_topologies(order)
@@ -263,8 +315,11 @@ def cmd_topo_weights(a):
             cls = "positioned"
         for ms in sup:
             w = weights(nwk, groups, ms, a.support_index, a.max_combinations)
+            sv = tinfo[tid]["supports"]
+            if ms is not None and w["state"] == "ok" and sv and all(v is None for v in sv):
+                w = dict(w, weights={t: None for t in topos}, unresolved=None, state="not assessed: tree without support values")
             row = dict(tree_id=tid, min_support="none" if ms is None else ms, region_class=cls, state=w["state"], n_combinations=w["n_combinations"],
-                       missing=";".join(w["missing"]), unresolved=w["unresolved"] if w["unresolved"] is not None else "")
+                       missing=";".join(w["missing"]), zero_length_internal_branches=tinfo[tid]["zero_length"], unresolved=w["unresolved"] if w["unresolved"] is not None else "")
             for t, c in zip(topos, tcols):
                 row[c] = w["weights"][t] if w["weights"][t] is not None else ""
             rows.append(row)
@@ -276,7 +331,7 @@ def cmd_topo_weights(a):
     for ms in sup:
         key = "none" if ms is None else ms
         sel = [r for r in rows if r["min_support"] == key]
-        classes = ["all"] + sorted({r["region_class"] for r in sel} - {"no position", "positioned"})
+        classes = ["all"] + sorted({r["region_class"] for r in sel} - ({"positioned"} if pos else {"no position", "positioned"}))
         for cl in classes:
             sub = sel if cl == "all" else [r for r in sel if r["region_class"] == cl]
             for s in summarise(sub, tcols, rng, a.bootstrap):
@@ -312,8 +367,11 @@ def cmd_topo_weights(a):
         "tree states at the first cut-off: %s" % ", ".join("%s %d" % kv for kv in sorted(nstate.items())),
         "support cut-offs side by side: %s (support value %d of 'a/b' labels)" % (a.min_support, a.support_index),
         "summary sampling: gene bootstrap %d resamples of trees, seed %d; Wilson on rounded weight sums (trees are not independent when they share loci: dependence not modelled)" % (a.bootstrap, a.seed),
-        "tips in groups by the declared table only; tips without a row ignored"])
-    pcols = ["tree_id", "min_support", "region_class", "state", "n_combinations", "missing", "unresolved"] + tcols
+        "tips in groups by the declared table only; tips without a row ignored", drop.line(),
+        "positions: %s" % ("%d of %d trees have one; the others are in class 'all' and 'no position', never inside or outside" % (len(pos), len(trees)) if pos else "not declared"),
+        "internal branches of length 0 (read as resolved, as in the lane; such a split can be an arbitrary resolution): %d branches in %d trees"
+        % (sum(i["zero_length"] for i in tinfo.values()), sum(1 for i in tinfo.values() if i["zero_length"]))])
+    pcols = ["tree_id", "min_support", "region_class", "state", "n_combinations", "missing", "unresolved"] + tcols + ["zero_length_internal_branches"]
     S.write("topo_weights_per_tree.tsv", [{k: (_r(v, 6) if isinstance(v, float) else v) for k, v in r.items()} for r in rows], pcols, head)
     S.write("topo_weights_summary.tsv", summ, ["min_support", "region_class", "topology", "weight_sum", "share_of_resolved", "wilson95_lo", "wilson95_hi", "gene_bootstrap95_lo",
                                                "gene_bootstrap95_hi", "trees_total", "trees_all_groups_present", "trees_not_weighted", "unresolved_weight_sum", "resolved_weight_sum"], head)
@@ -324,6 +382,7 @@ def cmd_topo_weights(a):
         crow = [dict(control="NEG- tips shuffled among groups within each tree (no support cut-off)", trees=nr,
                      **{c: _r(sum(x[c] for x in neg) / nr if nr else None) for c in tcols}, expected="%.4f each when the tree carries no group signal" % (1 / len(tcols)))]
         S.write("topo_weights_controls.tsv", crow, ["control", "trees"] + tcols + ["expected"], head)
+    drop.write(S, "topo_weights", head)
     S.finish()
     print("topo-weights: %d trees x %d cut-offs; states %s" % (len(trees), len(sup), dict(nstate)))
     return 0
@@ -444,13 +503,15 @@ def read_newick_lines(path):
 def cmd_comembership(a):
     from . import family as F
     try:
-        lm = {}
-        for r in K.read_tsv(a.leaf_map):
-            if r["leaf_id"] in lm:
-                raise PC.PortError("%s: leaf %s twice" % (a.leaf_map, r["leaf_id"]))
-            lm[r["leaf_id"]] = r
-        if not lm or not {"leaf_id", "species", "copy_id"} <= set(next(iter(lm.values()))):
+        lrows = PC.need_rows(K.read_tsv(a.leaf_map), a.leaf_map, "leaf map")
+        if not {"leaf_id", "species", "copy_id"} <= set(lrows[0]):
             raise PC.PortError("%s: leaf map needs leaf_id, species, copy_id" % a.leaf_map)
+        PC.unique([r["leaf_id"] for r in lrows], a.leaf_map, "leaf")
+        PC.unique([r["copy_id"] for r in lrows], a.leaf_map, "copy id (one leaf per copy)")
+        for r in lrows:
+            if PC.no_group(r["copy_id"]) or PC.no_group(r["species"]):
+                raise PC.PortError("%s: leaf %s without a copy id or species" % (a.leaf_map, r["leaf_id"]))
+        lm = {r["leaf_id"]: r for r in lrows}
         with open(a.species_tree, encoding="utf-8") as fh:
             full = R.SpeciesTree(fh.read())
         levels = [x.strip() for x in a.levels.split(",") if x.strip()]
@@ -460,9 +521,23 @@ def cmd_comembership(a):
         roots = [x.strip() for x in a.roots.split(",") if x.strip()]
         outgroup = [x.strip() for x in a.outgroup.split(",") if x.strip()]
         focus = set(x.strip() for x in a.focus_species.split(",") if x.strip()) or {r["species"] for r in lm.values()}
+        PC.known(focus, {r["species"] for r in lm.values()}, "focus species", "the leaf map")
+        PC.known({r["species"] for r in lm.values()} | set(outgroup), full.bit, "species of the leaf map or --outgroup", "the species tree")
+        PC.option_range(a, ["pos_repeats", "neg_trees"], 1)
+        if a.n != "all":
+            PC.number(a.n, "--n", 1, None, True)
+        if a.control_level:
+            PC.known([a.control_level], levels, "level of --control-level", "--levels")
         with open(a.ml_tree, encoding="utf-8") as fh:
             ml_text = fh.read().strip()
-        boots = read_newick_lines(a.replicates)
+        boots = PC.need_rows(read_newick_lines(a.replicates), a.replicates, "replicate-tree file")
+        infos = check_trees([("ML", ml_text)] + [("replicate %d" % (i + 1), t) for i, t in enumerate(boots)], [], 0)
+        ml_set = set(infos["ML"]["leaves"])
+        PC.known(ml_set, lm, "leaf of the ML tree", "the leaf map")
+        boot_leaves = [frozenset(infos["replicate %d" % (i + 1)]["leaves"]) for i in range(len(boots))]
+        PC.known(set().union(*boot_leaves), ml_set, "leaf of the replicate trees", "the ML tree")
+        if not any(lm[x]["species"] in focus for x in ml_set):
+            raise PC.PortError("no leaf of the focus species (%s) in the ML tree" % ", ".join(sorted(focus)))
         rec = [None if x.strip().lower() == "none" else float(x) for x in a.record_support.split(",")] if a.record_support else None
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
@@ -490,12 +565,14 @@ def cmd_comembership(a):
     def fo(S):
         return frozenset(x for x in S if lm[x]["species"] in focus)
 
-    def tally(texts, relabel=None):
+    def tally(texts, leaves_of, relabel=None):
         co = {X: collections.Counter() for X in levels}
         same = {X: collections.Counter() for X in levels}
         unr = {X: collections.Counter() for X in levels}
         assess = {X: 0 for X in levels}
         dupc, dupf = collections.Counter(), collections.Counter()
+        both = {X: collections.Counter() for X in levels}           # trees in which the pair of leaves (or the leaf: x, x) is present and the level assessable
+        nd, ndf = collections.Counter(), collections.Counter()      # trees holding every leaf of a duplication node of the ML tree
         mlg = {X: {x: fo(S) for S in ml_res[X]["groups"] for x in S if x in pos} for X in levels}
         mldf = {fo(S) for S in ml_dup if fo(S)}
         for k, t in enumerate(texts):
@@ -509,6 +586,14 @@ def cmd_comembership(a):
                 if r[X]["state"] == "NOT_ASSESSABLE":
                     continue
                 assess[X] += 1
+                T = leaves_of[k]
+                if T == ml_set:
+                    both[X]["full"] += 1
+                else:
+                    here = [x for x in ids if x in T]
+                    for i, x in enumerate(here):
+                        for y in here[i:]:
+                            both[X][(x, y)] += 1
                 for S in r[X]["groups"]:
                     g = sorted(x for x in S if x in pos)
                     for i in range(len(g)):
@@ -516,54 +601,68 @@ def cmd_comembership(a):
                             co[X][(g[i], g[j])] += 1
                     sg = fo(S)
                     for x in S:
-                        if x in pos and mlg[X].get(x) == sg:
+                        if x in pos and x in mlg[X] and mlg[X][x] & T == sg:
                             same[X][x] += 1
                 for x in r[X]["unresolved"]:
                     if x in pos:
                         unr[X][x] += 1
             for S in ml_dup:
+                nd[S] += S <= leaves_of[k]
                 if S in ds:
                     dupc[S] += 1
             dg = {fo(S) for S in ds}
             for S in mldf:
+                ndf[S] += S <= leaves_of[k]
                 if S in dg:
                     dupf[S] += 1
-        return co, same, unr, assess, dupc, dupf
+        return co, same, unr, assess, dupc, dupf, both, nd, ndf
 
     try:
-        co, same, unr, assess, dupc, dupf = tally([boots[i] for i in idx])
+        co, same, unr, assess, dupc, dupf, both, nd, ndf = tally([boots[i] for i in idx], [boot_leaves[i] for i in idx])
     except (PC.PortError, ValueError) as e:
         return F._fail(e)
     nb = len(idx)
+
+    def npair(X, x, y):
+        return both[X]["full"] + both[X][(x, y)]
+
+    def share(v, n, why="not assessed: in no assessable replicate tree"):
+        return round(v / n, 4) if n else why
     co_rows, st_rows, info = [], [], []
     for X in levels:
         info.append(dict(level=X, ml_state=ml_res[X]["state"], ml_reason=ml_res[X].get("reason", ""), ml_groups_with_focus_copies=sum(1 for S in ml_res[X]["groups"] if fo(S)),
-                         ml_focus_copies_unresolved_by_root=sum(1 for x in ml_res[X]["unresolved"] if x in pos), replicate_trees_used=nb, replicate_trees_assessable=assess[X],
+                         ml_focus_copies_unresolved_by_root=sum(1 for x in ml_res[X]["unresolved"] if x in pos), replicate_trees_used=nb, replicate_trees_assessable=assess[X], replicate_trees_lacking_a_leaf=sum(1 for i in idx if boot_leaves[i] != ml_set),
                          roots_in_ML_ensemble=nr))
         if not assess[X]:
             continue
         for (x, y), v in sorted(co[X].items()):
-            co_rows.append(dict(level=X, copy_a=lm[x]["copy_id"], copy_b=lm[y]["copy_id"], leaf_a=x, leaf_b=y, share_same_group=round(v / assess[X], 4),
-                                together_in_ML=("diagonal" if x == y else ("yes" if any(x in S and y in S for S in ml_res[X]["groups"]) else "no")), trees=assess[X]))
+            co_rows.append(dict(level=X, copy_a=lm[x]["copy_id"], copy_b=lm[y]["copy_id"], leaf_a=x, leaf_b=y, share_same_group=share(v, npair(X, x, y)),
+                                together_in_ML=("diagonal" if x == y else ("yes" if any(x in S and y in S for S in ml_res[X]["groups"]) else "no")), trees=npair(X, x, y)))
+        for i, x in enumerate(ids):                              # pairs never in one tree: listed, never read as share 0
+            for y in ids[i:]:
+                if not npair(X, x, y):
+                    co_rows.append(dict(level=X, copy_a=lm[x]["copy_id"], copy_b=lm[y]["copy_id"], leaf_a=x, leaf_b=y, share_same_group=share(0, 0),
+                                        together_in_ML="diagonal" if x == y else ("yes" if any(x in S and y in S for S in ml_res[X]["groups"]) else "no"), trees=0))
         mlg = {x: fo(S) for S in ml_res[X]["groups"] for x in S}
         recg = {x: fo(S) for S in rec_res[X]["groups"] for x in S} if rec_res else {}
         for x in ids:
             g = mlg.get(x)
             st_rows.append(dict(level=X, copy_id=lm[x]["copy_id"], leaf_id=x, species=lm[x]["species"],
                                 ml_group_focus_members=";".join(sorted(lm[y]["copy_id"] for y in g)) if g else "unresolved_by_root in the ML tree",
-                                ml_group_size_focus=len(g) if g else 0, share_same_group_as_ML=round(same[X][x] / assess[X], 4),
-                                share_unresolved_by_root=round(unr[X][x] / assess[X], 4),
-                                record_rule_group_size=(len(recg[x]) if x in recg else "unresolved or none") if rec_res else "not requested", trees=assess[X]))
+                                ml_group_size_focus=len(g) if g else 0, share_same_group_as_ML=share(same[X][x], npair(X, x, x)) if g else "not assessed: no group in the ML tree",
+                                share_unresolved_by_root=share(unr[X][x], npair(X, x, x)),
+                                record_rule_group_size=(len(recg[x]) if x in recg else "unresolved or none") if rec_res else "not requested", trees=npair(X, x, x)))
     drows = []
     for S in sorted(ml_dup, key=lambda s: (-len(s), sorted(s))):
         f = fo(S)
         drows.append(dict(n_leaves=len(S), n_focus=len(f), focus_copies=";".join(sorted(lm[y]["copy_id"] for y in f)),
-                          share_replicates_same_leaf_set=round(dupc[S] / nb, 4) if nb else "", share_replicates_same_focus_set=round(dupf[f] / nb, 4) if (nb and f) else "",
+                          share_replicates_same_leaf_set=share(dupc[S], nd[S]), share_replicates_same_focus_set=share(dupf[f], ndf[f]) if f else "",
+                          replicates_with_all_leaves=nd[S],
                           leaves=";".join(sorted(S))))
     ctrl = []
     if a.controls and levels:
         X = a.control_level or levels[-1]
-        co0, _, _, as0, _, _ = tally([ml_text] * a.pos_repeats)
+        co0, _, _, as0 = tally([ml_text] * a.pos_repeats, [frozenset(ml_set)] * a.pos_repeats)[:4]
         vals = sorted({round(v / as0[X], 6) for v in co0[X].values()}) if as0.get(X) else []
         ctrl.append(dict(control="POS- ML tree repeated %d times" % a.pos_repeats, level=X, value="shares seen: %s" % ", ".join(str(v) for v in vals),
                          judged="PASS" if as0.get(X) and set(vals) <= {0.0, 1.0} else ("not assessable" if not as0.get(X) else "FAIL")))
@@ -577,7 +676,7 @@ def cmd_comembership(a):
             rr.shuffle(perm)
             texts.append(t)
             maps.append(dict(zip(labs, perm)))
-        coN, _, _, asN, _, _ = tally(texts, maps)
+        coN, _, _, asN = tally(texts, [boot_leaves[i] for i in idx[:a.neg_trees]], maps)[:4]
         pairs = [(x, y) for S in ml_res[X]["groups"] for x in S for y in S if x < y and x in pos and y in pos]
         if pairs and asN.get(X) and assess.get(X):
             real = sum(co[X][p] for p in pairs) / len(pairs) / assess[X]
@@ -596,14 +695,14 @@ def cmd_comembership(a):
         "reconciliation: species overlap under every root of {%s}%s; groups at a level = groups identical under every root; a copy whose group changes with the root is unresolved_by_root (counted beside)"
         % (", ".join(roots), (" + outgroup " + ",".join(outgroup)) if outgroup else ""),
         "no support threshold on any tree here (replicate trees carry none); the declared rule on the ML tree (%s) is reported beside, never mixed" % (a.record_support or "not requested"),
-        "focus copies (species %s): %d; shares are over the assessable replicate trees of each level" % (", ".join(sorted(focus)), len(ids)),
+        "focus copies (species %s): %d; shares are over the assessable replicate trees of each level that hold the leaf (or both leaves); %d of %d trees used lack a leaf of the ML tree; a group is compared over the leaves present" % (", ".join(sorted(focus)), len(ids), sum(1 for i in idx if boot_leaves[i] != ml_set), nb),
         "a level NOT_ASSESSABLE in a tree (only one lineage below it sampled, or no equivalent node) is not counted for that tree; never guessed"])
     S.write("comembership_info.tsv", info, ["level", "ml_state", "ml_reason", "ml_groups_with_focus_copies", "ml_focus_copies_unresolved_by_root", "replicate_trees_used",
-                                             "replicate_trees_assessable", "roots_in_ML_ensemble"], head)
+                                             "replicate_trees_assessable", "replicate_trees_lacking_a_leaf", "roots_in_ML_ensemble"], head)
     S.write("comembership_pairs.tsv", co_rows, ["level", "copy_a", "copy_b", "leaf_a", "leaf_b", "share_same_group", "together_in_ML", "trees"], head)
     S.write("comembership_per_copy.tsv", st_rows, ["level", "copy_id", "leaf_id", "species", "ml_group_focus_members", "ml_group_size_focus", "share_same_group_as_ML",
                                                     "share_unresolved_by_root", "record_rule_group_size", "trees"], head)
-    S.write("comembership_duplication_nodes.tsv", drows, ["n_leaves", "n_focus", "focus_copies", "share_replicates_same_leaf_set", "share_replicates_same_focus_set", "leaves"], head)
+    S.write("comembership_duplication_nodes.tsv", drows, ["n_leaves", "n_focus", "focus_copies", "share_replicates_same_leaf_set", "share_replicates_same_focus_set", "replicates_with_all_leaves", "leaves"], head)
     if ctrl:
         S.write("comembership_controls.tsv", ctrl, ["control", "level", "value", "judged"], head)
     S.finish()

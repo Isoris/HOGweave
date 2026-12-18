@@ -221,7 +221,12 @@ def match(clusters, ev, haps, p=None, keep_all=False):
                 ox, oy = [ev.og_of.get(x.hap, {}).get(m) for m in x.members], [ev.og_of.get(y.hap, {}).get(m) for m in y.members]
                 a1, a2 = _og_share(ox, oy), _og_share(oy, ox)
                 amax = max([a for a in (a1, a2) if a == a], default=float("nan"))
-                e = dict(unit_id=g, cluster_A=x.cluster_id, cluster_B=y.cluster_id, A_AtoB=a1, A_BtoA=a2, A_support=bool(amax == amax and amax >= p.a_cut))
+                e = dict(unit_id=g, cluster_A=x.cluster_id, cluster_B=y.cluster_id, A_AtoB=a1, A_BtoA=a2, A_support=bool(amax == amax and amax >= p.a_cut),
+                         A_members_A=len(ox), A_members_A_without_orthogroup=sum(1 for o in ox if not o), A_members_B=len(oy),
+                         A_members_B_without_orthogroup=sum(1 for o in oy if not o))
+                e["_A_ok"] = any(ox) and any(oy)                   # composition is assessed only when both clusters have a member with an orthogroup
+                for line in ("B", "C1"):
+                    e["_%s_ok" % line] = bool(px[line]["ivs"] or py[line]["ivs"])
                 for line in ("B", "C1"):
                     dG, dM = _dist(px[line]["ivs"], y), _dist(py[line]["ivs"], x)
                     e[line + "_dist_AtoB"], e[line + "_dist_BtoA"] = dG, dM
@@ -232,6 +237,10 @@ def match(clusters, ev, haps, p=None, keep_all=False):
                 e["B_and_C"] = e["B_support"] and e["C_support"]
                 e["_x"], e["_y"] = x, y
                 P.append(e)
+    no_c = not any(q.n for q in ev.P["C1"].values()) and not ev.kmer       # no C line declared at all
+
+    def orth(e):
+        return "" if e["A_support"] else ("; orthology < %g" % p.a_cut if e["_A_ok"] else "; orthology not assessed: a cluster has no member with an orthogroup")
     haspos = set()
     for e in P:
         if e["positional_any"]:
@@ -257,11 +266,11 @@ def match(clusters, ev, haps, p=None, keep_all=False):
             base = "syntenic counterpart with internal rearrangement" if rearr else "concordant counterpart"
         elif e["positional_any"]:
             if e["B_and_C"]:
-                why = "position by B and C, members share < %g orthogroups" % p.a_cut
+                why = ("position by B and C, members share < %g orthogroups" % p.a_cut) if e["_A_ok"] else "position by B and C" + orth(e)
             elif e["B_support"]:
-                why = "collinearity (B) only" + ("" if e["A_support"] else "; orthology < %g" % p.a_cut)
+                why = "collinearity (B) only" + ("; C not assessed: no alignment projection or k-mer pair given" if no_c else "") + orth(e)
             else:
-                why = "DNA (C) only" + ("" if e["A_support"] else "; orthology < %g" % p.a_cut)
+                why = "DNA (C) only" + orth(e)
             base = "unresolved: " + why
         elif e["A_support"] and e["cluster_A"] not in haspos and e["cluster_B"] not in haspos:
             projected = any(proj[c][l]["ivs"] for c in (e["cluster_A"], e["cluster_B"]) for l in ("B", "C1"))
@@ -545,22 +554,50 @@ def c016_plants(clusters, ev, haps, p, seed, distances, clen, max_per_group=3, m
 
 
 # --------------------------------------------------------------------------------------------- inputs and command
-def read_points(path, haps, symmetric):
+def display_states(e, kmer_given):
+    """support columns for the table: yes / no only where the line was assessed"""
+    r = dict(e)
+    na = {"A": "not assessed: no member with an orthogroup in one of the clusters", "B": "not assessed: no anchor projects either cluster",
+          "C1": "not assessed: no anchor projects either cluster"}
+    ok = {k: e["_%s_ok" % k] for k in na}
+    for k, why in na.items():
+        if not ok[k]:
+            r[k + "_support"] = why
+    if not ok["A"]:
+        r["A_AtoB"] = r["A_BtoA"] = na["A"]
+    if not kmer_given:
+        r["C2_support"] = "not assessed: no --kmer-pairs"
+    ok_c = ok["C1"] or kmer_given
+    if not e["C_support"] and not ok_c:
+        r["C_support"] = "not assessed"
+    if not e["positional_any"] and not (ok["B"] or ok_c):
+        r["positional_any"] = "not assessed"
+    if not e["B_and_C"] and not (ok["B"] and ok_c):
+        r["B_and_C"] = "not assessed"
+    return r
+
+
+def read_points(path, haps, symmetric, all_haps, drop, what):
     """TSV: src_hap, src_contig, src_pos, tgt_contig, tgt_pos [, gene_id] -> {hap: Points}; symmetric adds every row reversed"""
     rows, cols, _, _ = K.read_tsv(path, with_meta=True)
     need = ["src_hap", "src_contig", "src_pos", "tgt_contig", "tgt_pos"]
     miss = [c for c in need if c not in cols]
     if miss:
         raise PC.PortError("%s: anchor table without %s" % (path, ", ".join(miss)))
+    PC.need_rows(rows, path, "anchor table")
+    PC.known({r["src_hap"] for r in rows}, all_haps, "haplotype (src_hap) of the anchor table", "the cluster table")
     d = collections.defaultdict(list)
     for r in rows:
         h = r["src_hap"]
         if h not in haps:
+            drop.add(what, "%s %s:%s" % (h, r["src_contig"], r["src_pos"]), "haplotype not compared")
             continue
         d[h].append((r["src_contig"], int(float(r["src_pos"])), r["tgt_contig"], int(float(r["tgt_pos"])), r.get("gene_id") or None))
         if symmetric:
             o = haps[1] if h == haps[0] else haps[0]
             d[o].append((r["tgt_contig"], int(float(r["tgt_pos"])), r["src_contig"], int(float(r["src_pos"])), None))
+    if not d:
+        raise PC.PortError("%s: no anchor of %s" % (path, " or ".join(haps)))
     return {h: Points(d.get(h, [])) for h in haps}
 
 
@@ -596,22 +633,38 @@ def cmd_correspondence(a):
         miss = [c for c in need if c not in cols]
         if miss:
             raise PC.PortError("%s: cluster table without %s" % (a.clusters, ", ".join(miss)))
+        PC.need_rows(rows, a.clusters, "cluster table")
+        PC.option_range(a, ["shuffles", "flank"], 0)
+        PC.option_range(a, ["dominance"], 0, 1)
+        all_haps = {r[a.hap_col] for r in rows}
+        PC.known(haps, all_haps, "haplotype of --haplotypes", "column %s of the cluster table" % a.hap_col)
+        drop = PC.Dropped()
         if a.filter:
             for f in a.filter:
                 k, _, v = f.partition("=")
+                PC.known([k], cols, "column of --filter", a.clusters)
                 rows = [r for r in rows if r.get(k) == v]
         clusters, seen = [], set()
         for r in rows:
             if r[a.hap_col] not in haps:
+                drop.add("cluster table", r[a.id_col], "haplotype not compared")
+                continue
+            if PC.no_group(r[a.unit_col]):
+                drop.add("cluster table", r[a.id_col], "unit is a state text (%s)" % (r[a.unit_col] or "blank"))
                 continue
             if r[a.id_col] in seen:
                 raise PC.PortError("cluster id %s listed twice" % r[a.id_col])
             seen.add(r[a.id_col])
             s0, e = F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
             mem = [x for x in r[a.members_col].replace(",", ";").split(";") if x]
+            if not mem:
+                raise PC.PortError("%s: cluster %s has no member" % (a.clusters, r[a.id_col]))
             clusters.append(Cluster(r[a.id_col], r[a.unit_col], r[a.hap_col], r["contig"], s0, e, mem))
-        if not clusters:
-            raise PC.PortError("no cluster of %s in %s" % (" / ".join(haps), a.clusters))
+        PC.unique([(c.group, m if ":" in m else "%s:%s" % (c.hap, m)) for c in clusters for m in c.members], a.clusters,
+                  "copy (unit / copy; one setting per run: --filter)")
+        for h in haps:
+            if not any(c.hap == h for c in clusters):
+                raise PC.PortError("no cluster of %s with a unit in %s%s" % (h, a.clusters, " after --filter" if a.filter else ""))
         best = {}
         for c in clusters:
             k = (c.group, c.hap)
@@ -619,16 +672,18 @@ def cmd_correspondence(a):
                 best[k] = c
         for c in best.values():
             c.is_largest = True
-        B = read_points(a.anchors_b, haps, a.anchors_b_symmetric)
-        C1 = read_points(a.anchors_c1, haps, False) if a.anchors_c1 else {h: Points([]) for h in haps}
+        B = read_points(a.anchors_b, haps, a.anchors_b_symmetric, all_haps, drop, "anchors B")
+        C1 = read_points(a.anchors_c1, haps, False, all_haps, drop, "anchors C1") if a.anchors_c1 else {h: Points([]) for h in haps}
         og = {h: {} for h in haps}
         if a.orthogroups:
             orows, ocols, _, _ = K.read_tsv(a.orthogroups, with_meta=True)
             if "copy_id" not in ocols or a.orthogroup_col not in ocols:
                 raise PC.PortError("%s: orthogroup table needs copy_id and %s" % (a.orthogroups, a.orthogroup_col))
+            PC.need_rows(orows, a.orthogroups, "orthogroup table")
+            PC.unique([r["copy_id"] for r in orows], a.orthogroups, "copy (one orthogroup per copy)")
             for r in orows:
                 h = r["copy_id"].split(":", 1)[0]
-                if h in og and r[a.orthogroup_col] and not K.is_state(r[a.orthogroup_col]):
+                if h in og and not PC.no_group(r[a.orthogroup_col]):
                     og[h][r["copy_id"]] = r[a.orthogroup_col]
         members_of = collections.defaultdict(set)
         if a.unit_members:
@@ -661,7 +716,7 @@ def cmd_correspondence(a):
         if base_cls is None:
             base_cls = cls
         for e in pairs:
-            pairs_out.append(dict(e, setting=p.label(), dependency_B_C1=a.dependency_b_c1))
+            pairs_out.append(dict(display_states(e, bool(km)), setting=p.label(), dependency_B_C1=a.dependency_b_c1))
         cons = {(e["cluster_A"], e["cluster_B"]) for e in pairs if e["consensus_position"]}
         both = [g for g in {c.group for c in clusters} if (g, haps[0]) in best and (g, haps[1]) in best]
         r = dict(setting=p.label(), n_pairs_scored=s["n_pairs_scored"], n_pairs_classed=s["n_pairs_classed"],
@@ -694,16 +749,23 @@ def cmd_correspondence(a):
     inputs = [a.clusters, a.anchors_b] + [x for x in (a.anchors_c1, a.orthogroups, a.unit_members, a.kmer_pairs, a.confounders, a.sampling) if x]
     S = F.Step(a.out, "correspondence", a.guard_config, False, inputs, params)
     S.ask(sorted({m for c in clusters for m in c.members if ":" in m}))
+    n_mem = sum(len(c.members) for c in clusters)
+    n_without = sum(1 for c in clusters for m in c.members if m not in og[c.hap])
     head = PC.standard_header(set(haps), a, dcols, [
         "every setting of the grid side by side (%d settings); the first setting is the reference of 'pairs_class_differs_from_first_setting'; no setting is chosen" % len(settings),
         "dependency of the evidence lines: B and C1 = %s (declared with --dependency-b-c1; 'unknown' when not declared); A (orthogroups) is never positional; C2 = declared k-mer pairs" % a.dependency_b_c1,
+        ("composition (A): %d of %d cluster members have no orthogroup (state texts count as none); a share is over the members that have one (columns A_members_*_without_orthogroup); "
+         "a pair with a cluster without any is 'not assessed', never below the cut" % (n_without, n_mem)) if a.orthogroups else
+        "composition (A): not assessed, no orthogroup table; no pair can be a counterpart by the consensus rule (B and C and A)",
+        drop.line(),
         "unresolved: pairs scored without a class are counted beside the classed ones (n_pairs_unclassed); 'unresolved: <reason>' pairs keep the reason in base_class",
         ("C017 sampling: unit = B-side cluster identity; identities shuffled among the B-side positions (within contig; genome-wide); B = %d shuffles per setting; seed %d / %d" % (a.shuffles, a.seed, a.seed + 1))
         if a.shuffles else "C017: not run (--shuffles 0)",
         ("C016 sampling: unit = concordant pair of the default rule with one positional partner; at most 3 per unit (seeded draw, seed %d + 5); relocation to a random place of another contig (seed %d) and along the contig at %s bp; at most 3 identity exchanges per unit"
          % (a.seed, a.seed, ",".join(map(str, dists)))) if a.plants else "C016: not run (no --plants)",
         "verdict per cell alone: POS- passes at rate >= %.2f, NEG- at <= %.2f (lane rule); 'not judged' = outside what the rule can resolve; Wilson 95 %% intervals" % (POS_MIN, NEG_MAX)])
-    pcols = ["setting", "unit_id", "cluster_A", "cluster_B", "A_AtoB", "A_BtoA", "A_support", "B_dist_AtoB", "B_dist_BtoA", "B_support", "C1_dist_AtoB", "C1_dist_BtoA",
+    pcols = ["setting", "unit_id", "cluster_A", "cluster_B", "A_AtoB", "A_BtoA", "A_support", "A_members_A", "A_members_A_without_orthogroup", "A_members_B",
+             "A_members_B_without_orthogroup", "B_dist_AtoB", "B_dist_BtoA", "B_support", "C1_dist_AtoB", "C1_dist_BtoA",
              "C1_support", "C2_support", "C_support", "positional_any", "B_and_C", "n_members_projected", "internal_rho", "flank_rho", "base_class", "consensus_position",
              "n_B_partners_of_A", "n_A_partners_of_B", "class", "dependency_B_C1"]
     S.write("correspondence_pairs.tsv", pairs_out, pcols, head)
@@ -712,6 +774,7 @@ def cmd_correspondence(a):
     S.write("correspondence_clusters.tsv", crows, ["cluster_id", "unit_id", "haplotype", "contig", "start0", "end", "n_members", "outcome"] + conf, head + ["outcome at the first setting"])
     S.write("correspondence_stratified.tsv", strat, PC.RS_COLS, head + ["outcome per cluster at the first setting, raw and within every stratum of every confounder"])
     S.write("correspondence_confounder_association.tsv", assoc, PC.ASSOC_COLS, head)
+    drop.write(S, "correspondence", head)
     S.finish()
     print("correspondence: %d clusters; %d settings; %d control rows" % (len(clusters), len(settings), len(ctrl)))
     return 0

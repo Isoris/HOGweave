@@ -400,11 +400,37 @@ python -B -X utf8 hogweave_cli.py family dup-modes --genes GENES.tsv --pairs PAI
 python -B -X utf8 hogweave_cli.py comparative locus-outcomes --counts COUNTS.tsv --focal G,M --sister G=A --sister M=F --out OUT
 ```
 
-- Counts table: locus_id, genome, copies (a non-number = not placed; never read as 0). Species tree assumed: ((M, F), (G, A)).
+- Counts table: locus_id, genome, copies (`not placed` or blank is kept as such, never read as 0; other text, fractions and negative numbers are refused). Species tree assumed: ((M, F), (G, A)).
 - Outcome per locus: SIMILAR, <G>_LINEAGE_GAIN / LOSS, <M>_LINEAGE_GAIN / LOSS, BOTH_LINEAGES, BETWEEN_CLADES_UNPOLARISED, UNRESOLVED, with
   the kind (NEW, LOST, EXPANDED, CONTRACTED). Three tolerances side by side (exact, +-1, max(1, 20 % of the larger) primary) and a flag
   whether the outcome is stable over them.
 - Copy counting and locus placement in the four genomes are done before (KWeave / CopyWeave, `anchor-loci`); this command applies the rule.
+
+#### 3.6.15 Input rules of the ported commands (after the independent check of 18 Dec 2026)
+
+Coded once in `hogweave_modules/portcommon.py` and used by rank-clusters, correspondence, sign-test, arch-classes, arch-compare, dup-modes, comembership and
+the `comparative` commands:
+
+- a key listed twice is refused with its name; a state text (`-`, `ungrouped`, `unassigned`, `not assessed`, `unresolved`, `nan`, blank) is never a unit, group or class;
+- a blank or nan is `not assessed`, never 0, 1, single-copy, new or q = 1; an unknown haplotype, species, contig, query, tip or run stops the command and is named;
+- an empty table is refused; a row left out is counted in the header and listed in `*_dropped_rows.tsv` (input, key, reason);
+- a value outside its scale is refused (identity in percent, support 0-100 against a cut-off of 0-1, negative copies, `--draws 0`).
+
+Options that declare the other reading (defaults in brackets):
+
+| command | option | meaning |
+|---|---|---|
+| rank-clusters | `--skip-contigs-without-genes` (off) | copies on a contig without any gene of the universe are listed as not assessed instead of stopping the run |
+| arch-classes | `--absent-pairs no-hit` (`not-compared`) | the search was all against all: an absent pair is below detection (the lane's reading). By default a copy left alone with an uncompared pair has no class |
+| dup-modes | `--blank-ds saturated` (`not-assessed`) | a blank dS is a saturated estimate (the lane's reading); the texts `saturated`, `inf`, `>x` are always read so |
+| miniprot-loci, miniprot-subloci, anchor-loci | `--allow-undeclared-queries` (off) | hits of queries outside the table are left out, counted and listed |
+| cafe-branches | `--family-p-cut` (0.05) | a family enters the correction with its branch P below this family P, else with P = 1; independent of `--alpha` |
+
+Other changes: dup-modes without an outgroup writes `not assessed: dispersed or transposed (no outgroup)`; a gene whose partner is not in the gene table is not
+`single-copy`. comembership shares are over the trees that hold the leaves (column `trees`). correspondence writes how many members have no orthogroup. cafe-branches reads
+a branch declared with one tip as its terminal branch. The miniprot commands write a row for every genome x orthogroup with `search_state`. arch-compare leaves the
+orientation fields `not assessed` when a copy has no strand. topo-weights counts internal branches of length 0 (still read as resolved, as in the lane).
+locus-outcomes keeps the lane tolerance (0 against 1 copy is SIMILAR) and writes `presence_absence` and `single_copy_presence_absence` beside it.
 
 ## 4. Exports
 

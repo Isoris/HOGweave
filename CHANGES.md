@@ -5,6 +5,10 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- Input rules of the ported commands, coded once in `portcommon.py` after an independent check with 105 planted inputs: duplicate keys refused by name, state texts never a
+  unit, group or class, blanks `not assessed`, unknown names stop the run, empty tables refused, left-out rows counted and listed (`*_dropped_rows.tsv`), scales checked.
+  New options `--skip-contigs-without-genes`, `--absent-pairs`, `--blank-ds`, `--allow-undeclared-queries`, `--family-p-cut`; new columns in INTERFACE. Valid inputs give the
+  same numbers (parity rerun: locus-outcomes 387 of 387, cafe-branches base_t1_17 16,769 of 16,769). Tests: `tests/test_ports_attacks.py`.
 - `comparative locus-outcomes` (`hogweave_modules/locusoutcomes.py`): port of the WL06 EVOL v02 outcome rule (polarised locus outcomes from
   copy counts of two focal genomes and their sisters, three tolerances).
 - `family dup-modes` (`hogweave_modules/dupmodes.py`): port of WL05 night lane D1 (DupGen_finder-style duplication modes with an MCScanX-style

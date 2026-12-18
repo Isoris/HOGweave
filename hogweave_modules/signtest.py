@@ -166,22 +166,40 @@ def cmd_sign_test(a):
         miss = [c for c in need if c not in cols]
         if miss:
             raise PC.PortError("%s: copy table without %s" % (a.copies, ", ".join(miss)))
-        copies, skipped = [], 0
+        PC.need_rows(rows, a.copies, "copy table")
+        PC.option_range(a, ["draws"], 1)
+        PC.option_range(a, ["exact_max", "gap"], 0)
+        PC.known(haps, {r[a.hap_col] for r in rows}, "haplotype", "column %s of the copy table" % a.hap_col)
+        copies, skipped, keys = [], 0, []
+        drop = PC.Dropped()
         for r in rows:
+            s0, e = F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
+            name = r.get("copy_id") or "%s:%s:%d-%d" % (r[a.hap_col], r["contig"], s0, e)
             if r[a.hap_col] not in haps:
+                drop.add("copy table", name, "haplotype %s not compared" % r[a.hap_col])
                 continue
             g = r[a.group_col].strip()
-            if not g or K.is_state(g):
+            if PC.no_group(g):
                 skipped += 1
+                drop.add("copy table", name, "no group (%s)" % (g or "blank"))
                 continue
-            s0, e = F.to_half_open(base, r.get("start0", r.get("start")), r["end"])
-            copies.append(dict(group=g, haplotype=r[a.hap_col], contig=r["contig"], start0=s0, end=e, step=r.get(a.step_col, "all") if a.step_col else "all"))
+            st = r.get(a.step_col, "").strip() if a.step_col else "all"
+            if a.step_col and PC.no_group(st):
+                raise PC.PortError("%s: copy %s has no counting step (%s)" % (a.copies, name, st or "blank"))
+            keys.append(r["copy_id"] if r.get("copy_id") else (g, r[a.hap_col], r["contig"], s0, e))
+            copies.append(dict(group=g, haplotype=r[a.hap_col], contig=r["contig"], start0=s0, end=e, step=st))
+        PC.unique(keys, a.copies, "copy")
+        for h in haps:
+            if not any(c["haplotype"] == h for c in copies):
+                raise PC.PortError("%s: no copy of %s has a group: nothing to test" % (a.copies, h))
         steps = sorted({c["step"] for c in copies})
         if a.step_order:
             order = [x.strip() for x in a.step_order.split(",") if x.strip()]
             bad = [s for s in steps if s not in order]
             if bad:
                 raise PC.PortError("steps %s are not in --step-order" % ", ".join(bad))
+            PC.unique(order, "--step-order", "step")
+            PC.known(order, steps, "step of --step-order", "the copies with a group")
             steps = order
     except (PC.PortError, F.FamilyError, OSError, ValueError, KeyError) as e:
         return F._fail(e)
@@ -202,10 +220,11 @@ def cmd_sign_test(a):
         "d = %s minus %s per shared group; groups with copies in one genome only and equal groups are counted, not tested" % tuple(haps),
         "tests side by side, none chosen; they use the SAME groups and differ in the unit of independence (group, joined physical locus, contig block): dependent, not independent evidence",
         "flip sampling: unit = joined locus (all its groups flip together); exact enumeration up to %d loci, else %d draws, seed %d (Python random)" % (a.exact_max, a.draws, a.seed),
-        "copies without a group (empty or a state text) left out: %d" % skipped,
+        "copies without a group (empty or a state text) left out: %d" % skipped, drop.line(),
         "steps %s (%s)" % (", ".join(steps), "cumulative: each step adds the copies of the steps before" if a.cumulative else "each step alone")])
     S.write("sign_tests.tsv", out, list(out[0].keys()) if out else ["step"], head)
     S.write("sign_test_groups.tsv", det, ["step", "group", "d_A_minus_B", "joined_locus", "contig_block", "main_contig_A"], head)
+    drop.write(S, "sign_test", head)
     S.finish()
     for r in out:
         print("sign-test %s: groups %d vs %d (P %s); loci %d vs %d (P %s); flip P %s" % (r["step"], r["groups_A_more"], r["groups_B_more"], r["P_groups"], r["loci_A_more"],

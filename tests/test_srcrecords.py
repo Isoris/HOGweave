@@ -310,7 +310,7 @@ class Command(unittest.TestCase):
             self.assertEqual(len(rec), sum(len(v) for v in self.recs.values()))
             self.assertTrue(all(v != "" for r in iv + rec for v in r.values()))
             self.assertTrue(all(len(r["source_file_md5"]) == 32 for r in rec))
-            self.assertEqual(sorted(os.listdir(o)), ["CHECKS.tsv", "EXPORT_MANIFEST.tsv", "copy_intervals.tsv", "copy_source_records.tsv", "models_joining_copies.tsv", "rebuilt_not_in_copies.tsv"])
+            self.assertEqual(sorted(os.listdir(o)), ["CHECKS.tsv", "EXPORT_MANIFEST.tsv", "GUARD_MANIFEST_export_source_records.json", "copy_intervals.tsv", "copy_source_records.tsv", "models_joining_copies.tsv", "rebuilt_not_in_copies.tsv"])          # the guard manifest of the launcher route (WL142)
 
     def test_a_moved_copy_fails_the_command_and_a_left_out_copy_is_listed(self):
         rows = table(self.copies, "NLR")

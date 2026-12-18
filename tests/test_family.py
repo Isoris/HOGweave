@@ -180,17 +180,8 @@ class Clusters(unittest.TestCase):
 
 class RunAndExport(unittest.TestCase):
     def planted_b4(self, d):
-        b4 = os.path.join(d, "B4")
-        cols = ["copy_id", "hap", "chrom", "start", "end", "strand", "membership_state", "excluded_interval", "copy_class", "evidence_sources",
-                "original_orthogroup", "hog_7sp_N2", "subset_id", "leaf_id", "group", "group_kind", "group_N0", "assignment_state", "assignment_cause", "reason_code", "tree_state"]
-        rows = [["Gar:A", "Gar", "c1", "1", "10", "+", "supported", "False", "annotated protein-coding", "lifton", "OG1", "N2.H1", "S1", "L1", "N12.g1", "hog", "N0.g1", "assigned_root_stable_group", "", "", "leaf"],
-                ["Gar:B", "Gar", "c1", "21", "30", "+", "candidate", "False", "annotated protein-coding", "lifton", "OG1", "", "S1", "L2", "N12.g1", "hog", "N0.g1", "assigned_root_stable_group", "", "", "leaf"],
-                ["Gar:wl06:c1:41-50:+", "Gar", "c1", "41", "50", "+", "candidate", "False", "unannotated candidate", "wl06", "", "", "", "", "", "", "", "not_in_tree", "", "no_protein", "not a leaf"],
-                ["Gar:D", "Gar", "c1", "61", "70", "+", "rejected", "False", "annotated protein-coding", "lifton", "OG2", "", "", "", "", "", "", "", "", "", ""],
-                ["Mac:A", "Mac", "c2", "1", "10", "+", "supported", "True", "annotated protein-coding", "lifton", "OG1", "", "", "", "", "", "", "", "", "", ""]]
-        write(os.path.join(b4, "B4_end_to_end_FAM.tsv"), "# planted\n" + "\t".join(cols) + "\n" + "".join("\t".join(r) + "\n" for r in rows))
-        write(os.path.join(b4, "B4_run_info_FAM.json"), json.dumps(dict(gfcgraph_version="0.7.7")))
-        return b4
+        """the planted B4 run folder of the repository (tests/fixtures/b4_planted; MANUAL section 3.3 gives its format)"""
+        return os.path.join(REPO, "tests", "fixtures", "b4_planted")
 
     def test_run_from_stored_folder(self):
         with tempfile.TemporaryDirectory() as d:
@@ -202,7 +193,8 @@ class RunAndExport(unittest.TestCase):
             self.assertEqual(rc, 0, out)
             self.assertEqual([r["step"] for r in K.read_tsv(os.path.join(o, "RUN_RECORD.tsv"))], ["import-b4", "levels", "clusters", "trees", "export"])
             cat = {r["copy_id"]: r for r in K.read_tsv(os.path.join(o, "catalogue.tsv"))}
-            self.assertEqual(sorted(cat), ["Gar:A", "Gar:B", "Gar:wl06:c1:41-50:+"])          # rejected and excluded copies are not unit members
+            self.assertEqual(sorted(cat), ["Gar:A", "Gar:B", "Gar:wl06:c1:41-50:+", "Mac:E"])          # rejected and excluded copies are not unit members
+            self.assertEqual((cat["Mac:E"]["start0"], cat["Mac:E"]["end"]), ("100", "200"))
             self.assertEqual((cat["Gar:A"]["start0"], cat["Gar:A"]["end"]), ("0", "10"))
             self.assertEqual([c["members"] for c in K.read_tsv(os.path.join(o, "clusters.tsv"))], ["Gar:A;Gar:B;Gar:wl06:c1:41-50:+"])
             tg = {r["copy_id"]: r for r in K.read_tsv(os.path.join(o, "tree_groups.tsv"))}
@@ -213,6 +205,7 @@ class RunAndExport(unittest.TestCase):
             links = K.read_tsv(os.path.join(o, "export", "links.tsv"))
             self.assertIn(("copy:Gar:A", "member_of_tree_group", "tree_group:N12.g1"), {(l["child_id"], l["relation"], l["parent_id"]) for l in links})
             self.assertIn(("copy:Gar:B", "located_in_cluster", "cluster:FAM_Gar_C01"), {(l["child_id"], l["relation"], l["parent_id"]) for l in links})
+            self.assertIn(("copy:Mac:E", "member_of_residual_group", "tree_group:N12.g2"), {(l["child_id"], l["relation"], l["parent_id"]) for l in links})
             for step in ("import-b4", "levels", "clusters", "trees"):
                 self.assertTrue(os.path.isfile(os.path.join(o, "GUARD_MANIFEST_%s.json" % step)), step)
             self.assertTrue(os.path.isfile(os.path.join(o, "export", "GUARD_MANIFEST_export.json")))

@@ -1,0 +1,8 @@
+# planted B4 run folder (no project data; lane WL142): the columns that `family import-b4` and `family trees` read, 1-based closed as the L08 tables. Answers in tests/test_family.py.
+copy_id	hap	chrom	start	end	strand	membership_state	excluded_interval	copy_class	evidence_sources	original_orthogroup	hog_7sp_N2	subset_id	leaf_id	group	group_kind	group_N0	assignment_state	assignment_cause	reason_code	tree_state
+Gar:A	Gar	c1	1	10	+	supported	False	annotated protein-coding	lifton	OG1	N2.H1	S1	L1	N12.g1	hog	N0.g1	assigned_root_stable_group				leaf of a subset tree
+Gar:B	Gar	c1	21	30	+	candidate	False	annotated protein-coding	lifton	OG1		S1	L2	N12.g1	hog	N0.g1	assigned_root_stable_group				leaf of a subset tree
+Gar:wl06:c1:41-50:+	Gar	c1	41	50	+	candidate	False	unannotated candidate	wl06								not_in_tree		no_protein	not a leaf
+Gar:D	Gar	c1	61	70	+	rejected	False	annotated protein-coding	lifton	OG2
+Mac:A	Mac	c2	1	10	+	supported	True	annotated protein-coding	lifton	OG1
+Mac:E	Mac	c2	101	200	-	supported	False	annotated protein-coding	lifton	OG1		S1	L3	N12.g2	residual	N0.g1	in_residual_group	unresolved_duplication_inside_group_support_below_rule			leaf of a subset tree

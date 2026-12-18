@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family rank-clusters` (`hogweave_modules/rankclusters.py`): port of L19 gfcrank 0.1.0 (rank universe, between-ranks members, delta_r runs over a
+  grid of D and minimum sizes side by side, strict / one-spacer arrays, boundary and review flags, shuffle null without numpy, POS recovery of
+  declared known arrays, membership crosswalk). The lane run script (`run_fc04.py`, project paths and POS cells by label) is not ported. Parity not run.
 - `family dup-ages` (`hogweave_modules/dupages.py`, `hogweave_modules/reconcile.py`): port of L28 (speciation-bracketed duplication nodes under a
   root ensemble, root sets side by side, candidate date brackets only from a declared calibration, organisation, locus ages, permutation tests
   with NEG control). Reconciliation moved from L08 gfcgraph.reconcile. Parity: 1,427 / 1,427 lane nodes equal (both root sets).

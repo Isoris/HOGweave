@@ -252,6 +252,25 @@ python -B -X utf8 hogweave_cli.py family imbalance --units U.tsv --copies COPIES
   computed / declared confounders (`--catalogue`, `--genome`, `--repeats`, `--genes`, `--confounders`).
 - A copy listed twice for one unit, or placed in two cells, is refused. Counts only: no value is a gain or a loss.
 
+#### 3.6.5 `family rank-clusters` (port of L19 gfcrank) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family rank-clusters --catalogue RUN/catalogue.tsv --genes Gar=gar.gff3 --genes Mac=mac.gff3 --delta-r 1,2,3,6,11,21 --min-size 2,3,5 --exclude-intervals mask.bed --null-replicates 20 --known-arrays known.tsv --compare RUN/clusters.tsv --out RANK
+```
+
+- Rank universe = every gene-level record of `--genes` (GFF3, or BED with the gene id in the name column), ranked per haplotype and contig
+  by (start0, end, id); loci in `--exclude-intervals` are not ranked. A copy whose `--rank-id-col` (default `record_id`) is a ranked locus
+  takes its rank; any other copy sits between ranks (counted as a member, never as an intervening gene).
+- delta_r = ranked loci strictly between two consecutive members + 1; runs = single linkage at delta_r <= D. Every D of `--delta-r` and
+  every minimum of `--min-size` is written side by side; no setting is chosen. Strict (delta_r = 1) and one-spacer (<= 2) arrays are
+  descriptors inside the runs; boundary and review flags as in gfcrank.
+- `rank_sweep.tsv`: runs per D x minimum, all members and ranked members only, beside the shuffle null (ranked loci shuffled among the
+  rank positions of their contig; `--null-replicates`, `--seed`; descriptive, no P value).
+- `--known-arrays` (positive_id, copy_id): POS recovery state per setting. `--compare`: membership crosswalk with another cluster call
+  (identical / inside_larger_other / other_is_subset / split_over_k / partial_overlap / no_cluster_in_other).
+- Members: locus confounders (`--genome`, `--repeats`, `--genes`) and declared ones (`--confounders`); 'in run' raw and stratified per D.
+- The gap rule of record (M047, bp gap from the running maximum end) is `family clusters`; it is not repeated here.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

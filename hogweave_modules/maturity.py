@@ -120,6 +120,10 @@ STEPS = [
        "port of lane WL62 (family_imbalance.py 0.1.0 + build_family_matrix.py). The lane tests (author example: net 0, G_evo 10, G_spatial 20, G_combined 20) "
        "carried over; parity with FAMILY_IMBALANCE_DECOMPOSITION.tsv (see PORT_LEDGER). Variants v10A / v10B both written, neither chosen (author decision pending)",
        "imbalance_units.tsv; imbalance_variants.tsv; imbalance_cells.tsv; imbalance_recovery.tsv; imbalance_stratified.tsv"),
+    _r("family", "rank-clusters: rank-first runs and tandem arrays per unit over a grid of delta_r and minimum sizes, shuffle null, POS recovery, crosswalk", "CLI step", EXPERIMENTAL,
+       "port of lane L19 / WL12 (gfcrank 0.1.0; lane: 35 tests, sweep on a pre-freeze copy universe, no rule chosen, AD042 / AD043 open). Planted known-answer tests "
+       "(ranks, between-ranks members, arrays, runs per D, POS states, crosswalk classes, null determinism); parity not run (see PORT_LEDGER). No setting chosen",
+       "rank_table.tsv; rank_clusters.tsv; rank_members.tsv; rank_gaps.tsv; rank_sweep.tsv; rank_pos_recovery.tsv; rank_crosswalk.tsv; rank_stratified.tsv; rank_confounder_association.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

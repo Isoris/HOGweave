@@ -10,6 +10,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 - `hogweave_modules/newick.py`: Newick reader with rerooting (moved from the WL52 / L28 lane helpers).
 - `family subfamilies` (`hogweave_modules/subfamily.py`): port of WL52 s10 layer 1; subfamily from tree groups, a reference tree or a
   declared column; architecture check by whole tokens. Not ported: member names (NameWeave), CTL keyword groups (declared column).
+- `family repertoire` (`hogweave_modules/repertoire.py`): port of WL54 CTL-01; crosswalk of a unit with declared copy sets (copy id or
+  exact interval join), placement tiers T1-T8, counts with the ungrouped beside, nesting of the sets. Reasons of absence from states.
 - Additive: no file under `lanes/` is changed. Tests: `tests/test_ports.py`.
 
 ## 2026-12-17, `plot tiptracks`: resolved labels, guard mark, protein check (WL135 renderer step)

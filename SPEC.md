@@ -123,3 +123,4 @@ The lane state is the ceiling of the label; a port without parity is [EXPERIMENT
 | Command | Lane (state in the lane) | Label | Basis |
 |---|---|---|---|
 | family subfamilies | WL52 s10 layer 1 (verified, V2.1) | [EXPERIMENTAL] | planted trees; parity of the reference rule with the 862 TRIM copies of the lane (175 resolved calls equal); tree-group and declared sources planted only; not verified by a second agent |
+| family repertoire | WL54 CTL-01 (verified, V3) | [EXPERIMENTAL] | planted sets; parity with the 42 counts of the lane crosswalk (42 equal) on the run of record; reasons of absence by states (lane: labels); not verified by a second agent |

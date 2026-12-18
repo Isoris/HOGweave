@@ -208,3 +208,6 @@ scope / sampling / confounders. Long stratified tables: `confounder, stratum, ou
 | family subfamilies | subfamily_per_copy.tsv | copy_id, unit_ids, haplotype, contig, start0, end, subfamily, subfamily_state, subfamily_source, scheme, clade_leaves, clade_support, clade_reference_classes, architecture_check, evidence_tier, orthogroup, hog, network, confounders, identity columns |
 | family subfamilies | subfamily_table.tsv | unit_id, haplotype, subfamily, n_copies, n_unresolved_or_not_assessed_in_unit_haplotype, n_copies_in_unit_haplotype |
 | family subfamilies | subfamily_by_level.tsv | subfamily, level (orthogroup / hog / unit), group, n_copies, n_groups_of_level_in_subfamily, n_subfamilies_in_group, cuts_across |
+| family repertoire | repertoire_crosswalk.tsv | crosswalk_id, copy_id, unit_ids, in_unit, haplotype, contig, start0, end, strand, layer, in_catalogue, tree_group, group_kind, placement_tier, placement_tier_text, has_protein_record, in_set:<set>, set:<set>:<column>, reason_absent_from_set, confounders, identity columns |
+| family repertoire | repertoire_counts.tsv | haplotype, count, n, n_not_resolved_beside, note |
+| family repertoire | repertoire_nesting.tsv | set_a, set_b, n_a, n_b, n_both, n_only_a, n_only_b, relation |

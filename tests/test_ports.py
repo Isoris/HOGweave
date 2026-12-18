@@ -153,5 +153,56 @@ class Subfamilies(unittest.TestCase):
         self.assertTrue(all("spans 2 orthogroup groups" in r["cuts_across"] for r in og))
 
 
+class Repertoire(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.u = write(os.path.join(self.d, "u.tsv"), UNITS)
+        self.c = write(os.path.join(self.d, "catalogue.tsv"), CAT)
+
+    def test_tiers_planted(self):
+        from hogweave_modules import repertoire as R
+        self.assertEqual(R.tier_of(dict(group_kind="tree group"), None)[0], "T1")
+        self.assertEqual(R.tier_of(dict(group_kind="residual group (may hold more)"), None)[0], "T2")
+        self.assertEqual(R.tier_of(dict(group_kind="single copy at this level"), None)[0], "T3")
+        self.assertEqual(R.tier_of(dict(group_kind="none"), dict(placed_margin="True", above_floor="yes"))[0], "T4")
+        self.assertEqual(R.tier_of(None, dict(placed_margin="False", above_floor="yes"))[0], "T5")
+        self.assertEqual(R.tier_of(None, dict(placed_margin="no", above_floor="no", placement_state="not placeable"))[1], R.TIERS["T6"] + ": not placeable")
+        self.assertEqual(R.tier_of(dict(group_kind="none", assignment_state="unresolved by root"), None)[0], "T7")
+        self.assertEqual(R.tier_of(dict(group_kind="none", assignment_state="not a tree input"), None)[0], "T8")
+
+    def test_command_sets_interval_join_and_nesting(self):
+        tg = write(os.path.join(self.d, "tg.tsv"), "copy_id\ttree_group\tgroup_kind\tassignment_state\nGar:a\tg1\ttree group\tin\nMac:a\tg1\tresidual\tin\n")
+        loc = write(os.path.join(self.d, "loc.tsv"), "copy_id\tlocus\tdrawn\nGar:a\tL\tTrue\nGar:b\tL\tFalse\nGar:z\tL\tTrue\nMac:a\tOTHER\tTrue\n")
+        pan = write(os.path.join(self.d, "pan.tsv"), "# coordinates: 1-based closed\nhaplotype\tcontig\tstart\tend\nGar\tc1\t1\t100\nGar\tc1\t5\t9\n")
+        prot = write(os.path.join(self.d, "p.faa"), ">Gar:a\nMK\n")
+        out = os.path.join(self.d, "o")
+        rc, txt = run(["family", "repertoire", "--units", self.u, "--catalogue", self.c, "--tree-groups", tg, "--set", "locus=" + loc, "--set-filter", "locus=locus=L",
+                       "--set-col", "locus=drawn", "--set", "panel=" + pan, "--set-join", "panel=interval", "--protein-ids", prot, "--out", out] + NOGUARD)
+        self.assertEqual(rc, 0, txt)
+        rows = {r["copy_id"]: r for r in table(os.path.join(out, "repertoire_crosswalk.tsv"))[0]}
+        self.assertEqual(list(rows)[:3], ["Gar:a", "Gar:b", "Gar:z"])          # rows of the first set first
+        self.assertEqual(rows["Gar:a"]["in_set:panel"], "yes")                 # 1-100 1-based = 0-100 half-open
+        self.assertEqual(rows["Gar:z"]["in_unit"], "no")
+        self.assertIn("not in the catalogue", rows["Gar:z"]["reason_absent_from_set"])
+        self.assertEqual(rows["Gar:a"]["placement_tier"], "T1")
+        self.assertEqual(rows["Mac:a"]["placement_tier"], "T2")
+        self.assertEqual(rows["Gar:a"]["has_protein_record"], "yes")
+        self.assertEqual(rows["Gar:b"]["set:locus:drawn"], "False")
+        cnt = {(r["haplotype"], r["count"]): r for r in table(os.path.join(out, "repertoire_counts.tsv"))[0]}
+        self.assertEqual(cnt[("Gar", "unit copies in a tree group, residual group or single-copy group (T1-T3)")]["n"], "1")
+        self.assertEqual(cnt[("Gar", "unit copies in a tree group, residual group or single-copy group (T1-T3)")]["n_not_resolved_beside"], "1")
+        self.assertEqual(cnt[("all", "set panel keys without a matching copy")]["n"], "1")
+        nest = {(r["set_a"], r["set_b"]): r for r in table(os.path.join(out, "repertoire_nesting.tsv"))[0]}
+        self.assertEqual(nest[("unit", "panel")]["relation"], "panel inside unit")
+        self.assertEqual(nest[("unit", "locus")]["n_only_b"], "1")
+
+    def test_interval_set_without_base_refused(self):
+        pan = write(os.path.join(self.d, "pan.tsv"), "haplotype\tcontig\tstart\tend\nGar\tc1\t1\t100\n")
+        rc, txt = run(["family", "repertoire", "--units", self.u, "--catalogue", self.c, "--set", "panel=" + pan, "--set-join", "panel=interval",
+                       "--out", os.path.join(self.d, "o")] + NOGUARD)
+        self.assertEqual(rc, 3)
+        self.assertIn("coordinate base", txt)
+
+
 if __name__ == "__main__":
     unittest.main()

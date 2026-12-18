@@ -107,6 +107,10 @@ STEPS = [
        "the lane (see PORT_LEDGER). The CTL architecture group rule of the lane (keywords over domain names) is not ported: such a group enters as a declared column. "
        "Member hypothesis (product names) not ported (NameWeave)",
        "subfamily_per_copy.tsv; subfamily_table.tsv; subfamily_by_level.tsv; subfamily_stratified.tsv; subfamily_confounder_association.tsv"),
+    _r("family", "repertoire: reconciliation of a declared unit with declared copy sets (crosswalk, placement tiers, counts, nesting)", "CLI step", EXPERIMENTAL,
+       "port of lane WL54 CTL-01 (lane state verified, V3). Planted sets with hand-written answers; parity with the counts of the lane crosswalk (see PORT_LEDGER). "
+       "Reasons of absence come from states, not from labels (the lane named catalogue labels): those reason texts differ by definition",
+       "repertoire_crosswalk.tsv; repertoire_counts.tsv; repertoire_nesting.tsv; repertoire_stratified.tsv; repertoire_confounder_association.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

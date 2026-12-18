@@ -196,6 +196,19 @@ python -B -X utf8 hogweave_cli.py family subfamilies --units U.tsv --declared D.
 - Not ported: the member hypothesis of WL52 (product names); the C-type lectin architecture groups of WL52 (keywords over domain names)
   enter as a `--declared` column made upstream.
 
+#### 3.6.2 `family repertoire` (port of WL54, CTL-01) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family repertoire --units U.tsv --catalogue RUN/catalogue.tsv --tree-groups RUN/tree_groups.tsv --set locus=LOCUS.tsv --set-col locus=drawn --set panel=PANEL.tsv --set-join panel=interval --set-coordinates "panel=1-based closed" --placement PLACEMENT.tsv --protein-ids PROTEINS.faa --out REP
+```
+
+- A set joins by `copy_id` (default) or by the exact interval (`haplotype, contig, start|start0, end`; the base must be stated in the table
+  or by `--set-coordinates`); `--set-filter NAME=COL=VALUE` keeps one value; `--set-col` carries columns.
+- Placement tier T1-T8 from the tree-group table (one scheme) and the placement table (`copy_id, placed_margin, above_floor,
+  placement_state`); T1-T3 count as grouped, the rest is written beside them.
+- `reason_absent_from_set` is built from states (catalogue layer, protein record, tier), never from labels.
+- `repertoire_nesting.tsv`: containment of the unit and every set (equal / inside / overlap / disjoint).
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

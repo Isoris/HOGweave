@@ -220,5 +220,64 @@ class LocusPairs(unittest.TestCase):
             self.assertIn("never from the unit's own copies", " ".join(com))
 
 
+def planted_cafe(d):
+    """one CAFE5 run folder, model Base; branch AB = node <5>, CD = node <6>; F2 not significant family-wide"""
+    write(os.path.join(d, "Base_results.txt"), "Model Base Final Likelihood (-lnL): 100.5\nLambda: 0.002\n")
+    write(os.path.join(d, "Base_family_results.txt"), "#FamilyID\tpvalue\tSignificant at 0.05\nF1\t0.01\ty\nF2\t0.5\tn\nF3\t0.001\ty\n")
+    write(os.path.join(d, "Base_asr.tre"), "#nexus\nBEGIN TREES;\n  TREE F1 = ((A<1>_3:1,B<2>_4:1)<5>_3:1,(C<3>_1:1,D<4>_1:1)<6>_1:1)<7>_2;\nEND;\n")
+    cols = "A<1>\tB<2>\tC<3>\tD<4>\t<5>\t<6>\t<7>"
+    write(os.path.join(d, "Base_branch_probabilities.tab"), "#FamilyID\t%s\nF1\t1\t1\t1\t1\t0.001\t0.5\t1\nF3\t1\t1\t1\t1\t0.04\t0.9\t1\n" % cols)
+    write(os.path.join(d, "Base_change.tab"), "FamilyID\t%s\nF1\t0\t0\t0\t0\t+2\t0\t0\nF2\t0\t0\t0\t0\t+1\t0\t0\nF3\t0\t0\t0\t0\t-1\t0\t0\n" % cols)
+    write(os.path.join(d, "Base_count.tab"), "FamilyID\t%s\nF1\t3\t3\t1\t1\t3\t1\t1\nF2\t1\t1\t1\t1\t1\t1\t0\nF3\t0\t0\t1\t1\t0\t1\t1\n" % cols)
+    return d
+
+
+PAF = "##PAF\t%s\t%d\t%d\t%d\t+\t%s\t100000\t%d\t%d\t0\t0\t60\tAS:i:%d\tfs:i:%d\tst:i:0\n%s\tminiprot\tmRNA\t%d\t%d\t0\t+\t.\tID=x;Identity=%.4f\n"
+
+
+class Comparative(unittest.TestCase):
+    def test_cafe_branches(self):
+        with tempfile.TemporaryDirectory() as d:
+            run_dir = planted_cafe(os.path.join(d, "r1"))
+            br = write(os.path.join(d, "br.tsv"), "branch\ttip\trole\nAB\tA\tfocal\nAB\tB\tfocal\nCD\tC\tNEG\nCD\tD\tNEG\n")
+            out = os.path.join(d, "o")
+            rc, log = run(["comparative", "cafe-branches", "--run", "r1=" + run_dir, "--run", "r2=" + run_dir, "--branches", br, "--rule-runs", "r1,r2",
+                           "--rule-branch", "AB", "--out", out] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            fb, _, _, com = table(os.path.join(out, "cafe_family_branches.tsv"))
+            q = {(r["run"], r["branch"], r["family_id"]): r for r in fb}
+            # BH over every family of the run: p_eff F1 0.001, F2 1 (family P 0.5), F3 0.04 -> q 0.003, 1, 0.06
+            self.assertAlmostEqual(float(q[("r1", "AB", "F1")]["branch_q"]), 0.003)
+            self.assertAlmostEqual(float(q[("r1", "AB", "F3")]["branch_q"]), 0.06)
+            self.assertEqual(q[("r1", "AB", "F2")]["branch_q"], "1")
+            self.assertEqual(q[("r1", "AB", "F1")]["cafe_node"], "<5>")
+            self.assertEqual(q[("r1", "CD", "F1")]["branch_role"], "NEG")
+            sm, _, _, _ = table(os.path.join(out, "cafe_branch_summary.tsv"))
+            s = {(r["run"], r["branch"]): r for r in sm}
+            self.assertEqual((s[("r1", "AB")]["expansions_q"], s[("r1", "AB")]["contractions_q"], s[("r1", "AB")]["contractions_rawP"]), ("1", "0", "1"))
+            ru, _, _, _ = table(os.path.join(out, "cafe_rule.tsv"))
+            rr = {r["family_id"]: r for r in ru}
+            self.assertEqual((rr["F1"]["supported_expansion"], rr["F3"]["supported_contraction"]), ("yes", "no"))
+            self.assertIn("over EVERY family of the run", " ".join(com))
+
+    def test_miniprot_loci(self):
+        with tempfile.TemporaryDirectory() as d:
+            gff = write(os.path.join(d, "g.gff"),
+                        PAF % ("q1", 100, 0, 100, "t1", 100, 1100, 500, 0, "t1", 101, 1100, 0.99)
+                        + PAF % ("q2", 100, 0, 90, "t1", 150, 1000, 300, 0, "t1", 151, 1000, 0.80)
+                        + PAF % ("q2", 100, 0, 85, "t1", 5000, 5900, 280, 1, "t1", 5001, 5900, 0.78)
+                        + PAF % ("q2", 100, 0, 30, "t2", 0, 300, 50, 0, "t2", 1, 300, 0.80))
+            qt = write(os.path.join(d, "q.tsv"), "query\torthogroup\tquery_species\tprotein_id\trole\nq1\tOG1\tSx\tp1\tmember\nq2\tOG1\tSy\tp2\tmember\n")
+            out = os.path.join(d, "o")
+            rc, log = run(["comparative", "miniprot-loci", "--gff", "Gx=" + gff, "--queries", qt, "--genome-species", "Gx=Sx", "--out", out] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            c, _, _, _ = table(os.path.join(out, "miniprot_counts.tsv"))
+            r = c[0]
+            self.assertEqual((r["loci"], r["loci_intact"], r["annotated_loci_found"], r["new_loci"], r["new_loci_intact"], r["annotated_members"]), ("2", "1", "1", "1", "0", "1"))
+            self.assertTrue(r["new_loci_overlapping_other_annotated_gene"].startswith("not assessed"))
+            lo, _, _, _ = table(os.path.join(out, "miniprot_loci.tsv"))
+            self.assertEqual([(x["target"], x["start0"], x["end"], x["annotated"]) for x in lo], [("t1", "100", "1100", "yes"), ("t1", "5000", "5900", "no")])
+
+
 if __name__ == "__main__":
     unittest.main()

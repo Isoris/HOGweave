@@ -303,6 +303,24 @@ python -B -X utf8 hogweave_cli.py family locus-pairs --catalogue RUN/catalogue.t
 - A region without a window keeps the state 'no corresponding locus found from one-to-one neighbours' (not 'absent'); per unit, found / not
   found and the copies in regions below the minimum are counted. The page is drawn by `plot locusmap` from tables.
 
+#### 3.6.8 Module `comparative`: `cafe-branches` and `miniprot-loci` (port of L78) [EXPERIMENTAL]
+
+A built-in module for the outputs of comparative programs run on a species panel; no program is run.
+
+```text
+python -B -X utf8 hogweave_cli.py comparative cafe-branches --run base_t1_17=CAFE/base_t1_17 --run base_t1_12=CAFE/base_t1_12 --branches BRANCHES.tsv --rule-runs base_t1_17,base_t1_12 --rule-branch Clariidae_stem --rescue base_t1_17=base_t1_16 --out CAFE_READ
+python -B -X utf8 hogweave_cli.py comparative miniprot-loci --gff Gar=Gar.all.gff --gff Mac=Mac.all.gff --queries QUERIES.tsv --genome-species Gar=Clarias_gariepinus --annotated-genes GENES.tsv --out MP
+```
+
+- `cafe-branches`: branches are declared as tip sets (`branch, tip [, role]`; role `NEG...` marks a control branch); the CAFE node is the
+  stem of the tips' most recent common ancestor in `<model>_asr.tre`. Per family x branch: change, branch P, BH q over every family of the
+  run (families with family P >= alpha enter with P = 1), count at the node. A declared rule over several runs (`--rule-runs`, `--rescue`)
+  marks supported expansions / contractions (significant with the same sign in every rule run).
+- `miniprot-loci`: the query table names every query (`query, orthogroup, query_species, protein_id [, role]`). Counted hit = coverage >=
+  `--min-cov` and identity >= best identity of the query in the genome - `--identity-drop`; loci = overlapping counted hits of one orthogroup
+  on one target; intact = a hit with coverage >= `--intact-cov`, no frameshift, no stop; annotated / new from the genome's own species
+  (`--genome-species`); genes overlapped from `--annotated-genes`. A locus is a candidate copy; not found is never absent.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

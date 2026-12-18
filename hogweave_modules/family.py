@@ -168,16 +168,16 @@ def units_by_copy(units):
 class Step:
     """one step of the family run: the guard is asked BEFORE any table is written; every table gets the mark; the manifest after"""
 
-    def __init__(self, out, step, guard_config="", label_seeded=False, inputs=(), parameters=None):
+    def __init__(self, out, step, guard_config="", label_seeded=False, inputs=(), parameters=None, module="family"):
         self.out, self.step, self.files = os.path.abspath(out), step, []
         os.makedirs(self.out, exist_ok=True)
         self.page = WG.Page(self.out, guard_config)
-        self.row = MT.lookup("family", step)
+        self.row = MT.lookup(module, step)
         self.label_seeded = label_seeded
-        self.prov = K.provenance("family " + step, module="family", inputs=[str(x) for x in inputs],
+        self.prov = K.provenance(module + " " + step, module=module, inputs=[str(x) for x in inputs],
                                  parameters=dict(parameters or {}), input_md5={os.path.basename(str(x)): md5(x) for x in inputs if x and os.path.isfile(str(x))})
         self.writer = MT.Writer(self.out, self.row)
-        MT.announce("family", step)
+        MT.announce(module, step)
 
     def ask(self, copy_ids):
         keys = sorted(set(copy_ids))

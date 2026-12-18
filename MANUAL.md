@@ -271,6 +271,24 @@ python -B -X utf8 hogweave_cli.py family rank-clusters --catalogue RUN/catalogue
 - Members: locus confounders (`--genome`, `--repeats`, `--genes`) and declared ones (`--confounders`); 'in run' raw and stratified per D.
 - The gap rule of record (M047, bp gap from the running maximum end) is `family clusters`; it is not repeated here.
 
+#### 3.6.6 `family correspondence` (port of L20 fc05_controls) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family correspondence --clusters RUN/clusters.tsv --haplotypes Gar,Mac --anchors-b B.tsv --anchors-b-symmetric --anchors-c1 C1.tsv --orthogroups OG.tsv --kmer-pairs K.tsv --tol 250000,1000000,2000000 --near 5,10 --dependency-b-c1 partial --shuffles 20 --plants --out CORR
+```
+
+- The positional rule M126 (W32 step 03) with every constant as a parameter: composition (A, orthogroup share), collinearity anchors (B),
+  whole-genome-alignment projections of non-member genes (C1), declared flank k-mer pairs (C2). Classes: concordant counterpart, syntenic
+  counterpart with internal rearrangement, one-to-many, relocated candidate, unresolved (with the reason).
+- Anchor tables: `src_hap, src_contig, src_pos, tgt_contig, tgt_pos [, gene_id]` (one direction per row; `--anchors-b-symmetric` uses each
+  row both ways). Orthogroups: `copy_id` + `--orthogroup-col`. The two genomes are declared (`--haplotypes A,B`).
+- `--tol`, `--near`, `--nearby` (or `off`), `--a-cut` are grids: every setting is written side by side (`correspondence_settings.tsv`),
+  none is chosen. `--dependency-b-c1` states how the B and C1 lines depend on each other (default unknown).
+- Controls per setting: C017 (`--shuffles`, `--seed`) identities of the B-side clusters shuffled among positions, within contig and
+  genome-wide; C016 (`--plants`, `--reloc-distances`) in-silico relocations and identity exchanges of concordant pairs. Verdict per cell
+  alone (POS- >= 0.80, NEG- <= 0.05), Wilson intervals; a move inside the tolerance is 'not judged'.
+- `correspondence_clusters.tsv`: outcome per cluster with locus confounders; stratified and association tables beside it.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

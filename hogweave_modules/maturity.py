@@ -124,6 +124,10 @@ STEPS = [
        "port of lane L19 / WL12 (gfcrank 0.1.0; lane: 35 tests, sweep on a pre-freeze copy universe, no rule chosen, AD042 / AD043 open). Planted known-answer tests "
        "(ranks, between-ranks members, arrays, runs per D, POS states, crosswalk classes, null determinism); parity not run (see PORT_LEDGER). No setting chosen",
        "rank_table.tsv; rank_clusters.tsv; rank_members.tsv; rank_gaps.tsv; rank_sweep.tsv; rank_pos_recovery.tsv; rank_crosswalk.tsv; rank_stratified.tsv; rank_confounder_association.tsv"),
+    _r("family", "correspondence: positional correspondence of the clusters of two genomes (rule M126, constants as a parameter grid) with C016 / C017 controls", "CLI step", EXPERIMENTAL,
+       "port of lane L20 / WL12 (fc05_controls; lane: fixtures, regression against the W32 table of record, not of record). Planted known-answer tests "
+       "(concordant, relocated, one-to-many, composition-only, shuffles, plants, grid side by side); parity not run (see PORT_LEDGER)",
+       "correspondence_pairs.tsv; correspondence_settings.tsv; correspondence_controls.tsv; correspondence_clusters.tsv; correspondence_stratified.tsv"),
     _r("plugin", "module interface, registry, check kinds", "documented feature", TESTED, "unit tests: registration of an external module, a module that does not load, check kinds", ""),
     _r("contract", "ids, coordinates, value states, table form", "documented feature", TESTED,
        "unit tests; names compared with weave-contract 0.1.0 (WeaveSuite) when that module can be imported", ""),

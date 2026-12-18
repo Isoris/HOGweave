@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `family correspondence` (`hogweave_modules/correspondence.py`): port of L20 fc05_controls (rule M126 with its constants as a parameter grid,
+  written side by side; C017 shuffled partners and C016 in-silico relocation / exchange on the given evidence; genomes declared, not Gar / Mac;
+  dependency class of the B and C1 lines declared). Synthetic fixture generator and the gfcgraph bridge not ported. Parity not run.
 - `family rank-clusters` (`hogweave_modules/rankclusters.py`): port of L19 gfcrank 0.1.0 (rank universe, between-ranks members, delta_r runs over a
   grid of D and minimum sizes side by side, strict / one-spacer arrays, boundary and review flags, shuffle null without numpy, POS recovery of
   declared known arrays, membership crosswalk). The lane run script (`run_fc04.py`, project paths and POS cells by label) is not ported. Parity not run.

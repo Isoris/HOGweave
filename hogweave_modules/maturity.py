@@ -141,6 +141,12 @@ STEPS = [
     _r("family", "arch-compare: architecture distance of declared homologous cluster pairs on signed class paths (copy number, turnover, reordering, orientation)", "CLI step", EXPERIMENTAL,
        "port of lane L21 / WL12 gfcarch homolog.compare_paths (unchanged formulae; numpy removed). Planted paths with hand-computed distances; parity not run (see PORT_LEDGER)",
        "arch_compare.tsv"),
+    _r("family", "comembership: share of bootstrap replicate trees in which two copies share a root-stable group per species-tree level, per-copy stability, duplication-node recovery", "CLI step",
+       EXPERIMENTAL, "port of lane WL22 C01 (lane computed, POS / NEG controls; group cutting = L08 Rooted.hogs rule re-implemented on the package reconcile). Planted trees with "
+       "hand-derived groups; parity not run (see PORT_LEDGER)", "comembership_info.tsv; comembership_pairs.tsv; comembership_per_copy.tsv; comembership_duplication_nodes.tsv; comembership_controls.tsv"),
+    _r("comparative", "topo-weights: topology weights of gene trees over 4 or 5 declared groups (complete enumeration, unresolved apart), inside / outside declared regions", "CLI step",
+       EXPERIMENTAL, "port of lane WL22 topoweight.py (15 lane tests) and the A01 summary core; Bio.Phylo and numpy removed. Planted trees with hand-counted weights; parity not run "
+       "(see PORT_LEDGER)", "topo_weights_per_tree.tsv; topo_weights_summary.tsv; topo_weights_inside_outside.tsv; topo_weights_controls.tsv"),
     _r("comparative", "cafe-branches: CAFE5 outputs read per family and declared branch (change, branch P, BH q over every family), declared rule over runs", "CLI step", EXPERIMENTAL,
        "port of lane L78 / WL12 a03_read_cafe.py (lane state unknown; WL55 uses the same chain, state computed). Planted CAFE5 folder with hand-computed q values and rule; "
        "parity not run (see PORT_LEDGER)", "cafe_models.tsv; cafe_family_branches.tsv; cafe_branch_summary.tsv; cafe_rule.tsv"),

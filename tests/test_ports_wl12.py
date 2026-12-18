@@ -362,5 +362,64 @@ class Arch(unittest.TestCase):
             self.assertEqual((rows[0]["path_A"], rows[0]["path_B"], rows[0]["d_signed"], rows[0]["orientation_used"]), ("A+ A+ B-", "A+ A+ B-", "0", "as given"))
 
 
+TW_TREES = ("tree_id\tnewick\nt1\t((a1:1,a2:1,b1:1):1,(c1:1,d1:1):1);\nt2\t((a1:1,c1:1):1,(b1:1,d1:1):1,a2:1);\nt3\t(a1,a2,b1,c1,d1);\n"
+            "t4\t((a1:1,b1:1)0.5:1,(c1:1,d1:1)0.5:1,a2:1);\n")
+TW_TIPS = "tip\tgroup\na1\tA\na2\tA\nb1\tB\nc1\tC\nd1\tD\n"
+CM_LEAVES = "leaf_id\tspecies\tcopy_id\nL1\tS1\tS1:a\nL2\tS2\tS2:a\nL3\tS1\tS1:b\nL4\tS2\tS2:b\nL5\tS3\tS3:x\n"
+CM_ML = "((L1:1,L2:1):1,(L3:1,L4:1):1,L5:3);"
+CM_DISC = "((L1:1,L3:1):1,(L2:1,L4:1):1,L5:3);"
+
+
+class SubsetTrees(unittest.TestCase):
+    def test_weights_by_hand(self):
+        from hogweave_modules import subsettrees as ST
+        g = {"A": ["a1", "a2"], "B": ["b1"], "C": ["c1"], "D": ["d1"]}
+        AB, AC = frozenset([frozenset("AB")]), frozenset([frozenset("AC")])
+        self.assertEqual(ST.weights("((a1,a2,b1),(c1,d1));", g)["weights"][AB], 1.0)
+        self.assertEqual(ST.weights("((a1,c1),(b1,d1),a2);", g)["weights"][AC], 1.0)
+        self.assertEqual(ST.weights("(a1,a2,b1,c1,d1);", g)["unresolved"], 1.0)
+        w = ST.weights("((a1,b1)0.5,(c1,d1)0.5,a2);", g, 0.9)
+        self.assertEqual((w["unresolved"], w["weights"][AB]), (1.0, 0.0))
+        self.assertEqual(ST.weights("((a1,b1),c1);", g)["state"], "group missing")
+        self.assertEqual(len(ST.all_topologies(list("ABCDE"))), 15)
+
+    def test_topo_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            tr = write(os.path.join(d, "t.tsv"), TW_TREES)
+            tp = write(os.path.join(d, "tips.tsv"), TW_TIPS)
+            ps = write(os.path.join(d, "pos.tsv"), "# coordinates: 0-based half-open\ntree_id\tcontig\tstart0\tend\nt1\tc1\t0\t10\nt4\tc1\t20\t30\nt2\tc1\t500\t510\nt3\tc2\t0\t10\n")
+            bd = write(os.path.join(d, "r.bed"), "c1\t0\t100\n")
+            o = os.path.join(d, "tw")
+            rc, log = run(["comparative", "topo-weights", "--trees", tr, "--tip-groups", tp, "--groups", "A,B,C,D", "--min-support", "none,0.9", "--reference", "A,B",
+                           "--positions", ps, "--regions", bd, "--permutations", "99", "--bootstrap", "50", "--neg-control", "--out", o] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            rows, _, _, _ = table(os.path.join(o, "topo_weights_summary.tsv"))
+            r = [x for x in rows if x["min_support"] == "none" and x["region_class"] == "all" and x["topology"] == "(A,B)"][0]
+            self.assertEqual((r["weight_sum"], r["share_of_resolved"], r["unresolved_weight_sum"]), ("2", "0.6667", "1"))
+            io_, _, _, _ = table(os.path.join(o, "topo_weights_inside_outside.tsv"))
+            self.assertEqual((io_[0]["trees_inside"], io_[0]["difference"]), ("2", "1"))
+            self.assertTrue(os.path.exists(os.path.join(o, "topo_weights_controls.tsv")))
+
+    def test_comembership_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            lm = write(os.path.join(d, "leaves.tsv"), CM_LEAVES)
+            st = write(os.path.join(d, "sp.nwk"), "((S1,S2)N1,S3)N0;\n")
+            ml = write(os.path.join(d, "ml.nwk"), CM_ML + "\n")
+            rp = write(os.path.join(d, "reps.nwk"), "\n".join([CM_ML, CM_ML, CM_DISC]) + "\n")
+            o = os.path.join(d, "cm")
+            rc, log = run(["family", "comembership", "--ml-tree", ml, "--replicates", rp, "--leaf-map", lm, "--species-tree", st, "--levels", "N1",
+                           "--focus-species", "S1,S2", "--controls", "--pos-repeats", "3", "--neg-trees", "3", "--out", o] + NOGUARD)
+            self.assertEqual(rc, 0, log)
+            pr, _, _, _ = table(os.path.join(o, "comembership_pairs.tsv"))
+            sh = {(r["copy_a"], r["copy_b"]): r["share_same_group"] for r in pr}
+            self.assertEqual(sh[("S1:a", "S2:a")], "0.6667")
+            self.assertNotIn(("S1:a", "S1:b"), sh)
+            pc, _, _, _ = table(os.path.join(o, "comembership_per_copy.tsv"))
+            c = [r for r in pc if r["copy_id"] == "S1:a"][0]
+            self.assertEqual((c["ml_group_focus_members"], c["share_same_group_as_ML"], c["share_unresolved_by_root"]), ("S1:a;S2:a", "0.6667", "0.3333"))
+            ct, _, _, _ = table(os.path.join(o, "comembership_controls.tsv"))
+            self.assertTrue(ct[0]["judged"].startswith("PASS"), ct)
+
+
 if __name__ == "__main__":
     unittest.main()

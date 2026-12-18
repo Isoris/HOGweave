@@ -5,6 +5,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
+- `comparative topo-weights` and `family comembership` (`hogweave_modules/subsettrees.py`): port of WL22 topology weighting (own exact
+  weighting, unresolved apart, regions and NEG control) and of the bootstrap co-membership of root-stable groups (group cutting = L08
+  Rooted.hogs rule on the package reconcile; the lane imported gfcgraph from the lane folder).
 - `family arch-classes` and `family arch-compare` (`hogweave_modules/archcompare.py`): port of the L21 gfcarch class step (complete linkage
   over a cut-off grid with chaining audit, similarity table as input) and of the homologous-cluster comparison (signed class paths, split of
   the distance). The other gfcarch layers stay with ArchWeave (which loads them from the lane folder); not ported here.

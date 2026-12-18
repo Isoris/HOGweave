@@ -348,6 +348,23 @@ python -B -X utf8 hogweave_cli.py family arch-compare --clusters RUN/clusters.ts
 - The rest of gfcarch (path features, modules and periodicity, shape model, additions, controls, figures) is the architecture layer of
   ArchWeave (which loads those lane modules); it is not repeated here.
 
+#### 3.6.11 `comparative topo-weights` and `family comembership` (port of WL22, topology weighting and subset-tree co-membership) [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py comparative topo-weights --trees TREES.tsv --tip-groups TIPS.tsv --groups A,B,C,D --min-support none,0.7,0.9 --reference A,B --positions POS.tsv --regions REGIONS.bed --neg-control --out TW
+python -B -X utf8 hogweave_cli.py family comembership --ml-tree ML.treefile --replicates ML.ufboot --leaf-map LEAVES.tsv --species-tree SPECIES.nwk --levels N12,N13 --focus-species SP_A,SP_B --record-support 80,95 --n 200 --controls --out CM
+```
+
+- `topo-weights`: for every combination of one tip per declared group (complete enumeration), the unrooted topology of the induced
+  subtree; weight = share of combinations. Unresolved combinations (polytomy, branch below the cut-off) kept apart. Tips enter groups by
+  the declared table only. Support cut-offs side by side; summary with Wilson and a seeded gene bootstrap; with positions and a BED of
+  regions: inside / outside summaries and a permutation test of the reference topology weight. NEG: tips shuffled among groups.
+  Own implementation of the definition of Martin & Van Belleghem 2017, not the Twisst program.
+- `comembership`: per replicate tree, species-overlap reconciliation under every root of the root set; groups at a level must agree under
+  every root, else the copy is unresolved_by_root. Long table of the share of assessable replicate trees in which two copies share a group,
+  per-copy stability against the ML tree cut by the same rule, recovery of the ML duplication nodes, POS (ML repeated) and NEG (labels
+  shuffled) controls. No support threshold on replicate trees; the rule of record on the ML tree (`--record-support`) is reported beside.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

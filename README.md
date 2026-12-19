@@ -5,20 +5,20 @@
   </picture>
 </p>
 
+<!-- WEAVE:BADGES -->
+<p align="center">
+<a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
+<a href="CHANGES.md"><img alt="version: 0.1.1-pre" src="https://img.shields.io/badge/version-0.1.1--pre-informational"></a>
+<img alt="status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
+<a href="https://doi.org/10.5281/zenodo.24755045"><img alt="DOI: 10.5281/zenodo.24755045" src="https://img.shields.io/badge/DOI-10.5281/zenodo.24755045-1682D4"></a>
+</p>
+
+<p align="center"><sub>Part of the Weave toolkit: <a href="https://github.com/Isoris/ArchWeave">ArchWeave</a> · <a href="https://github.com/Isoris/CopyWeave">CopyWeave</a> · <b>HOGweave</b> · <a href="https://github.com/Isoris/KWeave">KWeave</a> · <a href="https://github.com/Isoris/NameWeave">NameWeave</a> · <a href="https://github.com/Isoris/ScanWeave">ScanWeave</a> · <a href="https://github.com/Isoris/WeaveSuite">WeaveSuite</a></sub></p>
+
+
 # HOGweave
 
 *Gene-family catalogue and evolution.*
-
-<!-- SYNC:BEGIN (written by tools/sync_from_lanes.py) -->
-> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-03 07:33 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
-> **L08: snapshot taken while a fix round (or its verification) was running: resync before use (STATUS_verify_L08.md: state STARTED; code changed after the last status file).**
-> **L21: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
-> **L22: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
-> **L35: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
-> **L90: snapshot taken while a re-render round of the orthogroup-layer maps was running: resync before use (2026-12-02).**
-> **L78: snapshot taken while the miniprot part was running: resync before use (2026-12-02).**
-> **L93: fix round of 3 Dec 2026 finished (106 checks pass); independent verification running: resync after it.**
-<!-- SYNC:END -->
 
 <!-- DOI:BEGIN -->
 **Citation and archive.** Version 0.1.1-pre was published on Zenodo on 3 Dec 2026 (publication date 2026-12-02): version DOI `10.5281/zenodo.24755046`, concept DOI `10.5281/zenodo.24755045` (all versions). The deposited archive was built from commit 073b74d. Citation metadata: `CITATION.cff`; Zenodo metadata: `.zenodo.json` and `docs/zenodo/`.
@@ -136,3 +136,16 @@ each package's `fixtures/` or tests.
 Lanes of WL12 (`F:\data\_WL_GFC_SD_closure_2026-11-29\`), written 29 Nov - 1 Dec 2026 by the coding workers of the
 gene-family-cluster closure; receipts in each lane folder (`RECEIPT_*.md`, `RESULTS\RECEIPT_*.md`). Names fixed by the author
 on 1 Dec 2026 (HOGweave, KWeave). Licence: MIT (`LICENSE`), as SatChain.
+
+## Snapshot provenance
+
+<!-- SYNC:BEGIN (written by tools/sync_from_lanes.py) -->
+> **Snapshot.** This repository is a snapshot of the WL12 lane code taken on 2026-12-03 07:33 by `tools/sync_from_lanes.py`. The lanes under `F:\data\_WL_GFC_SD_closure_2026-11-29\` stay the working copies until the author decides otherwise. File-by-file provenance: `SYNC_MANIFEST.tsv`.
+> **L08: snapshot taken while a fix round (or its verification) was running: resync before use (STATUS_verify_L08.md: state STARTED; code changed after the last status file).**
+> **L21: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
+> **L22: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
+> **L35: snapshot taken while a fix round (or its verification) was running: resync before use (code changed after the last status file).**
+> **L90: snapshot taken while a re-render round of the orthogroup-layer maps was running: resync before use (2026-12-02).**
+> **L78: snapshot taken while the miniprot part was running: resync before use (2026-12-02).**
+> **L93: fix round of 3 Dec 2026 finished (106 checks pass); independent verification running: resync after it.**
+<!-- SYNC:END -->

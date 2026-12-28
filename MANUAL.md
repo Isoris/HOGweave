@@ -468,6 +468,24 @@ python -B -X utf8 hogweave_cli.py family tree-figure --tree U01.treefile --leaf-
 - Copies of one species that stand together can mean later duplication or gene conversion between older copies. The tree alone does not separate them; the page and the caption say so.
 - matplotlib is needed for the figure only; `--no-figure` writes the tables and the caption.
 
+#### 3.6.18 `family mobile-state`: is a family a mobile element that was annotated as a gene? [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py family mobile-state --copies C.tsv --domains D.tsv [--searched S.tsv --repeats HAP=TE.gff3] [--genome HAP=FASTA --hmm PF03372.hmm.gz --hmm PF00078.hmm.gz] --out MOBILE
+```
+
+Run it after the clusters are made. Each family gets one state: `mobile`, `probable`, `host`, `not_indicated` or `not_assessable`, with its evidence. **No family and no cluster is removed.**
+
+- **Domains.** Enzymes of mobile elements (built-in Pfam list, or `--signatures`) against all other domains. Enzymes that genes have too (endonuclease PF03372, RNase H folds) are neutral.
+- **Repeats.** Share of the gene under named repeats; unnamed ones apart. Never enough for `mobile`: repeat libraries often hold normal gene families.
+- **Element around the gene.** At least two different enzymes on the strand of the gene, in the order of a LINE or LTR element, gaps up to `--max-gap`, and the gene inside.
+  One enzyme near a gene is no evidence. Copies within `--place-gap` are one place, because a tandem array repeats its surroundings too; at least `--min-places` places are needed.
+- `MOBILE_CONTROLS.tsv` gives the same shares for genes of `host` families of similar length.
+- A table that is not given is `not assessed` for that evidence. `--hmm` needs the package pyhmmer; `--enzymes` takes a table instead.
+- `host` does not prove that a gene works. A gene that came from an element long ago and now serves the organism can be called `mobile`: a person decides.
+
+On the 444 clustered families of the catfish genomes: 3 mobile, 419 host, 10 not indicated, 12 not assessable. In the cfdp2-like family 17 of 26 copies lie inside a LINE; 0 of 100 control genes do.
+
 ## 4. Exports
 
 ### 4.1 Feature annotations

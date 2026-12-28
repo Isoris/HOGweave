@@ -5,6 +5,7 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
 ## 2026-12-28, family locus cards on `feat/wl142-ports2-2026-12-28` (not released, not pushed)
 
+- `family mobile-state` (new; domain and repeat rules ported from the MS2B screen): marks families that are mobile elements annotated as genes, with evidence; removes nothing.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

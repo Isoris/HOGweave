@@ -1139,7 +1139,7 @@ def PORTED_MODULES(*first):
     """the modules of the ported family commands, in the order of the port ledger"""
     import importlib
     out = list(first)
-    for n in ("repertoire", "dupages", "imbalance", "rankclusters", "correspondence", "locuspairs", "signtest", "archcompare", "subsettrees", "dupmodes", "treefigure"):
+    for n in ("repertoire", "dupages", "imbalance", "rankclusters", "correspondence", "locuspairs", "signtest", "archcompare", "subsettrees", "dupmodes", "treefigure", "mobile"):
         try:
             out.append(importlib.import_module("." + n, __package__))
         except ModuleNotFoundError as e:

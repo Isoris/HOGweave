@@ -143,6 +143,9 @@ STEPS = [
        "port of the data layer of lane L22 / WL12 (fc10 0.3.x regions, _partner_window, locus_pairs; lane: 54 fixture tests, no main example chosen). Planted windows "
        "computed by hand (found, not found, reversed); parity not run (see PORT_LEDGER). The page is drawn by plot locusmap",
        "locus_pairs.tsv; locus_pairs_units.tsv; locus_pairs_stratified.tsv"),
+    _r("family", "mobile-state: is a family a mobile element annotated as a gene (domains, repeats, gene inside an element)", "CLI step", EXPERIMENTAL,
+       "domain and repeat rules ported from the family_spread screen of MS2B (28 Dec 2026), element rule new (29 Dec 2026): planted tests; no independent check yet",
+       "MOBILE_FAMILIES.tsv; MOBILE_COPIES.tsv; MOBILE_CONTROLS.tsv"),
     _r("family", "sign-test: sign test of copy-number differences of shared groups between two genomes, with locus, contig-block, flip and leave-one-contig-out versions", "CLI step", EXPERIMENTAL,
        "port of lane L86 / WL12 s1_sign_test_dependence.py (2 Dec; lane reproduced the three printed tests). Exact binomial checked against the three printed P values; "
        "planted copies with hand-computed loci, flips and LOCO; parity on the lane inputs not run (see PORT_LEDGER)", "sign_tests.tsv; sign_test_groups.tsv"),

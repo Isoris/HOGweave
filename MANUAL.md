@@ -570,6 +570,29 @@ python -B -X utf8 hogweave_cli.py plot arraypath   --loci L.tsv --paths P.tsv --
 python -B -X utf8 hogweave_cli.py plot tiptracks   --leaves B4_figure_leaves_FAM.tsv --nodes B4_figure_nodes_FAM.tsv --tree-id <tree> --architecture architecture.tsv --instances domain_instance.tsv --call-basis <basis> --set SET.tsv --set-label <text> --out BASE [--guard-config weave_guard.json]
 ```
 
+### Family locus cards: `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` [EXPERIMENTAL]
+
+```text
+python -B -X utf8 hogweave_cli.py plot familycard   --copies C.tsv [--links L.tsv --domains D.tsv --styles S.tsv --cards K.tsv --families F1,F2] --out BASE
+python -B -X utf8 hogweave_cli.py plot cardlibrary  --copies C.tsv [same tables, --features F.tsv] --out DIR [--part 1/2]     then once: ... --index-only
+python -B -X utf8 hogweave_cli.py plot cardpatterns --copies C.tsv [--links L.tsv] --out DIR [--min-low 3 --draws 10000 --seed 1]
+python -B -X utf8 hogweave_cli.py plot cardrecords  --copies C.tsv --dataset DATASET.json [--links --domains --patterns DIR --cards-dir DIR] --out DIR
+```
+
+One card = one gene family of one or more haplotypes or species: copies at their true positions, arrow colour = ancestral group, links between haplotypes
+(solid = supported), relative dosage in a cohort, domains of the longest protein. The tables are described at the top of `familycard.py`; positions are
+0-based half-open. **Copies and links are joined by `copy_id` only.** `cardlibrary` draws one card per family and a page `index.html` to search, filter and sort.
+
+`cardpatterns` asks per cluster whether copies of one ancestral group, of one strand or with a low call stand beside each other more (or less) than after
+shuffling; per cluster pair whether linked copies keep their order; and over all clusters, by permutation inside clusters, whether low copies more often have no
+link, lie at an end, are short, and so on. A cluster that is too small gives `NOT_ASSESSABLE`, which is not "no pattern". Kept order is partly built in when the
+links were chosen with the help of neighbouring genes. The sign of the order follows the direction in which the sequences were written, so a turned order alone
+is no inversion.
+
+`cardrecords` writes the cards for a knowledge store or any other reader: `CARDS.jsonl` (one line per family) and `HEADER.json` (assemblies, rules, meaning of
+the link grades, md5, what must never be concluded). The dataset file holds what the tables cannot say; an unknown fact goes to `open_points`. Schema
+`weave.family_card` 0.2 is a proposal: a change gets a new version. Never read from these files: no link = loss; low dosage = missing copy; dosage = copy number.
+
 Every plot command takes `--min-free-mb` (memory gate, default 1,200) and `--dpi` (figures).
 
 **Locus map** (`hogweave_modules/locusmap.py`). A page spec (JSON) holds `width_mm`, `height_mm`, `banners`, `tables`

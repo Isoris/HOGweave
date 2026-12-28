@@ -31,7 +31,7 @@ python hogweave_cli.py export source-records --copies <copies.tsv> --family-inpu
 python hogweave_cli.py transcripts model --gff <gff3> --haplotype Gar --out <dir>
 python hogweave_cli.py igh build         --config config/igh_fclahyb.json --out <dir>
 python hogweave_cli.py multispecies build | query | export | annotate-variants      (module of lane WL68: docs/multispecies/INTERFACE.md)
-python hogweave_cli.py plot locusmap | check-links | alluvial | arraypath | tiptracks   (figures from tables; MANUAL.md section 7a)
+python hogweave_cli.py plot locusmap | check-links | alluvial | arraypath | tiptracks | familycard | cardlibrary | cardpatterns | cardrecords   (figures from tables; MANUAL.md section 7a)
 python hogweave_cli.py family units | catalogue | import-b4 | levels | clusters | compare-clusters | trees | export | run   (family run; MANUAL.md section 3)
 python hogweave_cli.py family subfamilies | repertoire | dup-ages | imbalance   (ported from lane code, WL142 MS25; MANUAL.md section 3.6; columns: section 11 below)
 python hogweave_cli.py --guard-config <weave_guard.json | none> <module> <command> ...   (identity guard of every command; MANUAL.md section 3.4)
@@ -169,7 +169,7 @@ Printed by `python hogweave_cli.py maturity`; written to `docs/MATURITY.tsv`. Sh
 | hogweave 0.2.x: network components as groups | [METHOD NOT YET CORRECT] |
 | hogweave_graph object graph | [EXPERIMENTAL] |
 | multispecies module | per item in `multispecies/maturity.py` (build, query, export [TESTED]; variant set files [EXPERIMENTAL]) |
-| `plot locusmap`, `alluvial`, `arraypath`, `tiptracks` | [EXPERIMENTAL] |
+| `plot locusmap`, `alluvial`, `arraypath`, `tiptracks`, `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` | [EXPERIMENTAL] |
 | `family units`, `import-b4`, `levels`, `clusters`, `compare-clusters`, `export` | [TESTED] |
 | `family catalogue`, `trees`, `run`; `clusters` components from anchors | [EXPERIMENTAL] |
 | `export members` | [TESTED] |

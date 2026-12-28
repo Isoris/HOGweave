@@ -10,6 +10,12 @@
   hogweave plot tiptracks  --leaves B4_figure_leaves.tsv --nodes B4_figure_nodes.tsv --tree-id T --architecture architecture.tsv
                            --instances domain_instance.tsv --call-basis B --set copies.tsv --set-label "..." --out <base>
         clade of a stored gene tree with observed tracks at its leaves: tree group, declared set, domains (ArchWeave domain atlas)
+  hogweave plot familycard --copies C.tsv [--links L.tsv --domains D.tsv --styles S.tsv --cards K.tsv --families A,B] --out <base>
+        family locus cards on pages of 183 mm: copies of every haplotype at true position, ancestral groups, links, cohort dosage, domains
+  hogweave plot cardlibrary --copies C.tsv [...same tables... --features F.tsv] --out DIR [--part 1/2]
+  hogweave plot cardpatterns --copies C.tsv [--links L.tsv] --out DIR
+  hogweave plot cardrecords --copies C.tsv --dataset D.json [--links L.tsv --domains D.tsv --patterns DIR --cards-dir DIR] --out DIR
+        one card per family of the copies table, with an index page (search, filter, sort) and the companion tables
   hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
         only the provenance check of a link table (registered run, md5, kind of the run, ends equal to the source row)
 
@@ -122,6 +128,104 @@ def cmd_tiptracks(a):
     return 0
 
 
+def _card_tables(a):
+    from . import familycard as FC
+    copies = FC.read_copies(a.copies)
+    links, left = FC.read_links(a.links, copies) if a.links else ([], {})
+    haps = [h for h in a.haplotypes.split(",") if h] or sorted({c["haplotype"] for c in copies.values()})
+    miss = {c["haplotype"] for c in copies.values()} - set(haps)
+    if miss:
+        raise SystemExit("--haplotypes: %s of the copies table is not in the list" % sorted(miss)[0])
+    if len(haps) > len(FC.HAP_COLOURS) and not a.colours:
+        raise SystemExit("more than %d haplotypes: give --colours" % len(FC.HAP_COLOURS))
+    col = a.colours.split(",") if a.colours else FC.HAP_COLOURS
+    if len(col) < len(haps):
+        raise SystemExit("--colours: fewer colours than haplotypes")
+    dom = FC.read_domains(a.domains, copies) if a.domains else {}
+    styles = FC.read_styles(a.styles) if a.styles else {}
+    comment = ["hogweave plot %s %s [EXPERIMENTAL]" % (a.plot_command, FC.VERSION), "copies and links joined by copy_id only; start0 / end 0-based half-open; an empty dosage is not measured, never 0",
+               "a copy without a link is not evidence of a loss; a low call is not a missing copy"]
+    for k in ("copies", "links", "domains", "styles", "cards", "features"):
+        if getattr(a, k, None):
+            comment.append("%s %s md5 %s" % (k, os.path.basename(getattr(a, k)), _md5(getattr(a, k))))
+    au = [dict(family="", check="link not used", item=k, value=n, detail="") for k, n in sorted(left.items())]
+    return FC, copies, links, haps, dict(zip(haps, col)), dom, styles, comment, au
+
+
+def _md5(p):
+    import hashlib
+    with open(p, "rb") as fh:
+        return hashlib.md5(fh.read()).hexdigest()
+
+
+def cmd_familycard(a):
+    MT.announce("plot", "familycard")
+    _gate(a)
+    from . import familycard as FC
+    try:
+        FC, copies, links, haps, hc, dom, styles, comment, au = _card_tables(a)
+        cards = FC.build_cards(copies, links, haps, [f for f in a.families.split(",") if f], FC.read_cards(a.cards, {c["family"] for c in copies.values()}) if a.cards else None, a.run_gap)
+        if len(cards) > 60:
+            raise SystemExit("%d families on pages: name them with --families or --cards, or use cardlibrary" % len(cards))
+        pages = FC.draw_page(cards, haps, hc, dom, styles, a.width, a.max_height, a.run_gap)
+        pages[0][1].audit[:0] = au
+        res = FC.finish(pages, a.out, a.dpi, a.formats.split(","), comment)
+    except FC.CardError as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in res["files"]:
+        print("written", f)
+    print("%d families, %d copies, %d links; text problems %d" % (len(cards), len(res["copies"]), len(res["links"]), len(res["problems"])))
+    return 0
+
+
+def cmd_cardlibrary(a):
+    MT.announce("plot", "cardlibrary")
+    _gate(a)
+    from . import cardlibrary as CL, familycard as FC
+    try:
+        return CL.run(a, _card_tables(a))
+    except FC.CardError as e:
+        raise SystemExit("REFUSED: %s" % e)
+
+
+def cmd_cardpatterns(a):
+    MT.announce("plot", "cardpatterns")
+    from . import cardpatterns as CP, familycard as FC
+    try:
+        copies = FC.read_copies(a.copies)
+        links, _ = FC.read_links(a.links, copies) if a.links else ([], {})
+        r = CP.run(copies, links, a.out, ["hogweave plot cardpatterns %s [EXPERIMENTAL]" % CP.VERSION] + ["%s %s md5 %s" % (k, os.path.basename(v), _md5(v)) for k, v in (("copies", a.copies), ("links", a.links)) if v], a.min_low, a.draws, a.seed, a.fdr)
+    except FC.CardError as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in r["files"]:
+        print("written", f)
+    n = lambda rows: (sum(x["state"] == "TESTED" for x in rows), sum(x["q"] is not None and x["q"] <= a.fdr for x in rows), len(rows))
+    print("clusters x patterns: %d tested, %d with q <= FDR, of %d rows" % n(r["C"]))
+    print("cluster pairs: %d tested, %d with q <= FDR, of %d rows" % n(r["P"]))
+    return 0
+
+
+def cmd_cardrecords(a):
+    MT.announce("plot", "cardrecords")
+    import json
+    from . import cardrecords as CR, familycard as FC
+    try:
+        copies = FC.read_copies(a.copies)
+        links, _ = FC.read_links(a.links, copies) if a.links else ([], {})
+        dom = FC.read_domains(a.domains, copies) if a.domains else {}
+        with open(a.dataset, encoding="utf-8") as fh:
+            tables = json.load(fh).get("tables", [])
+        fams = [f for f in a.families.split(",") if f]
+        miss = set(fams) - {c["family"] for c in copies.values()}
+        if miss:
+            raise FC.CardError("family %s is not in the copies table" % sorted(miss)[0])
+        n = CR.run(copies, links, dom, a.dataset, a.out, a.patterns, a.cards_dir, tables, [a.copies, a.links, a.domains], fams)
+    except FC.CardError as e:
+        raise SystemExit("REFUSED: %s" % e)
+    print("; ".join("%s %d" % (k, v) for k, v in n.items()))
+    return 0
+
+
 def add_subparser(subparsers):
     p = subparsers.add_parser("plot", help="locus maps, alluvials, array class paths (house style, tables in, figures out)")
     sub = p.add_subparsers(dest="plot_command")
@@ -169,6 +273,49 @@ def add_subparser(subparsers):
     tt.add_argument("--dpi", type=int, default=1200)
     tt.add_argument("--min-free-mb", type=float, default=1200)
     tt.set_defaults(func=cmd_tiptracks, guarded_by_step=True)          # asks the guard itself (weaveguard.Page)
+    for name, fn, hlp in (("familycard", cmd_familycard, "family locus cards packed on pages"), ("cardlibrary", cmd_cardlibrary, "one family locus card per family, with an index page")):
+        fc = sub.add_parser(name, help=hlp)
+        fc.add_argument("--copies", required=True, help="copy_id, family, haplotype, contig, start0, end, strand [, group, cluster, description, reading, dosage_median, n_low, n_samples]")
+        fc.add_argument("--links", default="", help="copy_a, copy_b, support (supported | unsupported) [, grade]")
+        fc.add_argument("--domains", default="", help="copy_id, protein_length, accession, start, end [, name]")
+        fc.add_argument("--styles", default="", help="accession, name [, colour] of the domains")
+        fc.add_argument("--cards", default="", help="family [, title, explanation, pin, colour, section, section_explanation]")
+        fc.add_argument("--families", default="", help="comma-separated family ids (default: every family of --cards or --copies)")
+        fc.add_argument("--haplotypes", default="", help="comma-separated order of the tracks (default: alphabetical)")
+        fc.add_argument("--colours", default="", help="comma-separated colours of the haplotypes")
+        fc.add_argument("--run-gap", type=int, default=500000, help="neighbours within this distance form one dashed track of a haplotype without a cluster (bp)")
+        fc.add_argument("--dpi", type=int, default=600 if name == "familycard" else 220)
+        fc.add_argument("--formats", default="png,pdf")
+        fc.add_argument("--min-free-mb", type=float, default=600)
+        fc.add_argument("--out", required=True, help="output base path (familycard) or folder (cardlibrary)")
+        if name == "familycard":
+            fc.add_argument("--width", type=float, default=183.0)
+            fc.add_argument("--max-height", type=float, default=247.0)
+        else:
+            fc.add_argument("--features", default="", help="table with a column family; its other columns are shown and can be sorted on the index page")
+            fc.add_argument("--title", default="Family locus cards")
+            fc.add_argument("--part", default="1/1", help="i/n: draw every n-th family from the i-th; run the parts side by side, then once more with --index-only")
+            fc.add_argument("--index-only", action="store_true")
+        fc.set_defaults(func=fn)
+    cp = sub.add_parser("cardpatterns", help="tested patterns of the family cards: neighbours of one group, strand runs, low copies, kept order")
+    cp.add_argument("--copies", required=True, help="copies table of familycard")
+    cp.add_argument("--links", default="", help="links table of familycard")
+    cp.add_argument("--out", required=True, help="output folder")
+    cp.add_argument("--min-low", type=int, default=3, help="a copy counts as low when it is low in at least this many samples")
+    cp.add_argument("--draws", type=int, default=10000)
+    cp.add_argument("--seed", type=int, default=1)
+    cp.add_argument("--fdr", type=float, default=0.05)
+    cp.set_defaults(func=cmd_cardpatterns)
+    cr = sub.add_parser("cardrecords", help="the family cards as records (CARDS.jsonl, HEADER.json) for a knowledge store")
+    cr.add_argument("--copies", required=True, help="copies table of familycard; columns gene_id and reading_reason are used when present")
+    cr.add_argument("--links", default="", help="links table of familycard; every further column is kept as named support")
+    cr.add_argument("--domains", default="")
+    cr.add_argument("--dataset", required=True, help="JSON: dataset, assemblies, copy_ids, group_rule, cluster_rule, membership_evidence [, link_grades, tables, cohort, open_points, tools]")
+    cr.add_argument("--patterns", default="", help="output folder of cardpatterns")
+    cr.add_argument("--cards-dir", default="", help="folder with the pictures of cardlibrary")
+    cr.add_argument("--families", default="")
+    cr.add_argument("--out", required=True, help="output folder")
+    cr.set_defaults(func=cmd_cardrecords)
     p.set_defaults(func=lambda a: (p.print_help() or 2))
     return p
 

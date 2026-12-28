@@ -3,6 +3,14 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-28, family locus cards on `feat/wl142-ports2-2026-12-28` (not released, not pushed)
+
+- `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
+- `plot cardlibrary` (new): one card per family with an index page that works without a network.
+- `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.
+- `plot cardrecords` (new): the cards as records (`weave.family_card` 0.2), format agreed with the ROS3 side; a proposal that may change.
+- Tests: `tests/test_cards.py` (planted positive and negative cases). No independent check yet.
+
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 
 - `family tree-figure` (`hogweave_modules/treefigure.py`, new command, not a port): one gene tree with its duplication and speciation nodes and the tree groups as blocks.

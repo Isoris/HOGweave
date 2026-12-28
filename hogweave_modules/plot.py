@@ -16,6 +16,8 @@
   hogweave plot cardpatterns --copies C.tsv [--links L.tsv] --out DIR
   hogweave plot cardrecords --copies C.tsv --dataset D.json [--links L.tsv --domains D.tsv --patterns DIR --cards-dir DIR] --out DIR
         one card per family of the copies table, with an index page (search, filter, sort) and the companion tables
+  hogweave plot clusterlayers --values V.tsv --layers L.tsv --rank LAYER,... --out <base>
+        many measurements of many gene clusters on one page: classes per group, rank correlations of the layers, highest and chosen clusters with every value
   hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
         only the provenance check of a link table (registered run, md5, kind of the run, ends equal to the source row)
 
@@ -185,6 +187,20 @@ def cmd_familycard(a):
     return 0
 
 
+def cmd_clusterlayers(a):
+    MT.announce("plot", "clusterlayers")
+    _gate(a)
+    from . import clusterlayers as LY, familycard as FC
+    try:
+        files, units, layers, audit = LY.run(a)
+    except (LY.LayerError, FC.CardError) as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in files:
+        print("written", f)
+    print("%d clusters, %d layers; text problems %d" % (len(units), len(layers), len(audit)))
+    return 0
+
+
 def cmd_cardlibrary(a):
     MT.announce("plot", "cardlibrary")
     _gate(a)
@@ -305,6 +321,29 @@ def add_subparser(subparsers):
             fc.add_argument("--part", default="1/1", help="i/n: draw every n-th family from the i-th; run the parts side by side, then once more with --index-only")
             fc.add_argument("--index-only", action="store_true")
         fc.set_defaults(func=fn)
+    ly = sub.add_parser("clusterlayers", help="many measurements of many gene clusters on one page")
+    ly.add_argument("--values", required=True, help="unit_id, one column per layer [, <layer>_state, group column]; empty = not measurable")
+    ly.add_argument("--layers", required=True, help="layer, limits (separated by |; class limits of a number, or the categories) [, code, words, group, type (number | category), labels, colours, decimals, in_rows, short (text of a category in panel C)]")
+    ly.add_argument("--labels", default="", help="unit_id [, label, place, pin, colour, note]; a note is printed under panel C (see nameweave family-label)")
+    ly.add_argument("--group-column", default="", help="column of --values with the group of a cluster")
+    ly.add_argument("--last-group", default="", help="groups drawn last, separated by |")
+    ly.add_argument("--rename", action="append", default=[], metavar="GROUP=TEXT", help="shorter name of a group")
+    ly.add_argument("--rank", required=True, help="layers that rank panel C, comma-separated")
+    ly.add_argument("--at-least", action="append", default=[], metavar="LAYER=NUMBER")
+    ly.add_argument("--top", type=int, default=18)
+    ly.add_argument("--chosen", default="", help="unit_ids shown below the ranked clusters, comma-separated")
+    ly.add_argument("--certain", default="measured", help="states that need no mark, comma-separated")
+    ly.add_argument("--mark-words", default="less certain value")
+    ly.add_argument("--unit-word", default="cluster")
+    ly.add_argument("--units-word", default="clusters")
+    ly.add_argument("--title", default="")
+    ly.add_argument("--rows-title", default="")
+    ly.add_argument("--chosen-title", default="Chosen clusters")
+    ly.add_argument("--dpi", type=int, default=600)
+    ly.add_argument("--formats", default="png,pdf")
+    ly.add_argument("--min-free-mb", type=float, default=600)
+    ly.add_argument("--out", required=True, help="output base path")
+    ly.set_defaults(func=cmd_clusterlayers)
     cp = sub.add_parser("cardpatterns", help="tested patterns of the family cards: neighbours of one group, strand runs, low copies, kept order")
     cp.add_argument("--copies", required=True, help="copies table of familycard")
     cp.add_argument("--links", default="", help="links table of familycard")

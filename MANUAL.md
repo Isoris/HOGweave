@@ -595,6 +595,21 @@ python -B -X utf8 hogweave_cli.py plot arraypath   --loci L.tsv --paths P.tsv --
 python -B -X utf8 hogweave_cli.py plot tiptracks   --leaves B4_figure_leaves_FAM.tsv --nodes B4_figure_nodes_FAM.tsv --tree-id <tree> --architecture architecture.tsv --instances domain_instance.tsv --call-basis <basis> --set SET.tsv --set-label <text> --out BASE [--guard-config weave_guard.json]
 ```
 
+### Many measurements of many clusters: `clusterlayers` [EXPERIMENTAL]
+
+```
+python -B -X utf8 hogweave_cli.py plot clusterlayers --values V.tsv --layers L.tsv --rank POP,CN [--labels N.tsv --group-column theme --at-least CN=6 --top 18 --chosen ID,ID] --out page
+```
+
+- `V.tsv`: `unit_id`, one column per layer, optional `<layer>_state` and a group column. An empty value is "not measurable", never 0.
+- `L.tsv`: `layer`, `limits` (class limits separated by `|`; a value on a limit belongs to the upper class), optional `code`, `words`, `group`, `type` (`number` or `category`), `labels`, `colours`, `decimals`, `in_rows`, `short`.
+- `N.tsv`: `unit_id`, optional `label`, `place`, `pin`, `colour`, `note`. For a family without a name use `nameweave family-label`; its note is printed under the table. Without a label the `unit_id` is shown.
+
+Panel A: share of the clusters of each group in each class. Panel B: Spearman correlation of every pair of number layers, over the clusters measured in both
+(at least 10), Benjamini-Hochberg over all pairs, and once more without the values whose state is not in `--certain`. Panel C: the highest clusters by `--rank` and the chosen ones, with every value.
+The correlations describe; clusters of one family are not independent, and two layers made from the same calls (such as copies that vary and families affected) must correlate.
+Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_AUDIT.tsv` (shortened or overlapping text). One page holds up to 20 layers, 18 groups and 45 clusters.
+
 ### Family locus cards: `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` [EXPERIMENTAL]
 
 ```text

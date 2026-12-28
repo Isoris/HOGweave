@@ -99,6 +99,9 @@ def unique(keys, path, what):
 
 def known(names, allowed, what, where):
     """an unknown name stops the run"""
+    names = list(names)
+    if isinstance(allowed, (set, frozenset, dict)) and all(x in allowed for x in names):      # no copy of a large set per call
+        return
     bad = sorted({str(x) for x in names} - {str(x) for x in allowed})
     if bad:
         raise PortError("unknown %s: %s (not in %s)" % (what, short_list(bad), where))

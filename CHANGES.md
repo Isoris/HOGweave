@@ -6,6 +6,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 ## 2026-12-28, family locus cards on `feat/wl142-ports2-2026-12-28` (not released, not pushed)
 
 - `family mobile-state` (new; domain and repeat rules ported from the MS2B screen): marks families that are mobile elements annotated as genes, with evidence; removes nothing.
+  Independent check (29 Dec 2026): new state `conflict`; domains shared by genes and elements are neutral; rows that are no domain no longer count as a host gene; inputs that do not fit are refused;
+  places counted in one haplotype; controls can stop the element rule. On the 444 catfish families two of 419 `host` families became `not_indicated` (their only evidence was a lipoprotein signal).
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

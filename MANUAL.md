@@ -608,7 +608,9 @@ python -B -X utf8 hogweave_cli.py plot clusterlayers --values V.tsv --layers L.t
 Panel A: share of the clusters of each group in each class. Panel B: Spearman correlation of every pair of number layers, over the clusters measured in both
 (at least 10), Benjamini-Hochberg over all pairs, and once more without the values whose state is not in `--certain`. Panel C: the highest clusters by `--rank` and the chosen ones, with every value.
 The correlations describe; clusters of one family are not independent, and two layers made from the same calls (such as copies that vary and families affected) must correlate.
-Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_AUDIT.tsv` (shortened or overlapping text). One page holds up to 20 layers, 18 groups and 45 clusters.
+Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_AUDIT.tsv` (shortened or overlapping text). One page holds up to 20 layers, 18 groups and 45 clusters, but not all at once: it is refused above 247 mm.
+Class texts that are not given follow the values: `3–4` for whole numbers, `3–<5` when the layer holds fractions. A value whose state says "not measurable", an empty value
+whose state says it was measured, and a group called `all` are refused.
 
 ### Family locus cards: `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` [EXPERIMENTAL]
 

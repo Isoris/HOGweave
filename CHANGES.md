@@ -9,6 +9,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
   Independent check (29 Dec 2026): new state `conflict`; domains shared by genes and elements are neutral; rows that are no domain no longer count as a host gene; inputs that do not fit are refused;
   places counted in one haplotype; controls can stop the element rule. On the 444 catfish families two of 419 `host` families became `not_indicated` (their only evidence was a lipoprotein signal).
 - `plot clusterlayers`: port of Extended Data Fig. 2 of paper MS2B for any table of clusters and layers. All 1,068 class counts, 136 correlations and 350 shown values of that figure come back.
+  Independent check (29 Dec 2026): these numbers confirmed. Corrected for other inputs: class texts and decimals of fractional values, contradicting states, a category called `none`,
+  a group called `all`, `$` in names, unknown formats, group names printed as given, unknown `--rename` / `--last-group`.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

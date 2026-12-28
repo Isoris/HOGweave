@@ -363,6 +363,7 @@ class Page:
         self.texts = []
 
     def text(self, x, y, s, fs=FS, c=INK, ha="left", va="center", **k):
+        k.setdefault("parse_math", False)                                 # a $ in a name is a $
         t = self.ax.text(x, y, s, fontsize=fs, color=c, ha=ha, va=va, **k)
         self.texts.append(t)
         return t
@@ -371,6 +372,7 @@ class Page:
         return t.get_window_extent(self.r).width / self.fig.dpi * 25.4
 
     def measure(self, s, fs=FS, **k):
+        k.setdefault("parse_math", False)
         t = self.ax.text(0, 0, s, fontsize=fs, **k)
         w = self.width(t)
         t.remove()

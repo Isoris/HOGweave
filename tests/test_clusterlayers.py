@@ -66,6 +66,21 @@ class Numbers(Base):
         self.assertEqual(L[0]["labels"], ["< 3", "3\u20134", "\u2265 5"])
         self.assertEqual(LY.auto_labels([1, 2, 6]), ["< 1", "1", "2\u20135", "\u2265 6"])
 
+    def test_checker_cases(self):
+        """faults of the independent check of 29 Dec 2026"""
+        lay = [dict(LAY[0], decimals="")] + LAY[1:]
+        L, _ = self.parts([dict(q, n=q["n"] + .5) for q in world()], lay)
+        self.assertEqual((L[0]["labels"], LY.show(L[0], 4.96)), (["< 3", "3\u2013<5", "\u2265 5"], "4.96"))
+        L, _ = self.parts(world(), lay)
+        self.assertEqual((L[0]["labels"][1], L[0]["decimals"]), ("3\u20134", 0))
+        L, u = self.parts([dict(q, c="none") for q in world()], LAY[:3] + [dict(LAY[3], limits="none|in|out", short="")])
+        self.assertEqual({d["k"]["c"] for d in u.values()}, {0})
+        w = world()
+        for change, word in ((dict(n=0, n_state="not measurable"), "but its state"), (dict(y="", y_state="measured"), "no value"), (dict(theme="*"), "row of all"), (dict(theme="All"), "row of all")):
+            with self.subTest(word), self.assertRaises(LY.LayerError) as e:
+                self.parts([dict(w[0], **change)] + w[1:])
+            self.assertIn(word, str(e.exception))
+
     def test_POS_classes_add_up_and_missing_is_its_own_class(self):
         L, u = self.parts(world())
         order, n, c = LY.classes(u, L, ("T0",))
@@ -128,6 +143,16 @@ class Page(Base):
     def test_NEG_nothing_uncertain_no_mark(self):
         q, _ = self.go([dict(r, x_state="measured") for r in world()], "--top", "5")
         self.assertEqual({r["mark"] for r in q["CLUSTERS"]}, {""})
+
+    def test_dollar_and_formats(self):
+        w = [dict(r, unit_id=r["unit_id"].replace("u0", "g$2$\\_"), theme="tRNA $a$") for r in world()]
+        q, o = self.go(w, "--top", "4")
+        self.assertIn("text problems 0", o)
+        self.assertEqual({r["group"] for r in q["CLASSES"]}, {"all", "tRNA $a$"})
+        for more, word in ((("--formats", "png,doc"), "doc cannot"), (("--rename", "T9=x"), "T9"), (("--last-group", "T9"), "T9")):
+            with self.assertRaises(SystemExit) as e:
+                self.go(world(), *more)
+            self.assertIn(word, str(e.exception))
 
     def test_one_group_without_a_column_value(self):
         q, o = self.go([dict(r, theme="") for r in world()], "--top", "3")

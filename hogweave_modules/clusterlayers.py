@@ -23,6 +23,8 @@ COR_COLS = ["layer_1", "layer_2", "clusters", "rho", "P", "q", "rho_certain_only
 ROW_COLS = ["section", "rank", "unit_id", "label", "note", "layer", "code", "value", "class", "state", "mark"]
 MOST_LAYERS, MOST_GROUPS, MOST_ROWS, MIN_PAIRS = 20, 18, 45, 10
 NOTHING = ("", "na", "nan", "none", "null")
+UNMEASURED = ("not measurable", "not_measurable", "not measured", "not_measured", "not assessed", "not_assessed", "missing") + NOTHING[1:]
+RESERVED = ("*", "all")                                   # the row of all clusters
 
 
 class LayerError(ValueError):
@@ -45,11 +47,12 @@ def g(x):
     return ("%g" % x).replace("-", "\u2212")
 
 
-def auto_labels(cuts):
-    whole = all(c == int(c) for c in cuts)
+def auto_labels(cuts, whole_values=True):
+    """whole values: 3-4; otherwise 3-<5, because 4.9 belongs to this class too"""
+    whole = whole_values and all(c == int(c) for c in cuts)
     out = ["< " + g(cuts[0])]
     for a, b in zip(cuts, cuts[1:]):
-        out.append((g(a) if b - a == 1 else g(a) + "\u2013" + g(b - 1)) if whole else g(a) + "\u2013" + g(b))
+        out.append((g(a) if b - a == 1 else g(a) + "\u2013" + g(b - 1)) if whole else g(a) + "\u2013<" + g(b))
     return out + ["\u2265 " + g(cuts[-1])]
 
 
@@ -91,6 +94,7 @@ def read_layers(path):
                 raise LayerError("layers: %s has %d %s for %d classes" % (k, len(v), what, n))
         if [c for c in col if not is_color_like(c)]:
             raise LayerError("layers: %s has a colour that is none" % k)
+        L["own_labels"], L["own_short"], L["own_decimals"] = bool(lab), bool(sho), (r.get("decimals") or "").strip().isdigit()
         L["labels"] = lab or (auto_labels(L["limits"]) if L["type"] == "number" else list(lim))
         L["colours"] = col or ramp(i, n)
         L["short"] = sho or L["labels"]
@@ -104,6 +108,21 @@ def read_layers(path):
     if len([1 for i, x in enumerate(gr) if i == 0 or gr[i - 1] != x]) > len(set(gr)):
         raise LayerError("layers: the layers of one group must stand together")
     return out
+
+
+def settle(units, layers):
+    """class texts and decimals that the layer table leaves open follow the values: fractions need them"""
+    for L in layers:
+        if L["type"] != "number":
+            continue
+        v = [d["v"][L["layer"]] for d in units.values() if d["v"][L["layer"]] is not None]
+        whole = all(x == int(x) for x in v)
+        if not L["own_labels"]:
+            L["labels"] = auto_labels(L["limits"], whole)
+            if not L["own_short"]:
+                L["short"] = L["labels"]
+        if not L["own_decimals"]:
+            L["decimals"] = 0 if whole else 2
 
 
 def _read(path):
@@ -137,14 +156,19 @@ def read_values(path, layers, group_col, certain):
             if L["type"] == "number":
                 v = num(x, "values %s %s" % (u, L["layer"]))
             else:
-                v = None if x.strip().lower() in NOTHING else x.strip()
+                v = x.strip() if x.strip() in L["limits"] else None if x.strip().lower() in NOTHING else x.strip()      # a declared category "none" is a category
                 if v is not None and v not in L["limits"]:
                     raise LayerError("values: %s has %s = %s, not one of its categories" % (u, L["layer"], v))
             st = (r.get(L["layer"] + "_state") or "").strip()
+            if v is not None and st.lower() in UNMEASURED or v is None and st in certain:
+                raise LayerError("values: %s, %s: %s but its state is %s" % (u, L["layer"], "no value" if v is None else "value " + x.strip(), st))
             d["v"][L["layer"]], d["k"][L["layer"]] = v, klass(L, v)
             d["s"][L["layer"]] = st or ("measured" if v is not None else "not measurable")
             d["sure"][L["layer"]] = v is not None and (not st or st in certain)
+        if d["group"].strip().lower() in RESERVED:
+            raise LayerError("values: a group is called %s, the name of the row of all clusters; rename it" % d["group"])
         out[u] = d
+    settle(out, layers)
     return out
 
 
@@ -292,7 +316,7 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
     for t in order:
         name = "all " + us if t == "*" else w["rename"].get(t, t)
         tail = " (%d)" % n[t]
-        p.text(X0 - 1.2, y + RH / 2 - .4, fit(name[:1].upper() + name[1:], X0 - 2.5 - p.measure(tail, 6), 6, "group") + tail, 6, ha="right", fontweight="bold" if t == "*" else "normal")
+        p.text(X0 - 1.2, y + RH / 2 - .4, fit("All " + us if t == "*" else name, X0 - 2.5 - p.measure(tail, 6), 6, "group") + tail, 6, ha="right", fontweight="bold" if t == "*" else "normal")
         for xx, L in zip(xs, layers):
             q = xx
             for i, c in enumerate(L["colours"]):
@@ -332,7 +356,9 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
         p.text(6, yB + 10.4, "Strongest: %s and %s, \u03c1 = %s." % (st["layer_1"], st["layer_2"], ("%.2f" % st["rho"]).replace("-", "\u2212")), 6)
     if both and any(not all(d["sure"][L["layer"]] or d["v"][L["layer"]] is None for L in N) for d in units.values()):
         k = sum(r["same_sign"] == "yes" for r in both)
-        p.text(6, yB + 13.8, "Without the less certain values %s keep the sign." % ("all" if k == len(both) else "%d of %d" % (k, len(both))), 6)
+        p.text(6, yB + 13.8, "Without the less certain values %s keep the sign%s." % ("all" if k == len(both) else "%d of %d" % (k, len(both)), "" if len(both) == len(sig) else "; %d not testable" % (len(sig) - len(both))), 6)
+    elif sig and not both:
+        p.text(6, yB + 13.8, "Without the less certain values no pair can be tested.", 6)
     bx, by = 11.0, yB + 19
     for r in cor:
         X, Y = bx + r["j"] * cs, by + (r["i"] - 1) * cs
@@ -456,22 +482,30 @@ def run(a):
             if r.get("unit_id") in lab or not r.get("unit_id"):
                 raise LayerError("labels: a unit_id is missing or stands twice: %s" % r.get("unit_id"))
             lab[r["unit_id"]] = {k: (r.get(k) or "").strip() for k in ("label", "place", "pin", "colour", "note")}
-    ren = dict(x.split("=", 1) for x in a.rename if "=" in x)
+    ren, have = dict(x.split("=", 1) for x in a.rename if "=" in x), {d["group"] for d in units.values()}
+    lost = [x for x in a.rename if "=" not in x] + [k for k in ren if k not in have] + [x for x in a.last_group.split("|") if x and x not in have]
+    if lost:
+        raise LayerError("--rename / --last-group: %s is no group of the values table" % lost[0])
     chosen = [x.strip() for x in a.chosen.split(",") if x.strip()]
     if not 1 <= a.top <= MOST_ROWS or a.top + len(chosen) > MOST_ROWS:
         raise LayerError("a page holds up to %d clusters in panel C" % MOST_ROWS)
     w = dict(unit=a.unit_word, units=a.units_word, title=a.title, rows_title=a.rows_title, chosen_title=a.chosen_title, rename=ren, mark_words=a.mark_words)
     p, Tc, cor, Tr, audit = page(units, layers, lab, rank, at, a.top, chosen, w, [x for x in a.last_group.split("|") if x])
     bad = p.check()
+    kinds = [f.strip() for f in a.formats.split(",") if f.strip()]
+    wrong = [f for f in kinds if f not in p.fig.canvas.get_supported_filetypes()]
+    if wrong or not kinds:
+        raise LayerError("--formats: %s cannot be written" % (wrong[0] if wrong else "nothing"))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     files = []
-    for f in a.formats.split(","):
+    for f in kinds:
         files.append("%s.%s" % (a.out, f))
         p.fig.savefig(files[-1], dpi=a.dpi)
     for c in cor:
         for k in ("rho", "P", "q", "rho_certain_only"):
             c[k] = rounded(c[k])
     audit += [dict(check=k, item=t, value=u, detail="") for k, t, u in bad]
+    audit += [dict(check="label of a cluster that is not in the values table", item=k, value="", detail="") for k in lab if k not in units]
     com = ["hogweave plot clusterlayers %s [EXPERIMENTAL]" % VERSION] + ["%s %s md5 %s" % (k, os.path.basename(getattr(a, k)), LM._md5(getattr(a, k))) for k in ("values", "layers", "labels") if getattr(a, k)]
     com.append("rank %s; at least %s; an empty value is not measurable, never 0" % (a.rank, " ".join(a.at_least) or "none"))
     for s, rows, cols in (("CLASSES", Tc, CLASS_COLS), ("CORRELATIONS", cor, COR_COLS), ("CLUSTERS", Tr, ROW_COLS), ("AUDIT", audit, ["check", "item", "value", "detail"])):

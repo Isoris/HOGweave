@@ -13,6 +13,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
   a group called `all`, `$` in names, unknown formats, group names printed as given, unknown `--rename` / `--last-group`.
 - `plot copydifference`: port of Fig. 2 of paper MS2B for any table of family counts. All counts, differences and imbalances of 444 families and all 45 printed numbers come back.
   Allocation: 331 of 331 stored values equal; 99 families without a matched cluster now have a value where the stored table was empty {definition}. Independent check open.
+- `plot locuspage`: port of Fig. 4A of paper MS2B (one large locus in two genomes at true scale); 210 copies and 48 links come back. `plot treeprofile`: port of Fig. 8A (gene tree, substitutions, cohort variants);
+  67 leaves, 66 nodes and 976 variant columns come back. Tests: `tests/test_locus_tree_pages.py`. Independent check open.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

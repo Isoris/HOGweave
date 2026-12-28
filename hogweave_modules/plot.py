@@ -18,6 +18,7 @@
         one card per family of the copies table, with an index page (search, filter, sort) and the companion tables
   hogweave plot clusterlayers --values V.tsv --layers L.tsv --rank LAYER,... --out <base>
         many measurements of many gene clusters on one page: classes per group, rank correlations of the layers, highest and chosen clusters with every value
+  hogweave plot locuspage | treeprofile --spec PAGE.json --out <base>
   hogweave plot copydifference --families F.tsv --a NAME=COLOUR --b NAME=COLOUR --out <base>
         where the copy-number differences of gene families between two genomes lie: inside the matched cluster or elsewhere
   hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
@@ -217,6 +218,34 @@ def cmd_copydifference(a):
     return 0
 
 
+def cmd_locuspage(a):
+    MT.announce("plot", "locuspage")
+    _gate(a)
+    from . import familycard as FC, locuspage as LP
+    try:
+        files, d, C, links, audit = LP.run(a)
+    except (LP.LocusError, FC.CardError) as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in files:
+        print("written", f)
+    print("%d copies, %d groups on both tracks, %d links; text problems %d" % (len(C), len(d["G"]), len(links), sum(x["check"].startswith(("text", "overlap", "outside")) for x in audit)))
+    return 0
+
+
+def cmd_treeprofile(a):
+    MT.announce("plot", "treeprofile")
+    _gate(a)
+    from . import familycard as FC, treeprofile as TP
+    try:
+        files, d, tips, audit = TP.run(a)
+    except (TP.ProfileError, FC.CardError) as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in files:
+        print("written", f)
+    print("%d leaves, %d variants; text problems %d" % (len(tips), len(d["vs"]), sum(x["check"].startswith(("text", "overlap", "outside")) for x in audit)))
+    return 0
+
+
 def cmd_cardlibrary(a):
     MT.announce("plot", "cardlibrary")
     _gate(a)
@@ -360,6 +389,15 @@ def add_subparser(subparsers):
     ly.add_argument("--min-free-mb", type=float, default=600)
     ly.add_argument("--out", required=True, help="output base path")
     ly.set_defaults(func=cmd_clusterlayers)
+    for nm, what, fn in (("locuspage", "one gene-family locus in two genomes at true scale, with groups, links and categories of every copy", cmd_locuspage),
+                         ("treeprofile", "a gene tree with the substitutions of every protein and the variants of a cohort below its leaves", cmd_treeprofile)):
+        q = sub.add_parser(nm, help=what)
+        q.add_argument("--spec", required=True, help="page spec (JSON); its fields stand at the top of hogweave_modules/%s.py" % nm)
+        q.add_argument("--dpi", type=int, default=600)
+        q.add_argument("--formats", default="png,pdf")
+        q.add_argument("--min-free-mb", type=float, default=600)
+        q.add_argument("--out", required=True, help="output base path")
+        q.set_defaults(func=fn)
     cd = sub.add_parser("copydifference", help="where the copy-number differences of gene families between two genomes lie")
     cd.add_argument("--families", required=True, help="family, inside_a, inside_b, elsewhere_a, elsewhere_b (copies inside the matched cluster of the family and elsewhere) [, label, colour, numbered (yes, or the number itself), columns for --split and --compare]; empty = not counted")
     cd.add_argument("--a", required=True, metavar="NAME[=COLOUR]", help="first genome")

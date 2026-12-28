@@ -626,6 +626,28 @@ of the totals, |total a - total b| / all copies, against the difference in alloc
 something, Mann-Whitney test. Panel F (`--compare`): imbalance against a number per family, Spearman. Families are not independent draws; the tests describe.
 Axes A and B are linear up to 5 copies, then by powers of ten. Points are moved a little apart in A; `_FAMILIES.tsv` holds the true values, `_TESTS.tsv` the tests.
 
+### One locus in two genomes at true scale: `locuspage` [EXPERIMENTAL]
+
+`python -B -X utf8 hogweave_cli.py plot locuspage --spec PAGE.json --out page` (fields of the spec: top of `hogweave_modules/locuspage.py`)
+
+Two tracks on one scale with every copy at its place. Outside each track every copy has a column of its own with its given categories (up to 5 strips) and its group; a fine line leads from gene to column, so crowded copies stay visible.
+Labels are the groups with copies on both tracks. Links between the tracks take the colour of the group; links inside one genome are brackets on the outer side. Optional: neighbour genes and their blocks, cluster outlines, marks.
+Copies and links are joined by `copy_id` only; groups, links and categories are given. A copy without a link was not linked by the caller: that is not a lost copy. The strips hold one value per copy (two domains in one copy need a value of their own).
+Which page when: `locusmap` = any number of tracks and links by coordinates with a registry; `familycard` = all clusters of a family with dosage; `locuspage` = one large locus in two genomes.
+
+Compared with Fig. 4A of MS2B (COMPUTED, 29 Dec 2026): 210 of 210 copies equal in place, strand, group, label, support and motif; 48 of 48 links and their labels; 29 between, 12 and 7 inside. Three blocks of 16, 8 and 23 neighbour pairs, the figure
+had 25 in the last {definition: two pairs of the lectin copies themselves were counted as neighbours there}. Changed: one column per copy instead of strips at the gene, where narrow copies hid each other.
+
+### A gene tree with substitutions and cohort variants: `treeprofile` [EXPERIMENTAL]
+
+`python -B -X utf8 hogweave_cli.py plot treeprofile --spec PAGE.json --out page` (fields of the spec: top of `hogweave_modules/treeprofile.py`)
+
+One column per leaf: the tree with its events and support above; below, the share of residues in each window of the alignment that differ from the consensus of the drawn proteins; points = variants of a cohort at or below the score limit.
+Tree, root, events, support and scores are given. X is an unknown residue, never a difference. The consensus is the most frequent residue of the drawn proteins, not an ancestor: a large clade pulls it towards itself.
+A leaf without a cohort gets `no_variants` with the reason, and the page says so: no points there is no result. A variant whose residue does not fit the protein, or whose column was trimmed, is counted as not placed.
+
+Compared with Fig. 8A of MS2B (COMPUTED, 29 Dec 2026): 67 of 67 leaves equal in order, share of substitutions, length and domains; 33 of 33 variant counts; 976 of 976 variant columns; 66 of 66 nodes.
+
 ### Family locus cards: `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` [EXPERIMENTAL]
 
 ```text

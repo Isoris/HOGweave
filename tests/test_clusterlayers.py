@@ -55,6 +55,46 @@ class Base(unittest.TestCase):
         return q, b.getvalue()
 
 
+class OrderedAndChecks(Base):
+    ORD = LAY + [dict(layer="o", code="O", words="worst place", group="g3", type="ordered", limits="none|intron|exon", short="-|int|cds")]
+
+    def rows(self):
+        return [dict(r, o=["exon", "none", "intron"][i % 3] if i % 7 else "") for i, r in enumerate(world())]
+
+    def test_POS_an_ordered_layer_correlates_by_its_order_not_by_the_alphabet(self):
+        from scipy.stats import spearmanr
+        q, _ = self.go(self.rows(), lay=self.ORD)
+        z = [(dict(none=0, intron=1, exon=2)[r["o"]], r["n"]) for r in self.rows() if r["o"]]
+        c = [r for r in q["CORRELATIONS"] if {r["layer_1"], r["layer_2"]} == {"O", "N"}]
+        self.assertEqual(int(c[0]["clusters"]), len(z))
+        self.assertAlmostEqual(float(c[0]["rho"]), spearmanr(*zip(*z))[0], 5)
+        self.assertEqual({r["value"] for r in q["CLUSTERS"] if r["code"] == "O"} - {""}, {"none", "intron", "exon"})
+        self.assertFalse([r for r in q["CORRELATIONS"] if "C" in (r["layer_1"], r["layer_2"])])
+
+    def test_NEG_none_is_a_class_and_empty_is_not_measurable(self):
+        q, _ = self.go(self.rows(), lay=self.ORD)
+        n = {r["class"]: int(r["clusters"]) for r in q["CLASSES"] if r["code"] == "O" and r["group"] == "all"}
+        self.assertEqual(n["not measurable"], sum(not r["o"] for r in self.rows()))
+        self.assertEqual(n["none"], sum(r["o"] == "none" for r in self.rows()))
+
+    def test_checks(self):
+        k = tsv(os.path.join(self.d, "k.tsv"), [dict(code="X", words="seen again", confirmed=9, calls=10, control=.02), dict(code="Y", words="seen again", confirmed=1, calls=21, control="")])
+        self.go(world(), "--checks", k)
+        with open(os.path.join(self.d, "out", "p_CHECKS.tsv"), encoding="utf-8") as fh:
+            r = list(csv.DictReader([x for x in fh if not x.startswith("#")], delimiter="\t"))
+        self.assertEqual([(x["confirmed"], x["calls"], x["control"]) for x in r], [("9", "10", "0.02"), ("1", "21", "")])
+        for bad in (dict(code="Q", confirmed=1, calls=2), dict(code="X", confirmed=3, calls=2), dict(code="X", confirmed="", calls=2), dict(code="X", confirmed=0, calls=0), dict(code="X", confirmed=1, calls=2, control=2)):
+            with self.subTest(bad), self.assertRaises(SystemExit) as e:
+                self.go(world(), "--checks", tsv(os.path.join(self.d, "k.tsv"), [bad]))
+            self.assertIn("REFUSED", str(e.exception))
+
+    def test_refused_rank_and_one_class(self):
+        for more, lay in ((["--rank", "o"], self.ORD), ([], LAY + [dict(layer="o", type="ordered", limits="none", group="g3")])):
+            with self.subTest(more), self.assertRaises(SystemExit) as e:
+                self.go(self.rows(), *more, lay=lay)
+            self.assertIn("REFUSED", str(e.exception))
+
+
 class Numbers(Base):
     def test_POS_a_value_on_a_limit_belongs_to_the_upper_class(self):
         L, u = self.parts([dict(unit_id="a", theme="T", n=3, x=.4999, y=30, c="in"), dict(unit_id="b", theme="T", n=2, x="", y=9.9, c="out")])

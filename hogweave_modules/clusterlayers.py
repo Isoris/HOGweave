@@ -3,6 +3,7 @@
 A  per group of clusters, the share in each class of each layer (stacked bars; grey = not measurable)
 B  which layers go together: Spearman rank correlation over the clusters measured in both; Benjamini-Hochberg over all pairs of layers
 C  the clusters that rank highest, and clusters chosen by hand, with every value
+D  optional: how many calls behind a layer were confirmed by a second look, with the share that the same look confirms in a control
 
 The layers are data, not code: a table names each layer, its class limits, colours and format. The command measures nothing and joins by unit_id only.
 States: a value that is missing is 'not measurable', never 0. A value whose state is not in --certain keeps its value and gets a corner mark; panel B is computed
@@ -21,7 +22,8 @@ LAYER_COLS = ["layer", "code", "words", "group", "type", "limits", "labels", "co
 CLASS_COLS = ["group", "layer", "code", "class", "clusters", "clusters_in_group"]
 COR_COLS = ["layer_1", "layer_2", "clusters", "rho", "P", "q", "rho_certain_only", "clusters_certain", "same_sign", "state"]
 ROW_COLS = ["section", "rank", "unit_id", "label", "note", "layer", "code", "value", "class", "state", "mark"]
-MOST_LAYERS, MOST_GROUPS, MOST_ROWS, MIN_PAIRS = 20, 18, 45, 10
+CHECK_COLS = ["code", "words", "confirmed", "calls", "share", "control"]
+MOST_LAYERS, MOST_GROUPS, MOST_ROWS, MIN_PAIRS, MOST_CHECKS = 20, 18, 45, 10, 12
 NOTHING = ("", "na", "nan", "none", "null")
 UNMEASURED = ("not measurable", "not_measurable", "not measured", "not_measured", "not assessed", "not_assessed", "missing") + NOTHING[1:]
 RESERVED = ("*", "all")                                   # the row of all clusters
@@ -80,12 +82,14 @@ def read_layers(path):
             if not lim or None in L["limits"] or any(b <= a for a, b in zip(L["limits"], L["limits"][1:])):
                 raise LayerError("layers: %s needs class limits that increase, separated by |" % k)
             n = len(lim) + 1
-        elif L["type"] == "category":
+        elif L["type"] in ("category", "ordered"):
             if not lim or len(set(lim)) < len(lim):
                 raise LayerError("layers: %s needs its different categories in limits, separated by |" % k)
+            if L["type"] == "ordered" and len(lim) < 2:
+                raise LayerError("layers: %s is ordered and needs two classes at least, lowest first" % k)
             L["limits"], n = lim, len(lim)
         else:
-            raise LayerError("layers: %s has type %s; number or category expected" % (k, L["type"]))
+            raise LayerError("layers: %s has type %s; number, category or ordered expected" % (k, L["type"]))
         lab = [x.strip() for x in (r.get("labels") or "").split("|") if x.strip()]
         col = [x.strip() for x in (r.get("colours") or "").split("|") if x.strip()]
         sho = [x.strip() for x in (r.get("short") or "").split("|") if x.strip()]
@@ -99,7 +103,7 @@ def read_layers(path):
         L["colours"] = col or ramp(i, n)
         L["short"] = sho or L["labels"]
         d = (r.get("decimals") or "").strip()
-        L["decimals"] = int(d) if d.isdigit() else 0 if L["type"] == "category" or not d and all(c == int(c) for c in L["limits"]) else 2
+        L["decimals"] = int(d) if d.isdigit() else 0 if L["type"] != "number" or not d and all(c == int(c) for c in L["limits"]) else 2
         L["in_rows"] = (r.get("in_rows") or "yes").strip().lower() not in ("no", "false", "0")
         out.append(L)
     if not 1 <= len(out) <= MOST_LAYERS:
@@ -133,7 +137,7 @@ def klass(L, v):
     """class number of a value, None when missing"""
     if v is None:
         return None
-    if L["type"] == "category":
+    if L["type"] != "number":
         return L["limits"].index(v)
     return sum(v >= c for c in L["limits"])
 
@@ -195,10 +199,11 @@ def classes(units, layers, last=()):
 def correlations(units, layers):
     import numpy as np
     from scipy.stats import rankdata, t as T
-    N = [L for L in layers if L["type"] == "number"]
+    N = [L for L in layers if L["type"] != "category"]
+    of = {L["layer"]: "k" if L["type"] == "ordered" else "v" for L in N}      # an ordered class counts by its place in the order
 
     def rho(a, b, sure):
-        z = [(d["v"][a], d["v"][b]) for d in units.values() if d["v"][a] is not None and d["v"][b] is not None and (not sure or d["sure"][a] and d["sure"][b])]
+        z = [(d[of[a]][a], d[of[b]][b]) for d in units.values() if d["v"][a] is not None and d["v"][b] is not None and (not sure or d["sure"][a] and d["sure"][b])]
         if len(z) < MIN_PAIRS or len({x for x, _ in z}) < 2 or len({y for _, y in z}) < 2:
             return len(z), None
         x, y = (rankdata(v) for v in zip(*z))
@@ -232,7 +237,7 @@ def top(units, rank, at_least, n):
 
 
 def show(L, v):
-    if L["type"] == "category":
+    if L["type"] != "number":
         return L["short"][L["limits"].index(v)]
     dec = L["decimals"]
     if v == 0:
@@ -249,12 +254,31 @@ def dark(c):
     return sum(a * b for a, b in zip((.2126, .7152, .0722), to_rgb(c))) < .52
 
 
-def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
+def read_checks(path, layers):
+    """calls confirmed by a second look: code, words, confirmed, calls [, control = share confirmed in a control, 0 to 1]"""
+    out, by = [], {L["code"]: L for L in layers}
+    for i, r in enumerate(_read(path)):
+        at = "checks row %d" % (i + 1)
+        c = (r.get("code") or "").strip()
+        if c not in by:
+            raise LayerError("%s: %s is no code of a layer" % (at, c or "an empty text"))
+        a, b, s = num(r.get("confirmed", ""), at), num(r.get("calls", ""), at), num(r.get("control") or "", at)
+        if a is None or b is None or b <= 0 or not 0 <= a <= b or a != int(a) or b != int(b):
+            raise LayerError("%s: confirmed and calls must be whole numbers, 0 <= confirmed <= calls, calls above 0" % at)
+        if s is not None and not 0 <= s <= 1:
+            raise LayerError("%s: control is a share between 0 and 1" % at)
+        out.append(dict(code=c, words=(r.get("words") or "").strip(), confirmed=int(a), calls=int(b), share=a / b, control=s, colour=by[c]["colours"][-1]))
+    if not 1 <= len(out) <= MOST_CHECKS:
+        raise LayerError("checks: 1 to %d rows, given %d" % (MOST_CHECKS, len(out)))
+    return out
+
+
+def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=(), checks=()):
     """w: words (dict unit, units, title, chosen_title, rename). -> Page, rows of the three tables, audit"""
     order, n, cnt = classes(units, layers, last)
     N, cor = correlations(units, layers)
     if len(N) < 2:
-        raise LayerError("two number layers at least are needed for panel B")
+        raise LayerError("two number or ordered layers at least are needed for panel B")
     miss = [u for u in chosen if u not in units]
     if miss or len(set(chosen)) < len(chosen):
         raise LayerError("chosen clusters: %s" % ("not in the values table: " + miss[0] if miss else "one stands twice"))
@@ -263,7 +287,7 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
         raise LayerError("no cluster has a value in every layer of the ranking")
     R = [L for L in layers if L["in_rows"]]
     us, one = w["units"], w["unit"]
-    W, X0, RH, ncol = 183.0, 34.0, 4.6, 9
+    W, X0, RH, ncol = 183.0, 34.0, 4.6, 9 if len(layers) <= 18 else 10
     kmax = [max(len(L["labels"]) for L in layers[i:i + ncol]) for i in range(0, len(layers), ncol)]
     yA = 19.5
     yk = yA + RH * len(order) + 1.3 + 5.5
@@ -272,7 +296,8 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
     notes = [labels[d["unit_id"]]["note"] for d in best + [units[u] for u in chosen] if labels.get(d["unit_id"], {}).get("note")]
     notes = list(dict.fromkeys(notes))
     yC = yB + 17.5
-    H = max(yB + 19 + cs * (len(N) - 1) + 4, yC + rh * (len(best) + len(chosen)) + (6 if chosen else 0) + 7 + 2.7 * len(notes))
+    yD = yB + 19 + cs * (len(N) - 1) + 4
+    H = max(yD + (12 + 2.8 * len(checks) + 1 if checks else 0), yC + rh * (len(best) + len(chosen)) + (6 if chosen else 0) + 7 + 2.7 * len(notes))
     if H > 247:
         raise LayerError("the page would be %.0f mm high; show fewer clusters (--top) or groups" % H)
     p = FC.Page(W, H)
@@ -383,16 +408,36 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=()):
     if len(ass) < len(cor):
         p.rect(kx, ky + 8.4, 2.5, 1.8, NAG)
         p.text(kx + 3.3, ky + 9.3, "not assessed", 5.5, MID)
+    # D
+    if checks:
+        k = sum(2 * r["confirmed"] >= r["calls"] for r in checks)
+        head("D", 1.2, yD, "How well the calls are confirmed", "share of the calls that a second look confirms; black line, control",
+             "%d of %d checks confirm%s half of the calls or more." % (k, len(checks), "s" if k == 1 else ""))
+        xb, wb = 33.0, 17.0
+        for i, r in enumerate(checks):
+            y = yD + 11.6 + 2.8 * i
+            p.text(1.6, y, fit(r["code"], 6, 5.5, "check"), 5.5, r["colour"] if dark(r["colour"]) else INK, fontweight="bold")
+            p.text(8.2, y, fit(r["words"], xb - 9, 5.5, "check"), 5.5)
+            p.rect(xb, y - .95, wb, 1.9, "#eef1f3")
+            p.rect(xb, y - .95, wb * r["share"], 1.9, r["colour"])
+            if r["control"] is not None:
+                p.line([xb + wb * r["control"]] * 2, [y - 1.25, y + 1.25], INK, .9)
+            s = "%d %%" % int(100 * r["share"] + .5)
+            s = "< 1 %" if s == "0 %" and r["confirmed"] else "> 99 %" if s == "100 %" and r["confirmed"] < r["calls"] else s
+            p.text(xb + wb + 1.2, y, "%s of %s%s" % (s, format(r["calls"], ","), "" if r["control"] is not None else "; no control"), 5.5, MID)
     # C
     code = {L["layer"]: L["code"] for L in layers}
     cx = 79.0
-    cw = min(6.0, (W - 1 - cx - 41) / max(1, len(R)))
+    cw = min(6.0, (W - 1 - cx - (41 if len(R) <= 14 else 35)) / max(1, len(R)))
     tx = W - 1 - cw * len(R)
     lim = "; ".join("%s \u2265 %s" % (code[k], g(v)) for k, v in at_least)
     head("C", cx, yB, w["rows_title"] or "The %s that rank highest" % us, "ranked by %s%s; every value shown" % (", then ".join(code[k] for k in rank), " (%s)" % lim if lim else ""),
          "The first %d of %d %s that could be ranked." % (len(best), pool, us) if len(best) < pool else "All %d %s that could be ranked." % (pool, us))
     for j, L in enumerate(R):
-        p.text(tx + (j + .5) * cw, yC - 1.6, fit(L["code"], cw + .9, 5.5 if cw > 4.6 else 5, "code of a column"), 5.5 if cw > 4.6 else 5, ha="center", fontweight="bold")
+        fs = 5.5 if cw > 4.6 else 5
+        while fs > 4.4 and p.measure(L["code"], fs) * 1.08 > cw - .1:          # bold is a little wider
+            fs -= .2
+        p.text(tx + (j + .5) * cw - .15, yC - 1.6, fit(L["code"], cw + .9, fs, "code of a column"), fs, ha="center", fontweight="bold")
     from matplotlib.patches import Polygon
     any_mark = any_na = False
 
@@ -490,7 +535,8 @@ def run(a):
     if not 1 <= a.top <= MOST_ROWS or a.top + len(chosen) > MOST_ROWS:
         raise LayerError("a page holds up to %d clusters in panel C" % MOST_ROWS)
     w = dict(unit=a.unit_word, units=a.units_word, title=a.title, rows_title=a.rows_title, chosen_title=a.chosen_title, rename=ren, mark_words=a.mark_words)
-    p, Tc, cor, Tr, audit = page(units, layers, lab, rank, at, a.top, chosen, w, [x for x in a.last_group.split("|") if x])
+    checks = read_checks(a.checks, layers) if a.checks else []
+    p, Tc, cor, Tr, audit = page(units, layers, lab, rank, at, a.top, chosen, w, [x for x in a.last_group.split("|") if x], checks)
     bad = p.check()
     kinds = [f.strip() for f in a.formats.split(",") if f.strip()]
     wrong = [f for f in kinds if f not in p.fig.canvas.get_supported_filetypes()]
@@ -506,10 +552,13 @@ def run(a):
             c[k] = rounded(c[k])
     audit += [dict(check=k, item=t, value=u, detail="") for k, t, u in bad]
     audit += [dict(check="label of a cluster that is not in the values table", item=k, value="", detail="") for k in lab if k not in units]
-    com = ["hogweave plot clusterlayers %s [EXPERIMENTAL]" % VERSION] + ["%s %s md5 %s" % (k, os.path.basename(getattr(a, k)), LM._md5(getattr(a, k))) for k in ("values", "layers", "labels") if getattr(a, k)]
+    com = ["hogweave plot clusterlayers %s [EXPERIMENTAL]" % VERSION] + ["%s %s md5 %s" % (k, os.path.basename(getattr(a, k)), LM._md5(getattr(a, k))) for k in ("values", "layers", "labels", "checks") if getattr(a, k)]
     com.append("rank %s; at least %s; an empty value is not measurable, never 0" % (a.rank, " ".join(a.at_least) or "none"))
     for s, rows, cols in (("CLASSES", Tc, CLASS_COLS), ("CORRELATIONS", cor, COR_COLS), ("CLUSTERS", Tr, ROW_COLS), ("AUDIT", audit, ["check", "item", "value", "detail"])):
         files.append("%s_%s.tsv" % (a.out, s))
         LM.write_table(files[-1], rows, cols, comments=com)
+    if checks:
+        files.append(a.out + "_CHECKS.tsv")
+        LM.write_table(files[-1], [dict(r, share=rounded(r["share"]), control=rounded(r["control"])) for r in checks], CHECK_COLS, comments=com)
     return files, units, layers, audit
 

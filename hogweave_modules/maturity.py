@@ -78,7 +78,7 @@ STEPS = [
        "planted tests (every copy exactly once in the companion table, parts joined); drawing as familycard; independent check 28 Dec 2026: counts and tests recounted, faults corrected with one regression test each; the corrected version was not checked a second time",
        "index.html; cards/<family>.png; cards/<family>.pdf; CARDS_COPIES.tsv; CARDS_LINKS.tsv; CARDS_AUDIT.tsv"),
     _r("plot", "clusterlayers: many measurements of many gene clusters on one page", "CLI step (figure)", EXPERIMENTAL,
-       "port of Extended Data Fig. 2 of MS2B (29 Dec 2026): planted tests (classes at the limits, rank correlations against scipy, ranking, missing never 0); compared with the stored figure table; independent check 29 Dec 2026, faults corrected, corrected version not checked again",
+       "port of Extended Data Fig. 2 of MS2B (29 Dec 2026): planted tests (classes at the limits, rank correlations against scipy, ranking, missing never 0); compared with the stored figure tables v3 and v5; independent check 29 Dec 2026, faults corrected, corrected version and the later ordered layers and checks panel not checked again",
        "<base>.png; <base>.pdf; <base>_CLASSES.tsv; <base>_CORRELATIONS.tsv; <base>_CLUSTERS.tsv; <base>_AUDIT.tsv"),
     _r("plot", "copydifference: where the copy-number differences of gene families between two genomes lie", "CLI step (figure)", EXPERIMENTAL,
        "port of Fig. 2 of MS2B (29 Dec 2026): planted tests (every derived value by hand, tests against scipy, empty count never 0); compared family by family with the stored figure table",

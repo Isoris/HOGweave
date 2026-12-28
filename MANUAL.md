@@ -602,13 +602,15 @@ python -B -X utf8 hogweave_cli.py plot clusterlayers --values V.tsv --layers L.t
 ```
 
 - `V.tsv`: `unit_id`, one column per layer, optional `<layer>_state` and a group column. An empty value is "not measurable", never 0.
-- `L.tsv`: `layer`, `limits` (class limits separated by `|`; a value on a limit belongs to the upper class), optional `code`, `words`, `group`, `type` (`number` or `category`), `labels`, `colours`, `decimals`, `in_rows`, `short`.
+- `L.tsv`: `layer`, `limits` (class limits separated by `|`; a value on a limit belongs to the upper class), optional `code`, `words`, `group`, `type` (`number`, `category` or `ordered` = categories with an order, lowest first), `labels`, `colours`, `decimals`, `in_rows`, `short`.
 - `N.tsv`: `unit_id`, optional `label`, `place`, `pin`, `colour`, `note`. For a family without a name use `nameweave family-label`; its note is printed under the table. Without a label the `unit_id` is shown.
 
-Panel A: share of the clusters of each group in each class. Panel B: Spearman correlation of every pair of number layers, over the clusters measured in both
+Panel A: share of the clusters of each group in each class. Panel B: Spearman correlation of every pair of number or ordered layers (an ordered class counts by its place in the order), over the clusters measured in both
 (at least 10), Benjamini-Hochberg over all pairs, and once more without the values whose state is not in `--certain`. Panel C: the highest clusters by `--rank` and the chosen ones, with every value.
 The correlations describe; clusters of one family are not independent, and two layers made from the same calls (such as copies that vary and families affected) must correlate.
-Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_AUDIT.tsv` (shortened or overlapping text). One page holds up to 20 layers, 18 groups and 45 clusters, but not all at once: it is refused above 247 mm.
+Panel D, only with `--checks K.tsv` (`code` of a layer, `words`, `confirmed`, `calls`, optional `control` = share that the same look confirms in a control): how many calls a second look confirms. Counts are given, never computed here;
+two checks of one kind of call may have different numbers of calls, so the number stands beside each bar.
+Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_CHECKS.tsv`, `_AUDIT.tsv` (shortened or overlapping text). One page holds up to 20 layers, 18 groups and 45 clusters, but not all at once: it is refused above 247 mm.
 Class texts that are not given follow the values: `3–4` for whole numbers, `3–<5` when the layer holds fractions. A value whose state says "not measurable", an empty value
 whose state says it was measured, and a group called `all` are refused.
 

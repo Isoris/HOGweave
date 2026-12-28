@@ -18,6 +18,8 @@
         one card per family of the copies table, with an index page (search, filter, sort) and the companion tables
   hogweave plot clusterlayers --values V.tsv --layers L.tsv --rank LAYER,... --out <base>
         many measurements of many gene clusters on one page: classes per group, rank correlations of the layers, highest and chosen clusters with every value
+  hogweave plot copydifference --families F.tsv --a NAME=COLOUR --b NAME=COLOUR --out <base>
+        where the copy-number differences of gene families between two genomes lie: inside the matched cluster or elsewhere
   hogweave plot check-links --links links.tsv --registry evidence_registry.tsv
         only the provenance check of a link table (registered run, md5, kind of the run, ends equal to the source row)
 
@@ -201,6 +203,20 @@ def cmd_clusterlayers(a):
     return 0
 
 
+def cmd_copydifference(a):
+    MT.announce("plot", "copydifference")
+    _gate(a)
+    from . import copydifference as CD, familycard as FC
+    try:
+        files, D, P, tests, audit = CD.run(a)
+    except (CD.DifferenceError, FC.CardError) as e:
+        raise SystemExit("REFUSED: %s" % e)
+    for f in files:
+        print("written", f)
+    print("%d families, %d numbered; text problems %d" % (len(D), len(P), sum(x["check"].startswith(("text", "overlap", "outside")) for x in audit)))
+    return 0
+
+
 def cmd_cardlibrary(a):
     MT.announce("plot", "cardlibrary")
     _gate(a)
@@ -344,6 +360,24 @@ def add_subparser(subparsers):
     ly.add_argument("--min-free-mb", type=float, default=600)
     ly.add_argument("--out", required=True, help="output base path")
     ly.set_defaults(func=cmd_clusterlayers)
+    cd = sub.add_parser("copydifference", help="where the copy-number differences of gene families between two genomes lie")
+    cd.add_argument("--families", required=True, help="family, inside_a, inside_b, elsewhere_a, elsewhere_b (copies inside the matched cluster of the family and elsewhere) [, label, colour, numbered (yes, or the number itself), columns for --split and --compare]; empty = not counted")
+    cd.add_argument("--a", required=True, metavar="NAME[=COLOUR]", help="first genome")
+    cd.add_argument("--b", required=True, metavar="NAME[=COLOUR]", help="second genome")
+    cd.add_argument("--least", type=int, default=6, help="summed difference from which a family stands in panel B")
+    cd.add_argument("--min-copies", type=int, default=6, help="copies in both genomes together from which a family stands in panel C")
+    cd.add_argument("--split", default="", metavar="COLUMN[=TEXT]", help="panel E: a count per family; 0 against 1 or more")
+    cd.add_argument("--split-title", default="")
+    cd.add_argument("--compare", default="", metavar="COLUMN[=TEXT]", help="panel F: a number per family; empty = not in the panel")
+    cd.add_argument("--compare-title", default="")
+    cd.add_argument("--title", default="")
+    cd.add_argument("--family-word", default="family")
+    cd.add_argument("--families-word", default="families")
+    cd.add_argument("--dpi", type=int, default=600)
+    cd.add_argument("--formats", default="png,pdf")
+    cd.add_argument("--min-free-mb", type=float, default=600)
+    cd.add_argument("--out", required=True, help="output base path")
+    cd.set_defaults(func=cmd_copydifference)
     cp = sub.add_parser("cardpatterns", help="tested patterns of the family cards: neighbours of one group, strand runs, low copies, kept order")
     cp.add_argument("--copies", required=True, help="copies table of familycard")
     cp.add_argument("--links", default="", help="links table of familycard")

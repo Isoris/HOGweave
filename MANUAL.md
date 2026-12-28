@@ -612,6 +612,20 @@ Written: `_CLASSES.tsv`, `_CORRELATIONS.tsv`, `_CLUSTERS.tsv`, `_AUDIT.tsv` (sho
 Class texts that are not given follow the values: `3–4` for whole numbers, `3–<5` when the layer holds fractions. A value whose state says "not measurable", an empty value
 whose state says it was measured, and a group called `all` are refused.
 
+### Where the copy differences of families lie: `copydifference` [EXPERIMENTAL]
+
+```
+python -B -X utf8 hogweave_cli.py plot copydifference --families F.tsv --a NAME=#COLOUR --b NAME=#COLOUR [--split "COLUMN=words" --compare "COLUMN=words"] --out page
+```
+
+- `F.tsv`: `family`, `inside_a`, `inside_b`, `elsewhere_a`, `elsewhere_b` (copies inside matched clusters and elsewhere, in genome a and b), optional `label`, `colour`, `numbered` (yes, or the number to print), and the columns named by `--split` and `--compare`.
+- An empty count means "not counted": the family is left out and told in `_AUDIT`, never read as 0. Which clusters are matched is decided before; this command only counts.
+
+Panel A: difference inside against difference elsewhere (a - b); purple = opposite directions. Panel B: the largest summed differences, at most 36 rows; the page says when not all are shown. Panel C: imbalance
+of the totals, |total a - total b| / all copies, against the difference in allocation, |inside a / total a - inside b / total b|. Panel D: copies of the largest numbered families. Panel E (`--split`): imbalance of families without and with
+something, Mann-Whitney test. Panel F (`--compare`): imbalance against a number per family, Spearman. Families are not independent draws; the tests describe.
+Axes A and B are linear up to 5 copies, then by powers of ten. Points are moved a little apart in A; `_FAMILIES.tsv` holds the true values, `_TESTS.tsv` the tests.
+
 ### Family locus cards: `familycard`, `cardlibrary`, `cardpatterns`, `cardrecords` [EXPERIMENTAL]
 
 ```text
@@ -674,6 +688,8 @@ cluster only orange; outside the trees grey). Input `haplotype, rank (or start0)
 the tree step. `--reverse auto` draws the *C. macrocephalus* order reversed when the Spearman correlation (ties averaged) of the
 mean group positions is negative; the value is written in the VALUES_SHOWN header. The standalone command draws the state key
 below the panel and writes `_AUDIT.tsv` (members outside the trees: tick, no line).
+
+(To let the toolkit align the arrays itself and compare single copies, use `archweave.suite arraypage`; `arraypath` draws distances that are given.)
 
 **Array path** (`arraypath.py`, Supplementary Fig. S-R13 A-E; writes `_AUDIT.tsv`: path distance not defined when one species has
 no usable element, violins not drawn below 5 copies, values beyond an axis, cells averaged per pixel, density sampling): class path per array (one cell per element; class in both

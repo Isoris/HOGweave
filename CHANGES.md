@@ -11,6 +11,8 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 - `plot clusterlayers`: port of Extended Data Fig. 2 of paper MS2B for any table of clusters and layers. All 1,068 class counts, 136 correlations and 350 shown values of that figure come back.
   Independent check (29 Dec 2026): these numbers confirmed. Corrected for other inputs: class texts and decimals of fractional values, contradicting states, a category called `none`,
   a group called `all`, `$` in names, unknown formats, group names printed as given, unknown `--rename` / `--last-group`.
+- `plot copydifference`: port of Fig. 2 of paper MS2B for any table of family counts. All counts, differences and imbalances of 444 families and all 45 printed numbers come back.
+  Allocation: 331 of 331 stored values equal; 99 families without a matched cluster now have a value where the stored table was empty {definition}. Independent check open.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

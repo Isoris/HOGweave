@@ -10,7 +10,8 @@ copies   copy_id, family, haplotype, contig, start0, end, strand [, group, clust
          are carried to the companion table]. 0-based half-open. group blank = no group (white arrow). cluster blank = not in a cluster.
          reading: readable | unreadable | not_assessed (blank = not_assessed). A copy that is not_assessed gets NO square; an unreadable one a
          hatched square; a missing number is never drawn as 0.
-links    copy_a, copy_b, support (supported | unsupported) [, grade, ...]
+links    copy_a, copy_b, support (supported | unsupported | contradicted) [, grade, ...]
+         contradicted = the evidence speaks against the link: it is drawn dotted and never makes two clusters "matched"
 domains  copy_id, protein_length, accession, start, end (residues, 1-based inclusive) [, name]
 styles   accession, name [, colour]: common name and colour of domains (several accessions may share one name)
 cards    family [, title, explanation, mark (short text beside the id, such as a mobile element), pin, colour, section, section_explanation]: order, titles and sections of a page; the family id stays beside a title
@@ -20,6 +21,7 @@ without links stand side by side by size, and the card then says 'cluster', not 
 shows its largest run of copies (neighbours within --run-gap) as a dashed track. Every other copy of the family is counted at the right and
 listed in the companion table: no copy is left out silently."""
 import collections
+import itertools
 import math
 import os
 import re
@@ -36,7 +38,8 @@ DOMAINS = ["#148f77", "#b8860b", "#d98cb8", "#b5563c", "#4a7fd6", "#4a4a8a", "#7
 OTHER_DOMAIN = "#b9c1c7"
 DOSE = ([0.25, 0.5, 1, 1.5, 2], ["#cfe1f2", "#94c0e2", "#3f86c4", "#1c5796", "#0c2d57"])
 READINGS = ("readable", "unreadable", "not_assessed")
-SUPPORT = ("supported", "unsupported")
+SUPPORT = ("supported", "unsupported", "contradicted")
+LINE = dict(supported=("solid", "-", 0.95), unsupported=("dashed", (0, (2.2, 1.3)), 0.7), contradicted=("dotted", (0, (0.7, 1.5)), 0.6))
 MIN_ARROW, GAP, FS, FS_S = 1.9, 0.28, 5.8, 5.5
 AA_MM = 0.022
 COMPANION = ["family", "panel", "copy_id", "haplotype", "contig", "start0", "end", "strand", "group", "group_colour_hex", "cluster", "drawn_as", "track_reversed", "arrow_points", "x_arrow_mm", "x_position_mm",
@@ -53,7 +56,8 @@ class CardError(ValueError):
 def _rows(path):
     import csv
     with open(path, encoding="utf-8-sig", newline="") as fh:
-        rd = csv.DictReader((x for x in fh if not x.startswith("#")), delimiter="\t", quoting=csv.QUOTE_NONE)
+        top = next((x for x in fh if not x.startswith("#")), None)          # comment lines stand above the header; below it a # is data
+        rd = csv.DictReader(itertools.chain([top] if top else [], fh), delimiter="\t", quoting=csv.QUOTE_NONE)
         out = list(rd)
     if rd.fieldnames is None:
         raise CardError("%s: no header" % path)
@@ -80,6 +84,13 @@ def _num(v, what, cid):
     return x
 
 
+def _int(v, what, cid):
+    x = _num(v, what, cid)
+    if x is None or x != int(x):
+        raise CardError("%s of %s is not a whole number: %r" % (what, cid, v))
+    return int(x)
+
+
 def read_copies(path):
     cols, rows = _rows(path)
     _need(cols, ["copy_id", "family", "haplotype", "contig", "start0", "end", "strand"], "copies")
@@ -90,10 +101,7 @@ def read_copies(path):
             raise CardError("copies: a row without copy_id, family, haplotype or contig (copy_id %r)" % c)
         if c in out:
             raise CardError("copies: copy_id %s occurs twice" % c)
-        try:
-            r["start0"], r["end"] = int(float(r["start0"])), int(float(r["end"]))
-        except ValueError:
-            raise CardError("copies: position of %s is not a number" % c)
+        r["start0"], r["end"] = _int(r["start0"], "copies: start0", c), _int(r["end"], "copies: end", c)
         if not 0 <= r["start0"] < r["end"]:
             raise CardError("copies: %s has start0 %d, end %d" % (c, r["start0"], r["end"]))
         if r["strand"] not in ("+", "-"):
@@ -105,6 +113,8 @@ def read_copies(path):
             raise CardError("copies: reading of %s is %r (%s)" % (c, r["reading"], " | ".join(READINGS)))
         for k in ("dosage_median", "n_low", "n_samples"):
             r[k] = _num(r.get(k), k, c)
+            if k != "dosage_median" and r[k] is not None:
+                r[k] = _int(r[k], "copies: " + k, c)
         if r["reading"] == "readable":
             if None in (r["dosage_median"], r["n_low"], r["n_samples"]) or not r["n_samples"]:
                 raise CardError("copies: %s is readable but dosage_median, n_low or n_samples is missing" % c)
@@ -149,7 +159,7 @@ def read_domains(path, copies):
     out = collections.defaultdict(list)
     for r in rows:
         if r["copy_id"] in copies:
-            n, a, b = (int(float(r[k])) for k in ("protein_length", "start", "end"))
+            n, a, b = (_int(r[k], "domains: " + k, r["copy_id"]) for k in ("protein_length", "start", "end"))
             if not 1 <= a <= b <= n:
                 raise CardError("domains: %s %s has %d-%d in a protein of %d" % (r["copy_id"], r["accession"], a, b, n))
             out[r["copy_id"]].append((n, r["accession"], a, b, r.get("name") or ""))
@@ -211,7 +221,7 @@ def panels(copies, links, haps, run_gap=500000):
     n = collections.Counter()
     for r in links:
         a, b = by[r["copy_a"]], by[r["copy_b"]]
-        if a["cluster"] and b["cluster"]:
+        if a["cluster"] and b["cluster"] and r["support"] != "contradicted":
             n[a["cluster"], b["cluster"]] += 1
             n[b["cluster"], a["cluster"]] += 1
     out, used = [], set()
@@ -230,7 +240,7 @@ def panels(copies, links, haps, run_gap=500000):
             used |= set(p.values())
             out.append((p, True))
     rest = {h: [k for k in cl[h] if k not in used] for h in haps}
-    while any(rest.values()):                                      # clusters without a link: shown side by side, never called matched
+    while any(rest.values()):                                      # clusters without a link that counts: shown side by side, never called matched
         p = {h: rest[h].pop(0) for h in haps if rest[h]}
         out.append((p, False))
     if not out:
@@ -240,7 +250,7 @@ def panels(copies, links, haps, run_gap=500000):
         t = {h: list(cl[h][k]) for h, k in p.items()}
         shown |= {c["copy_id"] for x in t.values() for c in x}
         res.append(dict(tracks=t, clustered={h: h in p for h in haps}, clusters=dict(p), matched=m))
-    linked = {x for r in links for x in (r["copy_a"], r["copy_b"])}
+    linked = {x for r in links if r["support"] != "contradicted" for x in (r["copy_a"], r["copy_b"])}
     for h in haps:                                                 # a haplotype without a cluster in the FIRST panel: its largest run, dashed
         if h not in res[0]["tracks"]:
             fr = [c for c in copies if c["haplotype"] == h and c["copy_id"] not in shown]
@@ -321,7 +331,7 @@ def orientation(panel, haps):
             continue
         k = [0, 0]
         for g in done:
-            l = [(r["copy_a"], r["copy_b"]) if hap[r["copy_a"]] == g else (r["copy_b"], r["copy_a"]) for r in panel["links"] if {hap[r["copy_a"]], hap[r["copy_b"]]} == {g, h}]
+            l = [(r["copy_a"], r["copy_b"]) if hap[r["copy_a"]] == g else (r["copy_b"], r["copy_a"]) for r in panel["links"] if r["support"] != "contradicted" and {hap[r["copy_a"]], hap[r["copy_b"]]} == {g, h}]
             sg = -1 if rev[g] else 1
             for s in (0, 1):
                 k[s] += crossings(l, {x: sg * mid[x] for x, _ in l}, {y: (-mid[y] if s else mid[y]) for _, y in l})
@@ -626,10 +636,18 @@ class Drawer:
             ca, cb = card["by"][r["copy_a"]], card["by"][r["copy_b"]]
             g = T(ca) if ca["group"] and ca["group"] == cb["group"] else None
             c = g if g and g != ONE else MID
-            ok = r["support"] == "supported"
+            name, ls, lw = LINE[r["support"]]
             down = qb["above"]
-            p.line([xa, nb if down else xb], [y + qa["y"] + 0.45, y + qb["y"] - (3.05 if down else 0.45)], c, 0.95 if ok else 0.7, z=2, ls="-" if ok else (0, (2.2, 1.3)))
-            self.links.append(dict(family=fam, panel=pn["index"], copy_a=r["copy_a"], copy_b=r["copy_b"], support=r["support"], grade=r.get("grade", ""), line="solid" if ok else "dashed", colour_hex=c.lstrip("#")))
+            p.line([xa, nb if down else xb], [y + qa["y"] + 0.45, y + qb["y"] - (3.05 if down else 0.45)], c, lw, z=2, ls=ls)
+            self.links.append(dict(family=fam, panel=pn["index"], copy_a=r["copy_a"], copy_b=r["copy_b"], support=r["support"], grade=r.get("grade", ""), line=name, colour_hex=c.lstrip("#")))
+        if pn["index"] == 1:                                      # links whose two copies do not stand on one panel: listed, never lost
+            drawn = {id(r) for q in card["panels"] for r in q["links"]}
+            left = [r for r in card["links"] if id(r) not in drawn]
+            for r in left:
+                self.links.append(dict(family=fam, panel="", copy_a=r["copy_a"], copy_b=r["copy_b"], support=r["support"], grade=r.get("grade", ""), line="not drawn", colour_hex=""))
+            if left:
+                self.audit.append(dict(family=fam, check="links not drawn", item=", ".join("%d %s" % (sum(r["support"] == s for r in left), s) for s in SUPPORT if any(r["support"] == s for r in left)), value=len(left),
+                                       detail="the two copies stand in different cluster sets, or one is only counted as elsewhere; listed in the links table"))
         return L["h"]
 
     def counts(self, pairs):
@@ -687,8 +705,8 @@ class Drawer:
             E.append((A((ONE, ONE)), 2.6, "group with one copy" + (", or beyond the %d colours" % len(GROUPS) if any(x["check"].startswith("groups without") for x in self.audit) else "")))
         if "open" in cols:
             E.append((A(("white", EDGE)), 2.6, "no group"))
-        for s, ls, lw in (("supported", "-", 0.95), ("unsupported", (0, (2.2, 1.3)), 0.7)):
-            if any(l["support"] == s for l in self.links):
+        for s, (n_, ls, lw) in LINE.items():
+            if any(l["line"] == n_ for l in self.links):
                 E.append((lambda x, y, ls=ls, lw=lw: p.line([x, x + 6], [y] * 2, GROUPS[0], lw, ls=ls), 7.0, "link, " + s))
         if dose:
             E.append((lambda x, y: [p.rect(x + k * 2, y - 0.95, 2, 1.9, dose_colour(v), EDGE, 0.3) for k, v in enumerate((0.5, 1, 1.5))], 6.7, "median dosage 0.5, 1, 1.5"))
@@ -731,7 +749,7 @@ def build_cards(copies, links, haps, families=None, cards=None, run_gap=500000):
         cs = fam[f]
         m = meta.get(f, {})
         col, more = group_colours(cs, haps)
-        out.append(dict(family=f, copies=cs, by={c["copy_id"]: c for c in cs}, colours=col, more_groups=more, panels=panels(cs, L[f], haps, run_gap), title=m.get("title", ""), explanation=m.get("explanation") or common_name(cs),
+        out.append(dict(family=f, copies=cs, by={c["copy_id"]: c for c in cs}, colours=col, more_groups=more, links=L[f], panels=panels(cs, L[f], haps, run_gap), title=m.get("title", ""), explanation=m.get("explanation") or common_name(cs),
                         pin=m.get("pin", ""), colour=m.get("colour", ""), section=m.get("section", ""), section_explanation=m.get("section_explanation", ""), label=m.get("label", ""), mark=m.get("mark", "")))
     return out
 
@@ -896,7 +914,7 @@ def finish(pages, out_base, dpi=600, formats=("png", "pdf"), comment=()):
         au += d.audit
         plt_close(pg)
     n = collections.defaultdict(list)
-    for r in lk:
+    for r in (r for r in lk if r["line"] != "not drawn"):
         n[r["copy_a"]].append("%s (%s)" % (r["copy_b"], r["line"]))
         n[r["copy_b"]].append("%s (%s)" % (r["copy_a"], r["line"]))
     for r in rec:

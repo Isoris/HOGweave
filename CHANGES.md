@@ -9,7 +9,10 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.
 - `plot cardrecords` (new): the cards as records (`weave.family_card` 0.2), format agreed with the ROS3 side; a proposal that may change.
-- Tests: `tests/test_cards.py` (planted positive and negative cases). No independent check yet.
+- Corrected after the independent check: links have a third state `contradicted` (dotted; never makes clusters "matched", left out of the pattern tests); links
+  that cannot be drawn are listed (`line` = not drawn) and links that cannot be used are reported; the one-sided test of low neighbours uses its own tail for
+  "not assessable"; the questions across clusters turn the low calls round inside a cluster instead of shuffling single copies; positions and counts must be whole numbers.
+- Tests: `tests/test_cards.py` (planted positive and negative cases; class `IndependentCheck` = one test per fault found).
 
 ## 2026-12-18, commands ported from lane code on `feat/wl142-ports-2026-12-18` (WL142 MS25; not released, no tag)
 

@@ -152,6 +152,13 @@ def _card_tables(a):
     return FC, copies, links, haps, dict(zip(haps, col)), dom, styles, comment, au
 
 
+def _unused(left):
+    out = ["%d links not used: %s" % (n, k) for k, n in sorted(left.items())]
+    for x in out:
+        print(x)
+    return out
+
+
 def _md5(p):
     import hashlib
     with open(p, "rb") as fh:
@@ -174,7 +181,7 @@ def cmd_familycard(a):
         raise SystemExit("REFUSED: %s" % e)
     for f in res["files"]:
         print("written", f)
-    print("%d families, %d copies, %d links; text problems %d" % (len(cards), len(res["copies"]), len(res["links"]), len(res["problems"])))
+    print("%d families, %d copies, %d links drawn, %d not drawn (see _LINKS.tsv); text problems %d" % (len(cards), len(res["copies"]), sum(r["line"] != "not drawn" for r in res["links"]), sum(r["line"] == "not drawn" for r in res["links"]), len(res["problems"])))
     return 0
 
 
@@ -193,8 +200,8 @@ def cmd_cardpatterns(a):
     from . import cardpatterns as CP, familycard as FC
     try:
         copies = FC.read_copies(a.copies)
-        links, _ = FC.read_links(a.links, copies) if a.links else ([], {})
-        r = CP.run(copies, links, a.out, ["hogweave plot cardpatterns %s [EXPERIMENTAL]" % CP.VERSION] + ["%s %s md5 %s" % (k, os.path.basename(v), _md5(v)) for k, v in (("copies", a.copies), ("links", a.links)) if v], a.min_low, a.draws, a.seed, a.fdr)
+        links, left = FC.read_links(a.links, copies) if a.links else ([], {})
+        r = CP.run(copies, links, a.out, _unused(left) + ["hogweave plot cardpatterns %s [EXPERIMENTAL]" % CP.VERSION] + ["%s %s md5 %s" % (k, os.path.basename(v), _md5(v)) for k, v in (("copies", a.copies), ("links", a.links)) if v], a.min_low, a.draws, a.seed, a.fdr)
     except FC.CardError as e:
         raise SystemExit("REFUSED: %s" % e)
     for f in r["files"]:
@@ -211,7 +218,8 @@ def cmd_cardrecords(a):
     from . import cardrecords as CR, familycard as FC
     try:
         copies = FC.read_copies(a.copies)
-        links, _ = FC.read_links(a.links, copies) if a.links else ([], {})
+        links, left = FC.read_links(a.links, copies) if a.links else ([], {})
+        _unused(left)
         dom = FC.read_domains(a.domains, copies) if a.domains else {}
         with open(a.dataset, encoding="utf-8") as fh:
             tables = json.load(fh).get("tables", [])
@@ -219,7 +227,7 @@ def cmd_cardrecords(a):
         miss = set(fams) - {c["family"] for c in copies.values()}
         if miss:
             raise FC.CardError("family %s is not in the copies table" % sorted(miss)[0])
-        n = CR.run(copies, links, dom, a.dataset, a.out, a.patterns, a.cards_dir, tables, [a.copies, a.links, a.domains], fams)
+        n = CR.run(copies, links, dom, a.dataset, a.out, a.patterns, a.cards_dir, tables, [a.copies, a.links, a.domains], fams, left)
     except FC.CardError as e:
         raise SystemExit("REFUSED: %s" % e)
     print("; ".join("%s %d" % (k, v) for k, v in n.items()))

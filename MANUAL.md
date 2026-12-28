@@ -580,12 +580,14 @@ python -B -X utf8 hogweave_cli.py plot cardrecords  --copies C.tsv --dataset DAT
 ```
 
 One card = one gene family of one or more haplotypes or species: copies at their true positions, arrow colour = ancestral group, links between haplotypes
-(solid = supported), relative dosage in a cohort, domains of the longest protein. The tables are described at the top of `familycard.py`; positions are
-0-based half-open. **Copies and links are joined by `copy_id` only.** `cardlibrary` draws one card per family and a page `index.html` to search, filter and sort.
+(solid = supported, dashed = not decided, dotted = contradicted by the evidence), relative dosage in a cohort, domains of the longest protein. The tables are described at the top of `familycard.py`; positions are
+0-based half-open. **Copies and links are joined by `copy_id` only.** A contradicted link never makes two clusters "matched". A link whose copies do not stand on
+one panel is in the links table with `line` = not drawn. `cardlibrary` draws one card per family and a page `index.html` to search, filter and sort.
 
 `cardpatterns` asks per cluster whether copies of one ancestral group, of one strand or with a low call stand beside each other more (or less) than after
-shuffling; per cluster pair whether linked copies keep their order; and over all clusters, by permutation inside clusters, whether low copies more often have no
-link, lie at an end, are short, and so on. A cluster that is too small gives `NOT_ASSESSABLE`, which is not "no pattern". Kept order is partly built in when the
+shuffling; per cluster pair whether linked copies keep their order; and over all clusters whether low copies more often have no
+link, lie at an end, are short, and so on. For the last group the low calls are turned round inside each cluster (circular shift): low copies that stand side by
+side may share one event and must not count as independent. A cluster that is too small gives `NOT_ASSESSABLE`, which is not "no pattern". Kept order is partly built in when the
 links were chosen with the help of neighbouring genes. The sign of the order follows the direction in which the sequences were written, so a turned order alone
 is no inversion.
 

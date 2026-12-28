@@ -11,6 +11,7 @@ Neither is a loss. searched_cluster_ids names the clusters that its cluster was 
 import collections
 import hashlib
 import json
+import math
 import os
 import re
 
@@ -33,14 +34,16 @@ def md5(p):
 
 
 def number(v):
-    """text of a table -> number, text or None (empty)"""
-    if v is None or str(v).strip() in ("", "nan", "NaN", "None"):
+    """text of a table -> number, text or None (empty). A code such as 007 stays text; inf has no JSON number and stays text"""
+    s = "" if v is None else str(v).strip()
+    if s in ("", "nan", "NaN", "None", "NA", "N/A"):
         return None
-    try:
-        x = float(v)
-    except ValueError:
-        return v
-    return int(x) if x == int(x) and "." not in str(v) and "e" not in str(v).lower() else x
+    if re.fullmatch(r"-?(0|[1-9]\d*)", s):
+        return int(s)
+    if re.fullmatch(r"-?(0|[1-9]\d*)?(\.\d*)?([eE][-+]?\d+)?", s) and re.search(r"\d", s) and not s.lower().startswith("e"):
+        x = float(s)
+        return x if math.isfinite(x) else s
+    return v
 
 
 def read_dataset(path, haps):
@@ -75,8 +78,11 @@ def link_state(l, grades):
     if l.get("grade"):
         if l["grade"] not in grades:
             raise FC.CardError("link grade %s has no meaning in the dataset file" % l["grade"])
-        return grades[l["grade"]]["state"]
-    return "supported" if l["support"] == "supported" else "candidate"
+        s = grades[l["grade"]]["state"]
+        if (s == "contradicted") != (l["support"] == "contradicted"):
+            raise FC.CardError("link %s - %s: grade %s means %s, but support says %s" % (l["copy_a"], l["copy_b"], l["grade"], s, l["support"]))
+        return s
+    return dict(supported="supported", contradicted="contradicted").get(l["support"], "candidate")
 
 
 def patterns(folder, copies):
@@ -149,7 +155,7 @@ def card(fam, cs, links, dom, d, pats, picture):
     return dict(schema=SCHEMA, schema_version=SCHEMA_VERSION, family_id=fam, copies=rows, clusters=list(cl.values()), groups=sorted({c["group"] for c in cs if c["group"]}), links=lk, copies_without_link=none, patterns=pats, picture=picture)
 
 
-def run(copies, links, domains, dataset, out, pattern_dir="", cards_dir="", tables=(), sources=(), families=None):
+def run(copies, links, domains, dataset, out, pattern_dir="", cards_dir="", tables=(), sources=(), families=None, unused=None):
     haps = sorted({c["haplotype"] for c in copies.values()})
     d = read_dataset(dataset, haps)
     os.makedirs(out, exist_ok=True)
@@ -174,7 +180,7 @@ def run(copies, links, domains, dataset, out, pattern_dir="", cards_dir="", tabl
         if not os.path.isfile(p):
             raise FC.CardError("table %s is not there" % t["path"])
         tabs.append(dict(t, path=rel(p), md5=md5(p)))
-    n, p = collections.Counter(), os.path.join(out, "CARDS.jsonl")
+    n, p = collections.Counter({"link not used, " + k: v for k, v in (unused or {}).items()}), os.path.join(out, "CARDS.jsonl")
     with open(p, "w", encoding="utf-8", newline="\n") as fh:
         for f, cs in F.items():
             pic = os.path.join(cards_dir, re.sub(r"[^A-Za-z0-9._-]", "_", f) + ".png") if cards_dir else ""

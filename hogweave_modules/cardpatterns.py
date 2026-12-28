@@ -7,10 +7,11 @@ PER CLUSTER (one row per cluster x pattern; P two-sided unless named; BH inside 
                       are permuted along the cluster. Copies without a group are left out of the row of neighbours, not counted as a group.
   strand_neighbours   neighbours on one strand: more (head-to-tail runs) or fewer (alternating) than under permuted strands
   low_neighbours      copies that are low in >= --min-low samples stand beside each other (one-sided): permuted over the readable copies
-PER PAIR OF CLUSTERS (linked clusters of two haplotypes)
+PER PAIR OF CLUSTERS (clusters of two haplotypes with links; contradicted links are left out everywhere here)
   order_kept          Kendall tau between the ranks of linked copies, |tau| against permuted partners; copies with several links are left out
   one_group_growth    share of the net difference in copy number that lies in the group that differs most (description, no test)
-ACROSS CLUSTERS (one row per question; permutation INSIDE clusters, so size, family and position of a cluster cannot make the signal)
+ACROSS CLUSTERS (one row per question; the low calls are turned round INSIDE each cluster (circular shift), so size and family of a cluster cannot make the
+signal, and low copies that stand side by side stay side by side: they are not counted as independent observations)
   is a copy more often low when it ... has no link | is not supported | lies at an end of the cluster | is in a group with one copy | has no group | is short
   against the other readable copies of its own cluster. Clusters where all readable copies are alike in either column add nothing and are counted.
 
@@ -50,7 +51,7 @@ def _limits(lab):
 
 
 def perm_two(lab, rng, draws):
-    """observed, expected, P two-sided (twice the smaller tail), smallest P that these labels could reach"""
+    """observed, expected, P two-sided (twice the smaller tail), smallest P two-sided that these labels could reach, P for more, smallest P for more"""
     import numpy as np
     code = np.unique(np.asarray(lab, str), return_inverse=True)[1]
     o = int((code[1:] == code[:-1]).sum())
@@ -59,10 +60,11 @@ def perm_two(lab, rng, draws):
     s = (X[:, 1:] == X[:, :-1]).sum(1)
     hi, lo = _limits(list(lab))
     up, dn = (1 + (s >= o).sum()) / (draws + 1), (1 + (s <= o).sum()) / (draws + 1)
-    best = min((1 + (s >= hi).sum()) / (draws + 1), (1 + (s <= lo).sum()) / (draws + 1))
+    top = (1 + (s >= hi).sum()) / (draws + 1)
+    best = min(top, (1 + (s <= lo).sum()) / (draws + 1))
     n = np.bincount(code)
     ex = float((n * (n - 1)).sum() / len(code))
-    return o, ex, min(1.0, 2 * min(up, dn)), min(1.0, 2 * best)
+    return o, ex, min(1.0, 2 * min(up, dn)), min(1.0, 2 * best), up, top
 
 
 def kendall(y):
@@ -93,9 +95,9 @@ def per_cluster(copies, min_low, rng, draws):
             elif len(n) == 1:
                 r.update(observed=len(lab) - 1, expected=len(lab) - 1, state="ONE_LABEL", reason="all copies carry one label: no order to test")
                 continue
-            o, ex, P, best = perm_two(lab, rng, draws)
+            o, ex, P, best, up, top = perm_two(lab, rng, draws)
             if pat == "low_neighbours":
-                P, best = P / 2 if o > ex else 1.0, best / 2
+                P, best = up, top                                    # the question is one-sided: only the tail "more" can answer it
             r.update(observed=o, expected=round(ex, 3), direction="more" if o > ex else "fewer" if o < ex else "as expected")
             if best > 0.05:
                 r["reason"] = "too few copies: the clearest possible order would have P %.2g" % best
@@ -204,9 +206,9 @@ def across(copies, links, min_low, rng, draws):
         w = [b for v in S for a, b in v if a]
         o_ = [b for v in S for a, b in v if not a]
         ob, null = sum(w), np.zeros(draws)
-        for v in S:                                              # hypergeometric draw = permutation inside the cluster
-            k, m = sum(a for a, _ in v), sum(b for _, b in v)
-            null += rng.hypergeometric(m, len(v) - m, k, draws)
+        for v in S:                                              # circular shift of the low calls along the cluster
+            A, L = np.array([a for a, _ in v]), np.array([b for _, b in v])
+            null += np.array([(A * np.roll(L, k)).sum() for k in range(len(v))])[rng.integers(0, len(v), draws)]
         ex = sum(sum(a for a, _ in v) * sum(b for _, b in v) / len(v) for v in S)
         r.update(copies_with=len(w), low_with=ob, share_low_with=round(ob / len(w), 4), copies_without=len(o_), low_without=sum(o_), share_low_without=round(sum(o_) / len(o_), 4), observed=ob, expected=round(ex, 2),
                  null_low=int(np.quantile(null, 0.025)), null_high=int(np.quantile(null, 0.975)), ratio=round(ob / ex, 3), P=min(1.0, 2 * min((1 + (null >= ob).sum()) / (draws + 1), (1 + (null <= ob).sum()) / (draws + 1))))
@@ -246,6 +248,7 @@ def run(copies, links, out, comment, min_low=3, draws=10000, seed=20261228, fdr=
     import os
     import numpy as np
     os.makedirs(out, exist_ok=True)
+    links = [l for l in links if l["support"] != "contradicted"]
     rng = np.random.default_rng(seed)
     C, P, G = per_cluster(copies, min_low, rng, draws), per_pair(copies, links, rng, draws), across(copies, links, min_low, rng, max(draws, 100000))
     F = families(copies, C, P, fdr, min_low)

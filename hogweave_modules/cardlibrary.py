@@ -74,7 +74,7 @@ def run(a, tables):
             raise FC.CardError("family %s is not in the copies table" % sorted(miss)[0])
         fams = [f for f in fams if f in set(want)]
     fn = names(fams)
-    meta = FC.read_cards(a.cards, set(fams)) if a.cards else []
+    meta = [m for m in FC.read_cards(a.cards, {c["family"] for c in copies.values()}) if m["family"] in set(fams)] if a.cards else []
     cd, td = os.path.join(a.out, "cards"), os.path.join(a.out, "tables")
     os.makedirs(cd, exist_ok=True)
     os.makedirs(td, exist_ok=True)
@@ -103,7 +103,7 @@ def run(a, tables):
             except (FC.CardError, ValueError) as e:
                 audit.append(dict(family=f, check="CARD NOT DRAWN", item=type(e).__name__, value=str(e), detail=""))
         by = collections.defaultdict(list)
-        for r in lk:
+        for r in (r for r in lk if r["line"] != "not drawn"):
             by[r["copy_a"]].append("%s (%s)" % (r["copy_b"], r["line"]))
             by[r["copy_b"]].append("%s (%s)" % (r["copy_a"], r["line"]))
         for r in rec:

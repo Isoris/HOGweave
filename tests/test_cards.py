@@ -186,7 +186,7 @@ class Patterns(Base):
 class Records(Base):
     def make(self, **kw):
         c = self.copies(rows("A", ["g1", "", "g2"], low=[0, None, 4]) + rows("B", ["g1", "g2"]) + rows("A", ["g9"], fam="F2", cluster=False) + rows("A", ["g8"] * 3, fam="F3"))
-        L = [dict(copy_a="A:F1_g0", copy_b="B:F1_g0", support="supported", grade="A", share="0.9"), dict(copy_a="A:F1_g2", copy_b="B:F1_g1", support="unsupported", grade="D", share="")]
+        L = [dict(copy_a="A:F1_g0", copy_b="B:F1_g0", support="supported", grade="A", share="0.9"), dict(copy_a="A:F1_g2", copy_b="B:F1_g1", support="contradicted", grade="D", share="")]
         with open(self.p("d.json"), "w", encoding="utf-8") as fh:
             json.dump(dataset(**kw), fh)
         n = CR.run(c, L, {"A:F1_g0": [(300, "PF1", 10, 50, "x")]}, self.p("d.json"), self.p("out"))
@@ -220,6 +220,80 @@ class Records(Base):
                    dict(link_grades=dict(A=dict(state="supported", meaning="yes"))), dict(link_grades=dict(A=dict(state="good", meaning="yes"))), dict(note="C:/private/folder")):
             with self.assertRaises(FC.CardError, msg=str(kw)):
                 self.make(**kw)
+
+
+class IndependentCheck(Base):
+    """faults found by the independent check of 28 Dec 2026, one test each"""
+
+    def links(self, L):
+        return [dict(copy_a=a, copy_b=b, support=s, grade="") for a, b, s in L]
+
+    def test_contradicted_links_match_nothing(self):
+        cs = self.copies(rows("A", ["a", "b"]) + rows("B", ["a", "b"]))
+        for s, m in (("contradicted", False), ("unsupported", True), ("supported", True)):
+            p = FC.panels(list(cs.values()), self.links([("A:F1_g0", "B:F1_g0", s)]), ["A", "B"])
+            self.assertEqual((len(p), p[0]["matched"], len(p[0]["links"])), (1, m, 1), s)
+
+    def test_contradicted_links_do_not_choose_the_partner(self):
+        b2 = [dict(r, copy_id=r["copy_id"] + "x", cluster="F1|B2", contig="chr2") for r in rows("B", ["a", "b"])]
+        cs = self.copies(rows("A", ["a", "b", "c"]) + rows("B", ["a", "b"]) + b2)
+        L = self.links([("A:F1_g0", "B:F1_g0", "contradicted"), ("A:F1_g1", "B:F1_g1", "contradicted"), ("A:F1_g2", "B:F1_g0x", "unsupported")])
+        self.assertEqual(FC.panels(list(cs.values()), L, ["A", "B"])[0]["clusters"], {"A": "F1|A", "B": "F1|B2"})
+
+    def test_every_link_is_in_the_table_drawn_or_not(self):
+        b2 = [dict(r, copy_id=r["copy_id"] + "x", cluster="F1|B2", contig="chr2") for r in rows("B", ["a", "b"])]
+        far = [dict(r, copy_id=r["copy_id"] + "y", contig="chr3") for r in rows("B", ["a", "b"], cluster=False)]
+        cs = self.copies(rows("A", ["a", "b", "c"]) + rows("B", ["a", "b"]) + b2 + far)
+        L = self.links([("A:F1_g0", "B:F1_g0", "supported"), ("A:F1_g1", "B:F1_g1", "contradicted"), ("A:F1_g2", "B:F1_g0x", "unsupported"), ("A:F1_g2", "B:F1_g1y", "supported")])
+        res = FC.finish(FC.draw_page(FC.build_cards(cs, L, ["A", "B"]), ["A", "B"], dict(A="#2f7fc1", B="#d9482f"), {}, {}), self.p("k"), 60, ("png",))
+        self.assertEqual(sorted((r["copy_b"], r["line"]) for r in res["links"]), [("B:F1_g0", "solid"), ("B:F1_g0x", "not drawn"), ("B:F1_g1", "dotted"), ("B:F1_g1y", "not drawn")])
+        self.assertEqual([(r["value"], r["item"]) for r in res["audit"] if r["check"] == "links not drawn"], [(2, "1 supported, 1 unsupported")])
+        self.assertEqual({r["copy_id"]: r["links_drawn"] for r in res["copies"]}["A:F1_g2"], "")
+
+    def test_one_sided_test_uses_only_its_own_tail(self):
+        import numpy as np
+        r = [x for x in CP.per_cluster(self.copies(rows("A", [""] * 6, low=[5, 0, 5, 0, 5, 5])), 3, np.random.default_rng(1), 4000) if x["pattern"] == "low_neighbours"][0]
+        self.assertEqual(r["state"], "NOT_ASSESSABLE")                               # 4 of 6 low: all four together has P 0.2, only the other tail is rare
+        r = [x for x in CP.per_cluster(self.copies(rows("A", [""] * 12, low=[5, 0] * 6)), 3, np.random.default_rng(1), 4000) if x["pattern"] == "low_neighbours"][0]
+        self.assertEqual(r["state"], "TESTED")
+        self.assertGreater(r["P"], 0.95)
+
+    def test_runs_of_low_copies_are_not_independent_observations(self):
+        import numpy as np
+        rng, hit, n = np.random.default_rng(2), 0, 60
+        for k in range(n):
+            rs = []
+            for f in range(12):                                                       # low copies and copies without a group both stand in one run, at unrelated places
+                low, g = np.zeros(12, int), np.array(["g%d_%d" % (f, i // 2) for i in range(12)], object)
+                low[(np.arange(5) + rng.integers(12)) % 12] = 9
+                g[(np.arange(5) + rng.integers(12)) % 12] = ""
+                rs += rows("A", list(g), fam="F%d" % f, low=list(low))
+            cs = {r["copy_id"]: dict(r) for r in rs}
+            hit += [r for r in CP.across(cs, [], 3, rng, 2000) if "no ancestral group" in r["question"]][0]["P"] <= 0.05
+        self.assertLessEqual(hit, 8)                                                  # expected 3; permuted as single copies about 20
+
+    def test_contradicted_links_are_no_partner_in_the_patterns(self):
+        cs = self.copies(rows("A", [""] * 6) + rows("B", [""] * 6))
+        L = [dict(copy_a="A:F1_g%d" % i, copy_b="B:F1_g%d" % i, support="contradicted") for i in range(6)]
+        self.assertEqual(CP.run(cs, L, self.p("o"), [], draws=200)["P"], [])
+
+    def test_strict_tables(self):
+        c = self.copies([dict(r, copy_id="#1" if i == 0 else r["copy_id"]) for i, r in enumerate(rows("A", ["a", "b"]))])
+        self.assertIn("#1", c)
+        for k, v in (("start0", "3000.9"), ("end", "x"), ("n_low", 2.7), ("n_samples", 20.5)):
+            with self.assertRaises(FC.CardError, msg=k):
+                self.copies([dict(rows("A", ["a"], low=[1])[0], **{k: v})])
+        with self.assertRaises(FC.CardError):
+            FC.read_domains(tsv(self.p("d.tsv"), [dict(copy_id="#1", protein_length="long", accession="P", start=1, end=2)], ["copy_id", "protein_length", "accession", "start", "end"]), c)
+
+    def test_text_that_looks_like_a_number(self):
+        self.assertEqual([CR.number(x) for x in ("7", "-3", "0.5", ".5", "1e-3", "1.0", "007", "inf", "1e999", "NA", "", None, "e5", "x")], [7, -3, 0.5, 0.5, 0.001, 1.0, "007", "inf", "1e999", None, None, None, "e5", "x"])
+
+    def test_grade_and_support_must_agree(self):
+        l = dict(copy_a="a", copy_b="b", support="unsupported", grade="D")
+        with self.assertRaises(FC.CardError):
+            CR.link_state(l, dict(D=dict(state="contradicted", meaning="no")))
+        self.assertEqual(CR.link_state(dict(l, support="contradicted", grade=""), {}), "contradicted")
 
 
 class Commands(Base):

@@ -520,5 +520,39 @@ class LocusOutcomes(unittest.TestCase):
             self.assertEqual((r["L2"]["outcome"], r["L2"]["copies_A"]), ("UNRESOLVED", "not placed"))
 
 
+
+class EqualAnchorHits(unittest.TestCase):
+    def test_line_order_never_picks_the_hit(self):
+        """two Rank=1 hits of one query with the same score: higher identity, then the first place"""
+        import tempfile
+        from hogweave_modules import subloci as SL
+        L = ["c%d\tminiprot\tmRNA\t%d\t%d\t50\t+\t.\tID=m%d;Rank=1;Identity=%s;Target=q1 1 100\n" % x for x in ((2, 11, 90, 1, "0.90"), (1, 501, 590, 2, "0.90"), (1, 101, 190, 3, "0.90"), (3, 1, 90, 4, "0.80"))]
+        got = set()
+        with tempfile.TemporaryDirectory() as d:
+            for k in range(4):
+                p = os.path.join(d, "a%d.gff" % k)
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write("".join(L[k:] + L[:k]))
+                got.add(SL.best_anchor_hits(p, 0.5)["q1"])
+        self.assertEqual(got, {(50.0, "c1", 100, 190, 0.9)})
+
+
+class EqualRows(unittest.TestCase):
+    def test_points_and_loci(self):
+        """POS: one source position with two targets, and two queries with one score: the order of the lines decides nothing"""
+        from hogweave_modules import correspondence as CO
+        rows = [("c1", 100, "t2", 900), ("c1", 100, "t1", 500), ("c1", 50, "t1", 450)]
+        self.assertEqual(CO.Points(rows).by, CO.Points(rows[::-1]).by)
+        hit = [PAF % ("q%d" % k, 100, 0, 100, "t1", 100, 1100, 500, 0, "t1", 101, 1100, 0.99) for k in (2, 1)]
+        got = []
+        for lines in (hit, hit[::-1]):
+            with tempfile.TemporaryDirectory() as d:
+                qt = write(os.path.join(d, "q.tsv"), "query\torthogroup\tquery_species\tprotein_id\trole\nq1\tOG1\tSy\tp1\tmember\nq2\tOG1\tSy\tp2\tmember\n")
+                rc, log = run(["comparative", "miniprot-loci", "--gff", "Gx=" + write(os.path.join(d, "g.gff"), "".join(lines)), "--queries", qt, "--genome-species", "Gx=Sy", "--out", os.path.join(d, "o")] + NOGUARD)
+                self.assertEqual(rc, 0, log)
+                got.append([x["best_query"] for x in table(os.path.join(d, "o", "miniprot_loci.tsv"))[0]])
+        self.assertEqual(got, [["q1"], ["q1"]])
+
+
 if __name__ == "__main__":
     unittest.main()

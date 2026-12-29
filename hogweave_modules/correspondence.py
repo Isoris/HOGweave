@@ -69,7 +69,7 @@ class Points:
             d[r[0]].append((r[1], r[2], r[3], r[4] if len(r) > 4 else None))
         self.by = {}
         for ch, v in d.items():
-            v.sort(key=lambda x: x[0])
+            v.sort(key=lambda x: (x[0], str(x[1]), x[2], str(x[3])))        # one source position twice: by its target, not by the line order
             self.by[ch] = ([x[0] for x in v], [x[1] for x in v], [x[2] for x in v], [x[3] for x in v])
         self.n = sum(len(v[0]) for v in self.by.values())
 

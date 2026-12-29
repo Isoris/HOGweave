@@ -3,6 +3,11 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-30, equal values no longer decided by the line order (not released, not pushed)
+
+- `miniprot-subloci`: anchor hits with one score: higher identity, then place. `miniprot-loci`: queries with one score: the smaller query id is named; counts are not concerned.
+- cluster correspondence: one source position with two targets is ordered by the target.
+
 ## 2026-12-28, family locus cards on `feat/wl142-ports2-2026-12-28` (not released, not pushed)
 
 - `family mobile-state` (new; domain and repeat rules ported from the MS2B screen): marks families that are mobile elements annotated as genes, with evidence; removes nothing.

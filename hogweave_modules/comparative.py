@@ -421,7 +421,7 @@ def cmd_miniprot_loci(a):
                 best[h["query"]] = max(best[h["query"]], h["identity"])
         sp = species.get(g, "")
         own_best = {}
-        for h in sorted((h for h in H if sp and h["qsp"] == sp), key=lambda h: -h["AS"]):
+        for h in sorted((h for h in H if sp and h["qsp"] == sp), key=lambda h: (-h["AS"], h["target"], h["ts"], h["te"], h["query"])):
             own_best.setdefault(h["qid"], h)
         C = [h for h in H if h["cov"] >= a.min_cov and h["identity"] is not None and h["identity"] >= best[h["query"]] - a.identity_drop]
         for h in C:
@@ -446,7 +446,7 @@ def cmd_miniprot_loci(a):
                 by[h["locus"]].append(h)
             L = []
             for lid in sorted(by):
-                hs = sorted(by[lid], key=lambda h: -h["AS"])
+                hs = sorted(by[lid], key=lambda h: (-h["AS"], h["query"], h["ts"], h["te"], h["strand"]))
                 s0, e = min(h["ts"] for h in hs), max(h["te"] for h in hs)
                 r = dict(genome=g, orthogroup=o, locus=lid, target=hs[0]["target"], start0=s0, end=e, strand=hs[0]["strand"], best_query=hs[0]["query"],
                          best_cov=round(max(h["cov"] for h in hs), 4), best_identity=max(h["identity"] for h in hs), intact=any(h["intact"] for h in hs),

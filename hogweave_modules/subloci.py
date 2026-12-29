@@ -258,8 +258,9 @@ def best_anchor_hits(path, min_identity):
                 continue
             q = at["Target"].split(" ")[0]
             sc = float(f[5]) if f[5] != "." else 0.0
-            if q not in best or sc > best[q][0]:
-                best[q] = (sc, f[0], int(f[3]) - 1, int(f[4]), float(at["Identity"]))
+            hit = (sc, f[0], int(f[3]) - 1, int(f[4]), float(at["Identity"]))
+            if q not in best or (-sc, -hit[4]) + hit[1:4] < (-best[q][0], -best[q][4]) + best[q][1:4]:      # equal score: identity, then place; never the line order
+                best[q] = hit
     return best
 
 

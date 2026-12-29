@@ -171,6 +171,12 @@ def load(path):
         if c.get("fill", "full") not in ("full", "open", "hatch"):
             raise LocusError("classes %s: fill must be full, open or hatch" % k)
     ST = S.get("strips") or []
+
+    def apart(D, used, sign, what):
+        look = {}
+        for k, c in D.items():
+            if k in used and look.setdefault(sign(c), c.get("text") or k) != (c.get("text") or k):
+                raise LocusError("%s: %s and %s look the same" % (what, look[sign(c)], c.get("text") or k))
     if len(ST) > 5:
         raise LocusError("spec: up to 5 strips, given %d" % len(ST))
     for s in ST:
@@ -203,6 +209,7 @@ def load(path):
         for s in ST:
             if r[s["column"]] and r[s["column"]] not in s["map"]:
                 raise LocusError("copy %s: %s %r is not in the spec" % (r["copy_id"], s["column"], r[s["column"]]))
+    apart(CL, {r["class"] for r in C}, lambda c: c.get("fill", "full"), "classes")
     C.sort(key=lambda r: (r["start0"], r["end"], r["copy_id"]))
     LS = {str(q["key"]): dict(q) for q in S.get("link_styles") or []}
     for k, q in LS.items():
@@ -249,10 +256,13 @@ def load(path):
             raise LocusError("genes: class %r is not in gene_classes" % r["class"])
         if r["strand"] not in ("+", "-", "", "."):
             raise LocusError("genes: strand %r" % r["strand"])
+        if r.get("contig") and r["track"] in by and r["contig"] != by[r["track"]]["contig"]:
+            raise LocusError("genes: a gene of track %s lies on %s, the track shows %s" % (r["track"], r["contig"], by[r["track"]]["contig"]))
         if place(r, "gene at " + str(r["start0"]), False):
             genes.append(r)
         else:
             cut += 1
+    apart(GC, {r["class"] for r in genes}, lambda c: colour(c.get("colour", "#cfd5da"), "gene class"), "gene_classes")
     pairs, cutp = [], 0
     for r in table("pairs", ["start0_a", "end_a", "start0_b", "end_b"]):
         for k in "ab":
@@ -268,7 +278,18 @@ def load(path):
         rows = table(k, ["track", "start0", "end"])
         iv[k] = [r for r in rows if place(r, k, False)]
         told[k + " outside the window"] = len(rows) - len(iv[k])
-    return dict(S=S, T=T, C=C, ids=ids, CL=CL, ST=ST, LS=LS, links=links, G=G, on=on, GC=GC, genes=genes, blocks=bands(pairs, whole(S.get("block_gap", 350000), "block_gap")), told=told, inputs=inputs, **iv)
+    blocks = []
+    for b in bands(pairs, whole(S.get("block_gap", 350000), "block_gap")):
+        if len(b) > 1 and (b[0][0] == b[-1][0] or b[0][1] == b[-1][1]):            # all at one place of a track: neither same nor turned order
+            blocks += [[q] for q in b]
+            told["neighbour pairs at one place of a track, drawn singly because they have no order"] = told.get("neighbour pairs at one place of a track, drawn singly because they have no order", 0) + len(b)
+        else:
+            blocks.append(b)
+    seen = {}
+    for g, (_, c) in G.items():
+        seen.setdefault(c, []).append(g)
+    told["groups that share their colour with another one, told apart by the label"] = sum(len(v) for v in seen.values() if len(v) > 1)
+    return dict(S=S, T=T, C=C, ids=ids, CL=CL, ST=ST, LS=LS, links=links, G=G, on=on, GC=GC, genes=genes, blocks=blocks, told=told, inputs=inputs, **iv)
 
 
 def page(d):
@@ -502,7 +523,7 @@ def page(d):
                 entry(sw(BODY if f == "full" else "white", BODY, .4, "////////" if f == "hatch" else None), 3.2, c.get("text") or k)
     else:
         entry(sw(BODY), 3.2, word)
-    entry(None, 0, "(above the line + strand, below \u2212 strand%s)" % (", both sides: strand not given" if any(r["strand"] in ("", ".") for r in d["C"] + d["genes"]) else ""))
+    entry(None, 0, "(above the line + strand, below \u2212 strand%s%s)" % ("" if not any(t["rev"] for t in T) else "; reversed tracks the other way round" if all(t["rev"] for t in T) else "; %s, reversed, the other way round" % next(t["text"] for t in T if t["rev"]), ", both sides: strand not given" if any(r["strand"] in ("", ".") for r in d["C"] + d["genes"]) else ""))
     for k, c in d["GC"].items():
         if any(r["class"] == k for r in d["genes"]):
             entry(sw(colour(c.get("colour", "#cfd5da"), "gene class")), 3.2, c.get("text") or k)
@@ -531,12 +552,20 @@ def page(d):
         within = {l["style"] for l in d["links"] if l["where"] == "within"}
         across = {l["style"] for l in d["links"] if l["where"] == "between"}
         lined = {yes(d["LS"][k].get("dashed", "")) for k in across}
+        br = lambda dash: (lambda x, y: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5, (0, (3.4, 1.7)) if dash else "-"))
+        alike = set()
+        for dash in (False, True):                                  # brackets have one width: styles that would look the same are named together
+            ks = [k for k in d["LS"] if k in within and yes(d["LS"][k].get("dashed", "")) == dash]
+            names = list(dict.fromkeys(d["LS"][k].get("text") or k for k in ks))
+            if len(names) > 1 and set(ks) - across:
+                alike |= set(ks)
+                entry(br(dash), 4.2, "inside one genome: " + " or ".join(names))
         for k in d["LS"]:                                          # a style that only stands inside: its own sign, unless a line between explains it
             q = d["LS"][k]
-            if k in within - across and (q.get("text") or yes(q.get("dashed", "")) not in lined):
+            if k in within - across - alike and (q.get("text") or yes(q.get("dashed", "")) not in lined):
                 entry(lambda x, y, q=q: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5, (0, (3.4, 1.7)) if yes(q.get("dashed", "")) else "-"), 4.2, q.get("text") or k)
-        if nw:
-            entry(lambda x, y: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5), 4.2, "outer bracket: inside one genome" + (", dashed as between" if any(l["where"] == "within" and yes(d["LS"][l["style"]].get("dashed", "")) for l in d["links"]) and True in lined else ""))
+        if within - alike:
+            entry(lambda x, y: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5), 4.2, "outer bracket: inside one genome" + (", dashed as between" if any(yes(d["LS"][k].get("dashed", "")) and (k in across or not d["LS"][k].get("text")) for k in within - alike) and True in lined else ""))
     for s in ST:
         entry(None, 0, "%s:" % (s["text"][:1].upper() + s["text"][1:]), True)
         for k, v in s["map"].items():

@@ -12,13 +12,16 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
   Independent check (29 Dec 2026): these numbers confirmed. Corrected for other inputs: class texts and decimals of fractional values, contradicting states, a category called `none`,
   a group called `all`, `$` in names, unknown formats, group names printed as given, unknown `--rename` / `--last-group`.
 - `plot copydifference`: port of Fig. 2 of paper MS2B for any table of family counts. All counts, differences and imbalances of 444 families and all 45 printed numbers come back.
-  Allocation: 331 of 331 stored values equal; 99 families without a matched cluster now have a value where the stored table was empty {definition}. Independent check open.
+  Allocation: 331 of 331 stored values equal; 99 families without a matched cluster now have a value where the stored table was empty {definition}.
 - `plot clusterlayers`: layer type `ordered` (classes with an order; they enter the correlations by their place) and panel D with `--checks` (calls confirmed by a second look, with a control). Extended Data Fig. 2 v5 of MS2B comes back:
   1,200 class counts, 153 correlations, 400 shown values.
 - `plot locuspage`: port of Fig. 4A of paper MS2B (one large locus in two genomes at true scale); 210 copies and 48 links come back. `plot treeprofile`: port of Fig. 8A (gene tree, substitutions, cohort variants);
   67 leaves, 66 nodes and 976 variant columns come back. Tests: `tests/test_locus_tree_pages.py`.
 - `copydifference`, `locuspage`, `treeprofile` corrected after the independent check of 29 Dec 2026 (the numbers of the real pages were confirmed): turned blocks, copies without strand, repeated domains, ties of the consensus,
   numbered families at 0 and everything outside the window are told; empty branch lengths, doubled rows, two styles for one pair, equal colours and text that leaves the page are refused.
+- Second check of 29 Dec 2026 (numbers of the real pages confirmed again), then corrected. `treeprofile`: every occurrence of a domain joins the box it overlaps best, a piece inside a box is not a second occurrence, domains that cannot be placed are counted in `_AUDIT`,
+  doubled rows and fractions refused, doubt also told for a residue without a column. `locuspage`: the key names a reversed track; neighbour pairs at one place have no order; brackets that look alike are named together; equal signs of two classes and genes of another contig refused.
+  `clusterlayers`: a correlation of 0 keeps no sign; percentages rounded from whole numbers, "< 50 %" below a half; a group called `no group` beside empty ones refused. `mobile-state`: wording of `probable`.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

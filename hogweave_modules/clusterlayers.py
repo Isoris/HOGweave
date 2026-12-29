@@ -172,6 +172,8 @@ def read_values(path, layers, group_col, certain):
         if d["group"].strip().lower() in RESERVED:
             raise LayerError("values: a group is called %s, the name of the row of all clusters; rename it" % d["group"])
         out[u] = d
+    if group_col and any(not r[group_col] for r in rows) and any(r[group_col] == "no group" for r in rows):
+        raise LayerError("values: a group is called no group, the name of the row of clusters without one; rename it")
     settle(out, layers)
     return out
 
@@ -218,7 +220,7 @@ def correlations(units, layers):
             if r is not None:
                 P = 0.0 if abs(r) >= 1 else float(2 * T.sf(abs(r) * math.sqrt((n - 2) / (1 - r * r)), n - 2))
             out.append(dict(layer_1=N[i]["code"], layer_2=N[j]["code"], i=i, j=j, clusters=n, rho=r, P=P, rho_certain_only=s, clusters_certain=m,
-                            same_sign="" if r is None or s is None else "yes" if (r > 0) == (s > 0) else "no",
+                            same_sign="" if r is None or s is None else "yes" if r * s > 1e-12 else "no",
                             state="ASSESSED" if r is not None else "NOT_ASSESSED {%s}" % ("fewer than %d clusters measured in both" % MIN_PAIRS if n < MIN_PAIRS else "one of the layers has a single value")))
     ok = sorted((r["P"], k) for k, r in enumerate(out) if r["P"] is not None)
     best = 1.0
@@ -422,7 +424,8 @@ def page(units, layers, labels, rank, at_least, n_top, chosen, w, last=(), check
             p.rect(xb, y - .95, wb * r["share"], 1.9, r["colour"])
             if r["control"] is not None:
                 p.line([xb + wb * r["control"]] * 2, [y - 1.25, y + 1.25], INK, .9)
-            s = "%d %%" % int(100 * r["share"] + .5)
+            s = "%d %%" % ((200 * int(r["confirmed"]) + int(r["calls"])) // (2 * int(r["calls"])))          # whole numbers: no rounding error at a half
+            s = "< 50 %" if s == "50 %" and 2 * r["confirmed"] < r["calls"] else s
             s = "< 1 %" if s == "0 %" and r["confirmed"] else "> 99 %" if s == "100 %" and r["confirmed"] < r["calls"] else s
             p.text(xb + wb + 1.2, y, "%s of %s%s" % (s, format(r["calls"], ","), "" if r["control"] is not None else "; no control"), 5.5, MID)
     # C

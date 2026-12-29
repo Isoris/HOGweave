@@ -107,6 +107,7 @@ class Command(unittest.TestCase):
     def test_every_state(self):
         self.assertEqual(self.run_("--searched", self.p("s"), "--repeats", "A=" + self.p("r"), "--enzymes", self.p("e")), 0, self.said if hasattr(self, "said") else "")
         F = self.fam()
+        self.assertIn("no enzyme of a mobile element and no host domain in any copy", F["prob"]["basis"])        # neutral domains may be there: never "no domain"
         self.assertEqual({k: r["state"] for k, r in F.items()}, dict(mob="mobile", line="mobile", array="not_indicated", host="host", hostrep="host", prob="probable", none="not_indicated", few="not_assessable"))
         self.assertEqual((F["line"]["places_inside_element"], F["array"]["places"], F["array"]["places_inside_element"]), ("4", "1", "1"))
         self.assertIn("library", F["hostrep"]["warning"])

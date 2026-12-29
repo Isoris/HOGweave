@@ -15,7 +15,7 @@ Evidence, kept apart:
              least half of its copies are, and the haplotype with the most such places is used: one locus seen in two haplotypes is one observation.
              Not used when control genes of similar length are inside elements at half the rate of the family or more.
 States, first rule that holds:
-  conflict        the D rule of `mobile` holds, but at least half of the copies with D also carry a host domain (a gene that took over an enzyme, e.g. CENP-B)
+  conflict        the D rule of `mobile` holds and the E rule does not, but at least half of the copies with D also carry a host domain (a gene that took over an enzyme, e.g. CENP-B)
   mobile          D in >= 2 copies and in >= half of the copies with D or H; or E in >= --min-places places and >= half of the places read,
                   while fewer than half of the copies with a domain result carry a host domain
   probable        median of R >= --repeat-share, no D, no H, and a domain result for at least half of the copies
@@ -305,7 +305,7 @@ def judge(rows, o, block=""):
         if by_e and cl and not (cl.most_common(1)[0][0][:3] in kinds.most_common(1)[0][0] or cl.most_common(1)[0][0].startswith("other")):
             warn.append("the repeat annotation names another class (%s) than the enzymes" % cl.most_common(1)[0][0])
     elif R is not None and R >= o.repeat_share and not D and not H and 2 * len(res) >= n:
-        st, basis = "probable", "named repeats cover %.2f of the gene (median); no domain in any copy" % R
+        st, basis = "probable", "named repeats cover %.2f of the gene (median); no enzyme of a mobile element and no host domain in any copy" % R
     elif H:
         st, basis = "host", "host domain in %d of %d copies with a domain result" % (len(H), len(res))
         if D:

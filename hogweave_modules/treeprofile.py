@@ -88,6 +88,11 @@ def embed(part, full):
 
 def doubtful(part, full):
     """places in `part` whose letter could stand at more than one place of `full` with the same number of neighbours kept together"""
+    return choices(part, full)[0]
+
+
+def choices(part, full):
+    """-> (places in `part` with more than one equally good place in `full`, places in `full` that at least one of the equally good ways uses)"""
     def run(P, F):
         n, m, NO = len(P), len(F), -10 ** 6
         M = np.full((n, m), NO, np.int32)
@@ -99,7 +104,8 @@ def doubtful(part, full):
         return M
     P, F = (np.frombuffer(x.encode("ascii", "replace"), np.uint8) for x in (part, full))
     T = run(P, F) + run(P[::-1], F[::-1])[::-1, ::-1]
-    return {int(i) for i in np.flatnonzero((T == T.max(axis=1, keepdims=True)).sum(axis=1) > 1)}
+    best = T == T.max(axis=1, keepdims=True)
+    return {int(i) for i in np.flatnonzero(best.sum(axis=1) > 1)}, {int(i) for i in np.flatnonzero(best.any(axis=0))}
 
 
 def number(v, what):
@@ -238,13 +244,14 @@ def load(path):
     V, D = table("variants", ["tip", "position", "ref_aa", "score"]), table("domains", ["tip", "start", "end", "name"])
     if (V or D) and not F:
         raise ProfileError("spec: variants and domains need the full proteins")
-    col, vague = {}, {}
+    col, vague, open_ = {}, {}, {}
     want = {r["tip"] for r in (V or []) + (D or [])}
     for i, t in enumerate(ids):
         if t in F and t in want:
             c = np.flatnonzero(~np.isin(M[i], ["-", "*"]))                          # the sign of a stop is no residue
             e = embed("".join(M[i][c]), F[t])
-            vague[t] = set() if e is None else {e[q] + 1 for q in doubtful("".join(M[i][c]), F[t])}
+            two, used = (set(), set()) if e is None else choices("".join(M[i][c]), F[t])
+            vague[t], open_[t] = {e[q] + 1 for q in two} if two else set(), {q + 1 for q in used}
             col[t] = None if e is None else {q + 1: int(k) for q, k in zip(e, c)}
     lim = number(S.get("variant_limit", 0), "variant_limit") if V is not None else None
     place, vs, other = {t: i for i, t in enumerate(ids)}, [], 0
@@ -260,37 +267,70 @@ def load(path):
             raise ProfileError("variants: position %r of %s" % (r["position"], t))
         k = int(k)
         st = "no full protein" if t not in F else "beyond the protein" if k > len(F[t]) else "other residue in the protein" if F[t][k - 1] != r["ref_aa"].upper() else "alignment and protein differ" if col[t] is None else "column not in the alignment" if k not in col[t] else "placed"
-        vs.append(dict(tip=t, place=place[t], position=k, ref_aa=r["ref_aa"], score=s, column=col[t][k] if st == "placed" else "", at_or_below_limit="yes" if s <= lim else "no", state=st, other_column_possible="" if st != "placed" else "yes" if k in vague[t] else "no"))
-    arch, doms, dc, plain, rare = [], {}, S.get("domain_colours") or {}, {}, []
+        vs.append(dict(tip=t, place=place[t], position=k, ref_aa=r["ref_aa"], score=s, column=col[t][k] if st == "placed" else "", at_or_below_limit="yes" if s <= lim else "no", state=st, other_column_possible="yes" if st == "placed" and k in vague[t] or st == "column not in the alignment" and k in open_[t] else "no" if st in ("placed", "column not in the alignment") else ""))
+    arch, doms, dc, plain, rare, lostd = [], {}, S.get("domain_colours") or {}, {}, [], {}
+
+    def lose(why, n):
+        lostd[why, n] = lostd.get((why, n), 0) + 1
     for r in D or []:
+        if r["tip"] not in place:
+            lose("the protein is not in the tree", r["name"])
         if r["tip"] in place and r["name"] not in dc:
             plain[r["name"]] = plain.get(r["name"], 0) + 1
         if r["tip"] in place and r["name"] in dc:
-            a, b = int(number(r["start"], "domains")), int(number(r["end"], "domains"))
-            if not 1 <= a <= b:
+            a, b = number(r["start"], "domains"), number(r["end"], "domains")
+            if not 1 <= a <= b or a != int(a) or b != int(b):
                 raise ProfileError("domains: %s to %s of %s" % (r["start"], r["end"], r["tip"]))
-            doms.setdefault(r["tip"], []).append((a, b, r["name"]))
+            h = (int(a), int(b), r["name"])
+            if h in doms.setdefault(r["tip"], []):
+                raise ProfileError("domains: %s, %d to %d of %s stands twice" % (r["name"], *h[:2], r["tip"]))
+            doms[r["tip"]].append(h)
     for n, c in dc.items():
         q = []
         for t, L in doms.items():
             for a, b, m in L:
-                if m == n and col.get(t):
-                    k = [col[t][i] for i in range(a, b + 1) if i in col[t]]
-                    if k:
-                        q.append((k[0], k[-1] + 1, t))
+                if m != n:
+                    continue
+                k = [col[t][i] for i in range(a, b + 1) if i in col[t]] if col.get(t) else []
+                if k:
+                    q.append((k[0], k[-1] + 1, t))
+                    if b > len(F[t]):
+                        lose("the end lies beyond the protein, drawn up to its end", n)
+                else:
+                    lose("no full protein" if t not in F else "alignment and protein differ" if not col.get(t) else "beyond the protein" if a > len(F[t]) else "no residue of it is in the alignment", n)
         sets = []                                                                    # a domain can occur more than once in a protein: one box per occurrence
-        for a, b, t in sorted(q, key=lambda x: (x[0] + x[1], x[2])):
-            for g in sets:
-                u, v = np.median([x[0] for x in g]), np.median([x[1] for x in g])
-                if t not in {x[2] for x in g} and min(b, v) - max(a, u) >= .5 * min(b - a, v - u):
-                    g.append((a, b, t))
-                    break
-            else:
-                sets.append([(a, b, t)])
-        have = len({x[2] for x in q})
+        per = {}
+        for x in q:
+            per.setdefault(x[2], []).append(x)
+        for t in sorted(per, key=lambda t: (-len(per[t]), place[t])):                # proteins with most occurrences first; every occurrence joins the box it overlaps best
+            mid, fit = [(np.median([x[0] for x in g]), np.median([x[1] for x in g])) for g in sets], []
+            for i, (a, b, _) in enumerate(per[t]):
+                for j, (u, v) in enumerate(mid):
+                    both = min(b, v) - max(a, u)
+                    if both >= .5 * min(b - a, v - u):
+                        fit.append((-both / (max(b, v) - min(a, u)), i, j))
+            done, full = set(), set()
+            for _, i, j in sorted(fit):
+                if i not in done and j not in full:
+                    sets[j].append(per[t][i])
+                    done.add(i)
+                    full.add(j)
+            sets += [[x] for i, x in enumerate(per[t]) if i not in done]
+        have = len(per)
+        sets.sort(key=lambda g: -len(g))
+        big, kept = [], []
+        for g in sets:                                                               # a piece of a box that more proteins have is no second occurrence
+            u, v = np.median([x[0] for x in g]), np.median([x[1] for x in g])
+            if any(k > len(g) and min(v, y) - max(u, x) >= .8 * (v - u) for x, y, k in big):
+                for _ in g:
+                    lose("a piece inside a box that more proteins have", n)
+                continue
+            big.append((u, v, len(g)))
+            kept.append(g)
+        sets = sorted(kept, key=lambda g: np.median([x[0] + x[1] for x in g]))
         for g in sets:
             (arch if len(g) >= .1 * have else rare).append((n, colour(c, "domain " + n), float(np.median([x[0] for x in g])), float(np.median([x[1] for x in g])), len(g)))
-    return dict(S=S, G=G, N=N, root=root, order=order, ids=ids, T=T, M=M, gap=gap, dif=dif, share=share, res=res, dd=dd, wn=wn, F=F, V=V, vs=vs, lim=lim, other=other, arch=arch, plain=plain, rare=rare, ties=ties, doms=doms, inputs=inputs)
+    return dict(S=S, G=G, N=N, root=root, order=order, ids=ids, T=T, M=M, gap=gap, dif=dif, share=share, res=res, dd=dd, wn=wn, F=F, V=V, vs=vs, lim=lim, other=other, arch=arch, plain=plain, rare=rare, lostd=lostd, ties=ties, doms=doms, inputs=inputs)
 
 
 def page(d):
@@ -403,7 +443,7 @@ def page(d):
                 audit.append(dict(check="text shortened", item="domain", value=nm))
         for nm, c, a, b, k in d["arch"]:
             p.rect(xm, C(a), 2.2, max(C(b) - C(a), .3), c, z=4)
-            audit.append(dict(check="median place of a domain, columns", item=nm, value="%g to %g, %d proteins" % (a, b, k)))
+            audit.append(dict(check="median place of a domain, columns", item=nm, value="%g to %g, %d protein%s" % (a, b, k, "" if k == 1 else "s")))
     # ---- key
     st = dict(x=x0, y=y0 + HP + 3.0)
 
@@ -456,9 +496,11 @@ def page(d):
     p.h = H
     audit += [dict(check="columns with a tie, the first letter of the alphabet is taken as consensus", item="", value=d["ties"])] if d["ties"] else []
     audit += [dict(check="domain not in domain_colours, not drawn", item=k, value=v) for k, v in d["plain"].items()]
-    audit += [dict(check="place of a domain in under a tenth of its proteins, not drawn", item=n, value="%g to %g, %d proteins" % (a, b, k)) for n, _, a, b, k in d["rare"]]
-    k = sum(v["other_column_possible"] == "yes" for v in d["vs"])
-    audit += [dict(check="variants placed, but another column is as good", item="", value=k)] if k else []
+    audit += [dict(check="place of a domain in under a tenth of its proteins, not drawn", item=n, value="%g to %g, %d protein%s" % (a, b, k, "" if k == 1 else "s")) for n, _, a, b, k in d["rare"]]
+    audit += [dict(check="domain: " + w, item=n, value=v) for (w, n), v in sorted(d["lostd"].items())]
+    for st, what in (("placed", "variants placed, but another column is as good"), ("column not in the alignment", "variants not placed, but one of the equally good placements has a column for them")):
+        k = sum(v["other_column_possible"] == "yes" and v["state"] == st for v in d["vs"])
+        audit += [dict(check=what, item="", value=k)] if k else []
     if d["other"]:
         audit.append(dict(check="variants of proteins that are not in the tree", item="", value=d["other"]))
     for k in sorted({v["state"] for v in d["vs"]} - {"placed"}):

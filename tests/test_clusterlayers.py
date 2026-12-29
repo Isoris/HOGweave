@@ -88,6 +88,18 @@ class OrderedAndChecks(Base):
                 self.go(world(), "--checks", tsv(os.path.join(self.d, "k.tsv"), [bad]))
             self.assertIn("REFUSED", str(e.exception))
 
+    def test_second_check_zero_sign_and_no_group(self):
+        lay = LAY[1:3]
+        L = LY.read_layers(tsv(os.path.join(self.d, "l.tsv"), lay))
+        rows = [dict(unit_id="u%02d" % i, theme="T", x=x, y=y, x_state=s) for i, (x, y, s) in enumerate([(a, b, "measured") for a in range(4) for b in range(4)] + [(10 + i, -i, "few") for i in range(9)])]
+        U = LY.read_values(tsv(os.path.join(self.d, "v.tsv"), rows), L, "theme", {"measured"})
+        r = LY.correlations(U, L)[1][0]
+        self.assertAlmostEqual(r["rho_certain_only"], 0, 12)
+        self.assertEqual(r["same_sign"], "no")
+        rows[0]["theme"], rows[1]["theme"] = "", "no group"
+        with self.assertRaises(LY.LayerError):
+            LY.read_values(tsv(os.path.join(self.d, "v.tsv"), rows), L, "theme", {"measured"})
+
     def test_refused_rank_and_one_class(self):
         for more, lay in ((["--rank", "o"], self.ORD), ([], LAY + [dict(layer="o", type="ordered", limits="none", group="g3")])):
             with self.subTest(more), self.assertRaises(SystemExit) as e:

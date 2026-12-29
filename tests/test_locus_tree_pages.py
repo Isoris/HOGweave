@@ -157,6 +157,32 @@ class LocusChecks(LocusBase):
                         ("width_mm", dict(width_mm="wide")), ("width of link style", dict(link_styles=[dict(key="s", text="s", width="thick"), dict(key="w", text="w")])), ("look the same", dict(strips=[dict(column="dom", text="domain", values=two)])), ("same colour", dict(tracks=t)), ("no colour", dict(tracks=[dict(t[0], colour="none"), t[1]]))):
             self.refuse(word, lambda k=k: self.go(**k))
 
+    def test_second_check_key_of_a_reversed_track(self):
+        t = [dict(key="A", text="first", contig="x", start0=0, end=10000, colour="blue", reversed="yes"), dict(key="B", text="second", contig="y", start0=20000, end=30000, colour="red")]
+        self.assertTrue(any("first, reversed, the other way round" in s for s in self.key(tracks=t)[0]))
+        self.assertFalse(any("other way round" in s for s in self.key()[0]))
+
+    def test_second_check_pairs_at_one_place_have_no_order(self):
+        rows = [self.P, (1000, 1100, 21000, 21100), (2000, 2100, 21000, 21100)]
+        for rev in ("", "yes"):
+            t = [dict(key="A", text="first", contig="x", start0=0, end=10000, colour="blue"), dict(key="B", text="second", contig="y", start0=20000, end=30000, colour="red", reversed=rev)]
+            said, r = self.key(files=[("p.tsv", rows)], pairs="p.tsv", tracks=t)
+            self.assertFalse(any("turned order" in s or "same order" in s for s in said))
+            self.assertTrue(any("they have no order" in a["check"] and a["value"] == 2 for a in r[-1]))
+
+    def test_second_check_brackets_that_look_alike_are_named_together(self):
+        st = [dict(key="s", text="strong"), dict(key="w", text="weak", dashed="yes"), dict(key="o", text="old call", dashed="yes")]
+        said, _ = self.key(lin=[LIN[0], ("a3", "b1", "w"), ("a1", "a2", "w"), ("a1", "a3", "o")], link_styles=st)
+        self.assertTrue(any(s == "inside one genome: weak or old call" for s in said) and not any("dashed as between" in s for s in said))
+        said, _ = self.key(lin=[LIN[0], ("a3", "b1", "w"), ("a1", "a2", "w")], link_styles=st)
+        self.assertTrue(any("dashed as between" in s for s in said))
+
+    def test_second_check_equal_signs_and_other_contig(self):
+        gene = [("track", "start0", "end", "strand", "class", "contig"), ("A", 100, 300, "+", "p", "C_a_LG1"), ("A", 400, 600, "+", "q", "C_a_LG1")]
+        self.refuse("look the same", lambda: self.go(classes=dict(g=dict(text="gene"), o=dict(text="open"))))
+        self.refuse("look the same", lambda: self.go(files=[("n.tsv", gene)], genes="n.tsv", gene_classes=dict(p=dict(text="one"), q=dict(text="two"))))
+        self.refuse("the track shows", lambda: self.go(files=[("n.tsv", gene[:2] + [gene[2][:5] + ("C_x",)])], genes="n.tsv", gene_classes=dict(p=dict(text="one"), q=dict(text="two", colour="red"))))
+
     def test_position_text(self):
         self.assertEqual([LP.position(1234567, s) for s in (5000000, 3000, 500)], ["1.23 Mb", "1,234.6 kb", "1,234,567 bp"])
 
@@ -233,6 +259,25 @@ class TreeChecks(TreeBase):
         _, d, _, audit = self.small(["ACDEFGHIKL"] * 4, dom=[("t%d" % i, a, b, "one") for i in range(4) for a, b in ((1, 3), (8, 10))] + [("t0", 5, 6, "other")])
         self.assertEqual([(a[2:]) for a in d["arch"]], [(0.0, 3.0, 4), (7.0, 10.0, 4)])
         self.assertTrue(any("not in domain_colours" in a["check"] and a["item"] == "other" for a in audit))
+
+    def test_second_check_overlapping_occurrences(self):
+        seq, w = ["ACDEFGHIKL"] * 4, lambda d: [a[2:] for a in d["arch"]]
+        _, d, *_ = self.small(seq, dom=[("t0", 1, 6, "one"), ("t0", 4, 9, "one"), ("t1", 1, 6, "one"), ("t1", 4, 9, "one"), ("t2", 4, 9, "one"), ("t3", 4, 9, "one")])
+        self.assertEqual(w(d), [(0.0, 6.0, 2), (3.0, 9.0, 4)])
+        _, d, _, audit = self.small(seq, dom=[("t0", 1, 4, "one"), ("t0", 6, 9, "one")] + [("t%d" % i, 1, 9, "one") for i in (1, 2, 3)])             # one domain found in two pieces
+        self.assertEqual([a[4] for a in d["arch"]], [4])
+        self.assertTrue(any("a piece inside a box" in a["check"] and a["value"] == 1 for a in audit))
+        self.refuse("stands twice", lambda: self.small(seq, dom=[("t0", 1, 6, "one"), ("t0", 1, 6, "one")]))
+        self.refuse("domains: 1.5", lambda: self.small(seq, dom=[("t0", 1.5, 6, "one")]))
+
+    def test_second_check_lost_domains_are_told(self):
+        _, d, _, audit = self.small(["ACDEFGHIKL", "ACDEFGHIKL", "ACDEFGH---"], pro=["ACDEFGHIKL", "WWWW", "ACDEFGHIKL"], dom=[("t0", 1, 5, "one"), ("t0", 20, 25, "one"), ("t1", 1, 3, "one"), ("t2", 8, 10, "one"), ("zz", 1, 5, "one")])
+        self.assertEqual({a["check"][8:]: a["value"] for a in audit if a["check"].startswith("domain: ")},
+                         {"beyond the protein": 1, "alignment and protein differ": 1, "no residue of it is in the alignment": 1, "the protein is not in the tree": 1})
+
+    def test_second_check_doubt_of_a_residue_without_a_column(self):
+        _, d, _, audit = self.small(["AGA", "A--"], pro=["AGA", "AGA"], var=[("t1", 1, "A", -9), ("t1", 3, "A", -9), ("t1", 2, "G", -9)])
+        self.assertEqual([(v["position"], v["state"], v["other_column_possible"]) for v in d["vs"]], [(1, "placed", "yes"), (3, "column not in the alignment", "yes"), (2, "column not in the alignment", "no")])
 
     def test_ties_and_unknown_residues(self):
         _, d, tips, audit = self.small(["ACDEF", "ACDKL"])

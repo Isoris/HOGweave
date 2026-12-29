@@ -16,7 +16,9 @@ The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 - `plot clusterlayers`: layer type `ordered` (classes with an order; they enter the correlations by their place) and panel D with `--checks` (calls confirmed by a second look, with a control). Extended Data Fig. 2 v5 of MS2B comes back:
   1,200 class counts, 153 correlations, 400 shown values.
 - `plot locuspage`: port of Fig. 4A of paper MS2B (one large locus in two genomes at true scale); 210 copies and 48 links come back. `plot treeprofile`: port of Fig. 8A (gene tree, substitutions, cohort variants);
-  67 leaves, 66 nodes and 976 variant columns come back. Tests: `tests/test_locus_tree_pages.py`. Independent check open.
+  67 leaves, 66 nodes and 976 variant columns come back. Tests: `tests/test_locus_tree_pages.py`.
+- `copydifference`, `locuspage`, `treeprofile` corrected after the independent check of 29 Dec 2026 (the numbers of the real pages were confirmed): turned blocks, copies without strand, repeated domains, ties of the consensus,
+  numbered families at 0 and everything outside the window are told; empty branch lengths, doubled rows, two styles for one pair, equal colours and text that leaves the page are refused.
 - `plot familycard`: port of Extended Data Fig. 8 of paper MS2B; the 18 families of that figure come back copy by copy (191 of 191 copies, 42 of 42 links).
 - `plot cardlibrary` (new): one card per family with an index page that works without a network.
 - `plot cardpatterns` (new method, not a port): permutation tests of group, strand and low-copy neighbours, kept order, properties of low copies.

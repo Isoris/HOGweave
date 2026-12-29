@@ -40,7 +40,7 @@ COP = [CH, ("a1", "A", 1000, 2000, "+", "g", "G1", "yes"), ("a2", "A", 3000, 340
 LIN = [("copy_a", "copy_b", "style"), ("b2", "a1", "s"), ("a1", "b2", "s"), ("a1", "a2", "w"), ("a3", "b1", "w"), ("a3", "zz", "s")]
 
 
-class Locus(Base):
+class LocusBase(Base):
     def go(self, cop=COP, lin=LIN, files=(), **k):
         self.put("c.tsv", cop)
         self.put("l.tsv", lin)
@@ -50,6 +50,8 @@ class Locus(Base):
                  classes=dict(g=dict(text="gene"), o=dict(text="open", fill="open")), strips=[dict(column="dom", text="domain", values=[dict(key="yes", text="found", colour="#333388")])], link_styles=[dict(key="s", text="strong"), dict(key="w", text="weak", dashed="yes")])
         return LP.run(self.args(dict(s, **k)))
 
+
+class Locus(LocusBase):
     def test_POS_groups_links_and_order(self):
         files, d, C, L, audit = self.go()
         self.assertFalse([a for a in audit if a["check"].startswith(("overlap", "outside"))])
@@ -111,13 +113,63 @@ VAR = [("tip", "position", "ref_aa", "score"), ("t1", 3, "A", -8), ("t1", 7, "K"
 DOM = [("tip", "start", "end", "name"), ("t1", 3, 5, "one"), ("t2", 1, 3, "one"), ("t1", 1, 9, "other")]
 
 
-class Tree(Base):
+class LocusChecks(LocusBase):
+    """faults found by the independent check of 29 Dec 2026"""
+    P = ("start0_a", "end_a", "start0_b", "end_b")
+
+    def key(self, **k):
+        said, old = [], LP.FC.Page.text
+        LP.FC.Page.text = lambda s, x, y, t, *a, **q: (said.append(t), old(s, x, y, t, *a, **q))[1]
+        try:
+            r = self.go(**k)
+        finally:
+            LP.FC.Page.text = old
+        return said, r
+
+    def test_turned_block(self):
+        same, turn = [(1000, 1100, 21000, 21100), (2000, 2100, 22000, 22100)], [(1000, 1100, 22000, 22100), (2000, 2100, 21000, 21100)]
+        t = [dict(key="A", text="first", contig="x", start0=0, end=10000, colour="blue"), dict(key="B", text="second", contig="y", start0=20000, end=30000, colour="red", reversed="yes")]
+        for rows, k, want in ((same, {}, False), (turn, {}, True), (same, dict(tracks=t), True), (turn, dict(tracks=t), False)):         # as drawn
+            said, _ = self.key(files=[("p.tsv", [self.P] + rows)], pairs="p.tsv", **k)
+            self.assertEqual((any("turned order" in s for s in said), any("same order" in s for s in said)), (want, not want))
+
+    def test_strand_not_given_is_in_the_key(self):
+        said, _ = self.key()
+        self.assertTrue(any("both sides: strand not given" in s for s in said))
+        said, _ = self.key(cop=[r[:4] + ("+",) + r[5:] if i == 4 else r for i, r in enumerate(COP)])
+        self.assertFalse(any("both sides" in s for s in said))
+
+    def test_what_lies_outside_is_told(self):
+        iv = [("track", "start0", "end"), ("A", 50000, 50100), ("A", 10, 200)]
+        *_, audit = self.go(files=[("p.tsv", [self.P, (50000, 50100, 21000, 21100)]), ("o.tsv", iv)], pairs="p.tsv", marks="o.tsv", outlines="o.tsv")
+        self.assertEqual({a["check"]: a["value"] for a in audit if "outside the window" in a["check"]}, {"neighbour pairs outside the window": 1, "marks outside the window": 1, "outlines outside the window": 1})
+
+    def test_link_inside_one_genome_between_two_groups(self):
+        *_, L, _ = self.go(lin=[LIN[0], ("a1", "a3", "w")])
+        self.assertEqual((L[0]["group"], L[0]["where"]), ("", "within"))
+        said, _ = self.key(lin=[LIN[0], ("a1", "a3", "w")])
+        self.assertTrue(any(s == "weak" for s in said) and not any("dashed as between" in s for s in said))
+
+    def test_refused_after_the_check(self):
+        two = [dict(key="yes", text="found", colour="#333388"), dict(key="no", text="not found", colour="#333388")]
+        t = [dict(key="A", text="first", contig="x", start0=0, end=10000, colour="blue"), dict(key="B", text="second", contig="y", start0=20000, end=30000, colour="blue")]
+        for word, k in (("before end", dict(files=[("p.tsv", [self.P, (45000, 44000, 21000, 21100)])], pairs="p.tsv")), ("two styles", dict(lin=LIN + [("a1", "b2", "w")])), ("stands twice", dict(files=[("g.tsv", [("group", "label"), ("G1", "x"), ("G1", "y")])], groups="g.tsv")),
+                        ("width_mm", dict(width_mm="wide")), ("width of link style", dict(link_styles=[dict(key="s", text="s", width="thick"), dict(key="w", text="w")])), ("look the same", dict(strips=[dict(column="dom", text="domain", values=two)])), ("same colour", dict(tracks=t)), ("no colour", dict(tracks=[dict(t[0], colour="none"), t[1]]))):
+            self.refuse(word, lambda k=k: self.go(**k))
+
+    def test_position_text(self):
+        self.assertEqual([LP.position(1234567, s) for s in (5000000, 3000, 500)], ["1.23 Mb", "1,234.6 kb", "1,234,567 bp"])
+
+
+class TreeBase(Base):
     def go(self, nod=NOD, tip=TIP, aln=ALN, pro=PRO, var=VAR, **k):
         for n, r in (("n.tsv", nod), ("t.tsv", tip), ("a.fa", aln), ("p.fa", pro), ("v.tsv", var), ("d.tsv", DOM)):
             self.put(n, r)
         s = dict(nodes="n.tsv", tips="t.tsv", alignment="a.fa", proteins="p.fa", variants="v.tsv", variant_limit=-7, domains="d.tsv", domain_colours=dict(one="#5b8fc7"), window=2, groups=[dict(key="g", text="G", colour="#2f7fc1"), dict(key="h", text="H", colour="#d9482f", italic="yes")])
         return TP.run(self.args({a: b for a, b in dict(s, **k).items() if b is not None}))
 
+
+class Tree(TreeBase):
     def test_POS_by_hand(self):
         files, d, tips, audit = self.go()
         self.assertFalse([a for a in audit if a["check"].startswith(("overlap", "outside"))])
@@ -165,6 +217,44 @@ class Tree(Base):
                         ("alignment: leaf t3", dict(aln=ALN[:ALN.index(">t3")])), ("full proteins", dict(proteins=None)), ("says there are none", dict(var=VAR + [("t3", 1, "A", -9)])), ("no number", dict(var=VAR + [("t1", 1, "A", "")])), ("window", dict(window=0)), ("no colour", dict(domain_colours=dict(one="nix"))),
                         ("longer than 3", dict(tip=[TIP[0], ("t1", "g", "long", "", "")] + TIP[2:])), ("form told", dict(groups=["g"]))):
             self.refuse(word, lambda: self.go(**k))
+
+
+class TreeChecks(TreeBase):
+    """faults found by the independent check of 29 Dec 2026"""
+    def small(self, seqs, dom=None, var=None, pro=None, **k):
+        n = len(seqs)
+        nod = [NH, ("r", "", "", "", "", "")] + [("x%d" % i, "r", .1, "t%d" % i, "", "") for i in range(n)]
+        fa = lambda q: "".join(">t%d\n%s\n" % (i, s) for i, s in enumerate(q))
+        if dom:
+            self.put("dd.tsv", [("tip", "start", "end", "name")] + dom)
+        return self.go(nod=nod, tip=[TIP[0]] + [("t%d" % i, "g", "", "", "") for i in range(n)], aln=fa(seqs), pro=fa(pro or [s.replace("-", "") for s in seqs]), var=[VAR[0]] + (var or []), domains="dd.tsv" if dom else None, **k)
+
+    def test_a_domain_that_occurs_twice_has_two_boxes(self):
+        _, d, _, audit = self.small(["ACDEFGHIKL"] * 4, dom=[("t%d" % i, a, b, "one") for i in range(4) for a, b in ((1, 3), (8, 10))] + [("t0", 5, 6, "other")])
+        self.assertEqual([(a[2:]) for a in d["arch"]], [(0.0, 3.0, 4), (7.0, 10.0, 4)])
+        self.assertTrue(any("not in domain_colours" in a["check"] and a["item"] == "other" for a in audit))
+
+    def test_ties_and_unknown_residues(self):
+        _, d, tips, audit = self.small(["ACDEF", "ACDKL"])
+        self.assertEqual((d["ties"], [a["value"] for a in audit if a["check"].startswith("columns with a tie")]), (2, [2]))
+        _, d, tips, _ = self.small(["?C", "?C", "AC"])
+        self.assertEqual((d["ties"], [t["share_different_from_consensus"] for t in tips]), (0, ["0", "0", "0"]))                 # ? is unknown, never the consensus
+
+    def test_place_with_a_second_choice_and_stop_sign(self):
+        _, d, _, audit = self.small(["MKLAAV*", "MKL-AV*"], pro=["MKLAAV*", "MKLAAV*"], var=[("t1", 5, "A", -9), ("t1", 1, "M", -9), ("t0", 5, "A", -9)])
+        self.assertEqual([(v["tip"], v["position"], v["state"], v["other_column_possible"]) for v in d["vs"]], [("t1", 5, "placed", "yes"), ("t1", 1, "placed", "no"), ("t0", 5, "placed", "no")])
+        self.assertEqual([a["value"] for a in audit if "another column" in a["check"]], [1])
+
+    def test_refused_after_the_check(self):
+        g = [dict(key="g", text="G", colour="#2f7fc1"), dict(key="h", text="H", colour="#2f7fc1")]
+        for word, k in (("no number", dict(nod=NOD[:-1] + [("x3", "r", "", "t3", "", "")])), ("stands twice", dict(tip=TIP + [TIP[1]])), ("same colour", dict(groups=g))):
+            self.refuse(word, lambda k=k: self.go(**k))
+        names = ["n%02d" % i for i in range(16)]
+        self.refuse("too many", lambda: self.small(["ACDEFGHIKL"] * 2, dom=[("t0", 1, 5, n) for n in names], domain_colours={n: "#5b8fc7" for n in names}))
+
+    def test_long_words_stay_on_the_page(self):
+        *_, audit = self.go(groups=[dict(key="g", text="a long group name " * 12, colour="#2f7fc1"), dict(key="h", text="H", colour="#d9482f")])
+        self.assertTrue(any(a["check"] == "text shortened" and a["item"] == "key" for a in audit))
 
 
 if __name__ == "__main__":

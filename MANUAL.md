@@ -482,7 +482,7 @@ Run it after the clusters are made. Each family gets one state: `mobile`, `confl
 - **`conflict`.** Half or more of the copies with an enzyme also carry a host domain, as in genes that took over an enzyme (CENP-B, telomerase). A gene that consists of the enzyme alone (HARBI1, PGBD5) is still called `mobile`.
 - **Names.** Pfam, CDD, SMART, SUPERFAMILY and PROSITE accessions are read, with or without a version. Coils, disorder, PANTHER families and unknown names are counted in the header and not used;
   add your own with `--signatures` (kind `mobile`, `neutral`, `host`). Values of `--databases` that do not occur, and tables without one matching copy, are refused.
-- **Repeats.** Share of the gene under named repeats; unnamed ones apart. Never enough for `mobile`: repeat libraries often hold normal gene families.
+- **Repeats.** Share of the gene under named repeats; unnamed ones apart. Never enough for `mobile`: repeat libraries often hold normal gene families. The class beside it (`repeat_class`) is the label of the library as given; it can be wrong and decides no state. The element type comes from the enzymes in the DNA.
 - **Element around the gene.** At least two different enzymes on the strand of the gene, in the order of a LINE or LTR element, gaps up to `--max-gap`, and the gene inside.
   One enzyme near a gene is no evidence. Copies within `--place-gap` are one place, because a tandem array repeats its surroundings too; at least `--min-places` places are needed.
   A place counts when half of its copies are inside, and the places are counted in one haplotype: the same locus in two haplotypes is one observation.
@@ -623,7 +623,7 @@ python -B -X utf8 hogweave_cli.py plot copydifference --families F.tsv --a NAME=
 - `F.tsv`: `family`, `inside_a`, `inside_b`, `elsewhere_a`, `elsewhere_b` (copies inside matched clusters and elsewhere, in genome a and b), optional `label`, `colour`, `numbered` (yes, or the number to print), and the columns named by `--split` and `--compare`.
 - An empty count means "not counted": the family is left out and told in `_AUDIT`, never read as 0. Which clusters are matched is decided before; this command only counts.
 
-Panel A: difference inside against difference elsewhere (a - b); purple = opposite directions. Panel B: the largest summed differences, at most 36 rows; the page says when not all are shown. Panel C: imbalance
+Panel A: difference inside against difference elsewhere (a - b); purple = opposite directions. Panel B: the largest summed differences, at most 36 rows; the page says when not all are shown. Numbered families without a difference are plain dots at 0. Panel C, families with copies in both genomes: imbalance
 of the totals, |total a - total b| / all copies, against the difference in allocation, |inside a / total a - inside b / total b|. Panel D: copies of the largest numbered families. Panel E (`--split`): imbalance of families without and with
 something, Mann-Whitney test. Panel F (`--compare`): imbalance against a number per family, Spearman. Families are not independent draws; the tests describe.
 Axes A and B are linear up to 5 copies, then by powers of ten. Points are moved a little apart in A; `_FAMILIES.tsv` holds the true values, `_TESTS.tsv` the tests.
@@ -634,7 +634,7 @@ Axes A and B are linear up to 5 copies, then by powers of ten. Points are moved 
 
 Two tracks on one scale with every copy at its place. Outside each track every copy has a column of its own with its given categories (up to 5 strips) and its group; a fine line leads from gene to column, so crowded copies stay visible.
 Labels are the groups with copies on both tracks. Links between the tracks take the colour of the group; links inside one genome are brackets on the outer side. Optional: neighbour genes and their blocks, cluster outlines, marks.
-Copies and links are joined by `copy_id` only; groups, links and categories are given. A copy without a link was not linked by the caller: that is not a lost copy. The strips hold one value per copy (two domains in one copy need a value of their own).
+Copies and links are joined by `copy_id` only; groups, links and categories are given. A copy without a link was not linked by the caller: that is not a lost copy. A copy without a strand stands on both sides of the line. A block of neighbours is "turned" when its order, as drawn, runs against the other track; its band crosses. A pair of copies with two different styles is refused; what lies outside the window is counted in `_AUDIT`. The strips hold one value per copy (two domains in one copy need a value of their own).
 Which page when: `locusmap` = any number of tracks and links by coordinates with a registry; `familycard` = all clusters of a family with dosage; `locuspage` = one large locus in two genomes.
 
 Compared with Fig. 4A of MS2B (COMPUTED, 29 Dec 2026): 210 of 210 copies equal in place, strand, group, label, support and motif; 48 of 48 links and their labels; 29 between, 12 and 7 inside. Three blocks of 16, 8 and 23 neighbour pairs, the figure
@@ -645,7 +645,8 @@ had 25 in the last {definition: two pairs of the lectin copies themselves were c
 `python -B -X utf8 hogweave_cli.py plot treeprofile --spec PAGE.json --out page` (fields of the spec: top of `hogweave_modules/treeprofile.py`)
 
 One column per leaf: the tree with its events and support above; below, the share of residues in each window of the alignment that differ from the consensus of the drawn proteins; points = variants of a cohort at or below the score limit.
-Tree, root, events, support and scores are given. X is an unknown residue, never a difference. The consensus is the most frequent residue of the drawn proteins, not an ancestor: a large clade pulls it towards itself.
+Tree, root, events, support and scores are given. X is an unknown residue, never a difference. The consensus is the most frequent residue of the drawn proteins, not an ancestor: a large clade pulls it towards itself. A tie goes to the first letter of the alphabet; the number of such columns stands in the key and in `_AUDIT` (with two or three proteins this decides the colours).
+A domain has one box per occurrence. `other_column_possible` = yes: the residue of a variant could stand in another column just as well. An empty branch length is refused, except at the root.
 A leaf without a cohort gets `no_variants` with the reason, and the page says so: no points there is no result. A variant whose residue does not fit the protein, or whose column was trimmed, is counted as not placed.
 
 Compared with Fig. 8A of MS2B (COMPUTED, 29 Dec 2026): 67 of 67 leaves equal in order, share of substitutions, length and domains; 33 of 33 variant counts; 976 of 976 variant columns; 66 of 66 nodes.

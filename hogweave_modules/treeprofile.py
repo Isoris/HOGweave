@@ -2,7 +2,7 @@
 
 One column per leaf. Above: the tree, a sign per node (duplication, speciation; open = support below the limits of the caller). Below: the alignment in windows,
 colour = share of the residues that differ from the consensus of the drawn proteins; grey = fewer than half of the window has a residue; points = variants of the cohort.
-Left: the domains, once, at the median place over the proteins that have them. The tree, its root, the events and the scores are given.
+Left: the domains, one box per occurrence, at the median place over the proteins that have it there (places in under a tenth of its proteins are only listed). The tree, its root, the events and the scores are given.
 
 SPEC (JSON; paths relative to the spec)
   title, pin {text, colour}
@@ -31,7 +31,7 @@ INK, MID, SPE, POINT, NODATA = "#17252D", "#6b7680", "#6b9a1f", "#f0440e", "#d9d
 BLUES = ["#f3f7fb", "#bcd6ea", "#5f9fcf", "#23669f", "#0d2f55"]
 HT, HP, HL = 25.0, 34.0, 4.8                                                        # mm: tree, profile, row of leaf labels
 TIPCOLS = ["place", "tip", "group", "label", "copy_id", "protein_length", "aligned_residues", "share_different_from_consensus", "domains", "variants", "variants_at_or_below_limit", "variants_placed", "variants_not_placed", "no_variants"]
-VARCOLS = ["tip", "place", "position", "ref_aa", "score", "column", "at_or_below_limit", "state"]
+VARCOLS = ["tip", "place", "position", "ref_aa", "score", "column", "at_or_below_limit", "state", "other_column_possible"]
 NODECOLS = ["node", "parent", "tip", "event", "support_ok", "distance_from_root", "leaves"]
 WINCOLS = ["window", "first_column", "end_column", "tip", "residues", "different", "share_different"]
 
@@ -86,6 +86,22 @@ def embed(part, full):
     return out[::-1]
 
 
+def doubtful(part, full):
+    """places in `part` whose letter could stand at more than one place of `full` with the same number of neighbours kept together"""
+    def run(P, F):
+        n, m, NO = len(P), len(F), -10 ** 6
+        M = np.full((n, m), NO, np.int32)
+        M[0] = np.where(F == P[0], 0, NO)
+        for i in range(1, n):
+            far = np.r_[NO, np.maximum.accumulate(M[i - 1])[:-1]]
+            v = np.maximum(np.r_[NO, M[i - 1][:-1] + 1], far)
+            M[i] = np.where((F == P[i]) & (v >= 0), v, NO)
+        return M
+    P, F = (np.frombuffer(x.encode("ascii", "replace"), np.uint8) for x in (part, full))
+    T = run(P, F) + run(P[::-1], F[::-1])[::-1, ::-1]
+    return {int(i) for i in np.flatnonzero((T == T.max(axis=1, keepdims=True)).sum(axis=1) > 1)}
+
+
 def number(v, what):
     try:
         x = float(v)
@@ -97,8 +113,8 @@ def number(v, what):
 
 
 def colour(c, what):
-    from matplotlib.colors import is_color_like, to_hex
-    if not is_color_like(c):
+    from matplotlib.colors import is_color_like, to_hex, to_rgba
+    if not is_color_like(c) or not to_rgba(c)[3]:
         raise ProfileError("%s: %r is no colour" % (what, c))
     return to_hex(c)
 
@@ -137,12 +153,16 @@ def load(path):
         if not g.get("key") or g["key"] in G:
             raise ProfileError("groups: a key is empty or stands twice")
         G[g["key"]] = dict(g, colour=colour(g.get("colour"), "group " + g["key"]))
+    look = {}
+    for g in G.values():
+        if look.setdefault(g["colour"], g.get("text") or g["key"]) != (g.get("text") or g["key"]):
+            raise ProfileError("groups: %s and %s have the same colour" % (look[g["colour"]], g.get("text") or g["key"]))
     # ---- tree
     N = {}
     for r in table("nodes", ["node", "parent", "length"]):
         if not r["node"] or r["node"] in N:
             raise ProfileError("nodes: %r is empty or stands twice" % r["node"])
-        r["length"] = number(r["length"] or 0, "length of " + r["node"])
+        r["length"] = number(r["length"] if r["length"] or r["parent"] else 0, "length of " + r["node"])                 # only the root may have none
         r["kids"], r["tip"] = [], r.get("tip") or ""
         r["event"], r["support_ok"] = (r.get("event") or "").lower(), (r.get("support_ok") or "").lower()
         if r["length"] < 0 or r["event"] not in ("", "duplication", "speciation") or r["support_ok"] not in ("", "yes", "no"):
@@ -177,7 +197,11 @@ def load(path):
         raise ProfileError("nodes: a tip stands at two leaves")
     if not 2 <= len(ids) <= 160:
         raise ProfileError("the tree has %d leaves; 2 to 160 fit on the page" % len(ids))
-    T = {r["tip"]: r for r in table("tips", ["tip", "group"])}
+    T = {}
+    for r in table("tips", ["tip", "group"]):
+        if not r["tip"] or r["tip"] in T:
+            raise ProfileError("tips: %r is empty or stands twice" % r["tip"])
+        T[r["tip"]] = r
     for t in ids:
         if t not in T:
             raise ProfileError("tips: leaf %s is missing" % t)
@@ -193,13 +217,14 @@ def load(path):
     if len({len(A[t]) for t in ids}) != 1:
         raise ProfileError("alignment: the sequences do not have one length")
     M = np.array([list(A[t].replace(".", "-")) for t in ids])
-    gap = np.isin(M, ["-", "X", "*"])                                                # X is no known residue
+    gap = np.isin(M, ["-", "X", "?", "*"])                                                # X is no known residue
     wn = int(number(S.get("window", 6), "window"))
     if not 1 <= wn <= M.shape[1]:
         raise ProfileError("window must lie between 1 and the length of the alignment")
-    cons = []
+    cons, ties = [], 0
     for c, g in zip(M.T, gap.T):
         v, k = np.unique(c[~g], return_counts=True)
+        ties += bool(len(v)) and int((k == k.max()).sum() > 1)
         cons.append(v[k.argmax()] if len(v) else "-")                                # a tie goes to the first letter of the alphabet
     dif = (M != np.array(cons)) & ~gap
     nw = math.ceil(M.shape[1] / wn)
@@ -213,12 +238,13 @@ def load(path):
     V, D = table("variants", ["tip", "position", "ref_aa", "score"]), table("domains", ["tip", "start", "end", "name"])
     if (V or D) and not F:
         raise ProfileError("spec: variants and domains need the full proteins")
-    col = {}
+    col, vague = {}, {}
     want = {r["tip"] for r in (V or []) + (D or [])}
     for i, t in enumerate(ids):
         if t in F and t in want:
-            c = np.flatnonzero(M[i] != "-")
+            c = np.flatnonzero(~np.isin(M[i], ["-", "*"]))                          # the sign of a stop is no residue
             e = embed("".join(M[i][c]), F[t])
+            vague[t] = set() if e is None else {e[q] + 1 for q in doubtful("".join(M[i][c]), F[t])}
             col[t] = None if e is None else {q + 1: int(k) for q, k in zip(e, c)}
     lim = number(S.get("variant_limit", 0), "variant_limit") if V is not None else None
     place, vs, other = {t: i for i, t in enumerate(ids)}, [], 0
@@ -234,9 +260,11 @@ def load(path):
             raise ProfileError("variants: position %r of %s" % (r["position"], t))
         k = int(k)
         st = "no full protein" if t not in F else "beyond the protein" if k > len(F[t]) else "other residue in the protein" if F[t][k - 1] != r["ref_aa"].upper() else "alignment and protein differ" if col[t] is None else "column not in the alignment" if k not in col[t] else "placed"
-        vs.append(dict(tip=t, place=place[t], position=k, ref_aa=r["ref_aa"], score=s, column=col[t][k] if st == "placed" else "", at_or_below_limit="yes" if s <= lim else "no", state=st))
-    arch, doms, dc = [], {}, S.get("domain_colours") or {}
+        vs.append(dict(tip=t, place=place[t], position=k, ref_aa=r["ref_aa"], score=s, column=col[t][k] if st == "placed" else "", at_or_below_limit="yes" if s <= lim else "no", state=st, other_column_possible="" if st != "placed" else "yes" if k in vague[t] else "no"))
+    arch, doms, dc, plain, rare = [], {}, S.get("domain_colours") or {}, {}, []
     for r in D or []:
+        if r["tip"] in place and r["name"] not in dc:
+            plain[r["name"]] = plain.get(r["name"], 0) + 1
         if r["tip"] in place and r["name"] in dc:
             a, b = int(number(r["start"], "domains")), int(number(r["end"], "domains"))
             if not 1 <= a <= b:
@@ -249,10 +277,20 @@ def load(path):
                 if m == n and col.get(t):
                     k = [col[t][i] for i in range(a, b + 1) if i in col[t]]
                     if k:
-                        q.append((k[0], k[-1] + 1))
-        if q:
-            arch.append((n, colour(c, "domain " + n), float(np.median([a for a, _ in q])), float(np.median([b for _, b in q])), len(q)))
-    return dict(S=S, G=G, N=N, root=root, order=order, ids=ids, T=T, M=M, gap=gap, dif=dif, share=share, res=res, dd=dd, wn=wn, F=F, V=V, vs=vs, lim=lim, other=other, arch=arch, doms=doms, inputs=inputs)
+                        q.append((k[0], k[-1] + 1, t))
+        sets = []                                                                    # a domain can occur more than once in a protein: one box per occurrence
+        for a, b, t in sorted(q, key=lambda x: (x[0] + x[1], x[2])):
+            for g in sets:
+                u, v = np.median([x[0] for x in g]), np.median([x[1] for x in g])
+                if t not in {x[2] for x in g} and min(b, v) - max(a, u) >= .5 * min(b - a, v - u):
+                    g.append((a, b, t))
+                    break
+            else:
+                sets.append([(a, b, t)])
+        have = len({x[2] for x in q})
+        for g in sets:
+            (arch if len(g) >= .1 * have else rare).append((n, colour(c, "domain " + n), float(np.median([x[0] for x in g])), float(np.median([x[1] for x in g])), len(g)))
+    return dict(S=S, G=G, N=N, root=root, order=order, ids=ids, T=T, M=M, gap=gap, dif=dif, share=share, res=res, dd=dd, wn=wn, F=F, V=V, vs=vs, lim=lim, other=other, arch=arch, plain=plain, rare=rare, ties=ties, doms=doms, inputs=inputs)
 
 
 def page(d):
@@ -284,7 +322,8 @@ def page(d):
         can = [t for t in ids if not d["T"][t].get("no_variants")]
         low = {v["tip"] for v in d["vs"] if v["at_or_below_limit"] == "yes"}
         lost = sum(v["at_or_below_limit"] == "yes" for v in d["vs"]) - len(shown)
-        p.text(5.2 if S.get("letter") else 1, 10.2, "%d of %d proteins with variant data carry such a variant (%d variants, %d on the profile%s)." % (len(low), len(can), len(shown) + lost, len(shown), ", %d could not be placed" % lost if lost else ""), 5.8)
+        spots = len({(v["place"], v["column"]) for v in shown})
+        p.text(5.2 if S.get("letter") else 1, 10.2, "%d of %d proteins with variant data carry such a variant (%d variants, %d on the profile%s%s)." % (len(low), len(can), len(shown) + lost, len(shown), " at %d places" % spots if spots < len(shown) else "", ", %d could not be placed" % lost if lost else ""), 5.8)
         y = 13.6
     # ---- tree
     top, deep = y + 1.6, max(r["dist"] for r in d["order"]) or 1
@@ -355,6 +394,8 @@ def page(d):
         p.line([xm + 1.1] * 2, [y0, y0 + HP], "#8b969f", .8)
         ys = sorted(((C((a + b) / 2), nm) for nm, c, a, b, k in d["arch"]))
         from .locuspage import spread
+        if 2.5 * (len(ys) - 1) > HP - 2:
+            raise ProfileError("domains: %d boxes are too many for the page; name fewer in domain_colours" % len(ys))
         for (_, nm), yy in zip(ys, spread([v for v, _ in ys], [2.5] * (len(ys) - 1), y0 + 1, y0 + HP - 1)):
             s, short = p.fit(nm, xm - 1.6, 5.8)
             p.text(xm - .6, yy, s, 5.8, ha="right")
@@ -367,6 +408,9 @@ def page(d):
     st = dict(x=x0, y=y0 + HP + 3.0)
 
     def entry(w, t, draw, **k):
+        t, cut = p.fit(t, W - 1.5 - x0 - w, 5.7)
+        if cut:
+            audit.append(dict(check="text shortened", item="key", value=t))
         tw = p.measure(t, 5.7)
         if st["x"] > x0 and st["x"] + w + tw > W - 1:
             st.update(x=x0, y=st["y"] + 3.1)
@@ -391,7 +435,7 @@ def page(d):
     def ramp(x, y):
         for i in range(20):
             p.rect(x + i * .5, y - .7, .52, 1.4, cm(i / 19))
-    entry(10.8, "0 to 100%% of the residues differ, windows of %d columns" % d["wn"], ramp)
+    entry(10.8, "0 to 100%% of the residues differ, windows of %d columns%s" % (d["wn"], "; %d of %d columns have no single most frequent residue" % (d["ties"], nc) if d["ties"] else ""), ramp)
     if np.isnan(sh).any():
         entry(2.6, "under half of the window aligned", lambda x, y: p.rect(x, y - .85, 1.9, 1.7, NODATA))
     entry(2.0, S.get("scale_text") or "bar, branch length", lambda x, y: p.line([x + .7] * 2, [y - 1, y + 1], INK, .9))
@@ -410,6 +454,11 @@ def page(d):
     p.fig.set_size_inches(W / 25.4, H / 25.4)
     p.ax.set_ylim(H, 0)
     p.h = H
+    audit += [dict(check="columns with a tie, the first letter of the alphabet is taken as consensus", item="", value=d["ties"])] if d["ties"] else []
+    audit += [dict(check="domain not in domain_colours, not drawn", item=k, value=v) for k, v in d["plain"].items()]
+    audit += [dict(check="place of a domain in under a tenth of its proteins, not drawn", item=n, value="%g to %g, %d proteins" % (a, b, k)) for n, _, a, b, k in d["rare"]]
+    k = sum(v["other_column_possible"] == "yes" for v in d["vs"])
+    audit += [dict(check="variants placed, but another column is as good", item="", value=k)] if k else []
     if d["other"]:
         audit.append(dict(check="variants of proteins that are not in the tree", item="", value=d["other"]))
     for k in sorted({v["state"] for v in d["vs"]} - {"placed"}):
@@ -424,6 +473,9 @@ def run(a):
     except (TypeError, AttributeError, KeyError) as e:
         raise ProfileError("spec: a field does not have the form told at the top of treeprofile.py (%s: %s)" % (type(e).__name__, e))
     audit += [dict(check=k, item=t, value=u) for k, t, u in p.check()]
+    off = [x for x in audit if x["check"] == "outside the page"]
+    if off:
+        raise ProfileError("a text leaves the page, give a shorter one: %s" % off[0]["item"])
     kinds = [f.strip() for f in a.formats.split(",") if f.strip()]
     wrong = [f for f in kinds if f not in p.fig.canvas.get_supported_filetypes()]
     if wrong or not kinds:
@@ -443,7 +495,7 @@ def run(a):
     nodes = [dict(r, distance_from_root="%.6g" % r["dist"]) for r in d["N"].values()]
     nc = d["M"].shape[1]
     win = [dict(window=i + 1, first_column=i * d["wn"], end_column=min((i + 1) * d["wn"], nc), tip=t, residues=int(d["res"][i, j]), different=int(d["dd"][i, j]), share_different="" if np.isnan(d["share"][i, j]) else "%.4g" % d["share"][i, j]) for i in range(d["share"].shape[0]) for j, t in enumerate(d["ids"])]
-    com = ["hogweave plot treeprofile %s [EXPERIMENTAL]" % VERSION] + d["inputs"] + ["columns 0-based half-open; position 1-based residue; consensus = most frequent residue of the drawn proteins; X counts as unknown", "tree, root, events, support and scores are given"]
+    com = ["hogweave plot treeprofile %s [EXPERIMENTAL]" % VERSION] + d["inputs"] + ["columns 0-based half-open; position 1-based residue; consensus = most frequent residue of the drawn proteins; X and ? count as unknown; a tie goes to the first letter of the alphabet", "tree, root, events, support and scores are given"]
     for s, rows, cols in (("TIPS", tips, TIPCOLS), ("NODES", nodes, NODECOLS), ("VARIANTS", [dict(v, place=v["place"] + 1) for v in d["vs"]], VARCOLS), ("WINDOWS", win, WINCOLS), ("AUDIT", audit, ["check", "item", "value"])):
         files.append("%s_%s.tsv" % (a.out, s))
         LM.write_table(files[-1], [{k: r.get(k, "") for k in cols} for r in rows], cols, comments=com)

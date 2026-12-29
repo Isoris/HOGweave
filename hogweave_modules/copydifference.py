@@ -101,7 +101,7 @@ def choose(D, least):
         P = sorted((d for d in D if d["summed_difference"] >= least), key=order)[:MOST_PINS]
         P += sorted((d for d in D if d not in P), key=lambda d: (-d["total"], d["family"]))[:min(12, MOST_PINS - len(P))]
     P.sort(key=order)
-    whole = not auto and all(d["given"].isdigit() for d in P)                 # whole numbers in the table are the numbers of a published figure: kept
+    whole = not auto and all(d["given"].isascii() and d["given"].isdigit() for d in P)                 # whole numbers in the table are the numbers of a published figure: kept
     if not auto and not whole and any(d["given"].lower() not in ("yes", "true", "1") for d in P):
         raise DifferenceError("families: column numbered takes yes, or a whole number in every marked row")
     if whole and len({int(d["given"]) for d in P}) < len(P) and {d["given"] for d in P} != {"1"}:
@@ -236,19 +236,22 @@ def page(D, P, auto, left, w):
     p.line([X(v) for v in t], [Y(-v) for v in t], "#7d8a93", .6, 1, ls=(0, (4, 3)))
     p.text(x1 - .5, y0 + 1.6, "dashed: equal totals", 5.5, MID, ha="right")
     jit = lambda: rng.uniform(-.28, .28)
-    for c, L in ((DOT, [d for d in D if "number" not in d and not d["opposite"]]), (OPP, [d for d in opp if "number" not in d])):
+    for c, L in ((DOT, [d for d in D if ("number" not in d or not d["summed_difference"]) and not d["opposite"]]), (OPP, [d for d in opp if "number" not in d])):
         dots([(X(d["difference_inside"] + jit()), Y(d["difference_elsewhere"] + jit())) for d in L], c)
     L = [d for d in P if d["summed_difference"]]
     for d in L:
         if d["opposite"]:
             p.ax.plot(X(d["difference_inside"]), Y(d["difference_elsewhere"]), marker="o", ms=2.3, mfc=OPP, mew=0, zorder=2)
-    pins(L, [(X(d["difference_inside"]), Y(d["difference_elsewhere"])) for d in L], (x0 + 2, y0 + 3.5, x1, y1 - 2))
+    same = len(P) - len(L)
+    if same:                                                      # they would all lie on one point: plain dots, and the page says it
+        p.text(x1 - .5, y0 + 4.2, "%d numbered %s lie at 0" % (same, fam if same == 1 else fams), 5.5, MID, ha="right")
+    pins(L, [(X(d["difference_inside"]), Y(d["difference_elsewhere"])) for d in L], (x0 + 2, y0 + (7.6 if same else 3.5), x1, y1 - 2))
     for d in D:
         d["panels"].append("A")
     # B
     xa, xb = 126.0, 181.0
-    head("B", 87, 3, "The largest differences", "%s with a summed difference of %d copies or more" % (fams, least),
-         "%s%s." % ("%d of the %d are shown" % (len(B), len(big)) if len(B) < len(big) else "All %d are shown" % len(big) if big else "None", ""), 88)
+    head("B", 87, 3, "The largest differences" if len(B) == len(big) or {d["family"] for d in B} == {d["family"] for d in sorted(big, key=lambda d: -d["summed_difference"])[:len(B)]} else "Numbered %s with large differences" % fams, "%s with a summed difference of %d copies or more" % (fams, least),
+         "%s%s." % ("%d of the %d are shown, the others are listed in _AUDIT" % (len(B), len(big)) if len(B) < len(big) else "All %d are shown" % len(big) if big else "None", ""), 88)
     X = lambda v: (xa + xb) / 2 + bend(v) / lim * (xb - xa) / 2
     p.line([X(0)] * 2, [yB, eB], AXIS, .5, 1)
     for i, d in enumerate(B):
@@ -265,7 +268,7 @@ def page(D, P, auto, left, w):
     for v in few:
         p.line([X(v)] * 2, [eB, eB + .8], INK, .5)
         p.text(X(v), eB + 2.4, ("%d" % v).replace("-", "\u2212"), 5.8, ha="center")
-    p.text((xa + xb) / 2, eB + 5.4, "copies, %s \u2212 %s" % (a[0], b[0]), 6, ha="center")
+    p.text((xa + xb) / 2, eB + 5.4, fit("copies, %s \u2212 %s" % (a[0], b[0]), xb - xa + 2, 6, "axis text"), 6, ha="center")
     x = xa - 20
     for k, s in (("full", "inside"), ("open", "elsewhere"), ("bar", "total of both")):
         if k == "bar":
@@ -280,7 +283,7 @@ def page(D, P, auto, left, w):
     r, P1 = spearman(cx, cy)
     tests.append(dict(panel="C", test="Spearman, imbalance of the totals and difference in allocation", value="" if r is None else "%.6g" % r, P="" if P1 is None else "%.3g" % P1, families=len(C), note="" if r is not None else "NOT_ASSESSED {fewer than 10 %s or one single value}" % fams))
     say = ("Spearman \u03c1 = %s, %s." % (("%.2f" % r).replace("-", "\u2212"), many(len(C)))) if r is not None else "%s: too few for a correlation." % many(len(C))
-    head("C", 1.2, yC - 14.5, "Totals against allocation", "%s with a copy in a matched cluster and %d copies or more" % (fams, small), say)
+    head("C", 1.2, yC - 14.5, "Totals against allocation", "present in both genomes, a copy in a matched cluster, %d copies or more" % small, say)
     x0, y0, x1, y1 = 14.0, yC, 80.0, yC + hC
     if C:
         mx, my = max(.1, max(cx)) * 1.05, max(.1, max(cy)) * 1.08
@@ -293,8 +296,11 @@ def page(D, P, auto, left, w):
             d["panels"].append("C")
     # D
     head("D", 87, yD - 10.5, "Copies inside and elsewhere", "the largest numbered %s with a copy in a matched cluster" % fams, "", 88)
-    x = xa - 12
-    for c, fc, s in ((a[1], a[1], a[0] + ", inside"), (b[1], b[1], b[0] + ", inside"), (INK, "white", "open, elsewhere")):
+    key = ((a[1], a[1], a[0] + ", inside"), (b[1], b[1], b[0] + ", inside"), (INK, "white", "open, elsewhere"))
+    x = min(xa - 12, W - 1 - sum(p.measure(s, 5.8) + 7.6 for *_, s in key) + 4)
+    if x < 88:
+        raise DifferenceError("--a / --b: the names of the genomes are too long for the page")
+    for c, fc, s in key:
         p.rect(x, yD - 4.1, 2.8, 1.8, fc, c, .5)
         q = p.text(x + 3.6, yD - 3.2, s, 5.8)
         x += 3.6 + p.width(q) + 4
@@ -392,6 +398,9 @@ def run(a):
         if not n or k and not is_color_like(k):
             raise DifferenceError("--a / --b: NAME or NAME=COLOUR expected, not %r" % x)
         G.append((n, k or c))
+    from matplotlib.colors import to_rgba
+    if to_rgba(G[0][1]) == to_rgba(G[1][1]) or not (to_rgba(G[0][1])[3] and to_rgba(G[1][1])[3]):
+        raise DifferenceError("--a / --b: two different visible colours are needed")
     if G[0][0] == G[1][0]:
         raise DifferenceError("--a and --b have the same name")
     if a.least < 1 or a.min_copies < 1:
@@ -404,6 +413,9 @@ def run(a):
              family_word=a.family_word, families_word=a.families_word)
     p, tests, audit = page(D, P, auto, left, w)
     audit += [dict(check=k, item=t, value=u) for k, t, u in p.check()] + [dict(check="left out", item=f, value=r) for f, r in left]
+    off = [x for x in audit if x["check"] == "outside the page"]
+    if off:
+        raise DifferenceError("a text leaves the page, give a shorter one: %s" % off[0]["item"])
     big = [d for d in D if d["summed_difference"] >= a.least and "B" not in d["panels"]]
     audit += [dict(check="summed difference of --least or more, but not in panel B", item=d["family"], value=d["summed_difference"]) for d in big]
     kinds = [f.strip() for f in a.formats.split(",") if f.strip()]

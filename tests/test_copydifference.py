@@ -111,6 +111,23 @@ class Page(Base):
         self.assertEqual((f["f5"]["difference_in_allocation"], f["f4"]["split_value"], f["f2"]["compare_value"]), ("not_defined", "", ""))
         self.assertNotIn("C", f["f5"]["panels"])
 
+    def test_check_numbered_families_without_a_difference_are_told(self):
+        from hogweave_modules import copydifference as CD
+        said, old = [], CD.FC.Page.text
+        CD.FC.Page.text = lambda s, x, y, t, *a, **k: (said.append(t), old(s, x, y, t, *a, **k))[1]
+        try:
+            self.go([("f%d" % i, 2 + (i == 0), 2, 1, 1, "", "", "yes", 0, 1) for i in range(5)])
+        finally:
+            CD.FC.Page.text = old
+        self.assertTrue(any(t == "4 numbered families lie at 0" for t in said))
+
+    def test_check_colours_names_and_numbers(self):
+        two = lambda n: [r[:7] + (n,) + r[8:] for r in FAM]
+        for rows, more, word in ((FAM, ("--a", "L=#d9482f"), "different visible"), (FAM, ("--a", "L=none"), "different visible"), (FAM, ("--a", "L" * 60), "too long"), (two("\u00b2"), (), "takes yes")):
+            with self.subTest(word), self.assertRaises(SystemExit) as e:
+                self.go(rows, *more)
+            self.assertIn(word, str(e.exception))
+
     def test_no_difference_at_all(self):
         q, o = self.go([("f%d" % i, 2, 2, 1, 1, "", "", "", 0, 1) for i in range(5)])
         self.assertIn("text problems 0", o)

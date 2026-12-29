@@ -51,13 +51,23 @@ def whole(v, what):
     return int(x)
 
 
+def real(v, what, lo, hi):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        x = math.nan
+    if not lo <= x <= hi:
+        raise LocusError("%s: a number from %g to %g is needed, not %r" % (what, lo, hi, v))
+    return x
+
+
 def yes(v):
     return str(v).strip().lower() in ("yes", "true", "1")
 
 
 def colour(c, what):
-    from matplotlib.colors import is_color_like, to_hex
-    if not is_color_like(c):
+    from matplotlib.colors import is_color_like, to_hex, to_rgba
+    if not is_color_like(c) or not to_rgba(c)[3]:
         raise LocusError("%s: %r is no colour" % (what, c))
     return to_hex(c)
 
@@ -93,6 +103,16 @@ def bands(pairs, gap):
             out.append(cur)
         cur = [p]
     return out + ([cur] if cur else [])
+
+
+def turned(b, T):
+    """a block whose order on the second track runs against the first one, as the two tracks are drawn"""
+    return len(b) > 1 and ((b[-1][1] < b[0][1]) != (T[0]["rev"] != T[1]["rev"]))
+
+
+def position(v, span):
+    """text of a position; the unit follows the window, so that its two ends never read the same"""
+    return "%.2f Mb" % (v / 1e6) if span >= 1e5 else "%s kb" % format(v / 1e3, ",.1f") if span >= 1e3 else "%s bp" % format(v, ",")
 
 
 def load(path):
@@ -132,6 +152,8 @@ def load(path):
     by = {t["key"]: t for t in T}
     if len(by) < 2:
         raise LocusError("spec: both tracks have the same key")
+    if T[0]["colour"] == T[1]["colour"]:
+        raise LocusError("spec: both tracks have the same colour")
 
     def place(r, what, must=True):
         if r["track"] not in by:
@@ -154,7 +176,14 @@ def load(path):
     for s in ST:
         s["map"] = {}
         for v in s.get("values") or []:
+            if str(v["key"]) in s["map"]:
+                raise LocusError("strip %s: value %s stands twice" % (s["column"], v["key"]))
             s["map"][str(v["key"])] = dict(v, colour=colour(v.get("colour", "white"), "strip " + s["column"]))
+        look = {}
+        for k, v in s["map"].items():
+            q = v.get("pattern") if v.get("pattern") in ("hatch", "open") else v["colour"]
+            if look.setdefault(q, v.get("text") or k) != (v.get("text") or k):
+                raise LocusError("strip %s: %s and %s look the same" % (s["column"], look[q], v.get("text") or k))
     C = table("copies", ["copy_id", "track", "start0", "end", "strand"] + [s["column"] for s in ST])
     if not C:
         raise LocusError("copies: none")
@@ -164,6 +193,8 @@ def load(path):
             raise LocusError("copies: %r is empty or stands twice" % r["copy_id"])
         ids[r["copy_id"]] = r
         place(r, "copy " + r["copy_id"])
+        if r.get("contig") and r["contig"] != by[r["track"]]["contig"]:
+            raise LocusError("copy %s lies on %s, its track shows %s" % (r["copy_id"], r["contig"], by[r["track"]]["contig"]))
         if r["strand"] not in ("+", "-", "", "."):
             raise LocusError("copy %s: strand %r" % (r["copy_id"], r["strand"]))
         r["group"], r["class"] = r.get("group") or "", r.get("class") or ""
@@ -174,7 +205,9 @@ def load(path):
                 raise LocusError("copy %s: %s %r is not in the spec" % (r["copy_id"], s["column"], r[s["column"]]))
     C.sort(key=lambda r: (r["start0"], r["end"], r["copy_id"]))
     LS = {str(q["key"]): dict(q) for q in S.get("link_styles") or []}
-    links, seen, other = [], set(), 0
+    for k, q in LS.items():
+        q["width"] = real(q.get("width", .6), "width of link style " + k, .1, 4)
+    links, seen, other = [], {}, 0
     for r in table("links", ["copy_a", "copy_b", "style"]):
         a, b = r["copy_a"], r["copy_b"]
         if r["style"] not in LS:
@@ -186,8 +219,10 @@ def load(path):
             continue
         k = tuple(sorted((a, b)))
         if k in seen:
+            if seen[k] != r["style"]:
+                raise LocusError("links: %s and %s are linked with two styles, %s and %s" % (*k, seen[k], r["style"]))
             continue
-        seen.add(k)
+        seen[k] = r["style"]
         if ids[a]["track"] != T[0]["key"]:
             a, b = b, a
         links.append(dict(copy_a=a, copy_b=b, style=r["style"], where="between" if ids[a]["track"] != ids[b]["track"] else "within"))
@@ -198,7 +233,11 @@ def load(path):
     first = [r["group"] for r in sorted((r for r in C if r["track"] == T[0]["key"]), key=lambda r: -r["end"] if T[0]["rev"] else r["start0"])]
     both = [g for g in dict.fromkeys(first) if g and len(set(on[g])) == 2]
     G = {}
-    given = {r["group"]: r for r in table("groups", ["group"])}
+    given = {}
+    for r in table("groups", ["group"]):
+        if not r["group"] or r["group"] in given:
+            raise LocusError("groups: %r is empty or stands twice" % r["group"])
+        given[r["group"]] = r
     for i, g in enumerate(both):
         r = given.get(g, {})
         G[g] = (r.get("label") or "H%d" % (i + 1), colour(r.get("colour") or PAL[i % len(PAL)], "group " + g))
@@ -208,19 +247,27 @@ def load(path):
     for r in table("genes", ["track", "start0", "end", "strand", "class"]):
         if r["class"] not in GC:
             raise LocusError("genes: class %r is not in gene_classes" % r["class"])
+        if r["strand"] not in ("+", "-", "", "."):
+            raise LocusError("genes: strand %r" % r["strand"])
         if place(r, "gene at " + str(r["start0"]), False):
             genes.append(r)
         else:
             cut += 1
-    pairs = []
+    pairs, cutp = [], 0
     for r in table("pairs", ["start0_a", "end_a", "start0_b", "end_b"]):
+        for k in "ab":
+            if whole(r["start0_" + k], "pairs") >= whole(r["end_" + k], "pairs"):
+                raise LocusError("pairs: start0 must lie before end (%s to %s)" % (r["start0_" + k], r["end_" + k]))
         a, b = ((whole(r["start0_" + k], "pairs") + whole(r["end_" + k], "pairs")) / 2 for k in "ab")
         if T[0]["start0"] <= a <= T[0]["end"] and T[1]["start0"] <= b <= T[1]["end"]:
             pairs.append((a, b))
-    iv = {}
+        else:
+            cutp += 1
+    iv, told = {}, {"links with a copy that is not on the page": other, "genes outside the window": cut, "neighbour pairs outside the window": cutp}
     for k in ("outlines", "marks"):
-        iv[k] = [r for r in table(k, ["track", "start0", "end"]) if place(r, k, False)]
-    told = {"links with a copy that is not on the page": other, "genes outside the window": cut}
+        rows = table(k, ["track", "start0", "end"])
+        iv[k] = [r for r in rows if place(r, k, False)]
+        told[k + " outside the window"] = len(rows) - len(iv[k])
     return dict(S=S, T=T, C=C, ids=ids, CL=CL, ST=ST, LS=LS, links=links, G=G, on=on, GC=GC, genes=genes, blocks=bands(pairs, whole(S.get("block_gap", 350000), "block_gap")), told=told, inputs=inputs, **iv)
 
 
@@ -228,9 +275,7 @@ def page(d):
     from matplotlib.patches import FancyBboxPatch, PathPatch
     from matplotlib.path import Path
     S, T, ST = d["S"], d["T"], d["ST"]
-    W = float(S.get("width_mm", 183))
-    if not 120 <= W <= 260:
-        raise LocusError("width_mm must lie between 120 and 260")
+    W = real(S.get("width_mm", 183), "width_mm", 120, 260)
     x0, x1 = 22.0, W - 1.5
     scale = (x1 - x0) / max(t["end"] - t["start0"] for t in T)
     per, audit = {t["key"]: [r for r in d["C"] if r["track"] == t["key"]] for t in T}, []
@@ -294,6 +339,11 @@ def page(d):
     def path(pts, c, lw, ls="-", z=3.2):
         p.ax.add_patch(PathPatch(Path(pts), fc="none", ec=c, lw=lw, ls=ls, zorder=z, joinstyle="miter", capstyle="butt"))
 
+    def common(l):
+        """group of a link: only when both copies belong to it"""
+        a, b = (d["ids"][l[k]]["group"] for k in ("copy_a", "copy_b"))
+        return a if a == b else ""
+
     def cell(x, y, w, v):
         if v is None:
             p.rect(x, y, w, SH, "white", "#aab4bc", .25, 3)
@@ -354,13 +404,16 @@ def page(d):
         for v, ha in ((t["start0"], "left"), (t["end"], "right")):
             xx = t["X"](v)
             ha = "left" if xx < (x0 + x1) / 2 else "right"
-            p.text(xx, yy, "%.2f Mb" % (v / 1e6), 5.5, MID, ha=ha, zorder=7, bbox=dict(fc="white", ec="none", pad=.6))
+            p.text(xx, yy, position(v, t["end"] - t["start0"]), 5.5, MID, ha=ha, zorder=7, bbox=dict(fc="white", ec="none", pad=.6))
         # columns: order from the track outwards
         near = y["strip"] + hs if up else y["strip"]                        # edge of the strips towards the track
         rows = ST + [None]
         for i, s in enumerate(rows):
             ys = near + sg * (i * (SH + SG)) - (SH if up else 0)
-            p.text(x0 - 1.2, ys + SH / 2, s["text"] if s else "group", 5.6, MID, ha="right")
+            sn, short = p.fit(s["text"], x0 - 2.2, 5.6) if s else ("group", False)
+            if short and up:
+                audit.append(dict(check="text shortened", item="strip", value=s["text"]))
+            p.text(x0 - 1.2, ys + SH / 2, sn, 5.6, MID, ha="right")
             for r in L:
                 xl = r["xc"] - t["cw"] * .44
                 if s:
@@ -373,7 +426,7 @@ def page(d):
             p.line([r["x"], r["x"], r["xc"], r["xc"]], [yl + sg * HT, yl + sg * (HT + t["hb"]), near - sg * .5, near - sg * .1], HAIR, .28, 1.4)
         for l in t["own"]:
             q = d["LS"][l["style"]]
-            c = d["G"].get(d["ids"][l["copy_a"]]["group"], ("", MID))[1]
+            c = d["G"].get(common(l), ("", MID))[1]
             e, h = yl + sg * (HT + .15), yl + sg * (HT + .9 + .8 * l["level"])
             path([(l["x"][0], e), (l["x"][0], h), (l["x"][1], h), (l["x"][1], e)], c, .55, (0, (3.4, 1.7)) if yes(q.get("dashed", "")) else "-", 5)
         # labels
@@ -399,20 +452,23 @@ def page(d):
             path([(x, e0), (x, e0 + .8), (y, e1 - .8), (y, e1)], BAND, .3, z=1.4)
             continue
         a, c = [XA(q[0]) for q in b], [XB(q[1]) for q in b]
+        turn = turned(b, T)
         a0, a1, b0, b1, ym = min(a) - .4, max(a) + .4, min(c) - .4, max(c) + .4, (e0 + e1) / 2
         M, Ln, C4 = Path.MOVETO, Path.LINETO, Path.CURVE4
+        if turn:                                                   # the two edges cross
+            b0, b1 = b1, b0
         p.ax.add_patch(PathPatch(Path([(a0, e0), (a1, e0), (a1, ym), (b1, ym), (b1, e1), (b0, e1), (b0, ym), (a0, ym), (a0, e0)], [M, Ln, C4, C4, C4, Ln, C4, C4, C4]), fc=BAND, ec="none", alpha=.16, zorder=1.1))
     out = []
     for l in d["links"]:
         a, b = d["ids"][l["copy_a"]], d["ids"][l["copy_b"]]
-        ga = a["group"] if a["group"] == b["group"] else ""
+        ga = common(l)
         c = d["G"].get(ga, ("", MID))[1]
         out.append(dict(l, group=ga, label=d["G"].get(ga, ("",))[0], colour_hex=c.lstrip("#")))
         for r in (a, b):
             r["links_" + l["where"]] += 1
         if l["where"] == "between":
             q = d["LS"][l["style"]]
-            path([(a["x"], e0 - 1.2), (a["x"], e0), (b["x"], e1), (b["x"], e1 + 1.2)], c, float(q.get("width", .6)), (0, (4.2, 2.0)) if yes(q.get("dashed", "")) else "-")
+            path([(a["x"], e0 - 1.2), (a["x"], e0), (b["x"], e1), (b["x"], e1 + 1.2)], c, q["width"], (0, (4.2, 2.0)) if yes(q.get("dashed", "")) else "-")
     # ---- scale and key
     y = end + 4.0
     span = max(t["end"] - t["start0"] for t in T)
@@ -446,12 +502,15 @@ def page(d):
                 entry(sw(BODY if f == "full" else "white", BODY, .4, "////////" if f == "hatch" else None), 3.2, c.get("text") or k)
     else:
         entry(sw(BODY), 3.2, word)
-    entry(None, 0, "(above the line + strand, below \u2212 strand)")
+    entry(None, 0, "(above the line + strand, below \u2212 strand%s)" % (", both sides: strand not given" if any(r["strand"] in ("", ".") for r in d["C"] + d["genes"]) else ""))
     for k, c in d["GC"].items():
         if any(r["class"] == k for r in d["genes"]):
             entry(sw(colour(c.get("colour", "#cfd5da"), "gene class")), 3.2, c.get("text") or k)
-    if any(len(b) > 1 for b in d["blocks"]):
+    if any(len(b) > 1 and not turned(b, T) for b in d["blocks"]):
         entry(sw("#e6dff1"), 3.2, "block of neighbours in the same order")
+    if any(turned(b, T) for b in d["blocks"]):
+        from matplotlib.patches import Polygon
+        entry(lambda x, y: p.ax.add_patch(Polygon([(x, y - .9), (x + 2.6, y - .9), (x, y + .9), (x + 2.6, y + .9)], fc="#cbbde3", ec="none")), 3.4, "crossed: block in turned order")
     if any(len(b) == 1 for b in d["blocks"]):
         entry(lambda x, y: p.line([x, x + 3.6], [y, y], BAND, .4), 4.4, "single neighbour pair")
     if d["marks"]:
@@ -468,9 +527,16 @@ def page(d):
         entry(None, 0, "Links, colour of the group:", True)
         for k, q in d["LS"].items():
             if any(l["style"] == k and l["where"] == "between" for l in d["links"]):
-                entry(lambda x, y, q=q: p.line([x, x + 5], [y, y], INK, float(q.get("width", .6)), ls=(0, (4.2, 2.0)) if yes(q.get("dashed", "")) else "-"), 5.8, q.get("text") or k)
+                entry(lambda x, y, q=q: p.line([x, x + 5], [y, y], INK, q["width"], ls=(0, (4.2, 2.0)) if yes(q.get("dashed", "")) else "-"), 5.8, q.get("text") or k)
+        within = {l["style"] for l in d["links"] if l["where"] == "within"}
+        across = {l["style"] for l in d["links"] if l["where"] == "between"}
+        lined = {yes(d["LS"][k].get("dashed", "")) for k in across}
+        for k in d["LS"]:                                          # a style that only stands inside: its own sign, unless a line between explains it
+            q = d["LS"][k]
+            if k in within - across and (q.get("text") or yes(q.get("dashed", "")) not in lined):
+                entry(lambda x, y, q=q: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5, (0, (3.4, 1.7)) if yes(q.get("dashed", "")) else "-"), 4.2, q.get("text") or k)
         if nw:
-            entry(lambda x, y: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5), 4.2, "outer bracket: inside one genome" + (", dashed as between" if any(l["where"] == "within" and yes(d["LS"][l["style"]].get("dashed", "")) for l in d["links"]) else ""))
+            entry(lambda x, y: path([(x, y + .8), (x, y - .6), (x + 3.4, y - .6), (x + 3.4, y + .8)], INK, .5), 4.2, "outer bracket: inside one genome" + (", dashed as between" if any(l["where"] == "within" and yes(d["LS"][l["style"]].get("dashed", "")) for l in d["links"]) and True in lined else ""))
     for s in ST:
         entry(None, 0, "%s:" % (s["text"][:1].upper() + s["text"][1:]), True)
         for k, v in s["map"].items():
@@ -499,6 +565,9 @@ def run(a):
     except (TypeError, AttributeError, KeyError) as e:
         raise LocusError("spec: a field does not have the form told at the top of locuspage.py (%s: %s)" % (type(e).__name__, e))
     audit += [dict(check=k, item=t, value=u) for k, t, u in p.check()]
+    off = [x for x in audit if x["check"] == "outside the page"]
+    if off:
+        raise LocusError("a text leaves the page, give a shorter one: %s" % off[0]["item"])
     kinds = [f.strip() for f in a.formats.split(",") if f.strip()]
     wrong = [f for f in kinds if f not in p.fig.canvas.get_supported_filetypes()]
     if wrong or not kinds:

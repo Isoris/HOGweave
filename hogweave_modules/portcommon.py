@@ -17,6 +17,7 @@ import re
 import statistics
 
 from . import contract as K
+from . import drawcheck as D
 
 NOT_DECLARED = "not declared"
 CONF_NOT_DECLARED = "confounders not declared"
@@ -478,6 +479,21 @@ def association(rows, group_col, confounders):
 
 
 ASSOC_COLS = ["confounder", "group", "n", "n_assessed", "summary"]
+
+
+def draw_notes(what, draws, tests, alpha=0.05, tail_count=1, arrangements=(), corrected=True, strict=False, out=None):
+    """drawcheck for one family of tests -> list of warnings, empty when draws and groups are enough; each is printed (standard error, or out).
+    draws: a number or one per test. arrangements: distinct arrangements of every test that knows them; tests that cannot pass alone for that reason get a warning
+    of their own, because more draws do not help them. strict: the tool asks q < alpha, so a P of exactly alpha / tests does not pass."""
+    if not 0 < alpha < 1:                                        # a limit of 0 or 1 is no question about draws
+        return []
+    a = alpha * (1 - 1e-7) if strict else alpha
+    many = 10 ** 15                                              # stands for "no limit" and keeps large numbers inside a float
+    few = [min(x, many) for x in arrangements if x and D.check(many, tests, a, tail_count, min(x, many), corrected)["state"] == "too_few_arrangements"]
+    t = [D.warn(draws, tests, a, tail_count, None, corrected, what, out)]
+    if few:
+        t.append(D.warn(many, tests, a, tail_count, min(few), corrected, "%s, %d of %d tests with few possible arrangements" % (what, len(few), tests), out))
+    return [x for x in t if x]
 
 
 def attach_confounders(rows, ctx, declared, declared_cols=(), source_col="source"):

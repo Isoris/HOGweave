@@ -377,7 +377,9 @@ def cmd_topo_weights(a):
     S.write("topo_weights_summary.tsv", summ, ["min_support", "region_class", "topology", "weight_sum", "share_of_resolved", "wilson95_lo", "wilson95_hi", "gene_bootstrap95_lo",
                                                "gene_bootstrap95_hi", "trees_total", "trees_all_groups_present", "trees_not_weighted", "unresolved_weight_sum", "resolved_weight_sum"], head)
     if perm:
-        S.write("topo_weights_inside_outside.tsv", perm, list(perm[0]), head + ["permutation of the reference-topology weight among positioned trees; seed %d" % a.seed])
+        few = PC.draw_notes("topo-weights, inside against outside", a.permutations, len(perm), corrected=False,
+                            arrangements=[math.comb(r["trees_inside"] + r["trees_outside"], r["trees_inside"]) for r in perm])
+        S.write("topo_weights_inside_outside.tsv", perm, list(perm[0]), head + ["permutation of the reference-topology weight among positioned trees; seed %d" % a.seed] + few)
     if a.neg_control:
         nr = len(neg)
         crow = [dict(control="NEG- tips shuffled among groups within each tree (no support cut-off)", trees=nr,

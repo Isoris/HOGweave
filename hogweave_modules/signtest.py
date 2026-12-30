@@ -227,7 +227,9 @@ def cmd_sign_test(a):
         "places that carry two or more copy ids (same haplotype, contig, start and end; every id is counted as a copy): %s" % (
             "not assessed, no copy_id column" if "copy_id" not in cols else "%d%s" % (len(double), " (%s)" % PC.short_list(["%s:%s:%d-%d %s" % (*k, "+".join(sorted(v))) for k, v in double]) if double else "")),
         "steps %s (%s)" % (", ".join(steps), "cumulative: each step adds the copies of the steps before" if a.cumulative else "each step alone")])
-    S.write("sign_tests.tsv", out, list(out[0].keys()) if out else ["step"], head)
+    n = [x for r in out for x in (r["flip_nonzero_loci"], r["flip_nonzero_blocks"]) if x]      # all signs turned give the same |S|
+    head_t = head + PC.draw_notes("sign-test, flip P", [a.draws for x in n if x > a.exact_max], len(n), corrected=False, arrangements=[2 ** (x - 1) for x in n])
+    S.write("sign_tests.tsv", out, list(out[0].keys()) if out else ["step"], head_t)
     S.write("sign_test_groups.tsv", det, ["step", "group", "d_A_minus_B", "joined_locus", "contig_block", "main_contig_A"], head)
     drop.write(S, "sign_test", head)
     S.finish()

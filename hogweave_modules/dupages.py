@@ -616,7 +616,7 @@ def cmd_dupages(a):
             ["%s: %d stable, %d unresolved or not called" % (rs, nstab[(rs, True)], nstab[(rs, False)]) for rs in root_sets])
     S.write("dup_locus_ages.tsv", loci, LOCUS_COLS, head + ["region rule: %s" % ctx.region_rule])
     S.write("dup_profiles.tsv", profiles, ["root_set", "node_id", "haplotype", "age_class", "after", "tandem", "same_region", "logbp", "sd", "size", "cluster"], head)
-    S.write("dup_tests.tsv", tests, TEST_COLS, head + ["descriptive differences with permutation P; NEG: share of P < 0.05 over label-shuffled data sets (expected about 0.05)"])
+    S.write("dup_tests.tsv", tests, TEST_COLS, head + ["descriptive differences with permutation P; NEG: share of P < 0.05 over label-shuffled data sets (expected about 0.05)"] + test_notes(tests, a))
     stab = [n for n in nodes if n["state"] in STABLE]
     S.write("dup_nodes_stratified.tsv", PC.raw_and_stratified(stab, "age_class", "org_class_closest", conf, a.confounder_bins,
                                                               lambda r: not str(r["org_class_closest"]).startswith("not assessed")),
@@ -688,6 +688,15 @@ def locus_ages(ctx, nodes, spec_split, copy_of_label, locus_pairs, haps, root_se
                             local_amplification_unresolved=sum(1 for n in la if n["state"].startswith("UNRESOLVED")),
                             concerted_evolution_note=PC.CONCERTED_NOTE if la else ""))
     return out
+
+
+def test_notes(tests, a):
+    """run_tests: warnings where the draws or the few nodes cannot give a P that passes"""
+    T = [t for t in tests if t["P_perm"] != ""]
+    n = [math.comb(t["n_nodes_before"] + t["n_nodes_after"], t["n_nodes_after"]) for t in T]
+    neg = len(T) * a.neg_datasets
+    return (PC.draw_notes("dup-ages tests", a.permutations, len(T), arrangements=n) +
+            PC.draw_notes("dup-ages NEG label-shuffled data sets", a.neg_permutations, neg, arrangements=n * a.neg_datasets, corrected=False, strict=True))
 
 
 def run_tests(nodes, haps, split, root_sets, a):

@@ -813,6 +813,9 @@ are the same command.
 | `decided_by` (transcripts) | section 5 | `transcripts.decided_by` |
 | `state` (family copies_outside_clusters) | `single`, `below minimum`, `excluded: overlaps an excluded interval` | `family.call_clusters` |
 
+**Too few random draws.** `WARNING: too few random draws` in the log or in the header of a table means that no single test of that table could pass, so "nothing significant" does not show that there is
+no effect; use the number of draws in the text. `the groups allow only N different arrangements` means that more draws do not help, only larger groups or fewer tests.
+
 ### 11.5 Normal order of use, and what stays open
 
 Order for a family: declared unit table -> `family units` -> `family catalogue --round 0` -> `transcripts model` (model transcript; the

@@ -3,6 +3,11 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-31, warning for too few random draws (not released, not pushed)
+
+- A P value from random draws is never below 1 / (draws + 1), or 2 / (draws + 1) when P is twice the smaller tail. With many tests corrected together, one test alone may then be unable to pass, however strong its effect. The commands below now say so, in the log and in the header of the result table: `plot cardpatterns`, `family correspondence` (C017), `family dup-ages`, `family sign-test`, `comparative topo-weights`.
+- A second text tells when the groups are too small: then more draws do not help. No P, q, state, column, default or random number changes. The frozen copies in `lanes/` are untouched. New file `hogweave_modules/drawcheck.py`, the same in every tool of the suite.
+
 ## 2026-12-30, equal values no longer decided by the line order (not released, not pushed)
 
 - `miniprot-subloci`: anchor hits with one score: higher identity, then place. `miniprot-loci`: queries with one score: the smaller query id is named; counts are not concerned.

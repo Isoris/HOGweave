@@ -707,7 +707,7 @@ def cmd_correspondence(a):
         for c in clusters:
             ev.members_of.setdefault((c.group, c.hap), set()).update(set(c.members) | {m.split(":", 1)[-1] for m in c.members})
     settings = [Params(tol=t, near=n, nearby=nb, a_cut=ac, flank=a.flank, dominance=a.dominance) for n in nears for t in tols for nb in nearbys for ac in acuts]
-    pairs_out, summ_rows, ctrl, per_cluster = [], [], [], {}
+    pairs_out, summ_rows, ctrl, per_cluster, few = [], [], [], {}, []
     base_cls = None
     clen = contig_lengths(ev, haps[1])
     for i, p in enumerate(settings):
@@ -736,6 +736,7 @@ def cmd_correspondence(a):
                                                  n_members=c.n_members, outcome="+".join(got) if got else "no classed pair")
         if a.shuffles:
             ctrl += c017_shuffles(SlotModel(clusters, ev, haps, p), p, a.shuffles, a.seed)
+            few = few or PC.draw_notes("correspondence C017, permutation P", a.shuffles, 1, corrected=False)      # one number of shuffles for every setting
         if a.plants:
             ctrl += c016_plants(clusters, ev, haps, p, a.seed, dists, clen)[0]
     crows = list(per_cluster.values())
@@ -770,7 +771,7 @@ def cmd_correspondence(a):
              "n_B_partners_of_A", "n_A_partners_of_B", "class", "dependency_B_C1"]
     S.write("correspondence_pairs.tsv", pairs_out, pcols, head)
     S.write("correspondence_settings.tsv", summ_rows, list(summ_rows[0].keys()), head)
-    S.write("correspondence_controls.tsv", ctrl, CONTROL_COLS, head + ([] if ctrl else ["no control run (--shuffles 0, no --plants)"]))
+    S.write("correspondence_controls.tsv", ctrl, CONTROL_COLS, head + few + ([] if ctrl else ["no control run (--shuffles 0, no --plants)"]))
     S.write("correspondence_clusters.tsv", crows, ["cluster_id", "unit_id", "haplotype", "contig", "start0", "end", "n_members", "outcome"] + conf, head + ["outcome at the first setting"])
     S.write("correspondence_stratified.tsv", strat, PC.RS_COLS, head + ["outcome per cluster at the first setting, raw and within every stratum of every confounder"])
     S.write("correspondence_confounder_association.tsv", assoc, PC.ASSOC_COLS, head)

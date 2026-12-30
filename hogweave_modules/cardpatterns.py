@@ -20,6 +20,7 @@ import collections
 import math
 
 from . import familycard as FC
+from .portcommon import draw_notes
 
 NAME, VERSION = "cardpatterns", "0.1.0.dev0"
 CLUSTER_COLS = ["family", "cluster", "haplotype", "copies", "pattern", "copies_used", "observed", "expected", "direction", "P", "q", "state", "reason"]
@@ -67,13 +68,23 @@ def perm_two(lab, rng, draws):
     return o, ex, min(1.0, 2 * min(up, dn)), min(1.0, 2 * best), up, top
 
 
+def label_orders(lab, alike=()):
+    """different orders of these labels; alike = labels that count as one label (the copies that are not low have a label each)"""
+    k = collections.Counter("" if x in alike else x for x in lab)
+    n = math.factorial(sum(k.values()))
+    for c in k.values():
+        n //= math.factorial(c)
+    return n
+
+
 def kendall(y):
     n = len(y)
     s = sum((y[j] > y[i]) - (y[j] < y[i]) for i in range(n) for j in range(i + 1, n))
     return 2.0 * s / (n * (n - 1))
 
 
-def per_cluster(copies, min_low, rng, draws):
+def per_cluster(copies, min_low, rng, draws, orders=None):
+    """orders: a dict that gets, per pattern, the number of different orders of every tested cluster"""
     cl = collections.OrderedDict()
     for c in sorted(copies.values(), key=lambda c: (c["family"], c["cluster"], c["start0"], c["end"], c["copy_id"])):
         if c["cluster"]:
@@ -103,6 +114,8 @@ def per_cluster(copies, min_low, rng, draws):
                 r["reason"] = "too few copies: the clearest possible order would have P %.2g" % best
                 continue
             r.update(P=P, state="TESTED", reason="")
+            if orders is not None:
+                orders.setdefault(pat, []).append(label_orders(lab, set(lab) - {"low"} if pat == "low_neighbours" else ()))
     for pat in {r["pattern"] for r in rows}:
         s = [r for r in rows if r["pattern"] == pat]
         for r, q in zip(s, bh([r["P"] for r in s])):
@@ -162,8 +175,9 @@ def per_pair(copies, links, rng, draws):
     return rows
 
 
-def across(copies, links, min_low, rng, draws):
-    """is a property more frequent among low copies than among the other readable copies of the same cluster?"""
+def across(copies, links, min_low, rng, draws, orders=None):
+    """is a property more frequent among low copies than among the other readable copies of the same cluster?
+    orders: a list that gets the number of different shifts of every question"""
     import numpy as np
     linked, sup, multi = set(), set(), collections.Counter(c["group"] for c in copies.values() if c["group"])
     paired = set()
@@ -203,6 +217,8 @@ def across(copies, links, min_low, rng, draws):
         rows.append(r)
         if not S:
             continue
+        if orders is not None:
+            orders.append(math.prod(len(v) for v in S))
         w = [b for v in S for a, b in v if a]
         o_ = [b for v in S for a, b in v if not a]
         ob, null = sum(w), np.zeros(draws)
@@ -250,8 +266,15 @@ def run(copies, links, out, comment, min_low=3, draws=10000, seed=20261228, fdr=
     os.makedirs(out, exist_ok=True)
     links = [l for l in links if l["support"] != "contradicted"]
     rng = np.random.default_rng(seed)
-    C, P, G = per_cluster(copies, min_low, rng, draws), per_pair(copies, links, rng, draws), across(copies, links, min_low, rng, max(draws, 100000))
+    by_pattern, shifts, many = {}, [], max(draws, 100000)
+    C, P, G = per_cluster(copies, min_low, rng, draws, by_pattern), per_pair(copies, links, rng, draws), across(copies, links, min_low, rng, many, shifts)
+    few = []
+    for pat, o in by_pattern.items():
+        few += draw_notes("cardpatterns, " + pat, draws, len(o), fdr, 1 if pat == "low_neighbours" else 2, o)
+    n = [r["links_used"] for r in P if r["state"] == "TESTED"]          # up to 7 links every order is used; an order and its reverse have one |tau|
+    few += draw_notes("cardpatterns, order_kept", [draws for x in n if x > 7], len(n), fdr, arrangements=[math.factorial(x) // 2 for x in n])
+    few += draw_notes("cardpatterns, across clusters", many, len(shifts), fdr, 2, shifts)
     F = families(copies, C, P, fdr, min_low)
-    note = list(comment) + ["low copy = readable and low in at least %d samples; draws %d, seed %d; smallest P %.2g" % (min_low, draws, seed, 1 / (draws + 1)), "NOT_ASSESSABLE is not 'no pattern'"]
+    note = list(comment) + ["low copy = readable and low in at least %d samples; draws %d, seed %d; smallest P %.2g" % (min_low, draws, seed, 1 / (draws + 1)), "NOT_ASSESSABLE is not 'no pattern'"] + few
     W = lambda n, r, c: FC.write(os.path.join(out, n), [{k: ("%.4g" % v if isinstance(v, float) else v) for k, v in x.items()} for x in r], c, note)
     return dict(files=[W("PATTERNS_CLUSTERS.tsv", C, CLUSTER_COLS), W("PATTERNS_PAIRS.tsv", P, PAIR_COLS), W("PATTERNS_ACROSS.tsv", G, GLOBAL_COLS), W("PATTERNS_FAMILIES.tsv", F, FAMILY_COLS)], C=C, P=P, G=G, F=F)

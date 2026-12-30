@@ -616,7 +616,8 @@ def cmd_dupages(a):
             ["%s: %d stable, %d unresolved or not called" % (rs, nstab[(rs, True)], nstab[(rs, False)]) for rs in root_sets])
     S.write("dup_locus_ages.tsv", loci, LOCUS_COLS, head + ["region rule: %s" % ctx.region_rule])
     S.write("dup_profiles.tsv", profiles, ["root_set", "node_id", "haplotype", "age_class", "after", "tandem", "same_region", "logbp", "sd", "size", "cluster"], head)
-    S.write("dup_tests.tsv", tests, TEST_COLS, head + ["descriptive differences with permutation P; NEG: share of P < 0.05 over label-shuffled data sets (expected about 0.05)"] + test_notes(tests, a))
+    S.write("dup_tests.tsv", tests, TEST_COLS, head + ["weighted = every tree counts once (weight 1 / nodes of the region): quote this row; unweighted, a large tree counts many times",
+                                                "descriptive differences with permutation P; NEG: share of P < 0.05 over label-shuffled data sets (expected about 0.05)"] + test_notes(tests, a))
     stab = [n for n in nodes if n["state"] in STABLE]
     S.write("dup_nodes_stratified.tsv", PC.raw_and_stratified(stab, "age_class", "org_class_closest", conf, a.confounder_bins,
                                                               lambda r: not str(r["org_class_closest"]).startswith("not assessed")),

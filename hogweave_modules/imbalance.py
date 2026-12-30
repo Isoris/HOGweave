@@ -346,7 +346,7 @@ def cmd_imbalance(a):
         "two declared variants side by side, neither chosen (author decision pending): v10A = focal scope (A_*, G1) on its own denominator (A_*_norm_own) and on the unit "
         "denominator; v10B = complete repertoire (B_*, G2-G4) on the unit-wide denominator, with mixed group systems (G2 under every declared system beside it)",
         "eligible: at least N_min = %d copies in the scope and at least one group; G4_supported: at least two spatial categories and one group" % a.n_min,
-        ("controls: haplotype labels shuffled among the copies of each unit (cells and haplotype totals kept), %d data sets, seed %d; median and 95 %% range beside G1-G4" % (a.controls, a.seed))
+        ("controls: haplotype labels shuffled among the copies of each unit (cells and haplotype totals kept), %d data sets, seed %d; median and 95 %% range beside G1-G4; about 5 %% of the units (%.3g of %d) lie outside that range by chance, less with few copies" % (a.controls, a.seed, .05 * len(rows), len(rows)))
         if a.controls else "controls: none (--controls 0)",
         "copies of the copy table outside every declared unit: %d (not counted)" % outside])
     cols = list(rows[0].keys())

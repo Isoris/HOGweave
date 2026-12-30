@@ -11,7 +11,7 @@ topo-weights (own implementation of the definition of Martin & Van Belleghem 201
   or a branch collapsed below --min-support) is 'unresolved' and kept apart, never split among topologies. 4 or 5 groups.
   Tips are put in groups by a declared table (tip label -> group); a tip without a row is ignored, never guessed from its label.
   Optional: --positions (tree_id, contig, start0|start, end) + --regions (BED) -> inside / outside summaries and a permutation test of
-  the declared reference topology's weight (seeded); a label-shuffle NEG control per tree (seeded).
+  the declared reference topology's weight (all shifts along the genome; single trees shuffled beside it, seeded); a label-shuffle NEG control per tree (seeded).
 comembership: per replicate tree, gene-tree / species-tree reconciliation (species overlap) under every root of the declared root set;
   groups at each species-tree level = groups identical under every root; a copy whose group changes with the root is
   'unresolved_by_root'. Outputs: share of the assessable replicate trees in which two copies share a group (long table), per-copy
@@ -209,6 +209,33 @@ def _shuffle_groups(groups, rng):
     return out
 
 
+def shift_test(y, inside):
+    """Is the mean of y inside different from outside, when neighbours may be alike? y, inside: in order along the genome, contigs one after
+    another. The values are shifted along the places by every possible step (the end joins the start), so neighbours stay neighbours.
+    P = steps, with step 0, whose difference is at least as far from 0 as the observed one / number of steps. No random numbers."""
+    n, ni = len(y), sum(map(bool, inside))
+    if not 0 < ni < n:
+        return None
+    pre, tot = [0.0], 0.0
+    for v in list(y) + list(y):
+        tot += v
+        pre.append(tot)
+    runs, i = [], 0
+    while i < n:
+        j = i
+        while j < n and bool(inside[j]) == bool(inside[i]):
+            j += 1
+        if inside[i]:
+            runs.append((i, j))
+        i = j
+    total = pre[n]
+    def d(r):
+        s = sum(pre[b + r] - pre[a + r] for a, b in runs)
+        return s / ni - (total - s) / (n - ni)
+    d0 = d(0)
+    return dict(difference=d0, P=sum(abs(d(r)) >= abs(d0) - 1e-9 for r in range(n)) / float(n), steps=n)
+
+
 def read_trees(path):
     """TSV tree_id, newick | or one Newick per line (tree_id = line number, 1-based)"""
     with open(path, encoding="utf-8") as fh:
@@ -349,6 +376,7 @@ def cmd_topo_weights(a):
                 def diff(yy):
                     return sum(v for v, k in zip(yy, m) if k) / ni - sum(v for v, k in zip(yy, m) if not k) / (len(yy) - ni)
                 d0 = diff(y)
+                along = sorted(sel, key=lambda r: pos[r["tree_id"]] + (r["tree_id"],))     # along the genome, so that neighbours stay neighbours
                 yy = list(y)
                 ge = 0
                 for _ in range(a.permutations):
@@ -356,7 +384,8 @@ def cmd_topo_weights(a):
                     ge += abs(diff(yy)) >= abs(d0) - 1e-12
                 perm.append(dict(min_support=key, reference_topology=ref_col, trees_inside=ni, trees_outside=len(y) - ni,
                                  mean_inside=round(sum(v for v, k in zip(y, m) if k) / ni, 4), mean_outside=round(sum(v for v, k in zip(y, m) if not k) / (len(y) - ni), 4),
-                                 difference=round(d0, 4), permutations=a.permutations, P_two_sided=round((ge + 1) / (a.permutations + 1), 6)))
+                                 difference=round(d0, 4), P_two_sided=round(shift_test([r[ref_col] for r in along], [r["region_class"] == "inside" for r in along])["P"], 6), steps=len(y),
+                                 P_if_trees_were_independent=round((ge + 1) / (a.permutations + 1), 6), permutations=a.permutations))
     params = dict(groups=order, min_support=a.min_support, support_index=a.support_index, reference=a.reference, seed=a.seed, bootstrap=a.bootstrap,
                   permutations=a.permutations, neg_control=a.neg_control, max_combinations=a.max_combinations, version=__version__)
     S = F.Step(a.out, "topo-weights", a.guard_config, False, [a.trees, a.tip_groups] + [x for x in (a.positions, a.regions, a.sampling) if x], params, module="comparative")
@@ -377,9 +406,12 @@ def cmd_topo_weights(a):
     S.write("topo_weights_summary.tsv", summ, ["min_support", "region_class", "topology", "weight_sum", "share_of_resolved", "wilson95_lo", "wilson95_hi", "gene_bootstrap95_lo",
                                                "gene_bootstrap95_hi", "trees_total", "trees_all_groups_present", "trees_not_weighted", "unresolved_weight_sum", "resolved_weight_sum"], head)
     if perm:
-        few = PC.draw_notes("topo-weights, inside against outside", a.permutations, len(perm), corrected=False,
-                            arrangements=[math.comb(r["trees_inside"] + r["trees_outside"], r["trees_inside"]) for r in perm])
-        S.write("topo_weights_inside_outside.tsv", perm, list(perm[0]), head + ["permutation of the reference-topology weight among positioned trees; seed %d" % a.seed] + few)
+        few = PC.draw_notes("topo-weights, inside against outside", 10 ** 9, len(perm), corrected=False,  # every step is taken, nothing is drawn: only the number of steps limits P
+                            arrangements=[r["steps"] for r in perm])
+        S.write("topo_weights_inside_outside.tsv", perm, list(perm[0]), head + [
+            "P_two_sided: the weights of the reference topology are shifted along the positioned trees (contig, start) by every possible step, so neighbouring trees stay neighbours; "
+            "P = steps, with step 0, at least as far from 0 as the observed difference / steps; no random numbers. With few trees that are like their neighbours a real difference is rarely found",
+            "P_if_trees_were_independent: single trees shuffled, seed %d; far too small when neighbouring trees are alike, so not for a conclusion" % a.seed] + few)
     if a.neg_control:
         nr = len(neg)
         crow = [dict(control="NEG- tips shuffled among groups within each tree (no support cut-off)", trees=nr,

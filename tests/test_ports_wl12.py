@@ -398,7 +398,29 @@ class SubsetTrees(unittest.TestCase):
             self.assertEqual((r["weight_sum"], r["share_of_resolved"], r["unresolved_weight_sum"]), ("2", "0.6667", "1"))
             io_, _, _, _ = table(os.path.join(o, "topo_weights_inside_outside.tsv"))
             self.assertEqual((io_[0]["trees_inside"], io_[0]["difference"]), ("2", "1"))
+            self.assertEqual((io_[0]["steps"], io_[0]["P_two_sided"]), ("4", "0.5"))        # weights 1 1 0 0 along the genome: steps 0 and 2 of 4 are as far from 0
             self.assertTrue(os.path.exists(os.path.join(o, "topo_weights_controls.tsv")))
+
+    def test_shift_test(self):
+        import random
+        from hogweave_modules import subsettrees as ST
+        rng = random.Random(4)
+        for _ in range(200):                                                    # equal to all shifts written out
+            n = rng.randint(2, 40)
+            y, m = [round(rng.random(), 1) for _ in range(n)], [rng.random() < .4 for _ in range(n)]
+            r = ST.shift_test(y, m)
+            if not 0 < sum(m) < n:
+                self.assertIsNone(r)
+                continue
+            f = lambda z: sum(v for v, k in zip(z, m) if k) / sum(m) - sum(v for v, k in zip(z, m) if not k) / (n - sum(m))  # noqa: E731
+            self.assertAlmostEqual(r["P"], sum(abs(f(y[k:] + y[:k])) >= abs(f(y)) - 1e-9 for k in range(n)) / n)
+        few = 0                                                                 # NEG: stretches of 10 like trees, nothing planted
+        for _ in range(400):
+            y = [v for _ in range(24) for v in [float(rng.random() < .4)] * 10]
+            k = rng.randint(0, 200)
+            few += ST.shift_test(y, [k <= i < k + 40 for i in range(240)])["P"] <= .05
+        self.assertLess(few, 34)                                                # 5 % of 400 = 20, + 3 SD
+        self.assertLess(ST.shift_test([1.] * 40 + [float(i % 3 == 0) for i in range(200)], [i < 40 for i in range(240)])["P"], .05)      # POS
 
     def test_comembership_cli(self):
         with tempfile.TemporaryDirectory() as d:

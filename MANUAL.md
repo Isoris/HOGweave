@@ -360,6 +360,8 @@ python -B -X utf8 hogweave_cli.py family comembership --ml-tree ML.treefile --re
   the declared table only. Support cut-offs side by side; summary with Wilson and a seeded gene bootstrap; with positions and a BED of
   regions: inside / outside summaries and a permutation test of the reference topology weight. NEG: tips shuffled among groups.
   Own implementation of the definition of Martin & Van Belleghem 2017, not the Twisst program.
+  Inside against outside: `P_two_sided` shifts the weights along the genome by every step, so neighbouring trees stay together. `P_if_trees_were_independent` (single trees
+  shuffled) is far too small when neighbours are alike; do not use it for a conclusion. "Not significant" from few trees says little.
 - `comembership`: per replicate tree, species-overlap reconciliation under every root of the root set; groups at a level must agree under
   every root, else the copy is unresolved_by_root. Long table of the share of assessable replicate trees in which two copies share a group,
   per-copy stability against the ML tree cut by the same rule, recovery of the ML duplication nodes, POS (ML repeated) and NEG (labels

@@ -701,7 +701,7 @@ def test_notes(tests, a):
 
 def run_tests(nodes, haps, split, root_sets, a):
     rng = random.Random(a.seed)
-    profiles, tests = [], []
+    profiles, tests, exact = [], [], {}
     for rs in root_sets:
         P = []
         for n in nodes:
@@ -741,12 +741,13 @@ def run_tests(nodes, haps, split, root_sets, a):
                     if p is not None and p < 0.05:
                         neg[i] += 1
             for s, o, p, ng in zip(STATS, obs, ps, neg):
+                exact[len(tests)] = p
                 tests.append({"root_set": rs, "statistic": s, "weighted": weighted, "n_nodes_before": nb, "n_nodes_after": na,
                               "difference_after_minus_before": round(o, 4) if o is not None else "not assessed: no value in one class",
                               "P_perm": round(p, 5) if p is not None else "", "permutations": a.permutations, "seed": a.seed, "kind": "test",
                               "NEG_share_P_below_0.05": round(ng / a.neg_datasets, 3) if a.neg_datasets else "", "NEG_datasets": a.neg_datasets})
     idx = [i for i, t in enumerate(tests) if t["P_perm"] != ""]
-    q = bh([tests[i]["P_perm"] for i in idx]) if idx else []
+    q = bh([exact[i] for i in idx]) if idx else []
     for i, qq in zip(idx, q):
         tests[i]["q_BH"] = round(qq, 5)
         tests[i]["tests_in_run"] = len(idx)

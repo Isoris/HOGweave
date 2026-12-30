@@ -109,8 +109,8 @@ class Commands(unittest.TestCase):
         b = TP.write(self.p("r.bed"), "c1\t0\t100\n")
         argv = lambda out: ["comparative", "topo-weights", "--trees", t, "--tip-groups", g, "--groups", "A,B,C,D", "--min-support", "none", "--reference", "A,B", "--positions", q,
                             "--regions", b, "--permutations", "99", "--bootstrap", "10", "--out", out] + TP.NOGUARD
-        r = self.both(argv, "topo_weights_inside_outside.tsv", ["1 of 1 tests with few possible arrangements: WARNING: the groups allow only 6 different arrangements"])
-        self.assertEqual(r[0]["P_two_sided"], EXPECTED["topo"])
+        r = self.both(argv, "topo_weights_inside_outside.tsv", ["1 of 1 tests with few possible arrangements: WARNING: the groups allow only 4 different arrangements"])
+        self.assertEqual(r[0]["P_if_trees_were_independent"], EXPECTED["topo"])
 
     def test_correspondence(self):
         c, a, o = TP.write(self.p("cl.tsv"), TW.CCL), self.p("an.tsv"), TP.write(self.p("og.tsv"), TW.OGT)

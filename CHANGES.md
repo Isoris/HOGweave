@@ -3,6 +3,13 @@
 Each entry = one sync from the WL12 lanes (`tools/sync_from_lanes.py`). File-by-file provenance with sha256: `SYNC_MANIFEST.tsv`.
 The code is copied unchanged; nothing in `lanes/` is edited in this repository.
 
+## 2026-12-31, topo-weights: inside / outside test for neighbouring trees (METHOD CHANGE, approved by the author; not released, not pushed)
+
+- `P_two_sided` of `topo_weights_inside_outside.tsv` now comes from shifting the weights along the genome by every possible step. Before, single trees were shuffled, as if neighbours were independent: with nothing planted and
+  like trees in stretches of 5 it gave P <= 0.05 in 35 % of 280 sets; the shift gives 1.5 to 4.5 % (120 and 600 trees, stretches of 1, 5 and 20). It finds less: 120 trees in stretches of 5, a share of 0.65 against 0.40 in 5 to 8 %.
+  The earlier P stays beside it as `P_if_trees_were_independent`. New column `steps`. The weights, shares and intervals do not change.
+- dup-ages: `q_BH` is made from the P values before rounding (they were rounded to 5 decimals first; from 200,000 permutations P could become 0).
+
 ## 2026-12-31, warning for too few random draws (not released, not pushed)
 
 - A P value from random draws is never below 1 / (draws + 1), or 2 / (draws + 1) when P is twice the smaller tail. With many tests corrected together, one test alone may then be unable to pass, however strong its effect. The commands below now say so, in the log and in the header of the result table: `plot cardpatterns`, `family correspondence` (C017), `family dup-ages`, `family sign-test`, `comparative topo-weights`.
